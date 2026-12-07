@@ -1,4 +1,5 @@
 import { BANK_VERSION } from '../data/bank';
+import type { PlanCommitment, PlanTask } from '../data/plannerSchema';
 import type { ActiveExam, AnswerRecord, Attempt, SrsCard } from '../data/schema';
 import { faNum } from '../lib/format';
 import { MIN_EASINESS } from '../logic/sm2';
@@ -17,10 +18,25 @@ export interface KankorBackupV1 {
   };
 }
 
+export interface KankorBackupV2 extends Omit<KankorBackupV1, 'schemaVersion' | 'data'> {
+  schemaVersion: 2;
+  data: KankorBackupV1['data'] & {
+    commitments: PlanCommitment[];
+    planTasks: PlanTask[];
+  };
+}
+
 export class BackupValidationError extends Error {}
 
 type Check = (value: unknown) => boolean;
 type Fields = Record<string, Check>;
+
+interface TableShape {
+  key: string | null;
+  label: string;
+  fields: Fields;
+  optional?: Fields;
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   if (typeof value !== 'object' || value === null) return false;
@@ -64,7 +80,19 @@ const subjectResult: Check = (value) => shape(value, {
   unanswered: integer,
 });
 
-const tables = {
+const oneOf = (...values: string[]): Check =>
+  (value) => typeof value === 'string' && values.includes(value);
+
+const dateIso: Check = (value) => {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+};
+const positiveInteger: Check = (value) => integer(value) && value !== 0;
+const timestamp: Check = (value) => typeof value === 'number' && integer(value) && value <= 8_640_000_000_000_000;
+const scoreRatio: Check = (value) => typeof value === 'number' && seconds(value) && value <= 1;
+
+const legacyTables: Record<keyof KankorBackupV1['data'], TableShape> = {
   attempts: {
     key: 'id',
     label: 'کارنامه‌ها',
@@ -100,28 +128,57 @@ const tables = {
       answers: (value: unknown) => mapOf(value, selection),
       flagged: ids, currentIndex: integer,
     },
+    optional: { questionTimes: (value) => mapOf(value, seconds) },
   },
 };
 
-export function validateBackupPayload(raw: unknown): KankorBackupV1 {
-  if (!isRecord(raw) || !shape(raw, {
+const plannerTables: Record<'commitments' | 'planTasks', TableShape> = {
+  commitments: {
+    key: 'id',
+    label: 'تعهدهای برنامهٔ مطالعه',
+    fields: {
+      id: text, targetField: text, targetProgramId: text, examDateIso: dateIso,
+      dailyMinutes: positiveInteger, learnerStage: oneOf('grade10', 'grade11', 'grade12', 'graduate'),
+      studyMode: oneOf('independent', 'course'), createdAt: timestamp, updatedAt: timestamp,
+      active: (value) => typeof value === 'boolean',
+    },
+    optional: {
+      diagnosticAttemptId: text,
+      diagnosticScores: (value) => mapOf(value, scoreRatio),
+    },
+  },
+  planTasks: {
+    key: 'id',
+    label: 'وظیفه‌های برنامهٔ مطالعه',
+    fields: {
+      id: text, commitmentId: text, dateIso, subject: text,
+      activity: oneOf('study_practice', 'next_day_test', 'memorize_read', 'next_day_recall',
+        'course_revision_test', 'srs_review', 'simulation'),
+      title: text, estMinutes: positiveInteger, status: oneOf('pending', 'done', 'rescheduled', 'dropped'),
+      order: integer,
+    },
+    optional: { nodeId: text, completedAt: timestamp, originalDateIso: dateIso, reason: text },
+  },
+};
+
+export function validateBackupPayload(raw: unknown): KankorBackupV2 {
+  if (!isRecord(raw) || (raw.schemaVersion !== 1 && raw.schemaVersion !== 2)) {
+    throw new BackupValidationError('ساختار یا نسخهٔ فایل پشتیبان معتبر نیست.');
+  }
+  const tables = raw.schemaVersion === 1 ? legacyTables : { ...legacyTables, ...plannerTables };
+  if (!shape(raw, {
     format: (value) => value === 'kankor-backup',
-    schemaVersion: (value) => value === 1,
+    schemaVersion: (value) => value === 1 || value === 2,
     exportedAt: integer,
     bankVersion: integer,
-    data: (value) => shape(value, {
-      attempts: Array.isArray, answers: Array.isArray, srsCards: Array.isArray, activeExam: Array.isArray,
-    }),
+    data: (value) => shape(value, Object.fromEntries(Object.keys(tables).map((table) => [table, Array.isArray]))),
   })) {
     throw new BackupValidationError('ساختار یا نسخهٔ فایل پشتیبان معتبر نیست.');
   }
 
   const data = raw.data as Record<string, unknown[]>;
-  for (const [table, { key, label, fields }] of Object.entries(tables)) {
+  for (const [table, { key, label, fields, optional }] of Object.entries(tables)) {
     const seen = new Set<unknown>();
-    const optional: Fields = table === 'activeExam' ? {
-      questionTimes: (value) => mapOf(value, seconds),
-    } : {};
     for (const [index, row] of data[table].entries()) {
       if (!isRecord(row) || !shape(row, fields, optional)) {
         throw new BackupValidationError(`رکورد ${faNum(index + 1)} در بخش «${label}» معتبر نیست.`);
@@ -133,17 +190,33 @@ export function validateBackupPayload(raw: unknown): KankorBackupV1 {
     }
   }
 
-  return raw as unknown as KankorBackupV1;
+  const backup = raw as unknown as KankorBackupV1 | KankorBackupV2;
+  if (backup.schemaVersion === 1) {
+    return { ...backup, schemaVersion: 2, data: { ...backup.data, commitments: [], planTasks: [] } };
+  }
+  const { commitments, planTasks } = backup.data;
+  if (commitments.filter(({ active }) => active).length > 1) {
+    throw new BackupValidationError('فایل پشتیبان بیش از یک تعهد فعال دارد.');
+  }
+  const commitmentIds = new Set(commitments.map(({ id }) => id));
+  if (planTasks.some(({ commitmentId }) => !commitmentIds.has(commitmentId))) {
+    throw new BackupValidationError('تعهد یکی از وظیفه‌ها در فایل پشتیبان موجود نیست.');
+  }
+  return backup;
 }
 
-export async function exportProgressBackup(): Promise<KankorBackupV1> {
-  const data = await db.transaction('r', db.attempts, db.answers, db.srsCards, db.activeExam, async () => ({
+const progressTables = [db.attempts, db.answers, db.srsCards, db.activeExam, db.commitments, db.planTasks];
+
+export async function exportProgressBackup(): Promise<KankorBackupV2> {
+  const data = await db.transaction('r', progressTables, async () => ({
     attempts: await db.attempts.toArray(),
     answers: (await db.answers.toArray()).map(({ id: _id, ...answer }) => answer),
     srsCards: await db.srsCards.toArray(),
     activeExam: await db.activeExam.toArray(),
+    commitments: await db.commitments.toArray(),
+    planTasks: await db.planTasks.toArray(),
   }));
-  return { format: 'kankor-backup', schemaVersion: 1, exportedAt: Date.now(), bankVersion: BANK_VERSION, data };
+  return { format: 'kankor-backup', schemaVersion: 2, exportedAt: Date.now(), bankVersion: BANK_VERSION, data };
 }
 
 export async function importProgressBackup(jsonText: string): Promise<void> {
@@ -154,14 +227,18 @@ export async function importProgressBackup(jsonText: string): Promise<void> {
     throw new BackupValidationError('فایل پشتیبان JSON معتبر نیست.');
   }
   const { data } = validateBackupPayload(raw);
-  await db.transaction('rw', db.attempts, db.answers, db.srsCards, db.activeExam, async () => {
+  await db.transaction('rw', progressTables, async () => {
     await db.attempts.clear();
     await db.answers.clear();
     await db.srsCards.clear();
     await db.activeExam.clear();
+    await db.planTasks.clear();
+    await db.commitments.clear();
     await db.attempts.bulkAdd(data.attempts);
     await db.answers.bulkAdd(data.answers);
     await db.srsCards.bulkAdd(data.srsCards);
     await db.activeExam.bulkAdd(data.activeExam);
+    await db.commitments.bulkAdd(data.commitments);
+    await db.planTasks.bulkAdd(data.planTasks);
   });
 }

@@ -2,10 +2,16 @@ import 'fake-indexeddb/auto';
 import Dexie from 'dexie';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { ALL_QUESTIONS, BANK_VERSION } from '../data/bank';
+import { getCurriculumNode } from '../data/curriculum';
+import type { PlanCommitment, PlanTask } from '../data/plannerSchema';
 import type { ActiveExam, AnswerRecord, Attempt, ExamBlueprint, SrsCard } from '../data/schema';
-import { exportProgressBackup, importProgressBackup } from './backup';
+import { exportProgressBackup, importProgressBackup, validateBackupPayload, type KankorBackupV1 } from './backup';
 import { db } from './db';
 import { finishExam, getActiveExam, saveActiveExam, startExam } from './examSession';
+import {
+  appendCourseRevisionTasks, applyReplan, clearPlannerData, getActiveCommitment,
+  getPlanTasks, getTasksForDate, saveCommitmentAndPlan, togglePlanTaskDone,
+} from './planner';
 import { enqueueOrResetWrong, getDueCards, getDueCount } from './reviewQueue';
 import { seedBankIfNeeded } from './seed';
 
@@ -62,6 +68,38 @@ const progress = {
   meta: { key: 'bankVersion', value: 8 },
 };
 
+const plannerToday = '2026-03-01';
+const commitment: PlanCommitment = {
+  id: 'planner-1',
+  targetField: 'طب',
+  targetProgramId: 'target-1',
+  examDateIso: '2026-04-02',
+  dailyMinutes: 50,
+  learnerStage: 'grade12',
+  studyMode: 'course',
+  createdAt: now,
+  updatedAt: now,
+  diagnosticAttemptId: progress.attempt.id,
+  diagnosticScores: { ریاضیات: 0.6, بیولوژی: 0.3 },
+  active: true,
+};
+
+function plannerTask(id: string, patch: Partial<PlanTask> = {}): PlanTask {
+  return {
+    id,
+    commitmentId: commitment.id,
+    title: 'منطق و استدلال ریاضی',
+    dateIso: plannerToday,
+    subject: 'ریاضیات',
+    nodeId: 'math-10-logic',
+    order: 1,
+    activity: 'study_practice',
+    estMinutes: 30,
+    status: 'pending',
+    ...patch,
+  };
+}
+
 beforeEach(async () => {
   await db.delete();
 });
@@ -71,12 +109,12 @@ afterAll(async () => {
 });
 
 describe('Dexie schema and seeding', () => {
-  it('upgrades v1 to v2 and preserves all progress and meta records', async () => {
+  it.each([1, 2])('upgrades v%s to v3 and preserves all progress and meta records', async (version) => {
     const legacy = new Dexie(db.name);
-    legacy.version(1).stores({
+    legacy.version(version).stores({
       questions: 'id, subject, topic, difficulty',
       attempts: 'id, mode, finishedAt',
-      answers: '++id, attemptId, questionId, subject, correct',
+      answers: '++id, attemptId, questionId, subject' + (version === 1 ? ', correct' : ''),
       srsCards: 'questionId, subject, dueDate',
       activeExam: 'attemptId',
       meta: 'key',
@@ -87,18 +125,22 @@ describe('Dexie schema and seeding', () => {
       await legacy.table('srsCards').add(progress.card);
       await legacy.table('activeExam').add(progress.exam);
       await legacy.table('meta').add(progress.meta);
+      await legacy.table('questions').add(question);
     } finally {
       legacy.close();
     }
 
     await db.open();
-    expect(db.verno).toBe(2);
+    expect(db.verno).toBe(3);
     expect(db.answers.schema.indexes.map(({ name }) => name)).toEqual(['attemptId', 'questionId', 'subject']);
     expect(await db.attempts.toArray()).toEqual([progress.attempt]);
     expect(await db.answers.toArray()).toEqual([progress.answer]);
     expect(await db.srsCards.toArray()).toEqual([progress.card]);
     expect(await db.activeExam.toArray()).toEqual([progress.exam]);
     expect(await db.meta.toArray()).toEqual([progress.meta]);
+    expect(await db.questions.toArray()).toEqual([question]);
+    expect(await db.commitments.toArray()).toEqual([]);
+    expect(await db.planTasks.toArray()).toEqual([]);
   });
 
   it('serializes competing seeds and skips a second write for the same version and environment', async () => {
@@ -192,6 +234,130 @@ describe('exam transactions', () => {
   });
 });
 
+describe('planner persistence', () => {
+  beforeEach(async () => { await db.open(); });
+
+  it('activates the new commitment, keeps previous plans, and returns tasks in date and order sequence', async () => {
+    const prior = plannerTask('earlier-commitment');
+    await saveCommitmentAndPlan(commitment, [prior]);
+    const next = { ...commitment, id: 'planner-2', active: false, updatedAt: now + 1 };
+    const tasks = [
+      plannerTask('late', { commitmentId: next.id, dateIso: '2026-03-02' }),
+      plannerTask('second', { commitmentId: next.id, order: 2 }),
+      plannerTask('first', { commitmentId: next.id }),
+    ];
+    await saveCommitmentAndPlan(next, tasks);
+    expect(await getActiveCommitment()).toEqual({ ...next, active: true });
+    expect(await db.commitments.get(commitment.id)).toEqual({ ...commitment, active: false });
+    expect(await getPlanTasks(commitment.id)).toEqual([prior]);
+    expect(await getPlanTasks(next.id)).toEqual([tasks[2], tasks[1], tasks[0]]);
+    expect(await getTasksForDate(next.id, plannerToday)).toEqual([tasks[2], tasks[1]]);
+  });
+
+  it('rolls back activation when storing the plan fails', async () => {
+    const prior = plannerTask('prior');
+    await saveCommitmentAndPlan(commitment, [prior]);
+    const next = { ...commitment, id: 'planner-2' };
+    const rejectInsert = () => { throw new Error('test insert failure'); };
+    db.planTasks.hook('creating', rejectInsert);
+    try {
+      await expect(saveCommitmentAndPlan(next, [plannerTask('candidate', { commitmentId: next.id })]))
+        .rejects.toThrow('test insert failure');
+    } finally {
+      db.planTasks.hook('creating').unsubscribe(rejectInsert);
+    }
+    expect(await db.commitments.toArray()).toEqual([commitment]);
+    expect(await db.planTasks.toArray()).toEqual([prior]);
+  });
+
+  it('toggles only the requested task and preserves completion if the initial save is retried', async () => {
+    const task = plannerTask('target');
+    const neighbor = plannerTask('neighbor');
+    const history = plannerTask('history', { status: 'dropped', reason: 'زمان کافی نیست.' });
+    await saveCommitmentAndPlan(commitment, [task, neighbor, history]);
+    const completed = await togglePlanTaskDone(task.id, now + 100);
+    expect(completed).toEqual({ ...task, status: 'done', completedAt: now + 100 });
+    await saveCommitmentAndPlan(commitment, [task, neighbor, history]);
+    expect(await db.planTasks.get(task.id)).toEqual(completed);
+    expect(await togglePlanTaskDone(task.id)).toEqual(task);
+    expect(await db.planTasks.get(task.id)).not.toHaveProperty('completedAt');
+    expect(await db.planTasks.get(neighbor.id)).toEqual(neighbor);
+    expect(await togglePlanTaskDone(history.id)).toEqual(history);
+    expect(await db.planTasks.get(history.id)).toEqual(history);
+    expect(await togglePlanTaskDone('missing')).toBeUndefined();
+  });
+
+  it('deduplicates concurrent course revisions without overwriting a completed revision', async () => {
+    const node = getCurriculumNode('math-10-logic')!;
+    const dateIso = '2026-03-02';
+    const initial = plannerTask('next-day', { dateIso, order: 4 });
+    await saveCommitmentAndPlan(commitment, [initial]);
+    const results = await Promise.all([
+      appendCourseRevisionTasks(commitment.id, [node, node], plannerToday),
+      appendCourseRevisionTasks(commitment.id, [node], plannerToday),
+    ]);
+    const revisions = results.flat();
+    expect(revisions).toHaveLength(1);
+    expect(revisions[0]).toMatchObject({ dateIso, nodeId: node.id, activity: 'course_revision_test', order: 5 });
+
+    await togglePlanTaskDone(revisions[0].id, now);
+    const [separate] = await appendCourseRevisionTasks(commitment.id, [node], plannerToday);
+    expect(separate.id).not.toBe(revisions[0].id);
+    expect(separate.status).toBe('pending');
+    expect(await db.planTasks.get(revisions[0].id)).toMatchObject({ status: 'done', completedAt: now });
+    expect(await getTasksForDate(commitment.id, dateIso)).toHaveLength(3);
+  });
+
+  it('applies a replan atomically, retaining both rescheduled and dropped history', async () => {
+    const moved = plannerTask('core', { dateIso: '2026-02-20', subject: 'بیولوژی', nodeId: 'bio-10-cells' });
+    const dropped = plannerTask('overflow', { dateIso: '2026-02-19', estMinutes: 40 });
+    const done = plannerTask('done', { dateIso: '2026-02-21', status: 'done', completedAt: now });
+    const future = plannerTask('future', { dateIso: '2026-03-02', estMinutes: 50 });
+    await saveCommitmentAndPlan(commitment, [done, future, moved, dropped]);
+
+    const failReplacement = () => { throw new Error('test replan failure'); };
+    db.planTasks.hook('creating', failReplacement);
+    try {
+      await expect(applyReplan(commitment.id, plannerToday)).rejects.toThrow('test replan failure');
+    } finally {
+      db.planTasks.hook('creating').unsubscribe(failReplacement);
+    }
+    expect(await getPlanTasks(commitment.id)).toEqual([dropped, moved, done, future]);
+    expect(await getActiveCommitment()).toEqual(commitment);
+
+    const summary = await applyReplan(commitment.id, plannerToday);
+    const plan = await getPlanTasks(commitment.id);
+    expect(plan).toHaveLength(5);
+    expect(plan.filter(({ status }) => status === 'pending')).toEqual([
+      expect.objectContaining({ subject: 'بیولوژی', dateIso: plannerToday, originalDateIso: moved.dateIso }),
+      future,
+    ]);
+    expect(await db.planTasks.get(moved.id)).toMatchObject({ status: 'rescheduled', reason: expect.any(String) });
+    expect(await db.planTasks.get(dropped.id)).toMatchObject({ status: 'dropped', reason: expect.any(String) });
+    expect(await db.planTasks.get(done.id)).toEqual(done);
+    expect(summary).toEqual({
+      movedCount: 1, droppedCount: 1, keptCount: 2, newEndDateIso: future.dateIso,
+      droppedTopics: [{
+        subject: dropped.subject, nodeId: dropped.nodeId, title: dropped.title, reason: expect.any(String),
+      }],
+    });
+    expect((await getActiveCommitment())!.updatedAt).toBeGreaterThan(now);
+    expect(await applyReplan(commitment.id, plannerToday)).toMatchObject({ movedCount: 0, droppedCount: 0 });
+    expect(await getPlanTasks(commitment.id)).toEqual(plan);
+  });
+
+  it('clears only the planner tables', async () => {
+    await saveCommitmentAndPlan(commitment, [plannerTask('one')]);
+    await db.attempts.add(progress.attempt);
+    await db.meta.add(progress.meta);
+    await clearPlannerData();
+    expect(await db.commitments.count()).toBe(0);
+    expect(await db.planTasks.count()).toBe(0);
+    expect(await db.attempts.toArray()).toEqual([progress.attempt]);
+    expect(await db.meta.toArray()).toEqual([progress.meta]);
+  });
+});
+
 describe('offline backup', () => {
   beforeEach(async () => {
     await db.open();
@@ -201,17 +367,67 @@ describe('offline backup', () => {
     await db.activeExam.add(progress.exam);
     await db.questions.add(question);
     await db.meta.add(progress.meta);
+    await saveCommitmentAndPlan(commitment, [plannerTask('planned')]);
   });
 
-  it('round-trips the four progress tables without importing answer IDs or touching the bank', async () => {
+  it('round-trips all six progress tables without importing answer IDs or touching the bank', async () => {
     await db.activeExam.update(progress.exam.attemptId, { questionTimes: { [question.id]: 1.5 } });
     const backup = await exportProgressBackup();
-    expect(backup).toMatchObject({ format: 'kankor-backup', schemaVersion: 1 });
+    expect(backup).toMatchObject({ format: 'kankor-backup', schemaVersion: 2 });
     expect(backup.data.answers[0]).not.toHaveProperty('id');
+    expect(backup.data.commitments).toEqual([commitment]);
+    expect(backup.data.planTasks).toEqual([plannerTask('planned')]);
     await db.attempts.add({ ...progress.attempt, id: 'to-replace' });
+    await clearPlannerData();
     await importProgressBackup(JSON.stringify(backup));
     expect((await exportProgressBackup()).data).toEqual(backup.data);
     expect((await db.answers.toArray())[0].id).not.toBe(progress.answer.id);
+    expect(await db.questions.toArray()).toEqual([question]);
+    expect(await db.meta.toArray()).toEqual([progress.meta]);
+  });
+
+  it('imports a legacy v1 backup and clears the planner tables while preserving the bank', async () => {
+    const stored = await exportProgressBackup();
+    const { commitments: _commitments, planTasks: _tasks, ...data } = stored.data;
+    const legacy: KankorBackupV1 = { ...stored, schemaVersion: 1, data };
+    expect(validateBackupPayload(legacy)).toEqual({
+      ...legacy, schemaVersion: 2, data: { ...data, commitments: [], planTasks: [] },
+    });
+    await db.attempts.clear();
+    await importProgressBackup(JSON.stringify(legacy));
+    expect((await exportProgressBackup()).data).toEqual({ ...data, commitments: [], planTasks: [] });
+    expect(await db.questions.toArray()).toEqual([question]);
+    expect(await db.meta.toArray()).toEqual([progress.meta]);
+  });
+
+  it.each([
+    { table: 'commitments', patch: { examDateIso: '2026-02-30' }, message: 'تعهدهای' },
+    { table: 'commitments', patch: { active: 1 }, message: 'تعهدهای' },
+    { table: 'commitments', patch: { diagnosticScores: { ریاضیات: 1.1 } }, message: 'تعهدهای' },
+    { table: 'planTasks', patch: { status: 'unknown' }, message: 'وظیفه‌های' },
+    { table: 'planTasks', patch: { estMinutes: 0 }, message: 'وظیفه‌های' },
+    { table: 'planTasks', patch: { unknown: 'unexpected' }, message: 'وظیفه‌های' },
+    { table: 'planTasks', patch: { commitmentId: 'missing' }, message: 'تعهد یکی از وظیفه‌ها' },
+  ] as const)('rejects malformed planner records ($table $patch) without writing', async ({ table, patch, message }) => {
+    const stored = await exportProgressBackup();
+    const invalid = { ...stored, data: { ...stored.data, [table]: [{ ...stored.data[table][0], ...patch }] } };
+    await expect(importProgressBackup(JSON.stringify(invalid))).rejects.toThrow(message);
+    expect((await exportProgressBackup()).data).toEqual(stored.data);
+  });
+
+  it('rolls back the entire restore when a late planner insertion fails', async () => {
+    const stored = await exportProgressBackup();
+    const replacement = structuredClone(stored);
+    replacement.data.attempts = [];
+    replacement.data.answers = [];
+    const rejectInsert = () => { throw new Error('test restore failure'); };
+    db.planTasks.hook('creating', rejectInsert);
+    try {
+      await expect(importProgressBackup(JSON.stringify(replacement))).rejects.toThrow('test restore failure');
+    } finally {
+      db.planTasks.hook('creating').unsubscribe(rejectInsert);
+    }
+    expect((await exportProgressBackup()).data).toEqual(stored.data);
     expect(await db.questions.toArray()).toEqual([question]);
     expect(await db.meta.toArray()).toEqual([progress.meta]);
   });

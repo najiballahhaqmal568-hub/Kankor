@@ -1,4 +1,5 @@
 import Dexie, { type Table } from 'dexie';
+import type { PlanCommitment, PlanTask } from '../data/plannerSchema';
 import type {
   ActiveExam,
   AnswerRecord,
@@ -24,6 +25,8 @@ export class KankorDB extends Dexie {
   srsCards!: Table<SrsCard, string>;
   activeExam!: Table<ActiveExam, string>;
   meta!: Table<MetaRecord, string>;
+  commitments!: Table<PlanCommitment, string>;
+  planTasks!: Table<PlanTask, string>;
 
   constructor() {
     super('kankor');
@@ -42,6 +45,16 @@ export class KankorDB extends Dexie {
       srsCards: 'questionId, subject, dueDate',
       activeExam: 'attemptId',
       meta: 'key',
+    });
+    this.version(3).stores({
+      questions: 'id, subject, topic, difficulty',
+      attempts: 'id, mode, finishedAt',
+      answers: '++id, attemptId, questionId, subject',
+      srsCards: 'questionId, subject, dueDate',
+      activeExam: 'attemptId',
+      meta: 'key',
+      commitments: 'id, active, updatedAt',
+      planTasks: 'id, commitmentId, dateIso, status, [commitmentId+dateIso], [commitmentId+status]',
     });
   }
 }

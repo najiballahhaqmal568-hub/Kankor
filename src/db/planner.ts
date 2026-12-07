@@ -1,0 +1,105 @@
+import type { PlanCommitment, PlanTask, ReplanSummary } from '../data/plannerSchema';
+import type { CurriculumNode } from '../data/schema';
+import { createCourseRevisionTasks, replanTasks } from '../logic/planner';
+import { db } from './db';
+
+export function getActiveCommitment(): Promise<PlanCommitment | undefined> {
+  // IndexedDB کلید بولی را ایندکس نمی‌کند.
+  return db.commitments.orderBy('updatedAt').reverse().filter(({ active }) => active).first();
+}
+
+export async function saveCommitmentAndPlan(commitment: PlanCommitment, tasks: PlanTask[]): Promise<void> {
+  if (tasks.some((task) => task.commitmentId !== commitment.id) ||
+      new Set(tasks.map(({ id }) => id)).size !== tasks.length) {
+    throw new Error('شناسهٔ وظیفه‌ها و پیوند آن‌ها با تعهد معتبر نیست.');
+  }
+
+  await db.transaction('rw', db.commitments, db.planTasks, async () => {
+    const stored = await db.planTasks.bulkGet(tasks.map(({ id }) => id));
+    if (stored.some((task) => task && task.commitmentId !== commitment.id)) {
+      throw new Error('شناسهٔ یکی از وظیفه‌ها به برنامهٔ دیگری تعلق دارد.');
+    }
+    await db.commitments.filter(({ id, active }) => id !== commitment.id && active).modify({ active: false });
+    await db.commitments.put({ ...commitment, active: true });
+    // اجرای دوباره، وضعیت وظیفه‌هایی را که شاگرد پیش برده است بازنویسی نمی‌کند.
+    await db.planTasks.bulkPut(tasks.filter((_, index) => !stored[index]));
+  });
+}
+
+function compareTasks(a: PlanTask, b: PlanTask): number {
+  return a.dateIso.localeCompare(b.dateIso) || a.order - b.order || a.id.localeCompare(b.id);
+}
+
+export async function getPlanTasks(commitmentId: string): Promise<PlanTask[]> {
+  const tasks = await db.planTasks.where('commitmentId').equals(commitmentId).toArray();
+  return tasks.sort(compareTasks);
+}
+
+export async function getTasksForDate(commitmentId: string, dateIso: string): Promise<PlanTask[]> {
+  const tasks = await db.planTasks.where('[commitmentId+dateIso]').equals([commitmentId, dateIso]).toArray();
+  return tasks.sort(compareTasks);
+}
+
+export async function togglePlanTaskDone(taskId: string, now = Date.now()): Promise<PlanTask | undefined> {
+  return db.transaction('rw', db.planTasks, async () => {
+    const task = await db.planTasks.get(taskId);
+    if (!task || (task.status !== 'pending' && task.status !== 'done')) return task;
+
+    const { completedAt: _completedAt, ...rest } = task;
+    const updated: PlanTask = task.status === 'pending'
+      ? { ...rest, status: 'done', completedAt: now }
+      : { ...rest, status: 'pending' };
+    await db.planTasks.put(updated);
+    return updated;
+  });
+}
+
+export async function appendCourseRevisionTasks(
+  commitmentId: string,
+  coveredNodes: readonly CurriculumNode[],
+  dateIso: string,
+): Promise<PlanTask[]> {
+  const suggested = createCourseRevisionTasks(commitmentId, coveredNodes, dateIso);
+  if (!suggested.length) return [];
+
+  return db.transaction('rw', db.commitments, db.planTasks, async () => {
+    if (!(await db.commitments.get(commitmentId))) throw new Error('تعهد برنامه یافت نشد.');
+    const existing = await getTasksForDate(commitmentId, suggested[0].dateIso);
+    const pendingNodes = new Set(existing.filter((task) =>
+      task.activity === 'course_revision_test' && task.status === 'pending',
+    ).map(({ nodeId }) => nodeId));
+    let order = existing.reduce((highest, task) => Math.max(highest, task.order), 0);
+    const added: PlanTask[] = [];
+
+    for (const task of suggested) {
+      if (pendingNodes.has(task.nodeId)) continue;
+      let id = task.id;
+      let revision = 1;
+      // وظیفهٔ انجام‌شده جزو تاریخچه می‌ماند و تست تازه شناسهٔ جدا می‌گیرد.
+      while (await db.planTasks.get(id)) id = JSON.stringify([task.id, revision++]);
+      added.push({ ...task, id, order: ++order });
+    }
+    await db.planTasks.bulkPut(added);
+    return added;
+  });
+}
+
+export async function applyReplan(commitmentId: string, todayIso: string): Promise<ReplanSummary> {
+  return db.transaction('rw', db.commitments, db.planTasks, async () => {
+    const commitment = await db.commitments.get(commitmentId);
+    if (!commitment) throw new Error('تعهد برنامه یافت نشد.');
+    const tasks = await getPlanTasks(commitmentId);
+    const { updatedTasks, newTasks, summary } = replanTasks(commitment, tasks, todayIso);
+    await db.planTasks.bulkPut(updatedTasks.filter((task, index) => task.status !== tasks[index].status));
+    await db.planTasks.bulkPut(newTasks);
+    await db.commitments.update(commitmentId, { updatedAt: Date.now() });
+    return summary;
+  });
+}
+
+export async function clearPlannerData(): Promise<void> {
+  await db.transaction('rw', db.commitments, db.planTasks, async () => {
+    await db.planTasks.clear();
+    await db.commitments.clear();
+  });
+}
