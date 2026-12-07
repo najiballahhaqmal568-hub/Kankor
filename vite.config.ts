@@ -49,11 +49,14 @@ function manualChunks(id: string) {
   if (id.includes('/src/data/locales/')) return 'locales';
 }
 
-export default defineConfig({
+export default defineConfig(async ({ command, isPreview }) => ({
   base: './',
   plugins: [
     react(),
     storyPrivacyGate(),
+    ...(command === 'serve' && !isPreview && !process.env.VITEST
+      ? [(await import(new URL('./scripts/factory-bridge.mjs', import.meta.url).href)).kankorDevFactoryBridge()]
+      : []),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icons/*.png'],
@@ -89,4 +92,4 @@ export default defineConfig({
   test: {
     environment: 'node',
   },
-});
+}));

@@ -1,0 +1,77 @@
+.factory-console h2,
+.factory-console p,
+.factory-console blockquote {
+  margin: 0;
+}
+
+.factory-input,
+.factory-console textarea {
+  min-inline-size: 0;
+}
+
+.factory-console textarea {
+  inline-size: 100%;
+  resize: vertical;
+}
+
+.factory-file {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.factory-file input {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.factory-check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.factory-summary {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+
+.factory-summary > div {
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.factory-summary strong {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.factory-summary .factory-accepted {
+  border-color: var(--correct);
+  background: var(--correct-bg);
+}
+
+.factory-summary .factory-quarantined,
+.factory-console > .factory-quarantined {
+  border-color: var(--wrong);
+  background: var(--wrong-bg);
+}
+
+.factory-details summary {
+  cursor: pointer;
+  padding-block: var(--space-2);
+}
+
+.factory-details article,
+.factory-console blockquote {
+  overflow-wrap: anywhere;
+}
+
+.factory-console blockquote {
+  padding-inline-start: var(--space-3);
+  border-inline-start: 2px solid var(--lapis);
+}

@@ -13,6 +13,7 @@ import { applyTheme, getTheme, subscribeTheme, type Theme } from './lib/theme';
 const Plan = lazy(() => import('./pages/Plan'));
 const PlanSetup = lazy(() => import('./pages/PlanSetup'));
 const Stars = lazy(() => import('./pages/Stars'));
+const DevFactory = import.meta.env.DEV ? lazy(() => import('./pages/DevFactory')) : null;
 
 const NAV_ITEMS = [
   { to: '/', icon: '🏠', label: 'app.home' },
@@ -43,7 +44,17 @@ export default function App() {
       <header className="app-header">
         <div className="brand">
           <span className="logo-dot" aria-hidden="true" />
-          {t('app.brand')}
+          {import.meta.env.DEV ? (
+            <div>
+              {t('app.brand')}
+              <div>
+                <NavLink to="/dev-factory" className="chip" lang="fa-AF"
+                  style={{ lineHeight: 1.2, paddingBlock: 0, paddingInline: 'var(--space-1)' }}>
+                  کارخانه خودکار (Dev)
+                </NavLink>
+              </div>
+            </div>
+          ) : t('app.brand')}
         </div>
         <div className="header-actions">
           <button
@@ -80,6 +91,7 @@ export default function App() {
             <Route path="/review" element={<Review />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/stars" element={<Stars />} />
+            {import.meta.env.DEV && DevFactory && <Route path="/dev-factory" element={<DevFactory />} />}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>

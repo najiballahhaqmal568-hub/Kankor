@@ -28,3 +28,6 @@ export function publishAutoVerifiedToPack(
   existingPackQuestions: readonly Question[],
   coreQuestions: readonly Question[],
 ): Question[];
+
+/** Strict .json basename accepted by the dev publication endpoint. */
+export function isSafeReportFilename(value: unknown): value is string;

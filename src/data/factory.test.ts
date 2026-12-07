@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildBlindAuditPayload, evaluateConsensus, extractJsonFromGeminiText,
-  publishAutoVerifiedToPack, runSanityChecks,
+  isSafeReportFilename, publishAutoVerifiedToPack, runSanityChecks,
 } from '../../scripts/factory-pipeline.mjs';
 import { getCurriculumNode } from './curriculum';
 import type { Pass1Record, Pass2BlindRecord } from './factorySchema';
@@ -257,5 +257,21 @@ describe('canonical publication', () => {
     expect(publishAutoVerifiedToPack({
       ...report, gateRejected: [{ index: 0, id: item.id, reasons: ['blocked'] }],
     }, [], [])).toEqual([]);
+  });
+});
+
+
+describe('saved report filenames', () => {
+  it('accepts a safe single .json basename', () => {
+    expect(isSafeReportFilename('batch-math_1405.json')).toBe(true);
+    expect(isSafeReportFilename('1.json')).toBe(true);
+  });
+
+  it.each([
+    '../batch.json', 'nested/batch.json', 'nested\\batch.json', '/batch.json',
+    '..\\batch.json', 'file.txt', 'file.json.bak', 'file.JSON',
+    '%2e%2e%2fbatch.json', 'file.json?other=true', 'file.json\n', '', null,
+  ])('rejects unsafe input %j', (filename) => {
+    expect(isSafeReportFilename(filename)).toBe(false);
   });
 });

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
@@ -11,6 +12,8 @@ import { getPackSubjectSlug } from './shard-packs.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const factoryDir = path.join(root, 'content/factory');
 const packsDir = path.join(root, 'content/packs');
+const reportsDir = path.join(factoryDir, 'reports');
+const manifestPath = path.join(root, 'public/packs/manifest.json');
 const confidenceLevels = new Set(['high', 'medium', 'low']);
 const grades = new Set([10, 11, 12]);
 const isRecord = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -318,12 +321,17 @@ export function evaluateConsensus(pass1Raw, pass2Raw, existingQuestions, {
 
 /** Return canonical additions only. The caller owns the append and shard operations. */
 export function publishAutoVerifiedToPack(report, existingPackQuestions, coreQuestions) {
+  return collectPublication(report, existingPackQuestions, coreQuestions).additions;
+}
+
+function collectPublication(report, existingPackQuestions, coreQuestions) {
   if (report.schemaVersion !== 1) throw new Error('نسخهٔ گزارش معتبر نیست.');
   const existing = [...coreQuestions, ...existingPackQuestions];
   const ids = new Set(existing.map(({ id }) => id));
   const duplicates = createDuplicateIndex(existing);
   const blocked = new Set([...report.quarantinedItems, ...report.gateRejected].map(({ id }) => id));
   const additions = [];
+  let skippedDuplicates = 0;
   for (const item of report.autoVerifiedItems) {
     const audit = item.audit;
     if (blocked.has(item.id) || item.subject !== report.subject || item.verified !== true ||
@@ -335,16 +343,16 @@ export function publishAutoVerifiedToPack(report, existingPackQuestions, coreQue
 
     const { question } = normalizeQuestion(item);
     if (!question || !isQuestionId(question.id) || question.options.findIndex(({ correct }) => correct) !== audit.pass1_index ||
-        runSanityChecks(question).length || duplicateReason(question, ids, duplicates)) continue;
+        runSanityChecks(question).length) continue;
+    if (duplicateReason(question, ids, duplicates)) {
+      skippedDuplicates++;
+      continue;
+    }
     additions.push(question);
     ids.add(question.id);
     duplicates.add(question);
   }
-  return additions;
-}
-
-function readGeminiFile(file) {
-  return getItems(extractJsonFromGeminiText(readFileSync(file, 'utf8')));
+  return { additions, skippedDuplicates };
 }
 
 function loadPackSources() {
@@ -373,6 +381,105 @@ function writeJson(file, value) {
   replaceFile(file, JSON.stringify(value, null, 2) + '\n');
 }
 
+function loadQuestionCatalog() {
+  const core = JSON.parse(readFileSync(path.join(root, 'src/data/bank/questions.json'), 'utf8')).questions;
+  const sourcePacks = loadPackSources();
+  const existingPacks = [...canonicalPackQuestions(sourcePacks), ...readPublishedQuestions()];
+  return { core, sourcePacks, existingPacks };
+}
+
+export function isSafeReportFilename(value) {
+  return typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9_-]{0,79}\.json$/.test(value);
+}
+
+export function prepareBlindAudit(pass1RawText) {
+  const { blindItems, promptText } = buildBlindAuditPayload(getItems(extractJsonFromGeminiText(pass1RawText)));
+  const parseWarnings = blindItems.length ? [] : ['فهرست پاس اول خالی است.'];
+  return { itemCount: blindItems.length, blindPromptText: promptText, parseWarnings };
+}
+
+export function verifyFactoryBatch({
+  pass1RawText, pass2RawText, batchId = `batch-${randomUUID()}`, sourceLabel = '', allowDoubleBlind = true,
+}) {
+  if (typeof batchId !== 'string' || !isSafeReportFilename(`${batchId}.json`)) {
+    throw new Error('شناسهٔ بچ برای نام فایل معتبر نیست.');
+  }
+  if (typeof sourceLabel !== 'string' || typeof allowDoubleBlind !== 'boolean') {
+    throw new Error('عنوان منبع یا تنظیم اجماع معتبر نیست.');
+  }
+  const first = getItems(extractJsonFromGeminiText(pass1RawText));
+  const second = getItems(extractJsonFromGeminiText(pass2RawText));
+  const { core, existingPacks } = loadQuestionCatalog();
+  const report = evaluateConsensus(first, second, [...core, ...existingPacks], {
+    batchId, sourceLabel, allowDoubleBlind,
+  });
+  const filename = `${batchId}.json`;
+  writeJson(path.join(reportsDir, filename), report);
+  writeJson(path.join(factoryDir, 'quarantine', filename), {
+    schemaVersion: 1, batchId, subject: report.subject, createdAt: report.createdAt,
+    quarantinedItems: report.quarantinedItems, gateRejected: report.gateRejected,
+  });
+  return report;
+}
+
+function readFactoryReport(reportFile) {
+  if (!isSafeReportFilename(reportFile)) throw new Error('نام فایل گزارش معتبر نیست.');
+  const filename = path.join(reportsDir, reportFile);
+  if (!lstatSync(filename, { throwIfNoEntry: false })?.isFile()) {
+    throw new Error('گزارش ذخیره‌شده پیدا نشد.');
+  }
+  const report = JSON.parse(readFileSync(filename, 'utf8'));
+  if (!isRecord(report) || report.schemaVersion !== 1 || `${report.batchId}.json` !== reportFile ||
+      !isRecord(report.summary) || !Array.isArray(report.autoVerifiedItems) ||
+      !Array.isArray(report.quarantinedItems) || !Array.isArray(report.gateRejected)) {
+    throw new Error('ساختار گزارش ذخیره‌شده معتبر نیست.');
+  }
+  return report;
+}
+
+export function listFactoryReports() {
+  if (!existsSync(reportsDir)) return [];
+  return readdirSync(reportsDir, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && isSafeReportFilename(entry.name))
+    .flatMap(({ name }) => {
+      try {
+        const { batchId, subject, sourceLabel, createdAt, summary } = readFactoryReport(name);
+        return [{ reportFile: name, batchId, subject, sourceLabel, createdAt, summary }];
+      } catch {
+        return [];
+      }
+    })
+    .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+}
+
+function publishFactoryRun(report, rebuildShards) {
+  const { core, sourcePacks, existingPacks } = loadQuestionCatalog();
+  const { additions, skippedDuplicates } = collectPublication(report, existingPacks, core);
+  const slug = getPackSubjectSlug(report.subject);
+  const candidates = slug ? [path.join(packsDir, `${slug}.json`), path.join(packsDir, `${report.subject}.json`)] : [];
+  const matching = sourcePacks.filter(({ file }) => candidates.includes(file));
+  if (matching.length > 1) throw new Error('برای همین مضمون دو فایل منبع بسته وجود دارد.');
+  const existing = matching[0];
+  const totalPackCount = (existing?.questions.length ?? 0) + additions.length;
+
+  if (additions.length > 0) {
+    if (!slug) throw new Error('مضمون بسته معتبر نیست.');
+    writeJson(existing?.file ?? candidates[0], [...(existing?.questions ?? []), ...additions]);
+  }
+  if (rebuildShards) {
+    execFileSync(process.execPath, [path.join(root, 'scripts/shard-packs.mjs')], { stdio: 'inherit' });
+  }
+  const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : { packs: [] };
+  const shardCount = manifest.packs.filter(({ subject }) => subject === report.subject).length;
+  return { publishedCount: additions.length, skippedDuplicates, totalPackCount, shardCount };
+}
+
+export function publishFactoryReport(reportFile) {
+  const report = readFactoryReport(reportFile);
+  if (!report.autoVerifiedItems.length) throw new Error('این گزارش سؤال تأییدشده برای انتشار ندارد.');
+  return publishFactoryRun(report, true);
+}
+
 function parseOptions(args, valueFlags, switches = []) {
   const options = new Map();
   for (let index = 0; index < args.length; index++) {
@@ -392,9 +499,9 @@ function runCli([command, pass1File, ...args]) {
   }
   if (command === 'blind') {
     const options = parseOptions(args, ['--out']);
-    const { promptText } = buildBlindAuditPayload(readGeminiFile(pass1File));
-    if (options.has('--out')) replaceFile(path.resolve(options.get('--out')), promptText);
-    else process.stdout.write(promptText);
+    const { blindPromptText } = prepareBlindAudit(readFileSync(pass1File, 'utf8'));
+    if (options.has('--out')) replaceFile(path.resolve(options.get('--out')), blindPromptText);
+    else process.stdout.write(blindPromptText);
     return;
   }
   const [pass2File, ...flags] = args;
@@ -403,40 +510,14 @@ function runCli([command, pass1File, ...args]) {
   }
   const options = parseOptions(flags, ['--batch', '--source'], ['--publish', '--shard']);
   if (options.has('--shard') && !options.has('--publish')) throw new Error('--shard به --publish نیاز دارد.');
-  const defaultBatch = `batch-${new Date().toISOString().replace(/[-:.]/g, '')}`;
-  const batchId = options.get('--batch') ?? defaultBatch;
-  if (!/^[a-z0-9][a-z0-9_-]{0,79}$/i.test(batchId)) throw new Error('شناسهٔ بچ برای نام فایل معتبر نیست.');
-
-  const first = readGeminiFile(pass1File);
-  const second = readGeminiFile(pass2File);
-  const core = JSON.parse(readFileSync(path.join(root, 'src/data/bank/questions.json'), 'utf8')).questions;
-  const sourcePacks = loadPackSources();
-  const existingPacks = [...canonicalPackQuestions(sourcePacks), ...readPublishedQuestions()];
-  const report = evaluateConsensus(first, second, [...core, ...existingPacks], {
-    batchId, sourceLabel: options.get('--source') ?? path.basename(pass1File),
-  });
-  writeJson(path.join(factoryDir, 'reports', `${batchId}.json`), report);
-  writeJson(path.join(factoryDir, 'quarantine', `${batchId}.json`), {
-    schemaVersion: 1, batchId, subject: report.subject, createdAt: report.createdAt,
-    quarantinedItems: report.quarantinedItems, gateRejected: report.gateRejected,
+  const report = verifyFactoryBatch({
+    pass1RawText: readFileSync(pass1File, 'utf8'),
+    pass2RawText: readFileSync(pass2File, 'utf8'),
+    batchId: options.get('--batch'),
+    sourceLabel: options.get('--source') ?? path.basename(pass1File),
   });
   console.log(JSON.stringify(report.summary));
-
-  if (!options.has('--publish')) return;
-  const additions = publishAutoVerifiedToPack(report, existingPacks, core);
-  if (additions.length > 0) {
-    const slug = getPackSubjectSlug(report.subject);
-    if (!slug) throw new Error('مضمون بسته معتبر نیست.');
-    const candidates = [path.join(packsDir, `${slug}.json`), path.join(packsDir, `${report.subject}.json`)];
-    const matching = sourcePacks.filter(({ file }) => candidates.includes(file));
-    if (matching.length > 1) throw new Error('برای همین مضمون دو فایل منبع بسته وجود دارد.');
-    const existing = matching[0];
-    writeJson(existing?.file ?? candidates[0], [...(existing?.questions ?? []), ...additions]);
-    console.log(`سؤالات افزوده‌شده به بستهٔ ${slug}: ${additions.length}`);
-  }
-  if (options.has('--shard')) {
-    execFileSync(process.execPath, [path.join(root, 'scripts/shard-packs.mjs')], { stdio: 'inherit' });
-  }
+  if (options.has('--publish')) console.log(JSON.stringify(publishFactoryRun(report, options.has('--shard'))));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
