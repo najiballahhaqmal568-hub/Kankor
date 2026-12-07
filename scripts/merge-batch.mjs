@@ -5,6 +5,7 @@
  * استفاده:
  *   node scripts/merge-batch.mjs                    ← همه فایل‌های جدید content/questions را ادغام کن
  *   node scripts/merge-batch.mjs <path-to-batch>    ← فقط همین فایل را ادغام کن
+ *   --strict                                      ← در صورت رد شدن سؤال، کد خروج ۱
  *
  * جریان کاری پیشنهادی: فایل خام بچ را در content/questions/ بگذار و اسکریپت را
  * بدون آرگومان اجرا کن. فایل‌های قبلاً پردازش‌شده (بر اساس هش محتوا در
@@ -31,9 +32,9 @@
  * نگاشت نام‌های هم‌معنی (برای یکدست ماندن فیلترهای UI):
  *   سختی: «سخت» → «دشوار» · مضمون: «ریاضی» → «ریاضیات»
  */
-import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { createHash, randomUUID } from 'node:crypto';
+import { existsSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -41,201 +42,299 @@ const BANK_PATH = path.join(__dirname, '../src/data/bank/questions.json');
 const BANK_INDEX_PATH = path.join(__dirname, '../src/data/bank/index.ts');
 const CONTENT_DIR = path.join(__dirname, '../content/questions');
 const MANIFEST_PATH = path.join(CONTENT_DIR, '.merged.json');
+const PENDING_PATH = path.join(CONTENT_DIR, '.merge-pending.local');
+const BANK_VERSION_PATTERN = /(export const BANK_VERSION = )(\d+)/;
 
-/**
- * BANK_VERSION را یک واحد بالا می‌برد تا seed دوباره در IndexedDB اجرا شود.
- * خودکار است چون شرط «بچ‌های بعدی بدون تغییر کد اضافه شوند» با ویرایش دستی نقض می‌شد.
- */
-function bumpBankVersion() {
-  const src = readFileSync(BANK_INDEX_PATH, 'utf8');
-  const pattern = /(export const BANK_VERSION = )(\d+)/;
-  const match = src.match(pattern);
-  if (!match) throw new Error(`BANK_VERSION در ${BANK_INDEX_PATH} پیدا نشد`);
-  const next = Number(match[2]) + 1;
-  writeFileSync(BANK_INDEX_PATH, src.replace(pattern, `$1${next}`), 'utf8');
-  return next;
-}
-
-const DIFFICULTY_ALIASES = { سخت: 'دشوار' };
-const SUBJECT_ALIASES = { ریاضی: 'ریاضیات' };
-
+const DIFFICULTY_ALIASES = new Map([['سخت', 'دشوار']]);
+const SUBJECT_ALIASES = new Map([['ریاضی', 'ریاضیات']]);
 const REQUIRED_OPTION_COUNT = 4;
+const REQUIRED_TEXT_FIELDS = [
+  'id', 'subject', 'topic', 'difficulty', 'question', 'explanation', 'chapter_ref', 'language', 'source',
+];
 
-function normalizeCanonical(q) {
+const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const hasText = (value) => typeof value === 'string' && value.trim().length > 0;
+
+function projectOption(option) {
+  if (!isObject(option)) return option;
+  const { text, correct, why_correct, why_wrong } = option;
   return {
-    ...q,
-    subject: SUBJECT_ALIASES[q.subject] ?? q.subject,
-    difficulty: DIFFICULTY_ALIASES[q.difficulty] ?? q.difficulty,
+    text,
+    correct,
+    ...(why_correct === undefined ? {} : { why_correct }),
+    ...(why_wrong === undefined ? {} : { why_wrong }),
   };
 }
 
-/** شکل B (flat/correct_index) → canonical. خطاهای ساختاری خام همین‌جا جمع می‌شوند. */
-function normalizeFlatShape(q, rawErrors) {
-  const ci = q.correct_index;
-  if (ci === null || ci === undefined || !Number.isInteger(ci)) {
-    rawErrors.push('correct_index غیر عددی یا null است');
-  } else if (!Array.isArray(q.options) || ci < 0 || ci >= q.options.length) {
-    rawErrors.push(`correct_index (${ci}) خارج از محدوده گزینه‌هاست`);
+function normalizeFlatShape(row, errors) {
+  const { options, correct_index: correctIndex, why, why_wrong: wrongReasons } = row;
+  if (!Number.isInteger(correctIndex) || correctIndex < 0 || correctIndex >= options.length) {
+    errors.push('correct_index باید اندیس عددی معتبر یکی از گزینه‌ها باشد');
   }
-  const options = (q.options ?? []).map((text, i) => {
-    const correct = i === ci;
-    return {
-      text,
-      correct,
-      ...(correct ? { why_correct: q.why } : { why_wrong: (q.why_wrong ?? [])[i] }),
-    };
-  });
-  if (Array.isArray(q.why_wrong) && Array.isArray(q.options) && q.why_wrong.length !== q.options.length) {
-    rawErrors.push(
-      `طول why_wrong (${q.why_wrong.length}) با تعداد گزینه‌ها (${q.options.length}) برابر نیست — ` +
-        'توضیح‌ها به گزینه اشتباه می‌چسبند',
-    );
+  if (!Array.isArray(wrongReasons) || wrongReasons.length !== options.length ||
+      !Array.from(wrongReasons).every((reason) => typeof reason === 'string')) {
+    errors.push('why_wrong باید به تعداد گزینه‌ها توضیح متنی داشته باشد');
   }
-  return normalizeCanonical({
-    id: q.id,
-    subject: q.subject,
-    // topic = دستهٔ درشت (مثل «مشتق») · chapter = زیرمبحث ریز (مثل «مشتق چندجمله‌ای درجه دوم»).
-    // این دو نباید یکی شوند وگرنه گروه‌بندی کارنامه و فیلتر بانک به ازای هر سؤال یک چیپ می‌سازند.
-    topic: q.topic || q.chapter,
-    difficulty: q.difficulty,
-    question: q.question,
-    options,
-    explanation: q.why,
-    chapter_ref: q.chapter || q.chapter_ref || q.topic,
-    language: q.language || 'dari',
-    source: q.source_form || q.source || '',
-    verified: q.verified === true,
-  });
+  for (const field of ['topic', 'chapter', 'chapter_ref', 'language', 'source_form', 'source']) {
+    if (row[field] !== undefined && typeof row[field] !== 'string') {
+      errors.push(`${field} باید متن باشد`);
+    }
+  }
+
+  return {
+    ...row,
+    // topic برای گروه‌بندی است و chapter زیرمبحث ریز را نگه می‌دارد.
+    topic: row.topic || row.chapter,
+    chapter_ref: row.chapter || row.chapter_ref || row.topic,
+    language: row.language ?? 'dari',
+    source: row.source_form || row.source,
+    explanation: why,
+    options: Array.from(options, (text, index) => {
+      const correct = index === correctIndex;
+      return {
+        text,
+        correct,
+        ...(correct ? { why_correct: why } : { why_wrong: wrongReasons?.[index] }),
+      };
+    }),
+  };
 }
 
-function isCanonicalShape(q) {
-  return Array.isArray(q.options) && typeof q.options[0] === 'object' && q.options[0] !== null && 'correct' in q.options[0];
-}
+/** شکل خام را به فیلدهای شناخته‌شده تبدیل و دلیل رد را جدا می‌کند. */
+export function normalizeQuestion(raw) {
+  if (!isObject(raw)) return { question: null, errors: ['ردیف سؤال باید یک آبجکت باشد'] };
+  if (!Array.isArray(raw.options)) return { question: null, errors: ['options باید آرایه باشد'] };
 
-/** اعتبارسنجی سخت‌گیرانه روی شکل canonical — آرایه دلایل رد را برمی‌گرداند */
-function validate(q) {
   const errors = [];
-  if (!q.id) errors.push('id ندارد');
-  if (!q.subject) errors.push('subject ندارد');
-  if (!q.topic) errors.push('topic ندارد (گروه‌بندی کارنامه و فیلتر بانک به آن وابسته است)');
-  if (!q.question) errors.push('question ندارد');
-  if (!Array.isArray(q.options) || q.options.length !== REQUIRED_OPTION_COUNT) {
-    errors.push(`باید دقیقاً ${REQUIRED_OPTION_COUNT} گزینه داشته باشد (دارد: ${q.options?.length ?? 0})`);
+  const flat = !raw.options.some(isObject) &&
+    (Object.hasOwn(raw, 'correct_index') || raw.options.some((option) => typeof option === 'string'));
+  const row = flat ? normalizeFlatShape(raw, errors) : raw;
+  const question = {
+    id: row.id,
+    subject: SUBJECT_ALIASES.get(row.subject) ?? row.subject,
+    topic: row.topic,
+    difficulty: DIFFICULTY_ALIASES.get(row.difficulty) ?? row.difficulty,
+    question: row.question,
+    options: Array.from(row.options, projectOption),
+    explanation: row.explanation,
+    chapter_ref: row.chapter_ref,
+    language: row.language,
+    source: row.source,
+    verified: row.verified,
+  };
+  errors.push(...validateCanonicalQuestion(question));
+  return { question: errors.length ? null : question, errors };
+}
+
+/** دلایل رد سؤال را بدون تغییر ورودی، یا تغییر فهرست شناسه‌ها، برمی‌گرداند. */
+export function validateCanonicalQuestion(question, existingIds) {
+  if (!isObject(question)) return ['ردیف سؤال باید یک آبجکت باشد'];
+
+  const errors = [];
+  for (const field of REQUIRED_TEXT_FIELDS) {
+    if (!hasText(question[field])) errors.push(`${field} باید متن غیرخالی باشد`);
   }
-  const correctCount = (q.options ?? []).filter((o) => o.correct).length;
+  if (question.verified !== true) errors.push('verified برابر true نیست');
+  if (existingIds?.has(question.id)) errors.push('شناسهٔ سؤال تکراری است');
+
+  if (!Array.isArray(question.options)) return [...errors, 'options باید آرایه باشد'];
+  if (question.options.length !== REQUIRED_OPTION_COUNT) {
+    errors.push(`باید دقیقاً ${REQUIRED_OPTION_COUNT} گزینه داشته باشد`);
+  }
+  let correctCount = 0;
+  for (const [index, option] of question.options.entries()) {
+    const number = index + 1;
+    if (!isObject(option)) {
+      errors.push(`گزینه ${number} باید یک آبجکت باشد`);
+      continue;
+    }
+    if (!hasText(option.text)) errors.push(`گزینه ${number} متن معتبر ندارد`);
+    if (typeof option.correct !== 'boolean') errors.push(`correct گزینه ${number} باید بولی باشد`);
+    if (option.correct === true) correctCount++;
+    for (const field of ['why_correct', 'why_wrong']) {
+      if (option[field] !== undefined && typeof option[field] !== 'string') {
+        errors.push(`${field} گزینه ${number} باید متن باشد`);
+      }
+    }
+    if (option.correct === true && !hasText(option.why_correct)) {
+      errors.push(`گزینه درست (${number}) توضیح why_correct ندارد`);
+    }
+    if (option.correct === false && !hasText(option.why_wrong)) {
+      errors.push(`گزینه غلط (${number}) توضیح why_wrong ندارد`);
+    }
+  }
   if (correctCount !== 1) errors.push(`باید دقیقاً یک گزینه درست داشته باشد (دارد: ${correctCount})`);
-  if (!q.explanation) errors.push('explanation ندارد');
-  if (!q.chapter_ref) errors.push('chapter_ref ندارد');
-  if (q.verified !== true) errors.push('verified برابر true نیست');
-  for (const [i, o] of (q.options ?? []).entries()) {
-    if (!o.text) errors.push(`گزینه ${i + 1} متن ندارد`);
-    if (o.correct && !o.why_correct) errors.push(`گزینه درست (${i + 1}) توضیح why_correct ندارد`);
-    if (!o.correct && !o.why_wrong) errors.push(`گزینه غلط (${i + 1}) توضیح why_wrong ندارد`);
-  }
   return errors;
 }
 
-function loadBatchItems(filePath) {
-  const raw = JSON.parse(readFileSync(filePath, 'utf8'));
-  const items = Array.isArray(raw) ? raw : raw.questions;
-  if (!Array.isArray(items)) throw new Error('ساختار فایل شناخته‌شده نیست (نه آرایه، نه {questions:[]})');
-  return items;
+function sha256(contents) {
+  return createHash('sha256').update(contents).digest('hex');
 }
 
-function sha256(filePath) {
-  return createHash('sha256').update(readFileSync(filePath)).digest('hex');
+function manifestKey(filePath) {
+  const relative = path.relative(CONTENT_DIR, path.resolve(filePath));
+  if (!relative || relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
+    return undefined;
+  }
+  return relative.split(path.sep).join('/');
 }
 
-function loadManifest() {
-  return existsSync(MANIFEST_PATH) ? JSON.parse(readFileSync(MANIFEST_PATH, 'utf8')) : {};
-}
-
-/** یک فایل بچ را پردازش می‌کند و آمار برمی‌گرداند؛ سؤالات معتبر را به bank اضافه می‌کند */
-function processFile(filePath, bank, existingIds) {
+function processBatch(contents, bank, existingIds) {
   const stats = { added: 0, duplicates: 0, rejected: [] };
-  for (const rawItem of loadBatchItems(filePath)) {
-    const rawErrors = [];
-    const q = isCanonicalShape(rawItem)
-      ? normalizeCanonical(rawItem)
-      : normalizeFlatShape(rawItem, rawErrors);
-    const errors = [...rawErrors, ...validate(q)];
-    if (errors.length) {
-      stats.rejected.push({ id: q.id ?? '(بدون id)', reasons: errors });
+  let raw;
+  try {
+    raw = JSON.parse(contents);
+  } catch {
+    stats.rejected.push({ id: '(فایل بچ)', reasons: ['فایل JSON معتبر نیست'] });
+    return stats;
+  }
+  const items = Array.isArray(raw) ? raw : raw?.questions;
+  if (!Array.isArray(items)) {
+    stats.rejected.push({ id: '(فایل بچ)', reasons: ['فایل باید آرایه یا دارای آرایهٔ questions باشد'] });
+    return stats;
+  }
+  for (const row of items) {
+    const { question, errors } = normalizeQuestion(row);
+    if (!question) {
+      stats.rejected.push({ id: hasText(row?.id) ? row.id : '(بدون id)', reasons: errors });
       continue;
     }
-    if (existingIds.has(q.id)) {
+    if (existingIds.has(question.id)) {
       stats.duplicates++;
       continue;
     }
-    bank.questions.push(q);
-    existingIds.add(q.id);
+    bank.questions.push(question);
+    existingIds.add(question.id);
     stats.added++;
   }
   return stats;
 }
 
-function main() {
-  const explicitPath = process.argv[2];
-  const bank = JSON.parse(readFileSync(BANK_PATH, 'utf8'));
-  const existingIds = new Set(bank.questions.map((q) => q.id));
-  const manifest = loadManifest();
-
-  let targets;
-  if (explicitPath) {
-    targets = [explicitPath];
-  } else {
-    if (!existsSync(CONTENT_DIR)) {
-      console.error(`پوشه ${CONTENT_DIR} وجود ندارد.`);
-      process.exit(1);
-    }
-    targets = readdirSync(CONTENT_DIR)
-      .filter((f) => f.endsWith('.json') && !f.startsWith('.'))
-      .sort()
-      .map((f) => path.join(CONTENT_DIR, f))
-      .filter((p) => manifest[path.basename(p)]?.hash !== sha256(p));
-    if (targets.length === 0) {
-      console.log('✅ فایل جدید یا تغییرکرده‌ای در content/questions نیست — بانک به‌روز است.');
-      return;
-    }
-  }
-
-  let totalAdded = 0;
-  let totalRejected = 0;
-
-  for (const filePath of targets) {
-    const name = path.basename(filePath);
-    console.log(`\n📄 ${name}`);
-    const stats = processFile(filePath, bank, existingIds);
-    totalAdded += stats.added;
-    totalRejected += stats.rejected.length;
-    console.log(`   افزوده: ${stats.added} · تکراری (قبلاً در بانک): ${stats.duplicates} · ردشده: ${stats.rejected.length}`);
-    for (const r of stats.rejected) {
-      console.log(`   ❌ ${r.id}:`);
-      for (const reason of r.reasons) console.log(`      - ${reason}`);
-    }
-    // فایل‌های داخل content/questions در manifest ثبت می‌شوند (حتی اگر همه تکراری بودند)
-    if (!explicitPath || filePath.startsWith(CONTENT_DIR)) {
-      manifest[name] = {
-        hash: sha256(filePath),
-        mergedAt: new Date().toISOString(),
-        added: stats.added,
-        duplicates: stats.duplicates,
-        rejected: stats.rejected.map((r) => r.id),
-      };
-    }
-  }
-
-  if (totalAdded > 0) {
-    writeFileSync(BANK_PATH, JSON.stringify(bank, null, 2) + '\n', 'utf8');
-  }
-  writeFileSync(MANIFEST_PATH, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
-
-  console.log('\n──────── جمع‌بندی ────────');
-  console.log(`افزوده‌شده: ${totalAdded} · ردشده: ${totalRejected}`);
-  console.log(`مجموع سؤالات بانک اکنون: ${bank.questions.length}`);
-  if (totalAdded > 0) {
-    console.log(`🔖 BANK_VERSION خودکار به ${bumpBankVersion()} ارتقا یافت (seed دوباره اجرا می‌شود).`);
+function replaceFile(filePath, contents) {
+  const temporary = `${filePath}.${randomUUID()}.local`;
+  try {
+    writeFileSync(temporary, contents, { flag: 'wx' });
+    renameSync(temporary, filePath);
+  } finally {
+    rmSync(temporary, { force: true });
   }
 }
 
-main();
+function readBankIndex() {
+  const source = readFileSync(BANK_INDEX_PATH, 'utf8');
+  const match = source.match(BANK_VERSION_PATTERN);
+  if (!match) throw new Error(`BANK_VERSION در ${BANK_INDEX_PATH} پیدا نشد`);
+  return { source, version: Number(match[2]) };
+}
+
+function bumpBankVersion(source, version) {
+  replaceFile(BANK_INDEX_PATH, source.replace(BANK_VERSION_PATTERN, (_match, prefix) => prefix + version));
+}
+
+/** اگر نوشتن بانک انجام شده باشد، اجرای بعدی ابتدا نسخهٔ همان بانک را کامل می‌کند. */
+function recoverBankVersion(bankSource) {
+  if (!existsSync(PENDING_PATH)) return;
+  const pending = JSON.parse(readFileSync(PENDING_PATH, 'utf8'));
+  const hash = sha256(bankSource);
+  const index = readBankIndex();
+  if (hash === pending.after && index.version === pending.version - 1) {
+    bumpBankVersion(index.source, pending.version);
+  } else if (!(hash === pending.after && index.version === pending.version) &&
+             !(hash === pending.before && index.version === pending.version - 1)) {
+    throw new Error('هماهنگی بانک و نسخه پس از ادغام ناتمام ممکن نشد. فایل‌های بانک را بررسی کنید.');
+  }
+  rmSync(PENDING_PATH);
+}
+
+function main(args) {
+  const strict = args.includes('--strict');
+  const paths = args.filter((arg) => arg !== '--strict');
+  if (paths.length > 1 || paths.some((arg) => arg.startsWith('--'))) {
+    throw new Error('استفاده: node scripts/merge-batch.mjs [--strict] [path-to-batch]');
+  }
+  const [explicitPath] = paths;
+  const bankSource = readFileSync(BANK_PATH, 'utf8');
+  recoverBankVersion(bankSource);
+  const bank = JSON.parse(bankSource);
+  const existingIds = new Set(bank.questions.map((question) => question.id));
+  const manifest = Object.assign(
+    Object.create(null),
+    existsSync(MANIFEST_PATH) ? JSON.parse(readFileSync(MANIFEST_PATH, 'utf8')) : {},
+  );
+  const targets = explicitPath
+    ? [path.resolve(explicitPath)]
+    : readdirSync(CONTENT_DIR, { withFileTypes: true })
+      .filter((entry) => entry.isFile() && entry.name.endsWith('.json') && !entry.name.startsWith('.'))
+      .map((entry) => path.join(CONTENT_DIR, entry.name))
+      .sort();
+
+  let totalAdded = 0;
+  let totalRejected = 0;
+  let manifestChanged = false;
+  let processed = false;
+
+  for (const filePath of targets) {
+    const key = manifestKey(filePath);
+    const contents = readFileSync(filePath, 'utf8');
+    const hash = sha256(contents);
+    if (!explicitPath && manifest[key]?.hash === hash) {
+      if (strict && manifest[key].rejected?.length) {
+        console.log(`❌ ${key}: ${manifest[key].rejected.join('، ')}`);
+        totalRejected += manifest[key].rejected.length;
+      }
+      continue;
+    }
+    processed = true;
+    console.log(`\n📄 ${key ?? path.basename(filePath)}`);
+    const stats = processBatch(contents, bank, existingIds);
+    totalAdded += stats.added;
+    totalRejected += stats.rejected.length;
+    console.log(`   افزوده: ${stats.added} · تکراری (قبلاً در بانک): ${stats.duplicates} · ردشده: ${stats.rejected.length}`);
+    for (const rejection of stats.rejected) {
+      console.log(`   ❌ ${rejection.id}:`);
+      for (const reason of rejection.reasons) console.log(`      - ${reason}`);
+    }
+    if (key !== undefined) {
+      manifest[key] = {
+        hash,
+        mergedAt: new Date().toISOString(),
+        added: stats.added,
+        duplicates: stats.duplicates,
+        rejected: stats.rejected.map(({ id }) => id),
+      };
+      manifestChanged = true;
+    }
+  }
+
+  if (totalAdded > 0) {
+    const index = readBankIndex();
+    const version = index.version + 1;
+    const updatedBank = JSON.stringify(bank, null, 2) + '\n';
+    replaceFile(PENDING_PATH, JSON.stringify({
+      before: sha256(bankSource), after: sha256(updatedBank), version,
+    }));
+    replaceFile(BANK_PATH, updatedBank);
+    bumpBankVersion(index.source, version);
+    console.log(`🔖 BANK_VERSION خودکار به ${version} ارتقا یافت (seed دوباره اجرا می‌شود).`);
+  }
+  if (manifestChanged) replaceFile(MANIFEST_PATH, JSON.stringify(manifest, null, 2) + '\n');
+  if (totalAdded > 0) rmSync(PENDING_PATH);
+
+  if (processed || totalRejected > 0) {
+    console.log('\n──────── جمع‌بندی ────────');
+    console.log(`افزوده‌شده: ${totalAdded} · ردشده: ${totalRejected}`);
+    console.log(`مجموع سؤالات بانک اکنون: ${bank.questions.length}`);
+  } else {
+    console.log('✅ فایل جدید یا تغییرکرده‌ای در content/questions نیست — بانک به‌روز است.');
+  }
+  if (strict && totalRejected > 0) process.exitCode = 1;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try {
+    main(process.argv.slice(2));
+  } catch (error) {
+    console.error(`❌ ادغام انجام نشد: ${error.message}`);
+    process.exitCode = 1;
+  }
+}

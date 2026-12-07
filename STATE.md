@@ -5,14 +5,12 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 ## Sprint A — Core Hardening, Dexie v2, Offline Backup/Restore & CI Gate
 
 - [x] Step 1. Dexie v2 migration, atomic seeding, offline backup and restore, and core runtime hardening.
-- [ ] Step 2. Add the permanent database and bank tests, GitHub Pages test gate, and ADR-021.
+- [x] Step 2. Hardened the batch merge pipeline, added database and bank regression tests and the GitHub Pages test gate, and recorded ADR-021.
 - Ground-truth markers:
   - `src/db/backup.ts` and Dexie `version(2)` in `src/db/db.ts` are present.
-  - Pending in Step 2:
-    - `src/db/db.test.ts`
-    - `src/data/bank/bank.test.ts`
-    - `npm run test` in `.github/workflows/deploy-pages.yml`
-    - `ADR-021` in `DECISIONS.md`
+  - `src/db/db.test.ts` and `src/data/bank/bank.test.ts` cover progress storage and bank ingestion.
+  - `.github/workflows/deploy-pages.yml` runs `npm run test` before the build.
+  - `ADR-021` is recorded in `DECISIONS.md`.
 
 ## Sprint B — Curriculum Backbone & Ticket 004 Closure
 
@@ -31,7 +29,7 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | `BANK_VERSION` | 8 |
 | Question bank | 116 total, 115 verified |
 | Curriculum | 155 nodes |
-| `npm run test` | 26 passed across 4 files, 0 failures |
+| `npm run test` | 57 passed across 6 files, 0 failures |
 | `npm run build` | 1 successful production PWA build, 0 errors |
 
-**Next Recommended Action** — Complete Sprint A Step 2, then run Sprint B Step 2.
+**Next Recommended Action** — Run Sprint B Step 2 to remap the bank to the curriculum and add Ingest Gate #3.

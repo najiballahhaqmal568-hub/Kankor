@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildExam, gradeExam, pickRandom } from './examEngine';
+import { buildExam, gradeExam, pickRandom, shuffle } from './examEngine';
 import type { ExamBlueprint, Question } from '../data/schema';
 
 function q(id: string, subject: string, correctIndex: 0 | 1 | 2 | 3): Question {
@@ -32,6 +32,16 @@ function seededRng(seed: number) {
     return s / 0x7fffffff;
   };
 }
+
+describe('shuffle', () => {
+  it('یک جایگشت تازه می‌سازد و ترتیب آرایهٔ اصلی را حفظ می‌کند', () => {
+    const items = Object.freeze([1, 2, 3, 4]);
+    const shuffled = shuffle(items, () => 0);
+    expect(shuffled).not.toBe(items);
+    expect(shuffled).toEqual([2, 3, 4, 1]);
+    expect(items).toEqual([1, 2, 3, 4]);
+  });
+});
 
 describe('pickRandom', () => {
   it('به تعداد خواسته‌شده و بدون تکرار برمی‌گرداند', () => {
@@ -66,6 +76,12 @@ describe('buildExam', () => {
     const exam = buildExam(bp, bank, seededRng(5));
     expect(exam.filter((x) => x.subject === 'ریاضیات')).toHaveLength(2);
     expect(exam.filter((x) => x.subject === 'فزیک')).toHaveLength(1);
+  });
+
+  it('تعداد کسری را به پایین گرد می‌کند و تعداد منفی را صفر می‌گیرد', () => {
+    const bp: ExamBlueprint = { mode: 'custom', counts: { ریاضیات: 2.9, فزیک: -1 }, durationSec: 60 };
+    const exam = buildExam(bp, bank, seededRng(5));
+    expect(exam.map(({ subject }) => subject)).toEqual(['ریاضیات', 'ریاضیات']);
   });
 
   it('اگر سؤال کافی نباشد، تا حد موجود برمی‌دارد', () => {
