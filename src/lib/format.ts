@@ -22,12 +22,12 @@ export function faDuration(totalSec: number): string {
 }
 
 /** تاریخ خوانا به تقویم هجری شمسی (پشتیبانی بومی مرورگر) */
-export function faDate(ts: number): string {
-  return new Intl.DateTimeFormat('fa-AF-u-ca-persian', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(ts));
+export function faDate(ts: number, options: Intl.DateTimeFormatOptions = {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+}): string {
+  return new Intl.DateTimeFormat('fa-AF-u-ca-persian', options).format(new Date(ts));
 }

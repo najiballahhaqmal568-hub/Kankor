@@ -15,6 +15,7 @@ import {
 import GradeLabel from '../components/GradeLabel';
 import QuestionView from '../components/QuestionView';
 import { faDate, faDuration, faNum, faPercent } from '../lib/format';
+import { matchesPlanDiagnostic, readPlanDraft } from '../lib/planDraft';
 
 const BAND_COLOR: Record<string, string> = {
   good: 'var(--correct)',
@@ -61,6 +62,13 @@ export default function Report() {
   return (
     <div className="stack">
       <h1 className="page-title">کارنامه هوشمند</h1>
+      {attempt.mode === 'custom' && matchesPlanDiagnostic(readPlanDraft(), attempt.id) && (
+        <div className="card plan-diagnostic-banner">
+          <Link className="btn btn-primary" to={`/plan/setup?diagnosticAttemptId=${encodeURIComponent(attempt.id)}`}>
+            آزمون تشخیصی تکمیل شد — ادامه ساخت برنامه شخصی
+          </Link>
+        </div>
+      )}
 
       {/* خلاصه */}
       <div className="card stack">

@@ -7,14 +7,16 @@ import ExamRunner from './pages/ExamRunner';
 import Report from './pages/Report';
 import Review from './pages/Review';
 import Settings from './pages/Settings';
+import Plan from './pages/Plan';
+import PlanSetup from './pages/PlanSetup';
 import { applyTheme, getTheme, subscribeTheme, type Theme } from './lib/theme';
 
 const NAV_ITEMS = [
   { to: '/', icon: '🏠', label: 'خانه' },
-  { to: '/bank', icon: '📚', label: 'بانک سؤالات' },
+  { to: '/plan', icon: '📅', label: 'برنامه' },
+  { to: '/bank', icon: '📚', label: 'بانک' },
   { to: '/exam', icon: '📝', label: 'آزمون' },
   { to: '/review', icon: '🔁', label: 'مرور' },
-  { to: '/settings', icon: '⚙️', label: 'تنظیمات' },
 ];
 
 export default function App() {
@@ -34,18 +36,25 @@ export default function App() {
           <span className="logo-dot" aria-hidden="true" />
           آمادگی کانکور
         </div>
-        <button
-          className="btn"
-          onClick={toggleTheme}
-          aria-label={theme === 'dark' ? 'تغییر به تم روشن' : 'تغییر به تم تاریک'}
-        >
-          {theme === 'dark' ? '☀️' : '🌙'}
-        </button>
+        <div className="header-actions">
+          <NavLink to="/settings" className="btn header-icon-button" aria-label="تنظیمات">
+            <span aria-hidden="true">⚙️</span>
+          </NavLink>
+          <button
+            className="btn header-icon-button"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'تغییر به تم روشن' : 'تغییر به تم تاریک'}
+          >
+            <span aria-hidden="true">{theme === 'dark' ? '☀️' : '🌙'}</span>
+          </button>
+        </div>
       </header>
 
       <main className="app-main">
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/plan" element={<Plan />} />
+          <Route path="/plan/setup" element={<PlanSetup />} />
           <Route path="/bank" element={<Bank />} />
           <Route path="/exam" element={<ExamSetup />} />
           <Route path="/exam/run" element={<ExamRunner />} />

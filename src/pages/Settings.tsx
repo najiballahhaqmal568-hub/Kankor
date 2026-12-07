@@ -3,6 +3,8 @@ import { applyFontSize, getFontSize, type FontSize } from '../lib/settings';
 import { applyTheme, getTheme, subscribeTheme, type Theme } from '../lib/theme';
 import { BackupValidationError, exportProgressBackup, importProgressBackup } from '../db/backup';
 import { db } from '../db/db';
+import { clearPlannerData } from '../db/planner';
+import { clearPlanDraft } from '../lib/planDraft';
 import { BANK_VERSION } from '../data/bank';
 import { faNum } from '../lib/format';
 
@@ -67,21 +69,24 @@ export default function Settings() {
     const file = event.currentTarget.files?.[0];
     event.currentTarget.value = '';
     if (!file || busyRef.current) return;
-    if (!confirm('با بازیابی این فایل، تمام سابقه آزمون‌ها و کارت‌های مرور فعلی شما جایگزین می‌شود. آیا مطمئن هستید؟')) return;
+    if (!confirm('با بازیابی این فایل، تمام سابقهٔ آزمون‌ها، کارت‌های مرور و برنامهٔ مطالعهٔ فعلی شما جایگزین می‌شود. آیا مطمئن هستید؟')) return;
     void runProgressAction(async () => {
       await importProgressBackup(await file.text());
+      clearPlanDraft();
     }, 'پیشرفت شما از نسخهٔ پشتیبان بازیابی شد.', 'خواندن یا بازیابی فایل پشتیبان ممکن نشد.');
   };
 
   const clearProgress = () => {
-    if (busyRef.current || !confirm('تمام پیشرفت شما (کارنامه‌ها و صف مرور) پاک شود؟ این کار برگشت‌ناپذیر است.')) return;
+    if (busyRef.current || !confirm('تمام پیشرفت شما (کارنامه‌ها، صف مرور و برنامهٔ مطالعه) پاک شود؟ این کار برگشت‌ناپذیر است.')) return;
     void runProgressAction(async () => {
-      await db.transaction('rw', db.attempts, db.answers, db.srsCards, db.activeExam, async () => {
+      await db.transaction('rw', [db.attempts, db.answers, db.srsCards, db.activeExam, db.commitments, db.planTasks], async () => {
         await db.attempts.clear();
         await db.answers.clear();
         await db.srsCards.clear();
         await db.activeExam.clear();
+        await clearPlannerData();
       });
+      clearPlanDraft();
     }, 'پیشرفت پاک شد.', 'پاک‌کردن پیشرفت ممکن نشد.');
   };
 

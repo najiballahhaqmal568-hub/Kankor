@@ -10,6 +10,7 @@ export interface FieldWeightProfile {
   weights: Readonly<Record<SubjectId, number>>;
 }
 
+export const FIELD_WEIGHT_LABEL = source.label;
 export const ALL_FIELD_WEIGHT_PROFILES: readonly FieldWeightProfile[] = source.profiles;
 export const MIN_SUBJECT_WEIGHT = 2;
 

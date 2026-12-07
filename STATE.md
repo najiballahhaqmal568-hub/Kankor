@@ -22,7 +22,8 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 
 - [x] Step 1. Added the offline 1405 cutoff loader (334 programs, 13 fields), study strategy profiles, planner types, and pure scheduling, replanning, and progress logic.
 - [x] Step 2. Added Dexie v3 planner persistence, history-preserving transactions, and backup v2 with legacy v1 restore support.
-- [ ] Step 3. Connect the 1405 Cutoff Goal Card, onboarding, and Daily Plan UI. Include planner records in the atomic Settings reset when wiring up the UI.
+- [x] Step 3A. Added five-tab navigation, the 1405 Cutoff Goal Card, planner onboarding with diagnostic return, and a read-only daily plan preview. Settings reset now clears planner records in the same transaction as other progress.
+- [ ] Step 3B. Complete the interactive Daily Plan dashboard, including task completion, course revisions, and replanning UI.
 - The bank growth target for the v0.2 rollout remains 300+ questions.
 
 ## Current Ground Truth Snapshot
@@ -38,4 +39,4 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | `npm run test` | 130 passed across 10 files, 0 failures |
 | `npm run build` | 1 successful production PWA build, 0 errors |
 
-**Next Recommended Action** — Implement Sprint C Step 3 with the 1405 Cutoff Goal Card, onboarding, and Daily Plan UI.
+**Next Recommended Action** — Implement Sprint C Step 3B with interactive daily tasks, course revisions, and replanning.
