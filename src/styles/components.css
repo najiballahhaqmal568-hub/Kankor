@@ -670,3 +670,152 @@
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   }
 }
+
+.plan-progress-bars,
+.plan-day,
+.plan-status,
+.home-plan-summary {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.plan-progress-bars progress {
+  display: block;
+  inline-size: 100%;
+  block-size: var(--space-3);
+  accent-color: var(--lapis-strong);
+}
+
+.plan-status p,
+.home-plan-summary p,
+.home-plan-title,
+.plan-day h3,
+.plan-task-card p,
+.plan-replan-details p {
+  margin-block: 0;
+}
+
+.plan-status-badge {
+  justify-self: start;
+  border-inline-start: var(--space-1) solid var(--correct);
+}
+
+.plan-status-badge.slightly_behind,
+.plan-status-badge.needs_replan {
+  border-inline-start-color: var(--saffron);
+}
+
+.home-plan-summary .btn {
+  justify-self: start;
+}
+
+.plan-task-list,
+.plan-replan-details,
+.plan-course-selections {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.plan-task-list,
+.plan-task-card {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.plan-task-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  background: var(--surface-2);
+}
+
+.plan-task-historical {
+  border-inline-start: var(--space-1) solid var(--border);
+}
+
+.plan-task-check {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.plan-task-check input {
+  flex-shrink: 0;
+  inline-size: var(--space-4);
+  block-size: var(--space-4);
+  margin: var(--space-1) 0 0;
+  accent-color: var(--lapis-strong);
+}
+
+.plan-task-check input:checked + span {
+  color: var(--text-2);
+}
+
+.plan-replan-preview,
+.plan-history {
+  border-block-start: 1px solid var(--border);
+  padding-block-start: var(--space-3);
+}
+
+.plan-replan-counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.plan-replan-counts > div {
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.plan-replan-counts dd {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+
+.plan-replan-details li {
+  border-block-end: 1px solid var(--border);
+  padding-block: var(--space-2);
+}
+
+.plan-course-fields {
+  display: grid;
+  gap: var(--space-3);
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.plan-course-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.plan-course-chapters {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  max-block-size: 45dvh;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.plan-course-selections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+@media (min-width: 42rem) {
+  .plan-progress-bars {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+}

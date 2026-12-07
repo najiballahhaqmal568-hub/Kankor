@@ -207,6 +207,14 @@ export function validateBackupPayload(raw: unknown): KankorBackupV2 {
 
 const progressTables = [db.attempts, db.answers, db.srsCards, db.activeExam, db.commitments, db.planTasks];
 
+async function clearProgressTables(): Promise<void> {
+  for (const table of progressTables) await table.clear();
+}
+
+export async function clearAllProgress(): Promise<void> {
+  await db.transaction('rw', progressTables, clearProgressTables);
+}
+
 export async function exportProgressBackup(): Promise<KankorBackupV2> {
   const data = await db.transaction('r', progressTables, async () => ({
     attempts: await db.attempts.toArray(),
@@ -228,12 +236,7 @@ export async function importProgressBackup(jsonText: string): Promise<void> {
   }
   const { data } = validateBackupPayload(raw);
   await db.transaction('rw', progressTables, async () => {
-    await db.attempts.clear();
-    await db.answers.clear();
-    await db.srsCards.clear();
-    await db.activeExam.clear();
-    await db.planTasks.clear();
-    await db.commitments.clear();
+    await clearProgressTables();
     await db.attempts.bulkAdd(data.attempts);
     await db.answers.bulkAdd(data.answers);
     await db.srsCards.bulkAdd(data.srsCards);

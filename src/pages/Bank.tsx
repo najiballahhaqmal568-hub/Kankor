@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { ALL_QUESTIONS } from '../data/bank';
-import { getBankFacets, SUBJECTS } from '../data/subjects';
+import { getBankFacets, getSubject, SUBJECTS } from '../data/subjects';
 import type { Question, SubjectId } from '../data/schema';
 import { getCorrectIndex } from '../data/schema';
 import GradeLabel from '../components/GradeLabel';
@@ -8,10 +9,17 @@ import QuestionView from '../components/QuestionView';
 import { enqueueOrResetWrong } from '../db/reviewQueue';
 import { shuffle } from '../logic/examEngine';
 import { faNum } from '../lib/format';
+import { readBankFilters } from '../lib/bankFilters';
 
 export default function Bank() {
-  const [subject, setSubject] = useState<SubjectId | 'all'>('all');
-  const [topic, setTopic] = useState<string>('all');
+  const [params] = useSearchParams();
+  const filters = readBankFilters(params);
+  return <BankPractice key={params.toString()} initialFilters={filters} />;
+}
+
+function BankPractice({ initialFilters }: { initialFilters: ReturnType<typeof readBankFilters> }) {
+  const [subject, setSubject] = useState<SubjectId | 'all'>(initialFilters.subject);
+  const [topic, setTopic] = useState(initialFilters.topic);
   const [difficulty, setDifficulty] = useState<string>('all');
 
   // حالت تمرین
@@ -26,6 +34,10 @@ export default function Bank() {
     [subject],
   );
   const { topics, difficulties, topicNodes } = useMemo(() => getBankFacets(subjectQuestions), [subjectQuestions]);
+
+  const subjectOptions = subject !== 'all' && !SUBJECTS.some(({ id }) => id === subject)
+    ? [...SUBJECTS, getSubject(subject)] : SUBJECTS;
+  const topicOptions = topic !== 'all' && !topics.includes(topic) ? [...topics, topic] : topics;
 
   const filtered = useMemo(
     () =>
@@ -123,7 +135,7 @@ export default function Bank() {
             >
               همه
             </button>
-            {SUBJECTS.map((s) => (
+            {subjectOptions.map((s) => (
               <button
                 key={s.id}
                 className={`chip chip-btn ${subject === s.id ? 'active' : ''}`}
@@ -148,7 +160,7 @@ export default function Bank() {
             >
               همه
             </button>
-            {topics.map((t) => (
+            {topicOptions.map((t) => (
               <button
                 key={t}
                 className={`chip chip-btn ${topic === t ? 'active' : ''}`}

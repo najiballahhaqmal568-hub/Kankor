@@ -16,7 +16,7 @@ export default function GoalCard({ programId, compact = false, onChangeGoal }: P
     <section className={`card goal-card${compact ? ' goal-card-compact' : ''}`} aria-label="هدف کانکور">
       <div className="row spread">
         <h2>{title || 'هدف کانکور'}</h2>
-        {onChangeGoal && <button type="button" className="btn" onClick={onChangeGoal}>تغییر هدف</button>}
+        {onChangeGoal && <button type="button" className="btn" onClick={onChangeGoal}>تغییر هدف یا برنامه</button>}
       </div>
       {program ? (
         <>

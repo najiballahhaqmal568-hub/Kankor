@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Navigate, NavLink, Route, Routes } from 'react-router-dom';
 import Home from './pages/Home';
 import Bank from './pages/Bank';
@@ -8,8 +8,9 @@ import Report from './pages/Report';
 import Review from './pages/Review';
 import Settings from './pages/Settings';
 import Plan from './pages/Plan';
-import PlanSetup from './pages/PlanSetup';
 import { applyTheme, getTheme, subscribeTheme, type Theme } from './lib/theme';
+
+const PlanSetup = lazy(() => import('./pages/PlanSetup'));
 
 const NAV_ITEMS = [
   { to: '/', icon: '🏠', label: 'خانه' },
@@ -54,7 +55,11 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/plan" element={<Plan />} />
-          <Route path="/plan/setup" element={<PlanSetup />} />
+          <Route path="/plan/setup" element={
+            <Suspense fallback={<p className="muted" role="status">برنامه در حال بارگذاری است…</p>}>
+              <PlanSetup />
+            </Suspense>
+          } />
           <Route path="/bank" element={<Bank />} />
           <Route path="/exam" element={<ExamSetup />} />
           <Route path="/exam/run" element={<ExamRunner />} />

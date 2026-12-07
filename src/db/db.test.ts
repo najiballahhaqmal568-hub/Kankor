@@ -5,15 +5,16 @@ import { ALL_QUESTIONS, BANK_VERSION } from '../data/bank';
 import { getCurriculumNode } from '../data/curriculum';
 import type { PlanCommitment, PlanTask } from '../data/plannerSchema';
 import type { ActiveExam, AnswerRecord, Attempt, ExamBlueprint, SrsCard } from '../data/schema';
-import { exportProgressBackup, importProgressBackup, validateBackupPayload, type KankorBackupV1 } from './backup';
+import { clearAllProgress, exportProgressBackup, importProgressBackup, validateBackupPayload, type KankorBackupV1 } from './backup';
 import { db } from './db';
 import { finishExam, getActiveExam, saveActiveExam, startExam } from './examSession';
 import {
   appendCourseRevisionTasks, applyReplan, clearPlannerData, getActiveCommitment,
-  getPlanTasks, getTasksForDate, saveCommitmentAndPlan, togglePlanTaskDone,
+  getPlanTasks, getTasksForDate, ReplanPreviewChangedError, saveCommitmentAndPlan, togglePlanTaskDone,
 } from './planner';
 import { enqueueOrResetWrong, getDueCards, getDueCount } from './reviewQueue';
 import { seedBankIfNeeded } from './seed';
+import { replanTasks } from '../logic/planner';
 
 const [question, otherQuestion] = ALL_QUESTIONS;
 const now = 1_700_000_000_000;
@@ -346,6 +347,17 @@ describe('planner persistence', () => {
     expect(await getPlanTasks(commitment.id)).toEqual(plan);
   });
 
+  it('rejects confirmation if task changes make a replan preview stale', async () => {
+    const overdue = plannerTask('overdue', { dateIso: '2026-02-20' });
+    await saveCommitmentAndPlan(commitment, [overdue]);
+    const preview = replanTasks(commitment, [overdue], plannerToday).summary;
+    expect(preview.movedCount).toBe(1);
+    const completed = await togglePlanTaskDone(overdue.id, now + 10);
+    await expect(applyReplan(commitment.id, plannerToday, preview)).rejects.toThrow(ReplanPreviewChangedError);
+    expect(await getPlanTasks(commitment.id)).toEqual([completed]);
+    expect(await getActiveCommitment()).toEqual(commitment);
+  });
+
   it('clears only the planner tables', async () => {
     await saveCommitmentAndPlan(commitment, [plannerTask('one')]);
     await db.attempts.add(progress.attempt);
@@ -368,6 +380,29 @@ describe('offline backup', () => {
     await db.questions.add(question);
     await db.meta.add(progress.meta);
     await saveCommitmentAndPlan(commitment, [plannerTask('planned')]);
+  });
+
+  it('clears all six user tables while preserving the question bank and metadata', async () => {
+    await clearAllProgress();
+    expect((await exportProgressBackup()).data).toEqual({
+      attempts: [], answers: [], srsCards: [], activeExam: [], commitments: [], planTasks: [],
+    });
+    expect(await db.questions.toArray()).toEqual([question]);
+    expect(await db.meta.toArray()).toEqual([progress.meta]);
+  });
+
+  it('rolls back the entire progress reset if the final planner table cannot be cleared', async () => {
+    const before = (await exportProgressBackup()).data;
+    const rejectDelete = () => { throw new Error('test reset failure'); };
+    db.planTasks.hook('deleting', rejectDelete);
+    try {
+      await expect(clearAllProgress()).rejects.toThrow('test reset failure');
+    } finally {
+      db.planTasks.hook('deleting').unsubscribe(rejectDelete);
+    }
+    expect((await exportProgressBackup()).data).toEqual(before);
+    expect(await db.questions.toArray()).toEqual([question]);
+    expect(await db.meta.toArray()).toEqual([progress.meta]);
   });
 
   it('round-trips all six progress tables without importing answer IDs or touching the bank', async () => {

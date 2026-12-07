@@ -23,7 +23,7 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 - [x] Step 1. Added the offline 1405 cutoff loader (334 programs, 13 fields), study strategy profiles, planner types, and pure scheduling, replanning, and progress logic.
 - [x] Step 2. Added Dexie v3 planner persistence, history-preserving transactions, and backup v2 with legacy v1 restore support.
 - [x] Step 3A. Added five-tab navigation, the 1405 Cutoff Goal Card, planner onboarding with diagnostic return, and a read-only daily plan preview. Settings reset now clears planner records in the same transaction as other progress.
-- [ ] Step 3B. Complete the interactive Daily Plan dashboard, including task completion, course revisions, and replanning UI.
+- [x] Step 3B. Completed Sprint C (v0.2 Offline Planner and 1405 Goal Card), including daily task completion, course revisions, transparent replanning, Home integration, and the atomic six-table Settings reset.
 - The bank growth target for the v0.2 rollout remains 300+ questions.
 
 ## Current Ground Truth Snapshot
@@ -36,7 +36,7 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Distinct bank topics | 44, down from 75 before remapping |
 | Ingest Gate #3 | Active |
 | Wayfinder Ticket 004 | Closed |
-| `npm run test` | 130 passed across 10 files, 0 failures |
+| `npm run test` | 138 passed across 11 files, 0 failures |
 | `npm run build` | 1 successful production PWA build, 0 errors |
 
-**Next Recommended Action** — Implement Sprint C Step 3B with interactive daily tasks, course revisions, and replanning.
+**Next Recommended Action** — Grow the verified question bank to 300+, starting with دری، پشتو، انگلیسی، علوم دینی، تاریخ، جغرافیه through Ingest Gate #3.

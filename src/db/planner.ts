@@ -84,12 +84,21 @@ export async function appendCourseRevisionTasks(
   });
 }
 
-export async function applyReplan(commitmentId: string, todayIso: string): Promise<ReplanSummary> {
+export class ReplanPreviewChangedError extends Error {}
+
+export async function applyReplan(
+  commitmentId: string,
+  todayIso: string,
+  expectedSummary?: ReplanSummary,
+): Promise<ReplanSummary> {
   return db.transaction('rw', db.commitments, db.planTasks, async () => {
     const commitment = await db.commitments.get(commitmentId);
     if (!commitment) throw new Error('تعهد برنامه یافت نشد.');
     const tasks = await getPlanTasks(commitmentId);
     const { updatedTasks, newTasks, summary } = replanTasks(commitment, tasks, todayIso);
+    if (expectedSummary && (!commitment.active || JSON.stringify(summary) !== JSON.stringify(expectedSummary))) {
+      throw new ReplanPreviewChangedError('برنامه تغییر کرده است. پیش‌نمایش تازه را بررسی کن.');
+    }
     await db.planTasks.bulkPut(updatedTasks.filter((task, index) => task.status !== tasks[index].status));
     await db.planTasks.bulkPut(newTasks);
     await db.commitments.update(commitmentId, { updatedAt: Date.now() });

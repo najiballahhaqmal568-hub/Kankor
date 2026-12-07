@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { applyFontSize, getFontSize, type FontSize } from '../lib/settings';
 import { applyTheme, getTheme, subscribeTheme, type Theme } from '../lib/theme';
-import { BackupValidationError, exportProgressBackup, importProgressBackup } from '../db/backup';
-import { db } from '../db/db';
-import { clearPlannerData } from '../db/planner';
+import { BackupValidationError, clearAllProgress, exportProgressBackup, importProgressBackup } from '../db/backup';
 import { clearPlanDraft } from '../lib/planDraft';
 import { BANK_VERSION } from '../data/bank';
 import { faNum } from '../lib/format';
@@ -79,13 +77,7 @@ export default function Settings() {
   const clearProgress = () => {
     if (busyRef.current || !confirm('تمام پیشرفت شما (کارنامه‌ها، صف مرور و برنامهٔ مطالعه) پاک شود؟ این کار برگشت‌ناپذیر است.')) return;
     void runProgressAction(async () => {
-      await db.transaction('rw', [db.attempts, db.answers, db.srsCards, db.activeExam, db.commitments, db.planTasks], async () => {
-        await db.attempts.clear();
-        await db.answers.clear();
-        await db.srsCards.clear();
-        await db.activeExam.clear();
-        await clearPlannerData();
-      });
+      await clearAllProgress();
       clearPlanDraft();
     }, 'پیشرفت پاک شد.', 'پاک‌کردن پیشرفت ممکن نشد.');
   };
@@ -131,6 +123,7 @@ export default function Settings() {
 
       <div className="card stack">
         <h3>پشتیبان‌گیری و بازیابی</h3>
+        <p className="small muted">فایل پشتیبان JSON شامل هدف کانکور، برنامهٔ مطالعه، سابقهٔ آزمون‌ها و کارت‌های مرور شماست.</p>
         <button className="btn" onClick={downloadBackup} disabled={busy}>
           دانلود نسخه پشتیبان (JSON)
         </button>

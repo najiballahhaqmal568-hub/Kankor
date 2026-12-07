@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { db } from '../db/db';
+import GoalCard from '../components/GoalCard';
+import PlanStatus from '../components/PlanStatus';
+import { useActivePlan } from '../lib/useActivePlan';
 import { getDueCount } from '../db/reviewQueue';
 import { getActiveExam } from '../db/examSession';
 import { ALL_QUESTIONS } from '../data/bank';
@@ -12,6 +15,10 @@ export default function Home() {
   const [lastAttempt, setLastAttempt] = useState<Attempt | null>(null);
   const [attemptCount, setAttemptCount] = useState(0);
   const [hasActive, setHasActive] = useState(false);
+  const planner = useActivePlan(new Date().toISOString().slice(0, 10));
+  const doneToday = planner?.state === 'ready'
+    ? planner.todayTasks.filter(({ status }) => status === 'done').length
+    : 0;
 
   useEffect(() => {
     (async () => {
@@ -38,6 +45,26 @@ export default function Home() {
           <Link to="/bank" className="btn btn-lg">تمرین سؤالات</Link>
         </div>
       </section>
+
+      {planner?.state === 'ready' && (
+        <section className="stack" aria-label="برنامهٔ امروز">
+          <GoalCard compact programId={planner.commitment.targetProgramId} />
+          <div className="card home-plan-summary">
+            <p><strong>{faNum(doneToday)} از {faNum(planner.todayTasks.length)} کار امروز انجام شد</strong></p>
+            {(planner.progress.status !== 'on_track' || planner.progress.inactiveDays >= 2) && (
+              <PlanStatus progress={planner.progress} />
+            )}
+            <Link to="/plan" className="btn btn-primary">باز کردن برنامه امروز</Link>
+          </div>
+        </section>
+      )}
+      {planner?.state === 'empty' && (
+        <section className="card row spread">
+          <h2 className="home-plan-title">ساخت برنامه شخصی کانکور</h2>
+          <Link to="/plan/setup" className="btn">شروع برنامه‌ریزی</Link>
+        </section>
+      )}
+      {planner?.state === 'error' && <p className="small muted" role="status">خواندن برنامهٔ مطالعه ممکن نشد.</p>}
 
       <div className="stat-tiles">
         <Link to="/review" className="stat-tile" style={{ textDecoration: 'none', color: 'inherit' }}>
