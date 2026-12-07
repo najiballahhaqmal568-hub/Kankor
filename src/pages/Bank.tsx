@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import { ALL_QUESTIONS } from '../data/bank';
-import { SUBJECTS } from '../data/subjects';
+import { getBankFacets, SUBJECTS } from '../data/subjects';
 import type { Question, SubjectId } from '../data/schema';
 import { getCorrectIndex } from '../data/schema';
 import QuestionView from '../components/QuestionView';
-import { enqueueForReview } from '../db/reviewQueue';
+import { enqueueOrResetWrong } from '../db/reviewQueue';
+import { shuffle } from '../logic/examEngine';
 import { faNum } from '../lib/format';
 
 export default function Bank() {
@@ -18,36 +19,26 @@ export default function Bank() {
   const [pSelected, setPSelected] = useState<number | null>(null);
   const [pCorrect, setPCorrect] = useState(0);
 
-  const topics = useMemo(() => {
-    const set = new Set<string>();
-    ALL_QUESTIONS.forEach((q) => {
-      if (subject === 'all' || q.subject === subject) set.add(q.topic);
-    });
-    return Array.from(set);
-  }, [subject]);
-
-  const difficulties = useMemo(() => {
-    const set = new Set<string>();
-    ALL_QUESTIONS.forEach((q) => {
-      if (subject === 'all' || q.subject === subject) set.add(q.difficulty);
-    });
-    return Array.from(set);
-  }, [subject]);
+  const [practiceError, setPracticeError] = useState('');
+  const subjectQuestions = useMemo(
+    () => subject === 'all' ? ALL_QUESTIONS : ALL_QUESTIONS.filter((q) => q.subject === subject),
+    [subject],
+  );
+  const { topics, difficulties } = useMemo(() => getBankFacets(subjectQuestions), [subjectQuestions]);
 
   const filtered = useMemo(
     () =>
-      ALL_QUESTIONS.filter(
+      subjectQuestions.filter(
         (q) =>
-          (subject === 'all' || q.subject === subject) &&
           (topic === 'all' || q.topic === topic) &&
           (difficulty === 'all' || q.difficulty === difficulty),
       ),
-    [subject, topic, difficulty],
+    [subjectQuestions, topic, difficulty],
   );
 
   const startPractice = () => {
-    const shuffled = [...filtered].sort(() => Math.random() - 0.5);
-    setPractice(shuffled);
+    setPracticeError('');
+    setPractice(shuffle(filtered));
     setPIndex(0);
     setPSelected(null);
     setPCorrect(0);
@@ -60,7 +51,11 @@ export default function Bank() {
     if (i === getCorrectIndex(q)) {
       setPCorrect((c) => c + 1);
     } else {
-      await enqueueForReview(q.id, q.subject);
+      try {
+        await enqueueOrResetWrong(q.id, q.subject);
+      } catch {
+        setPracticeError('ذخیرهٔ سؤال در صف مرور ممکن نشد.');
+      }
     }
   };
 
@@ -80,6 +75,7 @@ export default function Bank() {
     const finished = pIndex + 1 >= practice.length && pSelected != null;
     return (
       <div className="stack">
+        {practiceError && <p className="card" role="alert">{practiceError}</p>}
         <div className="row spread">
           <button className="btn" onClick={() => setPractice(null)}>
             ← پایان تمرین

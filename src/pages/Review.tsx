@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Question, SrsCard } from '../data/schema';
 import { getCorrectIndex } from '../data/schema';
 import { getQuestion } from '../db/questions';
-import { dueCards, gradeCard } from '../db/reviewQueue';
+import { getDueCards, gradeCard } from '../db/reviewQueue';
 import QuestionView from '../components/QuestionView';
 import { faNum } from '../lib/format';
 
@@ -19,38 +19,65 @@ export default function Review() {
   const [selected, setSelected] = useState<number | null>(null);
   const [reviewedCount, setReviewedCount] = useState(0);
 
+  const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [saveError, setSaveError] = useState(false);
+  const gradingRef = useRef(false);
+
   const load = useCallback(async () => {
-    const cards = await dueCards();
-    const items: DueItem[] = [];
-    for (const card of cards) {
-      const q = getQuestion(card.questionId);
-      if (q) items.push({ card, question: q });
+    setLoading(true);
+    setLoadError(false);
+    setSaveError(false);
+    try {
+      const cards = await getDueCards();
+      const items: DueItem[] = [];
+      for (const card of cards) {
+        const q = getQuestion(card.questionId);
+        if (q) items.push({ card, question: q });
+      }
+      setQueue(items);
+      setPos(0);
+      setSelected(null);
+      setReviewedCount(0);
+    } catch {
+      setLoadError(true);
+    } finally {
+      setLoading(false);
     }
-    setQueue(items);
-    setPos(0);
-    setSelected(null);
-    setLoading(false);
   }, []);
 
   useEffect(() => {
-    load();
+    void load();
   }, [load]);
 
   const current = queue[pos];
 
   const grade = async (quality: number) => {
-    if (!current) return;
-    await gradeCard(current.question.id, quality);
-    setReviewedCount((c) => c + 1);
-    if (pos + 1 >= queue.length) {
-      setPos(queue.length); // پایان
-    } else {
-      setPos((p) => p + 1);
+    if (!current || gradingRef.current) return;
+    gradingRef.current = true;
+    setSaving(true);
+    setSaveError(false);
+    try {
+      await gradeCard(current.question.id, quality);
+      setReviewedCount((count) => count + 1);
+      setPos(pos + 1);
       setSelected(null);
+    } catch {
+      setSaveError(true);
+    } finally {
+      gradingRef.current = false;
+      setSaving(false);
     }
   };
 
   if (loading) return <p className="muted">در حال بارگذاری…</p>;
+
+  if (loadError) return (
+    <div className="card stack">
+      <p role="alert">بارگذاری صف مرور ممکن نشد.</p>
+      <button className="btn" onClick={load}>تلاش مجدد</button>
+    </div>
+  );
 
   // حالت خالی
   if (queue.length === 0) {
@@ -109,6 +136,8 @@ export default function Review() {
         />
       </div>
 
+      {saveError && <p className="card" role="alert">ذخیرهٔ نتیجهٔ مرور ممکن نشد. دوباره تلاش کنید.</p>}
+
       {selected == null ? (
         <p className="small muted">گزینه‌ای را برای یادآوری انتخاب کنید.</p>
       ) : correct ? (
@@ -117,9 +146,9 @@ export default function Review() {
             درست! این کارت چقدر برایتان آسان بود؟
           </p>
           <div className="row">
-            <button className="btn grow" onClick={() => grade(3)}>سخت</button>
-            <button className="btn grow" onClick={() => grade(4)}>خوب</button>
-            <button className="btn btn-primary grow" onClick={() => grade(5)}>آسان</button>
+            <button className="btn grow" disabled={saving} onClick={() => grade(3)}>سخت</button>
+            <button className="btn grow" disabled={saving} onClick={() => grade(4)}>خوب</button>
+            <button className="btn btn-primary grow" disabled={saving} onClick={() => grade(5)}>آسان</button>
           </div>
         </div>
       ) : (
@@ -127,7 +156,7 @@ export default function Review() {
           <p className="small" style={{ color: 'var(--wrong)', margin: 0 }}>
             اشکالی ندارد؛ توضیح را مرور کنید. این کارت به‌زودی دوباره می‌آید.
           </p>
-          <button className="btn btn-primary" onClick={() => grade(2)}>
+          <button className="btn btn-primary" disabled={saving} onClick={() => grade(2)}>
             متوجه شدم، کارت بعدی ←
           </button>
         </div>

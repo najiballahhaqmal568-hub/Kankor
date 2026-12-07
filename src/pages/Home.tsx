@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { db } from '../db/db';
-import { dueCount } from '../db/reviewQueue';
+import { getDueCount } from '../db/reviewQueue';
 import { getActiveExam } from '../db/examSession';
 import { ALL_QUESTIONS } from '../data/bank';
 import type { Attempt } from '../data/schema';
@@ -15,10 +15,9 @@ export default function Home() {
 
   useEffect(() => {
     (async () => {
-      setDue(await dueCount());
-      const attempts = await db.attempts.orderBy('finishedAt').reverse().toArray();
-      setLastAttempt(attempts[0] ?? null);
-      setAttemptCount(attempts.length);
+      setDue(await getDueCount());
+      setLastAttempt((await db.attempts.orderBy('finishedAt').last()) ?? null);
+      setAttemptCount(await db.attempts.count());
       setHasActive(!!(await getActiveExam()));
     })();
   }, []);

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { NavLink, Route, Routes } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Navigate, NavLink, Route, Routes } from 'react-router-dom';
 import Home from './pages/Home';
 import Bank from './pages/Bank';
 import ExamSetup from './pages/ExamSetup';
@@ -7,7 +7,7 @@ import ExamRunner from './pages/ExamRunner';
 import Report from './pages/Report';
 import Review from './pages/Review';
 import Settings from './pages/Settings';
-import { applyTheme, getTheme, type Theme } from './lib/theme';
+import { applyTheme, getTheme, subscribeTheme, type Theme } from './lib/theme';
 
 const NAV_ITEMS = [
   { to: '/', icon: '🏠', label: 'خانه' },
@@ -20,10 +20,11 @@ const NAV_ITEMS = [
 export default function App() {
   const [theme, setTheme] = useState<Theme>(getTheme);
 
+  useEffect(() => subscribeTheme(setTheme), []);
+
   const toggleTheme = () => {
     const next: Theme = theme === 'dark' ? 'light' : 'dark';
     applyTheme(next);
-    setTheme(next);
   };
 
   return (
@@ -51,6 +52,7 @@ export default function App() {
           <Route path="/report/:attemptId" element={<Report />} />
           <Route path="/review" element={<Review />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
 

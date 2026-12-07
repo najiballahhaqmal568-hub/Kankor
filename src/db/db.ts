@@ -35,6 +35,14 @@ export class KankorDB extends Dexie {
       activeExam: 'attemptId',
       meta: 'key',
     });
+    this.version(2).stores({
+      questions: 'id, subject, topic, difficulty',
+      attempts: 'id, mode, finishedAt',
+      answers: '++id, attemptId, questionId, subject',
+      srsCards: 'questionId, subject, dueDate',
+      activeExam: 'attemptId',
+      meta: 'key',
+    });
   }
 }
 

@@ -59,7 +59,7 @@ export interface Question {
   topic: string;
   difficulty: Difficulty;
   question: string;
-  /** حداقل ۲ گزینه؛ دقیقاً یکی correct=true */
+  /** دقیقاً ۴ گزینه؛ دقیقاً یکی correct=true */
   options: QuestionOption[];
   /** چرا پاسخ درست، درست است — همیشه نمایش داده می‌شود */
   explanation: string;
@@ -133,6 +133,8 @@ export interface ActiveExam {
   answers: Record<string, number | null>;
   flagged: string[];
   currentIndex: number;
+  /** زمان صرف‌شده برای هر سؤال، به ثانیه */
+  questionTimes?: Record<string, number>;
 }
 
 /** کارت مرور فاصله‌دار — الگوریتم SM-2 */

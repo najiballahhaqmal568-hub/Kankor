@@ -8,10 +8,19 @@ const FONT_PX: Record<FontSize, string> = {
 };
 
 export function getFontSize(): FontSize {
-  return (localStorage.getItem(FONT_KEY) as FontSize) || 'normal';
+  try {
+    const stored = localStorage.getItem(FONT_KEY);
+    return stored === 'small' || stored === 'large' ? stored : 'normal';
+  } catch {
+    return 'normal';
+  }
 }
 
 export function applyFontSize(size: FontSize) {
   document.documentElement.style.fontSize = FONT_PX[size];
-  localStorage.setItem(FONT_KEY, size);
+  try {
+    localStorage.setItem(FONT_KEY, size);
+  } catch {
+    // اندازه در این جلسه همچنان اعمال می‌شود.
+  }
 }

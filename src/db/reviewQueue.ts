@@ -1,50 +1,46 @@
 import { db } from './db';
-import { reviewCard } from '../logic/sm2';
+import { getQuestion } from './questions';
+import { MIN_EASINESS, reviewCard } from '../logic/sm2';
 import type { SrsCard, SubjectId } from '../data/schema';
 
-/** ضریب آسانی اولیه در الگوریتم SM-2 */
 export const INITIAL_EASINESS = 2.5;
 
-/**
- * افزودن یک سؤالِ غلط‌جواب‌شده به صف مرور فاصله‌دار (اگر از قبل نباشد).
- * کارت با سررسید «همین حالا» ساخته می‌شود تا در اولین مرور بیاید.
- * منطق زمان‌بندی SM-2 در مرحله ۶ (logic/sm2.ts) اعمال می‌شود.
- */
-export async function enqueueForReview(questionId: string, subject: SubjectId): Promise<void> {
-  const existing = await db.srsCards.get(questionId);
-  if (existing) return;
-  const now = Date.now();
-  const card: SrsCard = {
-    questionId,
-    subject,
-    easiness: INITIAL_EASINESS,
-    intervalDays: 0,
-    repetitions: 0,
-    dueDate: now,
-    lastQuality: 0,
-    addedAt: now,
-  };
-  await db.srsCards.put(card);
+export async function enqueueOrResetWrong(
+  questionId: string,
+  subject: SubjectId,
+  now = Date.now(),
+): Promise<void> {
+  await db.transaction('rw', db.srsCards, async () => {
+    const existing = await db.srsCards.get(questionId);
+    await db.srsCards.put({
+      questionId,
+      subject,
+      easiness: existing ? Math.max(MIN_EASINESS, existing.easiness - 0.2) : INITIAL_EASINESS,
+      intervalDays: existing ? 1 : 0,
+      repetitions: 0,
+      dueDate: now,
+      lastQuality: existing ? 1 : 0,
+      addedAt: existing?.addedAt ?? now,
+    });
+  });
 }
 
-/** تعداد کارت‌های سررسیدشده تا این لحظه */
-export async function dueCount(now = Date.now()): Promise<number> {
-  return db.srsCards.where('dueDate').belowOrEqual(now).count();
+function dueInBank(now: number) {
+  return db.srsCards.where('dueDate').belowOrEqual(now).filter((card) => !!getQuestion(card.questionId));
 }
 
-/** کارت‌های سررسیدشده تا این لحظه (قدیمی‌ترین سررسید اول) */
-export async function dueCards(now = Date.now()): Promise<SrsCard[]> {
-  return db.srsCards.where('dueDate').belowOrEqual(now).sortBy('dueDate');
+export function getDueCount(now = Date.now()): Promise<number> {
+  return dueInBank(now).count();
+}
+
+export function getDueCards(now = Date.now()): Promise<SrsCard[]> {
+  return dueInBank(now).toArray();
 }
 
 /** اعمال نتیجه مرور (SM-2) روی یک کارت و ذخیره آن */
-export async function gradeCard(
-  questionId: string,
-  quality: number,
-  now = Date.now(),
-): Promise<void> {
-  const card = await db.srsCards.get(questionId);
-  if (!card) return;
-  const progress = reviewCard(card, quality, now);
-  await db.srsCards.put({ ...card, ...progress });
+export async function gradeCard(questionId: string, quality: number, now = Date.now()): Promise<void> {
+  await db.transaction('rw', db.srsCards, async () => {
+    const card = await db.srsCards.get(questionId);
+    if (card) await db.srsCards.put({ ...card, ...reviewCard(card, quality, now) });
+  });
 }

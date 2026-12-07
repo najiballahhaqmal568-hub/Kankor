@@ -1,4 +1,4 @@
-import type { ExamBlueprint, Subject, SubjectId } from './schema';
+import type { ExamBlueprint, Question, Subject, SubjectId } from './schema';
 import { ALL_QUESTIONS } from './bank';
 
 /**
@@ -23,16 +23,31 @@ const ICONS: Record<string, string> = {
 };
 const DEFAULT_ICON = '📘';
 
+export function countQuestionsBySubject(questions: readonly Question[]): Map<SubjectId, number> {
+  const counts = new Map<SubjectId, number>();
+  for (const q of questions) {
+    counts.set(q.subject, (counts.get(q.subject) ?? 0) + 1);
+  }
+  return counts;
+}
+
+export function getBankFacets(questions: readonly Question[]) {
+  const topics = new Set<string>();
+  const difficulties = new Set<string>();
+  for (const { topic, difficulty } of questions) {
+    topics.add(topic);
+    difficulties.add(difficulty);
+  }
+  return { topics: [...topics], difficulties: [...difficulties] };
+}
+
 /**
  * فهرست مضامین به‌صورت پویا از بانک سؤالات استخراج می‌شود (نه یک enum ثابت)،
  * تا با افزودن بچ‌های بعدی سؤالات، مضامین جدید بدون تغییر کد ظاهر شوند.
  * fullExamCount برابر تعداد سؤال موجود در بانک فعلی است.
  */
 export function computeSubjects(questions = ALL_QUESTIONS): Subject[] {
-  const counts = new Map<string, number>();
-  for (const q of questions) {
-    counts.set(q.subject, (counts.get(q.subject) ?? 0) + 1);
-  }
+  const counts = countQuestionsBySubject(questions);
   return Array.from(counts.entries())
     .map(([id, fullExamCount]) => ({
       id,

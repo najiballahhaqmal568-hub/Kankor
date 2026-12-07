@@ -4,14 +4,15 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 
 ## Sprint A — Core Hardening, Dexie v2, Offline Backup/Restore & CI Gate
 
-- [ ] Not yet merged into this branch.
-- Ground-truth markers to verify:
-  - `src/db/backup.ts`
-  - `src/db/db.test.ts`
-  - `src/data/bank/bank.test.ts`
-  - Dexie `version(2)` in `src/db/db.ts`
-  - `npm run test` in `.github/workflows/deploy-pages.yml`
-  - `ADR-021` in `DECISIONS.md`
+- [x] Step 1. Dexie v2 migration, atomic seeding, offline backup and restore, and core runtime hardening.
+- [ ] Step 2. Add the permanent database and bank tests, GitHub Pages test gate, and ADR-021.
+- Ground-truth markers:
+  - `src/db/backup.ts` and Dexie `version(2)` in `src/db/db.ts` are present.
+  - Pending in Step 2:
+    - `src/db/db.test.ts`
+    - `src/data/bank/bank.test.ts`
+    - `npm run test` in `.github/workflows/deploy-pages.yml`
+    - `ADR-021` in `DECISIONS.md`
 
 ## Sprint B — Curriculum Backbone & Ticket 004 Closure
 
@@ -33,4 +34,4 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | `npm run test` | 26 passed across 4 files, 0 failures |
 | `npm run build` | 1 successful production PWA build, 0 errors |
 
-**Next Recommended Action** — Merge Sprint A or re-run Sprint A cleanly, then run Sprint B Step 2.
+**Next Recommended Action** — Complete Sprint A Step 2, then run Sprint B Step 2.

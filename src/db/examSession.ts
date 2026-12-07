@@ -2,15 +2,18 @@ import { db } from './db';
 import { getQuestions } from './questions';
 import { ALL_QUESTIONS } from '../data/bank';
 import { buildExam, gradeExam } from '../logic/examEngine';
-import { enqueueForReview } from './reviewQueue';
-import type { ActiveExam, ExamBlueprint } from '../data/schema';
+import { enqueueOrResetWrong } from './reviewQueue';
+import type { ActiveExam, Attempt, ExamBlueprint } from '../data/schema';
 
-/** یک آزمون تازه می‌سازد و در جدول activeExam ذخیره می‌کند */
-export async function startExam(blueprint: ExamBlueprint): Promise<ActiveExam> {
+export async function startExam(
+  blueprint: ExamBlueprint,
+  expectedAttemptId?: string | null,
+): Promise<ActiveExam> {
   const questions = buildExam(blueprint, ALL_QUESTIONS);
   const now = Date.now();
+  const nonce = crypto.getRandomValues(new Uint32Array(2)).join('-');
   const active: ActiveExam = {
-    attemptId: `exam-${now}`,
+    attemptId: `exam-${now}-${nonce}`,
     mode: blueprint.mode,
     blueprint,
     questionIds: questions.map((q) => q.id),
@@ -19,10 +22,18 @@ export async function startExam(blueprint: ExamBlueprint): Promise<ActiveExam> {
     answers: {},
     flagged: [],
     currentIndex: 0,
+    questionTimes: {},
   };
-  // فقط یک آزمون فعال در هر زمان
-  await db.activeExam.clear();
-  await db.activeExam.put(active);
+  await db.transaction('rw', db.activeExam, async () => {
+    if (expectedAttemptId !== undefined) {
+      const current = await getActiveExam();
+      if ((current?.attemptId ?? null) !== expectedAttemptId) {
+        throw new Error('آزمون فعال تغییر کرده است.');
+      }
+    }
+    await db.activeExam.clear();
+    await db.activeExam.put(active);
+  });
   return active;
 }
 
@@ -31,36 +42,41 @@ export async function getActiveExam(): Promise<ActiveExam | undefined> {
 }
 
 export async function saveActiveExam(active: ActiveExam): Promise<void> {
-  await db.activeExam.put(active);
-}
-
-export async function clearActiveExam(): Promise<void> {
-  await db.activeExam.clear();
-}
-
-/**
- * آزمون در جریان را نمره‌دهی و ثبت می‌کند، سؤال‌های غلط را به صف مرور می‌فرستد،
- * و آزمون فعال را پاک می‌کند. شناسه attempt برای رفتن به کارنامه برمی‌گردد.
- */
-export async function finishExam(active: ActiveExam): Promise<string> {
-  const questions = getQuestions(active.questionIds);
-  const finishedAt = Math.min(Date.now(), active.deadline);
-  const { attempt, answerRecords } = gradeExam(
-    active.attemptId,
-    active.blueprint,
-    questions,
-    active.answers,
-    { startedAt: active.startedAt, finishedAt },
-  );
-
-  await db.transaction('rw', db.attempts, db.answers, db.srsCards, db.activeExam, async () => {
-    await db.attempts.put(attempt);
-    await db.answers.bulkPut(answerRecords);
-    for (const rec of answerRecords) {
-      if (!rec.correct) await enqueueForReview(rec.questionId, rec.subject);
+  // به‌روزرسانی با کلید فعلی، تا یک تب قدیمی آزمون پاک‌شده را دوباره نسازد.
+  await db.transaction('rw', db.activeExam, async () => {
+    if (!(await db.activeExam.get(active.attemptId))) {
+      throw new Error('این آزمون دیگر فعال نیست.');
     }
-    await db.activeExam.clear();
+    await db.activeExam.put(active);
   });
+}
 
-  return attempt.id;
+export async function clearActiveExam(attemptId: string): Promise<void> {
+  await db.activeExam.delete(attemptId);
+}
+
+/** ثبت کارنامه و صف مرور در یک تراکنش، حتی با ثبت هم‌زمان در چند تب */
+export async function finishExam(active: ActiveExam, now = Date.now()): Promise<Attempt> {
+  return db.transaction('rw', db.attempts, db.answers, db.srsCards, db.activeExam, async () => {
+    const existing = await db.attempts.get(active.attemptId);
+    if (existing) return existing;
+
+    const { attempt, answerRecords } = gradeExam(
+      active.attemptId,
+      active.blueprint,
+      getQuestions(active.questionIds),
+      active.answers,
+      { startedAt: active.startedAt, finishedAt: Math.max(active.startedAt, Math.min(now, active.deadline)) },
+      active.questionTimes,
+    );
+    await db.attempts.add(attempt);
+    await db.answers.bulkAdd(answerRecords);
+    for (const rec of answerRecords) {
+      if (rec.selectedIndex !== null && !rec.correct) {
+        await enqueueOrResetWrong(rec.questionId, rec.subject, now);
+      }
+    }
+    await db.activeExam.delete(active.attemptId);
+    return attempt;
+  });
 }

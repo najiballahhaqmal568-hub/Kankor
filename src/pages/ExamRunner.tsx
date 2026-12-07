@@ -1,13 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { ActiveExam } from '../data/schema';
 import { getQuestions } from '../db/questions';
-import {
-  clearActiveExam,
-  finishExam,
-  getActiveExam,
-  saveActiveExam,
-} from '../db/examSession';
+import { clearActiveExam, finishExam, getActiveExam, saveActiveExam } from '../db/examSession';
 import QuestionView from '../components/QuestionView';
 import { faDuration, faNum } from '../lib/format';
 
@@ -17,88 +12,197 @@ export default function ExamRunner() {
   const [loading, setLoading] = useState(true);
   const [remaining, setRemaining] = useState(0);
   const [showGrid, setShowGrid] = useState(false);
+  const [error, setError] = useState('');
+  const [submitFailed, setSubmitFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const latest = useRef<ActiveExam | null>(null);
+  const pendingWrite = useRef(Promise.resolve());
+  const clock = useRef<{ questionId: string; startedAt: number } | null>(null);
   const submittingRef = useRef(false);
+  const automaticSubmitFailed = useRef(false);
 
   useEffect(() => {
-    getActiveExam().then((a) => {
-      setExam(a ?? null);
-      setLoading(false);
+    let mounted = true;
+    getActiveExam().then((active) => {
+      if (!mounted) return;
+      latest.current = active ?? null;
+      setExam(latest.current);
+    }).catch(() => {
+      if (mounted) setError('بارگذاری آزمون نیمه‌کاره ممکن نشد.');
+    }).finally(() => {
+      if (mounted) setLoading(false);
     });
+    return () => { mounted = false; };
   }, []);
 
-  const submit = useCallback(async () => {
-    if (submittingRef.current || !exam) return;
-    submittingRef.current = true;
-    const id = await finishExam(exam);
-    navigate(`/report/${id}`, { replace: true });
-  }, [exam, navigate]);
+  const attemptId = exam?.attemptId;
+  const questionIds = exam?.questionIds;
+  const questions = useMemo(
+    () => attemptId && questionIds ? getQuestions(questionIds) : [],
+    [attemptId, questionIds],
+  );
+  const index = Math.max(0, Math.min(questions.length - 1, Math.floor(exam?.currentIndex || 0)));
+  const questionId = questions[index]?.id;
+  const deadline = exam?.deadline;
 
-  // تایمر بر پایه deadline — با رفرش دقیق می‌ماند و در پایان وقت خودکار ثبت می‌کند
+  const persist = useCallback((next: ActiveExam) => {
+    pendingWrite.current = pendingWrite.current
+      .then(() => saveActiveExam(next))
+      .catch(() => setError('ذخیرهٔ پیشرفت آزمون ممکن نشد. دوباره تلاش کنید.'));
+  }, []);
+
+  const stopClock = useCallback((active: ActiveExam, now = Date.now()): ActiveExam => {
+    const running = clock.current;
+    clock.current = null;
+    if (!running) return active;
+
+    const elapsed = Math.max(0, Math.min(now, active.deadline) - running.startedAt) / 1000;
+    const times = active.questionTimes ?? {};
+    return {
+      ...active,
+      questionTimes: { ...times, [running.questionId]: (times[running.questionId] ?? 0) + elapsed },
+    };
+  }, []);
+
   useEffect(() => {
-    if (!exam) return;
+    if (!attemptId || !questionId) return;
+
+    const pause = () => {
+      const current = latest.current;
+      if (!clock.current || current?.attemptId !== attemptId) return;
+      const next = stopClock(current);
+      latest.current = next;
+      persist(next);
+    };
+
+    const syncVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        pause();
+      } else if (!clock.current && !submittingRef.current) {
+        clock.current = { questionId, startedAt: Date.now() };
+      }
+    };
+    syncVisibility();
+    document.addEventListener('visibilitychange', syncVisibility);
+    return () => {
+      document.removeEventListener('visibilitychange', syncVisibility);
+      pause();
+    };
+  }, [attemptId, questionId, persist, stopClock]);
+
+  const submit = useCallback(async () => {
+    const current = latest.current;
+    if (submittingRef.current || !current || !questionId) return;
+    submittingRef.current = true;
+    setBusy(true);
+    setSubmitFailed(false);
+    setError('');
+    const now = Date.now();
+    const snapshot = stopClock(current, now);
+    latest.current = snapshot;
+    try {
+      await pendingWrite.current;
+      const attempt = await finishExam(snapshot, now);
+      navigate(`/report/${attempt.id}`, { replace: true });
+    } catch {
+      automaticSubmitFailed.current = true;
+      submittingRef.current = false;
+      setBusy(false);
+      if (document.visibilityState !== 'hidden') {
+        clock.current = { questionId, startedAt: Date.now() };
+      }
+      setError('ثبت آزمون ممکن نشد. دوباره تلاش کنید.');
+      setSubmitFailed(true);
+    }
+  }, [navigate, questionId, stopClock]);
+
+  // مهلت آزمون بر پایهٔ زمان واقعی است؛ تایمر هر سؤال تنها زمان قابل مشاهده را ثبت می‌کند.
+  useEffect(() => {
+    if (deadline === undefined || !questionId) return;
     const tick = () => {
-      const left = Math.max(0, Math.round((exam.deadline - Date.now()) / 1000));
-      setRemaining(left);
-      if (left <= 0) void submit();
+      const left = deadline - Date.now();
+      setRemaining(Math.max(0, Math.ceil(left / 1000)));
+      if (left <= 0 && !automaticSubmitFailed.current) void submit();
     };
     tick();
-    const t = setInterval(tick, 1000);
-    return () => clearInterval(t);
-  }, [exam, submit]);
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, [deadline, questionId, submit]);
 
-  const update = (patch: Partial<ActiveExam>) => {
-    setExam((prev) => {
-      if (!prev) return prev;
-      const next = { ...prev, ...patch };
-      void saveActiveExam(next);
-      return next;
-    });
+  const update = (patch: (current: ActiveExam) => Partial<ActiveExam>) => {
+    const current = latest.current;
+    if (!current || submittingRef.current) return;
+    const next = { ...current, ...patch(current) };
+    latest.current = next;
+    setExam(next);
+    if (!automaticSubmitFailed.current) setError('');
+    persist(next);
+  };
+
+  const cancel = async () => {
+    const current = latest.current;
+    if (!current || submittingRef.current) return;
+    if (!confirm('آزمون لغو شود؟ پیشرفت این آزمون ذخیره نمی‌شود.')) return;
+    submittingRef.current = true;
+    setBusy(true);
+    try {
+      await pendingWrite.current;
+      await clearActiveExam(current.attemptId);
+      clock.current = null;
+      navigate('/exam');
+    } catch {
+      submittingRef.current = false;
+      setBusy(false);
+      setError('لغو آزمون ممکن نشد. دوباره تلاش کنید.');
+    }
   };
 
   if (loading) return <p className="muted">در حال بارگذاری…</p>;
 
-  if (!exam) {
+  const q = questions[index];
+  if (!exam || !q) {
     return (
-      <div className="empty-state">
-        <span className="emoji">📝</span>
-        <p>آزمون فعالی وجود ندارد.</p>
+      <div className="empty-state card">
+        <p role={error || exam ? 'alert' : undefined}>
+          {error || (exam ? 'سؤال‌های این آزمون در بانک فعلی موجود نیستند.' : 'آزمون فعالی وجود ندارد.')}
+        </p>
         <button className="btn btn-primary" onClick={() => navigate('/exam')}>
-          شروع آزمون جدید
+          بازگشت به تنظیم آزمون
         </button>
       </div>
     );
   }
 
-  const questions = getQuestions(exam.questionIds);
-  const q = questions[exam.currentIndex];
   const selected = exam.answers[q.id] ?? null;
-  const answeredCount = Object.values(exam.answers).filter((v) => v !== null).length;
+  const answeredCount = questions.filter(({ id }) => exam.answers[id] != null).length;
   const isFlagged = exam.flagged.includes(q.id);
-
-  const selectAnswer = (i: number) => update({ answers: { ...exam.answers, [q.id]: i } });
-
-  const toggleFlag = () =>
-    update({
-      flagged: isFlagged ? exam.flagged.filter((id) => id !== q.id) : [...exam.flagged, q.id],
-    });
-
-  const go = (index: number) => {
-    update({ currentIndex: Math.max(0, Math.min(questions.length - 1, index)) });
+  const selectAnswer = (i: number) => update((current) => ({ answers: { ...current.answers, [q.id]: i } }));
+  const toggleFlag = () => update((current) => ({
+    flagged: current.flagged.includes(q.id)
+      ? current.flagged.filter((id) => id !== q.id)
+      : [...current.flagged, q.id],
+  }));
+  const go = (nextIndex: number) => {
+    if (nextIndex === index) {
+      setShowGrid(false);
+      return;
+    }
+    update((current) => ({ ...stopClock(current), currentIndex: nextIndex }));
     setShowGrid(false);
-  };
-
-  const cancel = async () => {
-    if (!confirm('آزمون لغو شود؟ پیشرفت این آزمون ذخیره نمی‌شود.')) return;
-    await clearActiveExam();
-    navigate('/exam');
   };
 
   const lowTime = remaining <= 60;
 
   return (
     <div className="stack">
+      {error && (
+        <div className="card stack" role="alert">
+          <span>{error}</span>
+          {submitFailed && <button className="btn" onClick={submit} disabled={busy}>تلاش مجدد</button>}
+        </div>
+      )}
       <div className="row spread">
-        <button className="btn" onClick={cancel}>
+        <button className="btn" onClick={cancel} disabled={busy}>
           لغو
         </button>
         <span className={`exam-timer ${lowTime ? 'warning' : ''}`}>⏱ {faDuration(remaining)}</span>
@@ -116,10 +220,10 @@ export default function ExamRunner() {
                 'q-grid-cell',
                 exam.answers[qq.id] != null ? 'answered' : '',
                 exam.flagged.includes(qq.id) ? 'flagged' : '',
-                i === exam.currentIndex ? 'current' : '',
+                i === index ? 'current' : '',
               ].join(' ');
               return (
-                <button key={qq.id} className={cls} onClick={() => go(i)}>
+                <button key={qq.id} className={cls} onClick={() => go(i)} disabled={busy}>
                   {faNum(i + 1)}
                 </button>
               );
@@ -133,41 +237,41 @@ export default function ExamRunner() {
           <span className="small muted">
             {answeredCount === questions.length ? 'همه سؤالات جواب داده شده' : ''}
           </span>
-          <button className={`chip chip-btn ${isFlagged ? 'active' : ''}`} onClick={toggleFlag}>
+          <button className={`chip chip-btn ${isFlagged ? 'active' : ''}`} onClick={toggleFlag} disabled={busy}>
             {isFlagged ? '🚩 پرچم‌دار' : '🏳 پرچم'}
           </button>
         </div>
         <QuestionView
           question={q}
-          index={exam.currentIndex}
+          index={index}
           total={questions.length}
           selected={selected}
           revealed={false}
-          onSelect={selectAnswer}
+          onSelect={busy ? undefined : selectAnswer}
         />
       </div>
 
       <div className="row spread">
         <button
           className="btn"
-          onClick={() => go(exam.currentIndex - 1)}
-          disabled={exam.currentIndex === 0}
+          onClick={() => go(index - 1)}
+          disabled={busy || index === 0}
         >
           → قبلی
         </button>
-        {exam.currentIndex < questions.length - 1 ? (
-          <button className="btn btn-primary" onClick={() => go(exam.currentIndex + 1)}>
+        {index < questions.length - 1 ? (
+          <button className="btn btn-primary" onClick={() => go(index + 1)} disabled={busy}>
             بعدی ←
           </button>
         ) : (
-          <button className="btn btn-primary" onClick={submit}>
+          <button className="btn btn-primary" onClick={submit} disabled={busy}>
             ثبت و پایان آزمون
           </button>
         )}
       </div>
 
-      {exam.currentIndex < questions.length - 1 && (
-        <button className="btn" onClick={submit}>
+      {index < questions.length - 1 && (
+        <button className="btn" onClick={submit} disabled={busy}>
           ثبت زودهنگام آزمون
         </button>
       )}

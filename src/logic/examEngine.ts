@@ -8,14 +8,18 @@ import type {
 } from '../data/schema';
 import { getCorrectIndex } from '../data/schema';
 
-/** انتخاب تصادفی n عنصر از یک آرایه (بدون تغییر آرایه اصلی) */
-export function pickRandom<T>(items: T[], n: number, rng: () => number = Math.random): T[] {
+/** درهم‌آمیزی فیشر–یتس بدون تغییر آرایهٔ اصلی */
+export function shuffle<T>(items: readonly T[], rng: () => number = Math.random): T[] {
   const pool = [...items];
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));
     [pool[i], pool[j]] = [pool[j], pool[i]];
   }
-  return pool.slice(0, Math.min(n, pool.length));
+  return pool;
+}
+
+export function pickRandom<T>(items: readonly T[], n: number, rng: () => number = Math.random): T[] {
+  return shuffle(items, rng).slice(0, Math.max(0, Math.floor(n)));
 }
 
 /**
@@ -27,11 +31,18 @@ export function buildExam(
   bank: Question[],
   rng: () => number = Math.random,
 ): Question[] {
+  const pools = new Map<SubjectId, Question[]>();
+  for (const question of bank) {
+    const pool = pools.get(question.subject);
+    if (pool) pool.push(question);
+    else pools.set(question.subject, [question]);
+  }
+
   const result: Question[] = [];
   for (const [subject, count] of Object.entries(blueprint.counts)) {
-    if (!count) continue;
-    const pool = bank.filter((q) => q.subject === (subject as SubjectId));
-    result.push(...pickRandom(pool, count, rng));
+    const requested = Math.max(0, Math.floor(count ?? 0));
+    const pool = pools.get(subject);
+    if (requested > 0 && pool) result.push(...pickRandom(pool, requested, rng));
   }
   return result;
 }
@@ -67,13 +78,14 @@ export function gradeExam(
     else if (correct) bucket.correct++;
     else bucket.wrong++;
 
+    const elapsed = timePerQuestion[q.id] ?? 0;
     answerRecords.push({
       attemptId,
       questionId: q.id,
       subject: q.subject,
       selectedIndex: selected,
       correct,
-      timeSpentSec: Math.round(timePerQuestion[q.id] ?? 0),
+      timeSpentSec: Number.isFinite(elapsed) ? Math.max(0, Math.round(elapsed)) : 0,
     });
   }
 
@@ -84,7 +96,7 @@ export function gradeExam(
     questionIds: questions.map((q) => q.id),
     startedAt: timing.startedAt,
     finishedAt: timing.finishedAt,
-    durationSec: Math.round((timing.finishedAt - timing.startedAt) / 1000),
+    durationSec: Math.max(0, Math.round((timing.finishedAt - timing.startedAt) / 1000)),
     score,
     total: questions.length,
     perSubject: Array.from(perSubjectMap.values()),
