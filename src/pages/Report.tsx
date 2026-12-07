@@ -14,6 +14,7 @@ import {
 } from '../logic/analytics';
 import GradeLabel from '../components/GradeLabel';
 import QuestionView from '../components/QuestionView';
+import MathText from '../components/MathText';
 import { faDate, faDuration, faNum, faPercent } from '../lib/format';
 import { matchesPlanDiagnostic, readPlanDraft } from '../lib/planDraft';
 
@@ -188,7 +189,7 @@ export default function Report() {
                 <ul style={{ margin: 'var(--space-1) 0', paddingInlineStart: '1.2rem' }}>
                   {g.items.map((it) => (
                     <li key={it.questionId} className="small muted">
-                      {it.hint}
+                      <MathText text={it.hint} />
                     </li>
                   ))}
                 </ul>

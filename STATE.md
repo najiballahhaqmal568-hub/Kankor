@@ -26,6 +26,11 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 - [x] Step 3B. Completed Sprint C (v0.2 Offline Planner and 1405 Goal Card), including daily task completion, course revisions, transparent replanning, Home integration, and the atomic six-table Settings reset.
 - The bank growth target for the v0.2 rollout remains 300+ questions.
 
+## Sprint D — Offline STEM rendering & public release polish
+
+- [x] Step 1. Added offline BiDi isolation for math, chemistry, and physics in questions, answers, explanations, and study hints (ADR-026).
+- [ ] Step 2. Final-Month Mode + Public Release Polish.
+
 ## Current Ground Truth Snapshot
 
 | Marker | Observed value |
@@ -36,7 +41,7 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Distinct bank topics | 44, down from 75 before remapping |
 | Ingest Gate #3 | Active |
 | Wayfinder Ticket 004 | Closed |
-| `npm run test` | 138 passed across 11 files, 0 failures |
+| `npm run test` | 186 passed across 12 files, 0 failures |
 | `npm run build` | 1 successful production PWA build, 0 errors |
 
-**Next Recommended Action** — Grow the verified question bank to 300+, starting with دری، پشتو، انگلیسی، علوم دینی، تاریخ، جغرافیه through Ingest Gate #3.
+**Next Recommended Action** — Implement Sprint D Step 2 (Final-Month Mode + Public Release Polish).

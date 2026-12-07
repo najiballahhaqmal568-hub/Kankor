@@ -4,6 +4,7 @@ import { getCorrectIndex } from '../data/schema';
 import { getSubject } from '../data/subjects';
 import { faNum } from '../lib/format';
 import GradeLabel from './GradeLabel';
+import MathText from './MathText';
 
 const OPTION_LABELS = ['الف', 'ب', 'ج', 'د', 'ه', 'و'];
 
@@ -44,7 +45,7 @@ export default function QuestionView({
         </span>
       </div>
 
-      <h3 className="question-stem">{question.question}</h3>
+      <h3 className="question-stem"><MathText text={question.question} /></h3>
 
       <div className="options">
         {question.options.map((opt, i) => {
@@ -66,7 +67,7 @@ export default function QuestionView({
               aria-pressed={isSelected}
             >
               <span className="option-label">{OPTION_LABELS[i] ?? faNum(i + 1)}</span>
-              <span className="option-text">{opt.text}</span>
+              <MathText text={opt.text} className="option-text" />
               {revealed && isCorrect && <span className="option-mark">✓</span>}
               {revealed && isSelected && !isCorrect && <span className="option-mark">✕</span>}
             </button>
@@ -77,12 +78,12 @@ export default function QuestionView({
       {revealed && (
         <div className="explanations">
           {/* چرا پاسخ درست، درست است — همیشه نمایش داده می‌شود */}
-          <p className="explanation-callout">💡 {question.explanation}</p>
+          <p className="explanation-callout">💡 <MathText text={question.explanation} /></p>
 
           {wasWrong && (
             <p className="explanation is-wrong-selected">
               <strong>چرا گزینه انتخابی شما غلط بود:</strong>{' '}
-              {question.options[selected!].why_wrong}
+              <MathText text={question.options[selected!].why_wrong ?? ''} />
             </p>
           )}
 
@@ -93,12 +94,12 @@ export default function QuestionView({
             if (!why || why === question.explanation) return null;
             return (
               <p key={i} className={`explanation ${i === correctIndex ? 'is-correct' : ''}`}>
-                <strong>{(OPTION_LABELS[i] ?? faNum(i + 1))})</strong> {why}
+                <strong>{(OPTION_LABELS[i] ?? faNum(i + 1))})</strong> <MathText text={why} />
               </p>
             );
           })}
 
-          <p className="study-hint">📚 پیشنهاد مطالعه: {question.chapter_ref}</p>
+          <p className="study-hint">📚 پیشنهاد مطالعه: <MathText text={question.chapter_ref} /></p>
         </div>
       )}
     </div>

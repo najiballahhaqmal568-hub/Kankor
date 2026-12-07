@@ -197,6 +197,15 @@
   line-height: 1.9;
 }
 
+.math-inline {
+  display: inline;
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: lining-nums;
+  font-feature-settings: normal;
+  overflow-wrap: anywhere;
+}
+
 .options {
   display: flex;
   flex-direction: column;
@@ -234,6 +243,7 @@
 
 .option-text {
   flex: 1;
+  min-inline-size: 0;
 }
 
 .option-mark {
