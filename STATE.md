@@ -20,7 +20,10 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 
 ## Sprint C — Offline Planner (v0.2) & 1405 Cutoff Goal Card
 
-- [ ] Not started. Depends on Sprint A, Sprint B, and growing the bank toward 300+ questions.
+- [x] Step 1. Added the offline 1405 cutoff loader (334 programs, 13 fields), study strategy profiles, planner types, and pure scheduling, replanning, and progress logic.
+- [ ] Step 2. Add Dexie persistence for planner commitments and tasks.
+- [ ] Step 3. Connect the cutoff goal card and planner screens.
+- The bank growth target for the v0.2 rollout remains 300+ questions.
 
 ## Current Ground Truth Snapshot
 
@@ -32,7 +35,7 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Distinct bank topics | 44, down from 75 before remapping |
 | Ingest Gate #3 | Active |
 | Wayfinder Ticket 004 | Closed |
-| `npm run test` | 84 passed across 7 files, 0 failures |
+| `npm run test` | 114 passed across 10 files, 0 failures |
 | `npm run build` | 1 successful production PWA build, 0 errors |
 
-**Next Recommended Action** — Start Sprint C with the 1405 Cutoff Goal Card and Offline Planner v0.2.
+**Next Recommended Action** — Implement Sprint C Step 2 by persisting planner commitments and tasks in Dexie.
