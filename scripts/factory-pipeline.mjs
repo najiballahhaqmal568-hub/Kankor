@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
@@ -66,28 +66,49 @@ export function extractJsonFromGeminiText(rawText) {
   const whole = parsePayload(text);
   if (whole !== undefined) return whole;
 
-  let payload;
+  const payloads = [];
   for (let index = 0; index < text.length; index++) {
     if (text[index] !== '[' && text[index] !== '{') continue;
     const end = endOfJson(text, index);
     if (end < 0) continue;
     const candidate = parsePayload(text.slice(index, end + 1));
     index = end;
-    if (candidate === undefined) continue;
-    if (payload !== undefined) throw new Error('بیش از یک فهرست JSON پیدا شد.');
-    payload = candidate;
+    if (candidate !== undefined) payloads.push(candidate);
   }
-  if (payload === undefined) throw new Error('یک آرایهٔ JSON یا آبجکت دارای items یا questions لازم است.');
-  return payload;
+  if (!payloads.length) throw new Error('یک آرایهٔ JSON یا آبجکت دارای items یا questions لازم است.');
+  // Keep the original wrapper for callers passing a single response.
+  return payloads.length === 1 ? payloads[0] : payloads.flatMap(getItems);
+}
+
+export function extractAllJsonItems(rawText) {
+  return getItems(extractJsonFromGeminiText(rawText));
+}
+
+export function loadFactoryItems(inputPath) {
+  const input = statSync(inputPath);
+  if (!input.isFile() && !input.isDirectory()) throw new Error(`مسیر ورودی معتبر نیست: ${inputPath}`);
+  const files = input.isFile() ? [inputPath] : readdirSync(inputPath, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && /\.(?:json|txt)$/i.test(entry.name))
+    .map(({ name }) => name)
+    .sort()
+    .map((name) => path.join(inputPath, name));
+  if (!files.length) throw new Error(`در این پوشه فایل JSON یا TXT پیدا نشد: ${inputPath}`);
+  return files.flatMap((file) => {
+    try {
+      return extractAllJsonItems(readFileSync(file, 'utf8'));
+    } catch (error) {
+      throw new Error(`${file}: ${error.message}`, { cause: error });
+    }
+  });
 }
 
 function containsAnswerAnnotation(text) {
   return /(?:answer\s*key|(?:کلید|(?:پاسخ|جواب)\s+درست)\s*[:=]|[✓✔])/iu.test(text);
 }
 
-export function buildBlindAuditPayload(pass1Items) {
+function projectBlindItems(pass1Items) {
   const seen = new Set();
-  const blindItems = Array.from(pass1Items, (row, index) => {
+  return Array.from(pass1Items, (row, index) => {
     const options = Array.isArray(row?.options)
       ? Array.from(row.options, (option) => typeof option === 'string' ? option : option?.text)
       : [];
@@ -101,6 +122,9 @@ export function buildBlindAuditPayload(pass1Items) {
     seen.add(row.id);
     return { id: row.id, subject: row.subject, question: row.question, options };
   });
+}
+
+function formatBlindPrompt(blindItems) {
   const instructions = [
     'شما ممیز مستقل و سخت‌گیر کانکور افغانستان هستید. فقط با PDF کتاب درسی پیوست، هر سؤال را از صفر حل کنید.',
     'اگر سؤال مبهم است، هیچ پاسخ درست یا چند پاسخ درست دارد، یا درستی آن از کتاب اثبات نمی‌شود، ambiguous_or_flawed را true و flaw_reason را بنویسید.',
@@ -110,7 +134,26 @@ export function buildBlindAuditPayload(pass1Items) {
     'شناسه‌ها و ترتیب گزینه‌ها عیناً همان ورودی‌اند. در صورت ابهام و نبود پاسخ قابل استناد، confidence را low بگذارید.',
     '',
   ];
-  return { blindItems, promptText: instructions.join('\n') + JSON.stringify(blindItems, null, 2) + '\n' };
+  // Keep literal Markdown fences out of pasted prompts without changing the decoded question text.
+  const json = JSON.stringify(blindItems, null, 2).replace(/`{3,}/g, (run) => '\\u0060'.repeat(run.length));
+  return instructions.join('\n') + json + '\n';
+}
+
+export function buildBlindAuditPayload(pass1Items) {
+  const blindItems = projectBlindItems(pass1Items);
+  return { blindItems, promptText: formatBlindPrompt(blindItems) };
+}
+
+export function buildChunkedBlindPrompts(pass1Items, { chunkSize = 85 } = {}) {
+  if (!Number.isSafeInteger(chunkSize) || chunkSize < 1) {
+    throw new Error('--chunk-size باید عدد صحیح مثبت باشد.');
+  }
+  const blindItems = projectBlindItems(pass1Items);
+  const prompts = [];
+  for (let start = 0; start < blindItems.length; start += chunkSize) {
+    prompts.push(formatBlindPrompt(blindItems.slice(start, start + chunkSize)));
+  }
+  return prompts;
 }
 
 function isPlaceholder(text) {
@@ -393,13 +436,17 @@ export function isSafeReportFilename(value) {
 }
 
 export function prepareBlindAudit(pass1RawText) {
-  const { blindItems, promptText } = buildBlindAuditPayload(getItems(extractJsonFromGeminiText(pass1RawText)));
+  const { blindItems, promptText } = buildBlindAuditPayload(extractAllJsonItems(pass1RawText));
   const parseWarnings = blindItems.length ? [] : ['فهرست پاس اول خالی است.'];
   return { itemCount: blindItems.length, blindPromptText: promptText, parseWarnings };
 }
 
-export function verifyFactoryBatch({
-  pass1RawText, pass2RawText, batchId = `batch-${randomUUID()}`, sourceLabel = '', allowDoubleBlind = true,
+export function verifyFactoryBatch({ pass1RawText, pass2RawText, ...options }) {
+  return verifyFactoryItems(extractAllJsonItems(pass1RawText), extractAllJsonItems(pass2RawText), options);
+}
+
+function verifyFactoryItems(first, second, {
+  batchId = `batch-${randomUUID()}`, sourceLabel = '', allowDoubleBlind = true,
 }) {
   if (typeof batchId !== 'string' || !isSafeReportFilename(`${batchId}.json`)) {
     throw new Error('شناسهٔ بچ برای نام فایل معتبر نیست.');
@@ -407,8 +454,6 @@ export function verifyFactoryBatch({
   if (typeof sourceLabel !== 'string' || typeof allowDoubleBlind !== 'boolean') {
     throw new Error('عنوان منبع یا تنظیم اجماع معتبر نیست.');
   }
-  const first = getItems(extractJsonFromGeminiText(pass1RawText));
-  const second = getItems(extractJsonFromGeminiText(pass2RawText));
   const { core, existingPacks } = loadQuestionCatalog();
   const report = evaluateConsensus(first, second, [...core, ...existingPacks], {
     batchId, sourceLabel, allowDoubleBlind,
@@ -493,28 +538,50 @@ function parseOptions(args, valueFlags, switches = []) {
   return options;
 }
 
-function runCli([command, pass1File, ...args]) {
-  if (!pass1File || pass1File.startsWith('--')) {
-    throw new Error('Usage: factory-pipeline.mjs blind <pass1> | verify <pass1> <pass2>');
+function writeBlindChunks(outDir, prompts) {
+  const names = prompts.map((_, index) => `chunk-${String(index + 1).padStart(2, '0')}.txt`);
+  const expected = new Set(names);
+  mkdirSync(outDir, { recursive: true });
+  // A shorter rerun must never leave extra prompts mixed into the new batch.
+  const stale = readdirSync(outDir).find((name) => /^chunk-\d+\.txt$/.test(name) && !expected.has(name));
+  if (stale) throw new Error(`فایل قبلی ${stale} در ${outDir} باقی مانده است. پوشهٔ دیگری را برای خروجی انتخاب کنید.`);
+  return names.map((name, index) => {
+    const file = path.join(outDir, name);
+    replaceFile(file, prompts[index]);
+    return file;
+  });
+}
+
+function runCli([command, pass1Input, ...args]) {
+  if (!pass1Input || pass1Input.startsWith('--')) {
+    throw new Error('Usage: factory-pipeline.mjs blind <pass1-file-or-dir> [--out <file> | --out-dir <dir> [--chunk-size <N>]] | verify <pass1-file-or-dir> <pass2-file-or-dir>');
   }
   if (command === 'blind') {
-    const options = parseOptions(args, ['--out']);
-    const { blindPromptText } = prepareBlindAudit(readFileSync(pass1File, 'utf8'));
-    if (options.has('--out')) replaceFile(path.resolve(options.get('--out')), blindPromptText);
-    else process.stdout.write(blindPromptText);
+    const options = parseOptions(args, ['--out', '--out-dir', '--chunk-size']);
+    if (options.has('--out-dir') && options.has('--out')) throw new Error('--out-dir و --out را هم‌زمان استفاده نکنید.');
+    if (options.has('--chunk-size') && !options.has('--out-dir')) throw new Error('--chunk-size به --out-dir نیاز دارد.');
+    const items = loadFactoryItems(pass1Input);
+    if (options.has('--out-dir')) {
+      const size = options.get('--chunk-size');
+      const prompts = buildChunkedBlindPrompts(items, { chunkSize: size === undefined ? undefined : Number(size) });
+      const files = writeBlindChunks(options.get('--out-dir'), prompts);
+      console.log(JSON.stringify({ totalQuestions: items.length, files }, null, 2));
+      return;
+    }
+    const { promptText } = buildBlindAuditPayload(items);
+    if (options.has('--out')) replaceFile(path.resolve(options.get('--out')), promptText);
+    else process.stdout.write(promptText);
     return;
   }
-  const [pass2File, ...flags] = args;
-  if (command !== 'verify' || !pass2File || pass2File.startsWith('--')) {
-    throw new Error('Usage: factory-pipeline.mjs verify <pass1> <pass2> [--batch <id>] [--source <label>] [--publish] [--shard]');
+  const [pass2Input, ...flags] = args;
+  if (command !== 'verify' || !pass2Input || pass2Input.startsWith('--')) {
+    throw new Error('Usage: factory-pipeline.mjs verify <pass1-file-or-dir> <pass2-file-or-dir> [--batch <id>] [--source <label>] [--publish] [--shard]');
   }
   const options = parseOptions(flags, ['--batch', '--source'], ['--publish', '--shard']);
   if (options.has('--shard') && !options.has('--publish')) throw new Error('--shard به --publish نیاز دارد.');
-  const report = verifyFactoryBatch({
-    pass1RawText: readFileSync(pass1File, 'utf8'),
-    pass2RawText: readFileSync(pass2File, 'utf8'),
+  const report = verifyFactoryItems(loadFactoryItems(pass1Input), loadFactoryItems(pass2Input), {
     batchId: options.get('--batch'),
-    sourceLabel: options.get('--source') ?? path.basename(pass1File),
+    sourceLabel: options.get('--source') ?? path.basename(pass1Input),
   });
   console.log(JSON.stringify(report.summary));
   if (options.has('--publish')) console.log(JSON.stringify(publishFactoryRun(report, options.has('--shard'))));

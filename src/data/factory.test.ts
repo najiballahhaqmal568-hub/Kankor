@@ -1,7 +1,11 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  buildBlindAuditPayload, evaluateConsensus, extractJsonFromGeminiText,
-  isSafeReportFilename, publishAutoVerifiedToPack, runSanityChecks,
+  buildBlindAuditPayload, buildChunkedBlindPrompts, evaluateConsensus,
+  extractAllJsonItems, extractJsonFromGeminiText, isSafeReportFilename, loadFactoryItems,
+  publishAutoVerifiedToPack, runSanityChecks,
 } from '../../scripts/factory-pipeline.mjs';
 import { getCurriculumNode } from './curriculum';
 import type { Pass1Record, Pass2BlindRecord } from './factorySchema';
@@ -62,12 +66,46 @@ describe('Gemini text and blind auditing', () => {
   it('accepts question and item wrappers', () => {
     expect(extractJsonFromGeminiText('متن\n{"questions":[{"id":"a"}]} تمام')).toEqual({ questions: [{ id: 'a' }] });
     expect(extractJsonFromGeminiText('{"items":[]}')).toEqual({ items: [] });
+    expect(extractAllJsonItems('{"items":[{"id":"a"}]}')).toEqual([{ id: 'a' }]);
+  });
+
+  it('concatenates three pasted Gemini responses in their original order', () => {
+    const raw = [
+      'پاسخ نخست [نتیجهٔ تمرین]', '```json', '[{"id":"a"},{"id":"b"}]', '```',
+      'در ادامه پاسخ دوم.', '```JSON', '{"questions":[{"id":"c","text":"نویسه‌های ] و } در متن"}]}', '```',
+      'پاسخ سوم بدون حصار:', '[{"id":"d"}]', 'پایان پاسخ‌ها.',
+    ].join('\n');
+    const expected = [{ id: 'a' }, { id: 'b' }, { id: 'c', text: 'نویسه‌های ] و } در متن' }, { id: 'd' }];
+    expect(extractAllJsonItems(raw)).toEqual(expected);
+    expect(extractJsonFromGeminiText(raw)).toEqual(expected);
+  });
+
+  it('accepts consecutive top-level arrays without separators', () => {
+    expect(extractAllJsonItems('[{"id":1}][{"id":2}]')).toEqual([{ id: 1 }, { id: 2 }]);
   });
 
   it('rejects invalid and ambiguous exports', () => {
     expect(() => extractJsonFromGeminiText('{"questions": invalid}')).toThrow();
-    expect(() => extractJsonFromGeminiText('[{"id":1}]\n[{"id":2}]')).toThrow();
     expect(() => extractJsonFromGeminiText('{"questions":[],"items":[]}')).toThrow();
+  });
+
+  it('loads sorted JSON and TXT files directly inside an input directory', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'kankor-factory-test-'));
+    try {
+      const laterFile = join(dir, '02.TXT');
+      writeFileSync(laterFile, 'پاسخ دوم\n```json\n[{"id":"b"}]\n```\n[{"id":"c"}]');
+      writeFileSync(join(dir, '01.json'), '{"items":[{"id":"a"}]}');
+      writeFileSync(join(dir, '00.md'), '[{"id":"ignored"}]');
+      const subdir = join(dir, 'subdir.json');
+      mkdirSync(subdir);
+      writeFileSync(join(subdir, 'ignored.txt'), '[{"id":"nested"}]');
+      expect(loadFactoryItems(dir)).toEqual([{ id: 'a' }, { id: 'b' }, { id: 'c' }]);
+      expect(loadFactoryItems(laterFile)).toEqual([{ id: 'b' }, { id: 'c' }]);
+      writeFileSync(join(dir, '03.txt'), 'پاسخ بدون JSON');
+      expect(() => loadFactoryItems(dir)).toThrow('03.txt');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it('projects only four blind fields and never serializes answer or evidence metadata', () => {
@@ -85,6 +123,38 @@ describe('Gemini text and blind auditing', () => {
     // The instructions name the auditor's output fields. Only the JSON is Pass 1 data.
     expect(extractJsonFromGeminiText(promptText)).toEqual(blindItems);
     expect(JSON.stringify(blindItems)).not.toContain('textbook_quote');
+  });
+
+  it('creates three self-contained blind prompts for 200 items without metadata or fences', () => {
+    const items = Array.from({ length: 200 }, (_, index) => ({
+      ...pass1, id: `bulk-${index}`, question: `${pass1.question} [${index}] \`\`\``,
+      audit: { secret: 'private-audit' }, correct_index: 1,
+    }));
+    const prompts = buildChunkedBlindPrompts(items, { chunkSize: 85 });
+    expect(buildChunkedBlindPrompts(items)).toEqual(prompts);
+    const chunks = prompts.map(extractAllJsonItems);
+    expect(chunks.map(({ length }) => length)).toEqual([85, 85, 30]);
+    expect(chunks.flat()).toEqual(items.map(({ id, subject, question, options }) => ({
+      id, subject, question, options: options.map(({ text }) => text),
+    })));
+    for (const prompt of prompts) {
+      expect(prompt).toContain('شما ممیز مستقل');
+      for (const secret of [
+        '```', '"correct"', '"correct_index"', '"form_key_index"', '"explanation"',
+        '"why_correct"', '"why_wrong"', '"textbook_quote"', 'private-audit',
+        pass1.explanation, pass1.textbook_quote, pass1.math_check_steps!,
+      ]) {
+        expect(prompt).not.toContain(secret);
+      }
+    }
+  });
+
+  it('validates chunk size and rejects duplicate IDs even across chunk boundaries', () => {
+    for (const chunkSize of [0, -1, 1.5, Infinity, NaN]) {
+      expect(() => buildChunkedBlindPrompts([pass1], { chunkSize })).toThrow('--chunk-size');
+    }
+    expect(() => buildChunkedBlindPrompts([pass1, pass1], { chunkSize: 1 })).toThrow();
+    expect(buildChunkedBlindPrompts([])).toEqual([]);
   });
 
   it('blocks answer markings embedded in the stem or option text', () => {

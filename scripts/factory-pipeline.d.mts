@@ -2,11 +2,18 @@ import type { ConsensusRunReport } from '../src/data/factorySchema';
 import type { Question, SubjectId } from '../src/data/schema';
 
 export function extractJsonFromGeminiText(rawText: string): unknown;
+export function extractAllJsonItems(rawText: string): unknown[];
+export function loadFactoryItems(inputPath: string): unknown[];
 
 export function buildBlindAuditPayload(pass1Items: readonly unknown[]): {
   blindItems: { id: string; subject: SubjectId; question: string; options: string[] }[];
   promptText: string;
 };
+
+export function buildChunkedBlindPrompts(
+  pass1Items: readonly unknown[],
+  options?: { chunkSize?: number },
+): string[];
 
 export function runSanityChecks(question: Question): string[];
 

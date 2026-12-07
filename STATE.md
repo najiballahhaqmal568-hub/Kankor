@@ -62,6 +62,12 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 2. **Brand-new Chat 2 with the same PDF.** Send the blind prompt alongside the PDF. Bring the blind auditor’s output back to the console and run automated consensus.
 3. **Review the result and publish.** The console accepts unanimous, high-confidence responses with textbook evidence, quarantines every conflict, and blocks technical failures. Publish only accepted rows from the saved report into offline subject packs.
 
+### High-Speed Bulk 500-Question workflow
+
+- [x] Paste consecutive Gemini responses into one text file or collect them in a folder of `.json` and `.txt` files. The CLI reads folders in filename order, and the dev console accepts multiple pasted responses.
+- [x] `factory:blind --out-dir` writes copy-ready Dari prompts in 85-question chunks by default. `factory:verify --publish --shard` processes both complete pass inputs in one run.
+- Verified with 20 pasted responses and 520 synthetic questions in an isolated CLI run. The default produced six 85-question prompts and a final 10-question prompt. The CLI verified and published all 520 in the fixture. Chromium confirmed multi-response paste at 320 px in `#/dev-factory`.
+
 ## First factory-published subject pack
 
 - [x] Grade 10 History batch `hist-10-b01` published to `history-001` v1. The automated factory accepted 12 of 15 questions by triple consensus, quarantined 3, and rejected 0 at technical gates.
@@ -79,10 +85,10 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Ingest Gates #3 and #4 | Curriculum validation and normalized/near-duplicate stem checks active |
 | Dexie and external pack manifest | Schema v4, one downloadable History shard (12 questions, 20,987 bytes), shard and manifest excluded from precache |
 | Wayfinder Ticket 004 | Closed |
-| `npm run test` | 331 passed across 16 files, 0 failures |
+| `npm run test` | 336 passed across 16 files, 0 failures |
 | `npm run build` | 1 successful production PWA build, 0 errors, 0 chunk-size warnings |
 | Sprint F verification | v3 migration preserved all six progress tables, pack collision rolled back, Gate #4 CLI and override verified, and a temporary 2.3 MB shard stayed out of precache |
-| Sprint G verification | 47 factory tests. Isolated Chromium verified the three-step workflow at 320 px with a synthetic unanimous item and a quarantined conflict, safe report paths, publication and duplicate retry, and Pack Manager installation. Production artifacts contain no factory route, bridge, badge, styles, or chunk. |
+| Sprint G verification | 52 factory tests. Isolated Chromium verified the three-step workflow at 320 px with a synthetic unanimous item and a quarantined conflict, safe report paths, publication and duplicate retry, and Pack Manager installation. Production artifacts contain no factory route, bridge, badge, styles, or chunk. |
 | Chromium Sprint F smoke check | Verified 20-row pagination and filters, Pack Manager in Dari/Pashto and both themes at 320 px, offline reload, fixture-pack download/update/removal, offline exams and planner diagnostics, report explanations, manual SRS, and recovery for an active exam after pack removal |
 | Chromium SRS smoke check | Manual and automatic queueing, subject filters in both languages and themes, distinct answer explanations, cumulative completion, and offline queueing from Report verified at 320 px |
 | Chromium Our Stars smoke check | 320 px Dari/Pashto, both themes, official figures, empty consent state, and first offline visit and reload with all nine split JS chunks verified |
@@ -91,5 +97,5 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 
 **Next Recommended Action**
 
-1. Run the next textbook-grounded batch through both Gemini passes and publish the questions the factory accepts.
+1. Run the next textbook-grounded batch through the bulk two-pass workflow and publish the questions the factory accepts.
 2. Package the Android APK with Capacitor.
