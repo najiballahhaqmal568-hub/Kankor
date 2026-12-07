@@ -1,3 +1,4 @@
+import Dexie from 'dexie';
 import { ALL_CURRICULUM_NODES, getCurriculumNode } from '../data/curriculum';
 import type { Difficulty, ExamBlueprint, Question, SubjectId } from '../data/schema';
 import { shuffle } from '../logic/examEngine';
@@ -77,12 +78,35 @@ export function getTotalQuestionCount(database = db): Promise<number> {
 }
 
 export async function getDistinctTopicsForSubject(subject: SubjectId, database = db): Promise<string[]> {
-  const topics = new Map<string, ReturnType<typeof getCurriculumNode>>();
-  await database.questions.where('subject').equals(subject).each(({ topic, curriculum_node_id }) => {
-    const node = getCurriculumNode(curriculum_node_id);
-    const matchingNode = node?.subject === subject && node.title === topic ? node : undefined;
-    if (!topics.has(topic)) topics.set(topic, matchingNode);
-    else if (topics.get(topic) !== matchingNode) topics.set(topic, undefined);
+  const questions = database.questions;
+  const topics = await database.transaction('r', questions, async () => {
+    const mapped = questions.where('[subject+curriculum_node_id]')
+      .between([subject, Dexie.minKey], [subject, Dexie.maxKey]);
+    const bySubject = questions.where('subject').equals(subject);
+    const keys = await mapped.uniqueKeys();
+    const nodes = keys.map((key) =>
+      Array.isArray(key) && typeof key[1] === 'string' ? getCurriculumNode(key[1]) : undefined,
+    );
+
+    // Canonical rows use the curriculum title. Old rows can lack a curriculum key.
+    const found = new Map<string, ReturnType<typeof getCurriculumNode>>();
+    const add = (topic: string, node: ReturnType<typeof getCurriculumNode>) => {
+      if (!found.has(topic)) found.set(topic, node);
+      else if (found.get(topic) !== node) found.set(topic, undefined);
+    };
+
+    if (nodes.every((node) => node?.subject === subject) &&
+        await mapped.count() === await bySubject.count()) {
+      for (const node of nodes) {
+        if (node) add(node.title, node);
+      }
+    } else {
+      await bySubject.each(({ topic, curriculum_node_id }) => {
+        const node = getCurriculumNode(curriculum_node_id);
+        add(topic, node?.subject === subject && node.title === topic ? node : undefined);
+      });
+    }
+    return found;
   });
   return [...topics.keys()].sort((a, b) => {
     const first = topics.get(a);

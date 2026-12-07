@@ -46,7 +46,7 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 
 ## Sprint F — Scalable question packs
 
-- [x] Step 1. Added Dexie v4 pack ownership and indexes, atomic chunked core and external pack installation, paginated query services, Gate #4 for duplicate stems, and the subject pack sharding CLI.
+- [x] Step 1. Added Dexie v4 pack ownership and indexes, atomic chunked core and external pack installation, paginated query services, Gate #4 for duplicate stems, and the subject pack sharding CLI. Canonical topic lookup uses compound index keys, with support for older rows awaiting a core reseed.
 - [ ] Step 2. Paginated Bank + Offline Pack Manager UI + DB-backed Exam/Planner.
 
 ## Current Ground Truth Snapshot
@@ -60,7 +60,7 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Ingest Gates #3 and #4 | Curriculum validation and normalized/near-duplicate stem checks active |
 | Dexie and external pack manifest | Schema v4, empty downloadable catalog, pack files excluded from precache |
 | Wayfinder Ticket 004 | Closed |
-| `npm run test` | 277 passed across 15 files, 0 failures |
+| `npm run test` | 279 passed across 15 files, 0 failures |
 | `npm run build` | 1 successful production PWA build, 0 errors, 0 chunk-size warnings |
 | Sprint F verification | v3 migration preserved all six progress tables, pack collision rolled back, Gate #4 CLI and override verified, and a temporary 2.3 MB shard stayed out of precache |
 | Chromium SRS smoke check | Manual and automatic queueing, subject filters in both languages and themes, distinct answer explanations, cumulative completion, and offline queueing from Report verified at 320 px |

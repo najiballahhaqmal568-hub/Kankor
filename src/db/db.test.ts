@@ -392,6 +392,27 @@ describe('indexed question queries', () => {
     expect(await getDistinctTopicsForSubject('علوم دینی')).toEqual([]);
   });
 
+  it('enumerates canonical topics from index keys without reading question records', async () => {
+    const onRead = vi.fn((row: Question) => row);
+    db.questions.hook('reading', onRead);
+    try {
+      expect(await getDistinctTopicsForSubject('فزیک')).toEqual([physicsRows[1].topic, physicsRows[0].topic]);
+      expect(onRead).not.toHaveBeenCalled();
+    } finally {
+      db.questions.hook('reading').unsubscribe(onRead);
+    }
+  });
+
+  it('retains unmapped legacy topics while core reseeding is pending', async () => {
+    const legacyTopic = 'مبحث قدیمی';
+    await db.questions.add({
+      ...physicsRows[0], id: 'legacy-physics', topic: legacyTopic, curriculum_node_id: '', packId: 'core',
+    });
+    await db.questions.update('legacy-physics', { curriculum_node_id: undefined });
+    expect(await getDistinctTopicsForSubject('فزیک'))
+      .toEqual([physicsRows[1].topic, physicsRows[0].topic, legacyTopic]);
+  });
+
   it('samples only the requested available rows and balances diagnostic counts', async () => {
     const exam = await buildExamFromDb({ ...blueprint, counts: { فزیک: 1, ریاضیات: 5, کیمیا: 1 } });
     expect(exam.map(({ subject }) => subject)).toEqual(['فزیک', 'ریاضیات']);
