@@ -1,5 +1,19 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-07T08:45:27.411Z",
-  "packs": []
+  "generatedAt": "2026-12-07T15:24:40.531Z",
+  "packs": [
+    {
+      "id": "history-001",
+      "subject": "تاریخ",
+      "titleDari": "تاریخ",
+      "titlePashto": "تاریخ",
+      "version": 1,
+      "shardIndex": 1,
+      "questionCount": 12,
+      "verifiedCount": 12,
+      "sizeBytes": 20987,
+      "url": "packs/history-001.json",
+      "bundled": false
+    }
+  ]
 }

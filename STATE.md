@@ -62,6 +62,12 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 2. **Brand-new Chat 2 with the same PDF.** Send the blind prompt alongside the PDF. Bring the blind auditor’s output back to the console and run automated consensus.
 3. **Review the result and publish.** The console accepts unanimous, high-confidence responses with textbook evidence, quarantines every conflict, and blocks technical failures. Publish only accepted rows from the saved report into offline subject packs.
 
+## First factory-published subject pack
+
+- [x] Grade 10 History batch `hist-10-b01` published to `history-001` v1. The automated factory accepted 12 of 15 questions by triple consensus, quarantined 3, and rejected 0 at technical gates.
+- The raw Gemini inputs, consensus report, and quarantine file are retained under `content/factory/`. The canonical source and sharded pack contain the same 12 approved questions.
+- Chromium at 320 px confirmed installation from Pack Manager, immediate History Bank availability, and offline reload with both answer explanations and the textbook reference.
+
 ## Current Ground Truth Snapshot
 
 | Marker | Observed value |
@@ -71,7 +77,7 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Curriculum | 155 nodes |
 | Distinct bank topics | 44, down from 75 before remapping |
 | Ingest Gates #3 and #4 | Curriculum validation and normalized/near-duplicate stem checks active |
-| Dexie and external pack manifest | Schema v4, empty downloadable catalog, pack files excluded from precache |
+| Dexie and external pack manifest | Schema v4, one downloadable History shard (12 questions, 20,987 bytes), shard and manifest excluded from precache |
 | Wayfinder Ticket 004 | Closed |
 | `npm run test` | 331 passed across 16 files, 0 failures |
 | `npm run build` | 1 successful production PWA build, 0 errors, 0 chunk-size warnings |
@@ -85,5 +91,5 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 
 **Next Recommended Action**
 
-1. Run the two-chat pipeline against actual exam forms and textbook PDFs, then publish verified subject packs.
+1. Run the next textbook-grounded batch through both Gemini passes and publish the questions the factory accepts.
 2. Package the Android APK with Capacitor.

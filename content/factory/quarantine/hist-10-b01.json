@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "batchId": "hist-10-b01",
+  "subject": "تاریخ",
+  "createdAt": "2026-12-07T15:24:40.318Z",
+  "quarantinedItems": [
+    {
+      "id": "hist-10-form-003",
+      "question": "کدام یکی از این‌ها مهم‌ترین منابع و مآخذ در رابطه به شناخت آریایی‌ها بودند؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": 0,
+        "pass1_index": 0,
+        "pass2_index": 0,
+        "pass1_confidence": "high",
+        "pass2_confidence": "medium",
+        "pass1_quote": "سروده های ویدی یکی از مهمترین منابع و مآخذ در رابطه به شناخت آریاییها میباشد.",
+        "pass1_page": "3",
+        "pass2_quote": "سروده های ویدی یکی از مهمترین منابع و مآخذ در رابطه به شناخت آریاییها میباشد.",
+        "pass2_page": "3",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-07T15:24:40.318Z"
+      }
+    },
+    {
+      "id": "hist-10-form-007",
+      "question": "در سروده‌های ویدی ساکنان هرات کنونی را به کدام نام یاد کرده‌اند؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": 2,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "medium",
+        "pass1_quote": "به عنوان نمونه از هریوا (هرات) هراوتی (دهراوت) بلهیکه (بلخ) می توان نام برد.",
+        "pass1_page": "3",
+        "pass2_quote": "در سرودهای ویدی از مناطق تحت حاکمیت آریاییها نیز تذکر به عمل آمده که قسمت زیادی از این مناطق طبق ارزیابی جغرافیه دانان تاریخی در افغانستان کنونی تشخیص و شناسایی شده است. به عنوان نمونه از هریوا (هرات) هراوتی (دهراوت) بلهیکه (بلخ) می توان نام برد.",
+        "pass2_page": "3",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-07T15:24:40.318Z"
+      }
+    },
+    {
+      "id": "hist-10-form-015",
+      "question": "مدنیت ویدی به طور ناگسستنی چند سال قبل از میلاد دوام داشت؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": 1,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "high",
+        "pass2_confidence": "medium",
+        "pass1_quote": "مدنیت ویدی به طور ناگسستنی از ۱۲۰۰- ۱۰۰۰ سال قبل از میلاد دوام داشت.",
+        "pass1_page": "6",
+        "pass2_quote": "مدنیت ویدی به طور ناگسستنی از ۱۲۰۰- ۱۰۰۰ سال قبل از میلاد دوام داشت.",
+        "pass2_page": "6",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-07T15:24:40.318Z"
+      }
+    }
+  ],
+  "gateRejected": []
+}
