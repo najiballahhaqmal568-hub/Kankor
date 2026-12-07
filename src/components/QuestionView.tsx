@@ -1,3 +1,4 @@
+import { useI18n } from '../lib/i18n';
 import { getCurriculumNode } from '../data/curriculum';
 import type { Question } from '../data/schema';
 import { getCorrectIndex } from '../data/schema';
@@ -6,7 +7,8 @@ import { faNum } from '../lib/format';
 import GradeLabel from './GradeLabel';
 import MathText from './MathText';
 
-const OPTION_LABELS = ['الف', 'ب', 'ج', 'د', 'ه', 'و'];
+const OPTION_LABELS = ['question.optionA', 'question.optionB', 'question.optionC',
+  'question.optionD', 'question.optionE', 'question.optionF'] as const;
 
 interface Props {
   question: Question;
@@ -27,8 +29,11 @@ export default function QuestionView({
   revealed,
   onSelect,
 }: Props) {
+  const { lang, t, subjectLabel, difficultyLabel } = useI18n();
   const subject = getSubject(question.subject);
   const node = getCurriculumNode(question.curriculum_node_id);
+  const contentLang = question.language === 'dari' ? 'fa-AF' : undefined;
+  const optionLabel = (i: number) => i < OPTION_LABELS.length ? t(OPTION_LABELS[i]) : faNum(i + 1);
   const correctIndex = getCorrectIndex(question);
   const wasWrong = revealed && selected != null && selected !== correctIndex;
 
@@ -36,16 +41,19 @@ export default function QuestionView({
     <div className="question-view">
       <div className="row spread small muted">
         <span>
-          {subject.icon} {subject.name} · {question.topic}{' '}
+          {subject.icon} {subjectLabel(subject.id)} · {question.topic}{' '}
           <GradeLabel grade={node?.grade} />
         </span>
         <span>
-          {index != null && total != null && `سؤال ${faNum(index + 1)} از ${faNum(total)} · `}
-          سختی: {question.difficulty}
+          {index != null && total != null && <>{t('question.position', { current: faNum(index + 1), total: faNum(total) })} · </>}
+          {t('question.difficulty', { difficulty: difficultyLabel(question.difficulty) })}
         </span>
       </div>
 
-      <h3 className="question-stem"><MathText text={question.question} /></h3>
+      {lang === 'ps-AF' && question.language === 'dari' && (
+        <p className="small muted question-language-note">{t('question.dariContent')}</p>
+      )}
+      <h3 className="question-stem" lang={contentLang}><MathText text={question.question} /></h3>
 
       <div className="options">
         {question.options.map((opt, i) => {
@@ -66,8 +74,8 @@ export default function QuestionView({
               disabled={revealed || !onSelect}
               aria-pressed={isSelected}
             >
-              <span className="option-label">{OPTION_LABELS[i] ?? faNum(i + 1)}</span>
-              <MathText text={opt.text} className="option-text" />
+              <span className="option-label">{optionLabel(i)}</span>
+              <span className="option-text" lang={contentLang}><MathText text={opt.text} /></span>
               {revealed && isCorrect && <span className="option-mark">✓</span>}
               {revealed && isSelected && !isCorrect && <span className="option-mark">✕</span>}
             </button>
@@ -78,12 +86,15 @@ export default function QuestionView({
       {revealed && (
         <div className="explanations">
           {/* چرا پاسخ درست، درست است — همیشه نمایش داده می‌شود */}
-          <p className="explanation-callout">💡 <MathText text={question.explanation} /></p>
+          <p className="explanation-callout">
+            <strong>💡 {t('question.correctExplanation')}</strong>{' '}
+            <span lang={contentLang}><MathText text={question.explanation} /></span>
+          </p>
 
           {wasWrong && (
             <p className="explanation is-wrong-selected">
-              <strong>چرا گزینه انتخابی شما غلط بود:</strong>{' '}
-              <MathText text={question.options[selected!].why_wrong ?? ''} />
+              <strong>{t('question.wrongExplanation')}</strong>{' '}
+              <span lang={contentLang}><MathText text={question.options[selected!].why_wrong ?? ''} /></span>
             </p>
           )}
 
@@ -94,12 +105,12 @@ export default function QuestionView({
             if (!why || why === question.explanation) return null;
             return (
               <p key={i} className={`explanation ${i === correctIndex ? 'is-correct' : ''}`}>
-                <strong>{(OPTION_LABELS[i] ?? faNum(i + 1))})</strong> <MathText text={why} />
+                <strong>{optionLabel(i)})</strong> <span lang={contentLang}><MathText text={why} /></span>
               </p>
             );
           })}
 
-          <p className="study-hint">📚 پیشنهاد مطالعه: <MathText text={question.chapter_ref} /></p>
+          <p className="study-hint"><MathText text={t('question.studyHint', { chapter: question.chapter_ref })} /></p>
         </div>
       )}
     </div>

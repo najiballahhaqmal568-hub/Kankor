@@ -73,6 +73,7 @@
   /* فاصله و اندازه */
   --radius: 12px;
   --radius-sm: 8px;
+  --radius-pill: 999px;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;

@@ -1,3 +1,4 @@
+import { t as translate, useI18n } from './lib/i18n';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Navigate, NavLink, Route, Routes } from 'react-router-dom';
 import Home from './pages/Home';
@@ -13,17 +14,23 @@ const Plan = lazy(() => import('./pages/Plan'));
 const PlanSetup = lazy(() => import('./pages/PlanSetup'));
 
 const NAV_ITEMS = [
-  { to: '/', icon: '🏠', label: 'خانه' },
-  { to: '/plan', icon: '📅', label: 'برنامه' },
-  { to: '/bank', icon: '📚', label: 'بانک' },
-  { to: '/exam', icon: '📝', label: 'آزمون' },
-  { to: '/review', icon: '🔁', label: 'مرور' },
-];
+  { to: '/', icon: '🏠', label: 'app.home' },
+  { to: '/plan', icon: '📅', label: 'app.plan' },
+  { to: '/bank', icon: '📚', label: 'app.bank' },
+  { to: '/exam', icon: '📝', label: 'app.exam' },
+  { to: '/review', icon: '🔁', label: 'app.review' },
+] as const;
 
 export default function App() {
+  const { lang, setLang, t } = useI18n();
   const [theme, setTheme] = useState<Theme>(getTheme);
 
   useEffect(() => subscribeTheme(setTheme), []);
+
+  const nextLang = lang === 'fa-AF' ? 'ps-AF' : 'fa-AF';
+  const nextLanguageName = translate(nextLang === 'fa-AF' ? 'app.dari' : 'app.pashto', undefined, nextLang);
+  const documentTitle = t('app.documentTitle');
+  useEffect(() => { document.title = documentTitle; }, [documentTitle]);
 
   const toggleTheme = () => {
     const next: Theme = theme === 'dark' ? 'light' : 'dark';
@@ -35,16 +42,24 @@ export default function App() {
       <header className="app-header">
         <div className="brand">
           <span className="logo-dot" aria-hidden="true" />
-          آمادگی کانکور
+          {t('app.brand')}
         </div>
         <div className="header-actions">
-          <NavLink to="/settings" className="btn header-icon-button" aria-label="تنظیمات">
+          <button
+            type="button"
+            className="btn header-icon-button header-language-button"
+            onClick={() => setLang(nextLang)}
+            aria-label={t('app.switchTo', { language: nextLanguageName })}
+          >
+            <span lang={nextLang}>{nextLanguageName}</span>
+          </button>
+          <NavLink to="/settings" className="btn header-icon-button" aria-label={t('common.settings')}>
             <span aria-hidden="true">⚙️</span>
           </NavLink>
           <button
             className="btn header-icon-button"
             onClick={toggleTheme}
-            aria-label={theme === 'dark' ? 'تغییر به تم روشن' : 'تغییر به تم تاریک'}
+            aria-label={t(theme === 'dark' ? 'app.lightTheme' : 'app.darkTheme')}
           >
             <span aria-hidden="true">{theme === 'dark' ? '☀️' : '🌙'}</span>
           </button>
@@ -52,7 +67,7 @@ export default function App() {
       </header>
 
       <main className="app-main">
-        <Suspense fallback={<p className="muted" role="status">برنامه در حال بارگذاری است…</p>}>
+        <Suspense fallback={<p className="muted" role="status">{t('common.planLoading')}</p>}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/plan" element={<Plan />} />
@@ -68,7 +83,7 @@ export default function App() {
         </Suspense>
       </main>
 
-      <nav className="bottom-nav" aria-label="ناوبری اصلی">
+      <nav className="bottom-nav" aria-label={t('app.mainNavigation')}>
         {NAV_ITEMS.map((item) => (
           <NavLink
             key={item.to}
@@ -77,7 +92,7 @@ export default function App() {
             className={({ isActive }) => (isActive ? 'active' : '')}
           >
             <span className="nav-icon" aria-hidden="true">{item.icon}</span>
-            {item.label}
+            {t(item.label)}
           </NavLink>
         ))}
       </nav>

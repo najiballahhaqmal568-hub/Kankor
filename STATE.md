@@ -35,7 +35,8 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 ## Sprint E — Offline Dari and Pashto localization
 
 - [x] Step 1. Added the offline locale store, 320 matching Dari and Pashto translation keys, canonical display-label maps, locale-aware formatters, and parity tests.
-- [ ] Step 2. UI i18n Wiring & Language Switcher.
+- [x] Step 2. Wired Dari and Pashto across the app, synchronized the header and Settings language controls, and localized planner history, final-month feedback, and backup validation.
+- [ ] Step 3. "Our Stars" Success Stories + ADR-028/029.
 
 ## Current Ground Truth Snapshot
 
@@ -47,8 +48,9 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Distinct bank topics | 44, down from 75 before remapping |
 | Ingest Gate #3 | Active |
 | Wayfinder Ticket 004 | Closed |
-| `npm run test` | 213 passed across 14 files, 0 failures |
+| `npm run test` | 215 passed across 14 files, 0 failures |
 | `npm run build` | 1 successful production PWA build, 0 errors |
+| Chromium localization smoke check | 320 px Dari/Pashto RTL, both themes, synchronized controls, local Vazirmatn, dual explanations, planner and exam flows, and offline reload verified |
 | Chromium planner smoke check | Dark and light Dari RTL, activation, completed rounds, offline reload and update, calm final day, and task history verified |
 
-**Next Recommended Action** — Implement Sprint E Step 2 (UI i18n Wiring & Language Switcher).
+**Next Recommended Action** — Implement Sprint E Step 3 ("Our Stars" Success Stories + ADR-028/029).

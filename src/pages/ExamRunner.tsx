@@ -1,3 +1,4 @@
+import { useI18n, type TranslationKey } from '../lib/i18n';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { ActiveExam } from '../data/schema';
@@ -7,12 +8,13 @@ import QuestionView from '../components/QuestionView';
 import { faDuration, faNum } from '../lib/format';
 
 export default function ExamRunner() {
+  const { lang, t } = useI18n();
   const navigate = useNavigate();
   const [exam, setExam] = useState<ActiveExam | null>(null);
   const [loading, setLoading] = useState(true);
   const [remaining, setRemaining] = useState(0);
   const [showGrid, setShowGrid] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<TranslationKey>();
   const [submitFailed, setSubmitFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const latest = useRef<ActiveExam | null>(null);
@@ -28,7 +30,7 @@ export default function ExamRunner() {
       latest.current = active ?? null;
       setExam(latest.current);
     }).catch(() => {
-      if (mounted) setError('بارگذاری آزمون نیمه‌کاره ممکن نشد.');
+      if (mounted) setError('runner.loadError');
     }).finally(() => {
       if (mounted) setLoading(false);
     });
@@ -48,7 +50,7 @@ export default function ExamRunner() {
   const persist = useCallback((next: ActiveExam) => {
     pendingWrite.current = pendingWrite.current
       .then(() => saveActiveExam(next))
-      .catch(() => setError('ذخیرهٔ پیشرفت آزمون ممکن نشد. دوباره تلاش کنید.'));
+      .catch(() => setError('runner.saveError'));
   }, []);
 
   const stopClock = useCallback((active: ActiveExam, now = Date.now()): ActiveExam => {
@@ -96,7 +98,7 @@ export default function ExamRunner() {
     submittingRef.current = true;
     setBusy(true);
     setSubmitFailed(false);
-    setError('');
+    setError(undefined);
     const now = Date.now();
     const snapshot = stopClock(current, now);
     latest.current = snapshot;
@@ -111,7 +113,7 @@ export default function ExamRunner() {
       if (document.visibilityState !== 'hidden') {
         clock.current = { questionId, startedAt: Date.now() };
       }
-      setError('ثبت آزمون ممکن نشد. دوباره تلاش کنید.');
+      setError('runner.submitError');
       setSubmitFailed(true);
     }
   }, [navigate, questionId, stopClock]);
@@ -135,14 +137,14 @@ export default function ExamRunner() {
     const next = { ...current, ...patch(current) };
     latest.current = next;
     setExam(next);
-    if (!automaticSubmitFailed.current) setError('');
+    if (!automaticSubmitFailed.current) setError(undefined);
     persist(next);
   };
 
   const cancel = async () => {
     const current = latest.current;
     if (!current || submittingRef.current) return;
-    if (!confirm('آزمون لغو شود؟ پیشرفت این آزمون ذخیره نمی‌شود.')) return;
+    if (!confirm(t('runner.cancelConfirm'))) return;
     submittingRef.current = true;
     setBusy(true);
     try {
@@ -153,21 +155,21 @@ export default function ExamRunner() {
     } catch {
       submittingRef.current = false;
       setBusy(false);
-      setError('لغو آزمون ممکن نشد. دوباره تلاش کنید.');
+      setError('runner.cancelError');
     }
   };
 
-  if (loading) return <p className="muted">در حال بارگذاری…</p>;
+  if (loading) return <p className="muted">{t('common.loading')}</p>;
 
   const q = questions[index];
   if (!exam || !q) {
     return (
       <div className="empty-state card">
         <p role={error || exam ? 'alert' : undefined}>
-          {error || (exam ? 'سؤال‌های این آزمون در بانک فعلی موجود نیستند.' : 'آزمون فعالی وجود ندارد.')}
+          {t(error ?? (exam ? 'runner.questionsUnavailable' : 'runner.noExam'))}
         </p>
         <button className="btn btn-primary" onClick={() => navigate('/exam')}>
-          بازگشت به تنظیم آزمون
+          {t('runner.backToSetup')}
         </button>
       </div>
     );
@@ -192,28 +194,32 @@ export default function ExamRunner() {
   };
 
   const lowTime = remaining <= 60;
+  const timer = faDuration(remaining, lang, 'clock');
 
   return (
     <div className="stack">
       {error && (
         <div className="card stack" role="alert">
-          <span>{error}</span>
-          {submitFailed && <button className="btn" onClick={submit} disabled={busy}>تلاش مجدد</button>}
+          <span>{t(error)}</span>
+          {submitFailed && <button className="btn" onClick={submit} disabled={busy}>{t('common.retry')}</button>}
         </div>
       )}
       <div className="row spread">
         <button className="btn" onClick={cancel} disabled={busy}>
-          لغو
+          {t('runner.cancelExam')}
         </button>
-        <span className={`exam-timer ${lowTime ? 'warning' : ''}`}>⏱ {faDuration(remaining)}</span>
-        <button className="btn" onClick={() => setShowGrid((s) => !s)}>
+        <span className={`exam-timer ${lowTime ? 'warning' : ''}`}
+          aria-label={t('runner.timeRemaining', { time: timer })}>⏱ {timer}</span>
+        <button className="btn" aria-expanded={showGrid}
+          aria-label={t('runner.questionGrid', { answered: faNum(answeredCount), total: faNum(questions.length) })}
+          onClick={() => setShowGrid((s) => !s)}>
           {faNum(answeredCount)}/{faNum(questions.length)}
         </button>
       </div>
 
       {showGrid && (
         <div className="card">
-          <p className="small muted">پیمایش سؤالات (پرچم‌دارها با حاشیه نارنجی)</p>
+          <p className="small muted">{t('runner.questionNavigation')}</p>
           <div className="q-grid">
             {questions.map((qq, i) => {
               const cls = [
@@ -223,7 +229,8 @@ export default function ExamRunner() {
                 i === index ? 'current' : '',
               ].join(' ');
               return (
-                <button key={qq.id} className={cls} onClick={() => go(i)} disabled={busy}>
+                <button key={qq.id} className={cls} aria-label={t('runner.goToQuestion', { number: faNum(i + 1) })}
+                  onClick={() => go(i)} disabled={busy}>
                   {faNum(i + 1)}
                 </button>
               );
@@ -235,10 +242,10 @@ export default function ExamRunner() {
       <div className="card">
         <div className="row spread" style={{ marginBottom: 'var(--space-2)' }}>
           <span className="small muted">
-            {answeredCount === questions.length ? 'همه سؤالات جواب داده شده' : ''}
+            {answeredCount === questions.length && t('runner.allAnswered')}
           </span>
           <button className={`chip chip-btn ${isFlagged ? 'active' : ''}`} onClick={toggleFlag} disabled={busy}>
-            {isFlagged ? '🚩 پرچم‌دار' : '🏳 پرچم'}
+            {t(isFlagged ? 'runner.flagged' : 'runner.flag')}
           </button>
         </div>
         <QuestionView
@@ -257,22 +264,22 @@ export default function ExamRunner() {
           onClick={() => go(index - 1)}
           disabled={busy || index === 0}
         >
-          → قبلی
+          {t('runner.previous')}
         </button>
         {index < questions.length - 1 ? (
           <button className="btn btn-primary" onClick={() => go(index + 1)} disabled={busy}>
-            بعدی ←
+            {t('runner.next')}
           </button>
         ) : (
           <button className="btn btn-primary" onClick={submit} disabled={busy}>
-            ثبت و پایان آزمون
+            {t('runner.submit')}
           </button>
         )}
       </div>
 
       {index < questions.length - 1 && (
         <button className="btn" onClick={submit} disabled={busy}>
-          ثبت زودهنگام آزمون
+          {t('runner.submitEarly')}
         </button>
       )}
     </div>

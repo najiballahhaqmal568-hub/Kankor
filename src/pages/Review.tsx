@@ -1,3 +1,4 @@
+import { useI18n } from '../lib/i18n';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Question, SrsCard } from '../data/schema';
@@ -13,6 +14,7 @@ interface DueItem {
 }
 
 export default function Review() {
+  const { t } = useI18n();
   const [queue, setQueue] = useState<DueItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [pos, setPos] = useState(0);
@@ -70,12 +72,12 @@ export default function Review() {
     }
   };
 
-  if (loading) return <p className="muted">در حال بارگذاری…</p>;
+  if (loading) return <p className="muted">{t('common.loading')}</p>;
 
   if (loadError) return (
     <div className="card stack">
-      <p role="alert">بارگذاری صف مرور ممکن نشد.</p>
-      <button className="btn" onClick={load}>تلاش مجدد</button>
+      <p role="alert">{t('review.loadError')}</p>
+      <button className="btn" onClick={load}>{t('common.retry')}</button>
     </div>
   );
 
@@ -83,16 +85,16 @@ export default function Review() {
   if (queue.length === 0) {
     return (
       <div className="stack">
-        <h1 className="page-title">مرور فاصله‌دار</h1>
+        <h1 className="page-title">{t('review.title')}</h1>
         <div className="empty-state card">
           <span className="emoji">🎉</span>
-          <p>هیچ کارتی برای مرور امروز ندارید!</p>
+          <p>{t('review.empty')}</p>
           <p className="small muted">
-            سؤال‌هایی که در تمرین یا آزمون غلط جواب دهید، خودکار به این صف اضافه می‌شوند.
+            {t('review.queueDescription')}
           </p>
           <div className="row" style={{ justifyContent: 'center' }}>
-            <Link to="/bank" className="btn btn-primary">تمرین سؤالات</Link>
-            <Link to="/exam" className="btn">شروع آزمون</Link>
+            <Link to="/bank" className="btn btn-primary">{t('common.practiceQuestions')}</Link>
+            <Link to="/exam" className="btn">{t('common.startExam')}</Link>
           </div>
         </div>
       </div>
@@ -103,12 +105,12 @@ export default function Review() {
   if (pos >= queue.length) {
     return (
       <div className="stack">
-        <h1 className="page-title">مرور فاصله‌دار</h1>
+        <h1 className="page-title">{t('review.title')}</h1>
         <div className="empty-state card">
           <span className="emoji">✅</span>
-          <p>آفرین! {faNum(reviewedCount)} کارت را مرور کردید.</p>
+          <p>{t('review.done', { count: faNum(reviewedCount) })}</p>
           <button className="btn btn-primary" onClick={load}>
-            بررسی دوباره صف
+            {t('review.refresh')}
           </button>
         </div>
       </div>
@@ -121,9 +123,9 @@ export default function Review() {
   return (
     <div className="stack">
       <div className="row spread">
-        <h1 className="page-title" style={{ margin: 0 }}>مرور فاصله‌دار</h1>
+        <h1 className="page-title" style={{ margin: 0 }}>{t('review.title')}</h1>
         <span className="chip">
-          {faNum(pos + 1)} از {faNum(queue.length)}
+          {t('common.position', { current: faNum(pos + 1), total: faNum(queue.length) })}
         </span>
       </div>
 
@@ -136,28 +138,28 @@ export default function Review() {
         />
       </div>
 
-      {saveError && <p className="card" role="alert">ذخیرهٔ نتیجهٔ مرور ممکن نشد. دوباره تلاش کنید.</p>}
+      {saveError && <p className="card" role="alert">{t('review.saveError')}</p>}
 
       {selected == null ? (
-        <p className="small muted">گزینه‌ای را برای یادآوری انتخاب کنید.</p>
+        <p className="small muted">{t('review.chooseAnswer')}</p>
       ) : correct ? (
         <div className="stack">
           <p className="small" style={{ color: 'var(--correct)', margin: 0 }}>
-            درست! این کارت چقدر برایتان آسان بود؟
+            {t('review.rate')}
           </p>
           <div className="row">
-            <button className="btn grow" disabled={saving} onClick={() => grade(3)}>سخت</button>
-            <button className="btn grow" disabled={saving} onClick={() => grade(4)}>خوب</button>
-            <button className="btn btn-primary grow" disabled={saving} onClick={() => grade(5)}>آسان</button>
+            <button className="btn grow" disabled={saving} onClick={() => grade(3)}>{t('review.hard')}</button>
+            <button className="btn grow" disabled={saving} onClick={() => grade(4)}>{t('review.good')}</button>
+            <button className="btn btn-primary grow" disabled={saving} onClick={() => grade(5)}>{t('review.easy')}</button>
           </div>
         </div>
       ) : (
         <div className="stack">
           <p className="small" style={{ color: 'var(--wrong)', margin: 0 }}>
-            اشکالی ندارد؛ توضیح را مرور کنید. این کارت به‌زودی دوباره می‌آید.
+            {t('review.tryAgainLater')}
           </p>
           <button className="btn btn-primary" disabled={saving} onClick={() => grade(2)}>
-            متوجه شدم، کارت بعدی ←
+            {t('review.nextCard')}
           </button>
         </div>
       )}

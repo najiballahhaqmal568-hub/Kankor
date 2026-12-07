@@ -1,3 +1,4 @@
+import { useI18n } from '../lib/i18n';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import type { AnswerRecord, Attempt } from '../data/schema';
@@ -25,6 +26,7 @@ const BAND_COLOR: Record<string, string> = {
 };
 
 export default function Report() {
+  const { lang, t, subjectLabel } = useI18n();
   const { attemptId } = useParams();
   const [attempt, setAttempt] = useState<Attempt | null>(null);
   const [answers, setAnswers] = useState<AnswerRecord[]>([]);
@@ -42,13 +44,13 @@ export default function Report() {
     })();
   }, [attemptId]);
 
-  if (loading) return <p className="muted">در حال بارگذاری…</p>;
+  if (loading) return <p className="muted">{t('common.loading')}</p>;
   if (!attempt) {
     return (
       <div className="empty-state">
         <span className="emoji">🔍</span>
-        <p>کارنامه یافت نشد.</p>
-        <Link to="/exam" className="btn btn-primary">آزمون جدید</Link>
+        <p>{t('report.notFound')}</p>
+        <Link to="/exam" className="btn btn-primary">{t('common.newExam')}</Link>
       </div>
     );
   }
@@ -62,11 +64,11 @@ export default function Report() {
 
   return (
     <div className="stack">
-      <h1 className="page-title">کارنامه هوشمند</h1>
+      <h1 className="page-title">{t('report.title')}</h1>
       {attempt.mode === 'custom' && matchesPlanDiagnostic(readPlanDraft(), attempt.id) && (
         <div className="card plan-diagnostic-banner">
           <Link className="btn btn-primary" to={`/plan/setup?diagnosticAttemptId=${encodeURIComponent(attempt.id)}`}>
-            آزمون تشخیصی تکمیل شد — ادامه ساخت برنامه شخصی
+            {t('report.diagnosticDone')}
           </Link>
         </div>
       )}
@@ -78,40 +80,40 @@ export default function Report() {
             <div className="stat-value" style={{ color: BAND_COLOR[perfBand(ratio)] }}>
               {faPercent(ratio)}
             </div>
-            <div className="stat-label">درصد کل</div>
+            <div className="stat-label">{t('report.totalPercent')}</div>
           </div>
           <div className="stat-tile">
             <div className="stat-value">
               {faNum(attempt.score)}/{faNum(attempt.total)}
             </div>
-            <div className="stat-label">پاسخ درست</div>
+            <div className="stat-label">{t('report.correctAnswers')}</div>
           </div>
           <div className="stat-tile">
-            <div className="stat-value">{faDuration(attempt.durationSec)}</div>
-            <div className="stat-label">زمان صرف‌شده</div>
+            <div className="stat-value">{faDuration(attempt.durationSec, lang)}</div>
+            <div className="stat-label">{t('report.elapsed')}</div>
           </div>
         </div>
-        <p style={{ margin: 0, textAlign: 'center' }}>{overallMessage(attempt)}</p>
+        <p style={{ margin: 0, textAlign: 'center' }}>{overallMessage(attempt, lang)}</p>
         <p className="small muted" style={{ margin: 0, textAlign: 'center' }}>
-          {faDate(attempt.finishedAt)}
+          {faDate(attempt.finishedAt, lang)}
         </p>
       </div>
 
       {/* نمودار مضمون‌به‌مضمون */}
       <div className="card">
-        <h3>تحلیل مضمون‌به‌مضمون</h3>
+        <h3>{t('report.subjectBreakdown')}</h3>
         {attempt.perSubject.map((s) => {
           const r = s.total ? s.correct / s.total : 0;
           const subj = getSubject(s.subject);
           return (
             <div key={s.subject} className="bar-row">
               <span className="small">
-                {subj.icon} {subj.name}
+                {subj.icon} {subjectLabel(subj.id)}
               </span>
               <div
                 className="bar-track"
                 role="img"
-                aria-label={`${subj.name}: ${faPercent(r)}`}
+                aria-label={t('report.subjectPercent', { subject: subjectLabel(subj.id), percent: faPercent(r) })}
               >
                 <div
                   className="bar-fill"
@@ -129,7 +131,7 @@ export default function Report() {
       {/* ضعیف‌ترین مباحث */}
       {weakest.length > 0 && (
         <div className="card">
-          <h3>ضعیف‌ترین مباحث ⚠️</h3>
+          <h3>{t('report.weakestTopics')}</h3>
           <div className="filter-group">
             {weakest.map((t) => {
               const subj = getSubject(t.subject);
@@ -150,13 +152,13 @@ export default function Report() {
       {/* تفکیک بر اساس مضمون و مبحث */}
       {bySubject.length > 0 && (
         <div className="card stack">
-          <h3>تحلیل مضمون → مبحث</h3>
+          <h3>{t('report.topicBreakdown')}</h3>
           {bySubject.map((g) => {
             const subj = getSubject(g.subject);
             return (
               <div key={g.subject}>
                 <strong className="small">
-                  {subj.icon} {subj.name}
+                  {subj.icon} {subjectLabel(subj.id)}
                 </strong>
                 <div className="filter-group" style={{ marginTop: 'var(--space-1)' }}>
                   {g.topics.map((t) => (
@@ -178,13 +180,13 @@ export default function Report() {
       {/* پیشنهاد مطالعه */}
       {study.length > 0 && (
         <div className="card">
-          <h3>پیشنهاد مطالعه 📚</h3>
+          <h3>{t('report.studySuggestions')}</h3>
           {study.map((g) => {
             const subj = getSubject(g.subject);
             return (
               <div key={g.subject} style={{ marginBottom: 'var(--space-3)' }}>
                 <strong className="small">
-                  {subj.icon} {subj.name}
+                  {subj.icon} {subjectLabel(subj.id)}
                 </strong>
                 <ul style={{ margin: 'var(--space-1) 0', paddingInlineStart: '1.2rem' }}>
                   {g.items.map((it) => (
@@ -201,7 +203,7 @@ export default function Report() {
 
       {/* مرور سؤال‌به‌سؤال */}
       <button className="btn btn-lg" onClick={() => setShowQuestions((s) => !s)}>
-        {showQuestions ? 'بستن مرور سؤالات' : 'مرور سؤال‌به‌سؤال با توضیح گزینه‌ها'}
+        {t(showQuestions ? 'report.closeQuestions' : 'report.reviewQuestions')}
       </button>
       {showQuestions && (
         <div className="stack">
@@ -220,7 +222,7 @@ export default function Report() {
                 />
                 {rec?.selectedIndex == null && (
                   <p className="small" style={{ color: 'var(--unanswered)', margin: 0 }}>
-                    این سؤال بی‌جواب ماند.
+                    {t('report.unanswered')}
                   </p>
                 )}
               </div>
@@ -230,8 +232,8 @@ export default function Report() {
       )}
 
       <div className="row">
-        <Link to="/exam" className="btn btn-primary">آزمون جدید</Link>
-        <Link to="/review" className="btn">رفتن به مرور</Link>
+        <Link to="/exam" className="btn btn-primary">{t('common.newExam')}</Link>
+        <Link to="/review" className="btn">{t('common.goToReview')}</Link>
       </div>
     </div>
   );

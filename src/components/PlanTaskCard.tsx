@@ -1,22 +1,13 @@
+import { useI18n } from '../lib/i18n';
 import { Link } from 'react-router-dom';
 import { getCurriculumNode } from '../data/curriculum';
-import type { PlanTask, TaskActivity } from '../data/plannerSchema';
+import type { PlanTask } from '../data/plannerSchema';
 import { SUBJECTS } from '../data/subjects';
+import { activityLabels as dariActivities } from '../data/locales/fa-AF';
+import { activityLabels as pashtoActivities } from '../data/locales/ps-AF';
+import { localizePlanReason, localizePlanTaskTitle } from '../lib/planCopy';
 import { faNum } from '../lib/format';
 import GradeLabel from './GradeLabel';
-
-const activities: Record<TaskActivity, string> = {
-  study_practice: 'مطالعه و تمرین',
-  next_day_test: 'آزمون روز بعد',
-  memorize_read: 'مطالعه حفظی',
-  next_day_recall: 'یادآوری روز بعد',
-  course_revision_test: 'آزمون درس کورس',
-  srs_review: 'مرور فاصله‌دار',
-  simulation: 'شبیه‌ساز آزمون',
-  rapid_review: 'مرور سریع',
-  remediation: 'رفع ضعف هدفمند',
-  formula_review: 'مرور فرمول‌ها و نکات',
-};
 
 interface Props {
   task: PlanTask;
@@ -25,8 +16,11 @@ interface Props {
 }
 
 export default function PlanTaskCard({ task, busy, onToggle }: Props) {
+  const { lang, t, subjectLabel } = useI18n();
   const historical = task.status === 'rescheduled' || task.status === 'dropped';
   const node = task.nodeId ? getCurriculumNode(task.nodeId) : undefined;
+  const activity = (lang === 'ps-AF' ? pashtoActivities : dariActivities)[task.activity];
+  const title = node?.title ?? localizePlanTaskTitle(task.title, lang);
   const book = node?.kind === 'memorization' ? node.textbookRef : undefined;
   const chapterPractice = task.activity === 'study_practice' || task.activity === 'next_day_test' ||
     task.activity === 'course_revision_test';
@@ -38,40 +32,40 @@ export default function PlanTaskCard({ task, busy, onToggle }: Props) {
   return (
     <li className={`plan-task-card${historical ? ' plan-task-historical' : ''}`}>
       <div className="row spread">
-        <span className="chip">{activities[task.activity]}</span>
-        <span className="small muted">{faNum(task.estMinutes)} دقیقه</span>
+        <span className="chip">{activity}</span>
+        <span className="small muted">{t('task.minutes', { minutes: faNum(task.estMinutes) })}</span>
       </div>
       {historical ? (
-        <strong>{node?.title ?? task.title}</strong>
+        <strong>{title}</strong>
       ) : (
         <label className="plan-task-check">
           <input type="checkbox" checked={task.status === 'done'} disabled={busy}
-            aria-label={node ? `${node.title} — ${activities[task.activity]}` : task.title} onChange={() => onToggle(task.id)} />
-          <span>{node?.title ?? task.title}</span>
+            aria-label={node ? t('task.topicActivity', { topic: title, activity }) : title} onChange={() => onToggle(task.id)} />
+          <span>{title}</span>
         </label>
       )}
-      {node && <div className="small muted">{task.subject} <GradeLabel grade={node.grade} /></div>}
-      {targetedReview && task.subject !== 'mixed' && <p className="small muted">{task.subject}</p>}
+      {node && <div className="small muted">{subjectLabel(task.subject)} <GradeLabel grade={node.grade} /></div>}
+      {targetedReview && task.subject !== 'mixed' && <p className="small muted">{subjectLabel(task.subject)}</p>}
       {book && <p className="small muted">{faNum(book.edition)}{book.pages ? ` · ${faNum(book.pages)}` : ''}</p>}
       {historical ? (
         <p className="small">
-          <strong>{task.status === 'rescheduled' ? 'منتقل شد' : 'از برنامه برداشته شد'}</strong>
-          {task.reason && <> · {task.reason}</>}
+          <strong>{t(task.status === 'rescheduled' ? 'task.moved' : 'task.dropped')}</strong>
+          {task.reason && <> · {localizePlanReason(task.reason, lang)}</>}
         </p>
       ) : (chapterPractice || targetedReview || formulaReview || task.activity === 'srs_review' ||
         task.activity === 'simulation') && (
         <div className="row">
-          {(task.activity === 'srs_review' || formulaReview) && <Link className="btn" to="/review">رفتن به مرور</Link>}
-          {formulaReview && <p className="small muted">چند نکتهٔ آشنا را به‌آرامی مرور کن و برای استراحت وقت بگذار.</p>}
-          {task.activity === 'simulation' && <Link className="btn" to="/exam">رفتن به آزمون</Link>}
-          {targetedReview && <Link className="btn" to={subjectBankPath}>رفتن به بانک سؤالات</Link>}
+          {(task.activity === 'srs_review' || formulaReview) && <Link className="btn" to="/review">{t('common.goToReview')}</Link>}
+          {formulaReview && <p className="small muted">{t('task.calmReview')}</p>}
+          {task.activity === 'simulation' && <Link className="btn" to="/exam">{t('task.goToExam')}</Link>}
+          {targetedReview && <Link className="btn" to={subjectBankPath}>{t('task.goToBank')}</Link>}
           {chapterPractice && node && hasBank && (
             <Link className="btn" to={`/bank?${new URLSearchParams({ subject: task.subject, topic: node.title })}`}>
-              سؤالات این مبحث
+              {t('task.topicQuestions')}
             </Link>
           )}
           {chapterPractice && !hasBank && (
-            <p className="small muted">بانک سؤالات این مضمون در حال تکمیل است — از کتاب درسی تمرین کنید</p>
+            <p className="small muted">{t('task.bankIncomplete')}</p>
           )}
         </div>
       )}

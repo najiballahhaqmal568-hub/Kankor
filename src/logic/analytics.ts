@@ -1,3 +1,4 @@
+import { t, type AppLang } from '../lib/i18n';
 import { getCurriculumNode } from '../data/curriculum';
 import type { AnswerRecord, Attempt, GradeLevel, Question, SubjectId } from '../data/schema';
 
@@ -110,10 +111,10 @@ export function studyRecommendations(
 }
 
 /** پیام کلی بر اساس درصد کل */
-export function overallMessage(attempt: Attempt): string {
+export function overallMessage(attempt: Attempt, lang: AppLang = 'fa-AF'): string {
   const ratio = attempt.total ? attempt.score / attempt.total : 0;
-  if (ratio >= 0.85) return 'عالی! آمادگی شما بسیار خوب است. 🌟';
-  if (ratio >= 0.7) return 'خوب است، اما هنوز جای پیشرفت دارید. 💪';
-  if (ratio >= 0.5) return 'متوسط — روی مباحث ضعیف تمرکز کنید. 📈';
-  return 'نیاز به مطالعه بیشتر دارید؛ ناامید نشوید و ادامه دهید. 📚';
+  if (ratio >= 0.85) return t('report.excellent', undefined, lang);
+  if (ratio >= 0.7) return t('report.good', undefined, lang);
+  if (ratio >= 0.5) return t('report.average', undefined, lang);
+  return t('report.needsPractice', undefined, lang);
 }

@@ -1,3 +1,4 @@
+import { useI18n, t as translate, type AppLang, type TranslationKey } from '../lib/i18n';
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { applyFontSize, getFontSize, type FontSize } from '../lib/settings';
 import { applyTheme, getTheme, subscribeTheme, type Theme } from '../lib/theme';
@@ -6,19 +7,23 @@ import { clearPlanDraft } from '../lib/planDraft';
 import { BANK_VERSION } from '../data/bank';
 import { faNum } from '../lib/format';
 
-const FONT_OPTIONS: { value: FontSize; label: string }[] = [
-  { value: 'small', label: 'کوچک' },
-  { value: 'normal', label: 'عادی' },
-  { value: 'large', label: 'بزرگ' },
+const LANGUAGES = ['fa-AF', 'ps-AF'] as const satisfies readonly AppLang[];
+
+const FONT_OPTIONS: { value: FontSize; label: TranslationKey }[] = [
+  { value: 'small', label: 'settings.small' },
+  { value: 'normal', label: 'settings.normal' },
+  { value: 'large', label: 'settings.large' },
 ];
 
 export default function Settings() {
+  const { lang, setLang, t } = useI18n();
   const [theme, setTheme] = useState<Theme>(getTheme);
   const [font, setFont] = useState<FontSize>(getFontSize);
 
-  const [feedback, setFeedback] = useState<{ ok: boolean; message: string } | null>(null);
+  const [feedback, setFeedback] = useState<{ ok: boolean; message: TranslationKey | BackupValidationError } | null>(null);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
+  const backupInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => subscribeTheme(setTheme), []);
 
@@ -29,8 +34,8 @@ export default function Settings() {
 
   const runProgressAction = async (
     action: () => Promise<void>,
-    success: string,
-    failure: string,
+    success: TranslationKey,
+    failure: TranslationKey,
   ) => {
     if (busyRef.current) return;
     busyRef.current = true;
@@ -40,7 +45,7 @@ export default function Settings() {
       await action();
       setFeedback({ ok: true, message: success });
     } catch (error) {
-      setFeedback({ ok: false, message: error instanceof BackupValidationError ? error.message : failure });
+      setFeedback({ ok: false, message: error instanceof BackupValidationError ? error : failure });
     } finally {
       busyRef.current = false;
       setBusy(false);
@@ -61,52 +66,70 @@ export default function Settings() {
     } finally {
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
-  }, 'نسخهٔ پشتیبان آمادهٔ دانلود شد.', 'ساخت یا دانلود نسخهٔ پشتیبان ممکن نشد.');
+  }, 'settings.backupReady', 'settings.backupError');
 
   const restoreBackup = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.currentTarget.files?.[0];
     event.currentTarget.value = '';
     if (!file || busyRef.current) return;
-    if (!confirm('با بازیابی این فایل، تمام سابقهٔ آزمون‌ها، کارت‌های مرور و برنامهٔ مطالعهٔ فعلی شما جایگزین می‌شود. آیا مطمئن هستید؟')) return;
+    if (!confirm(t('settings.restoreConfirm'))) return;
     void runProgressAction(async () => {
       await importProgressBackup(await file.text());
       clearPlanDraft();
-    }, 'پیشرفت شما از نسخهٔ پشتیبان بازیابی شد.', 'خواندن یا بازیابی فایل پشتیبان ممکن نشد.');
+    }, 'settings.restoreDone', 'settings.restoreError');
   };
 
   const clearProgress = () => {
-    if (busyRef.current || !confirm('تمام پیشرفت شما (کارنامه‌ها، صف مرور و برنامهٔ مطالعه) پاک شود؟ این کار برگشت‌ناپذیر است.')) return;
+    if (busyRef.current || !confirm(t('settings.resetConfirm'))) return;
     void runProgressAction(async () => {
       await clearAllProgress();
       clearPlanDraft();
-    }, 'پیشرفت پاک شد.', 'پاک‌کردن پیشرفت ممکن نشد.');
+    }, 'settings.resetDone', 'settings.resetError');
   };
 
   return (
     <div className="stack">
-      <h1 className="page-title">تنظیمات</h1>
+      <h1 className="page-title">{t('common.settings')}</h1>
+
+      <section className="card stack" aria-labelledby="app-language">
+        <h3 id="app-language">{t('settings.appLanguage')}</h3>
+        <div className="filter-group language-options" role="group" aria-labelledby="app-language">
+          {LANGUAGES.map((option) => (
+            <button
+              key={option}
+              type="button"
+              lang={option}
+              className={`chip chip-btn${option === lang ? ' active' : ''}`}
+              aria-pressed={option === lang}
+              onClick={() => setLang(option)}
+            >
+              {translate(option === 'fa-AF' ? 'app.dari' : 'app.pashto', undefined, option)}
+            </button>
+          ))}
+        </div>
+      </section>
 
       <div className="card">
-        <h3>ظاهر</h3>
+        <h3>{t('settings.appearance')}</h3>
         <div className="row spread">
-          <span>تم</span>
+          <span>{t('settings.theme')}</span>
           <div className="filter-group">
             <button
               className={`chip chip-btn ${theme === 'dark' ? 'active' : ''}`}
               onClick={() => applyTheme('dark')}
             >
-              🌙 تاریک
+              {t('settings.dark')}
             </button>
             <button
               className={`chip chip-btn ${theme === 'light' ? 'active' : ''}`}
               onClick={() => applyTheme('light')}
             >
-              ☀️ روشن
+              {t('settings.light')}
             </button>
           </div>
         </div>
         <div className="row spread" style={{ marginTop: 'var(--space-3)' }}>
-          <span>اندازه فونت</span>
+          <span>{t('settings.fontSize')}</span>
           <div className="filter-group">
             {FONT_OPTIONS.map((f) => (
               <button
@@ -114,7 +137,7 @@ export default function Settings() {
                 className={`chip chip-btn ${font === f.value ? 'active' : ''}`}
                 onClick={() => changeFont(f.value)}
               >
-                {f.label}
+                {t(f.label)}
               </button>
             ))}
           </div>
@@ -122,36 +145,39 @@ export default function Settings() {
       </div>
 
       <div className="card stack">
-        <h3>پشتیبان‌گیری و بازیابی</h3>
-        <p className="small muted">فایل پشتیبان JSON شامل هدف کانکور، برنامهٔ مطالعه، سابقهٔ آزمون‌ها و کارت‌های مرور شماست.</p>
+        <h3>{t('settings.backupRestore')}</h3>
+        <p className="small muted">{t('settings.backupContents')}</p>
         <button className="btn" onClick={downloadBackup} disabled={busy}>
-          دانلود نسخه پشتیبان (JSON)
+          {t('settings.downloadBackup')}
         </button>
-        <label className="stack">
-          بازیابی از فایل پشتیبان
-          <input type="file" accept=".json,application/json" onChange={restoreBackup} disabled={busy} />
-        </label>
+        <button className="btn" onClick={() => backupInput.current?.click()} disabled={busy}>
+          {t('settings.restoreBackup')}
+        </button>
+        <input ref={backupInput} type="file" accept=".json,application/json" onChange={restoreBackup} hidden />
       </div>
 
       <div className="card">
-        <h3>داده‌ها</h3>
+        <h3>{t('settings.data')}</h3>
         <p className="small muted">
-          همه داده‌ها روی همین دستگاه و به‌صورت آفلاین ذخیره می‌شوند. بانک سؤالات همراه اپ است و
-          نیازی به اینترنت ندارد.
+          {t('settings.localData')}
         </p>
         <button className="btn" onClick={clearProgress} disabled={busy} style={{ borderColor: 'var(--wrong)' }}>
-          🗑 پاک‌کردن پیشرفت من
+          {t('settings.clearProgress')}
         </button>
       </div>
 
-      {feedback && <p className="card" role={feedback.ok ? 'status' : 'alert'}>{feedback.message}</p>}
+      {feedback && (
+        <p className="card" role={feedback.ok ? 'status' : 'alert'}>
+          {feedback.message instanceof BackupValidationError ? feedback.message.localizedMessage(lang) : t(feedback.message)}
+        </p>
+      )}
 
       <div className="card">
-        <h3>درباره</h3>
+        <h3>{t('settings.about')}</h3>
         <p className="small muted">
-          اپ آمادگی کانکور افغانستان — فاز ۱ (MVP آفلاین).
+          {t('settings.description')}
           <br />
-          نسخه بانک سؤالات: {faNum(BANK_VERSION)}
+          {t('settings.bankVersion', { version: faNum(BANK_VERSION) })}
         </p>
       </div>
     </div>

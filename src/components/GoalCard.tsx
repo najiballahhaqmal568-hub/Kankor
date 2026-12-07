@@ -1,6 +1,11 @@
-import { CUTOFF_DISCLAIMER_DARI, CUTOFFS_1405, getCutoffProgram } from '../data/cutoffs';
-import { getFieldWeightProfile } from '../data/fieldWeights';
+import { useI18n, type AppLang } from '../lib/i18n';
+import { CUTOFFS_1405, getCutoffProgram } from '../data/cutoffs';
+import { titleDari } from '../data/locales/fa-AF';
+import { titlePashto } from '../data/locales/ps-AF';
+
 import { faNum } from '../lib/format';
+
+const fieldTitles: Record<AppLang, Readonly<Record<string, string>>> = { 'fa-AF': titleDari, 'ps-AF': titlePashto };
 
 interface Props {
   programId: string;
@@ -9,33 +14,35 @@ interface Props {
 }
 
 export default function GoalCard({ programId, compact = false, onChangeGoal }: Props) {
+  const { lang, t, fieldLabel } = useI18n();
   const program = getCutoffProgram(programId);
-  const title = program && getFieldWeightProfile(program.field).titleDari;
+  const titles = fieldTitles[lang];
+  const title = program ? titles[program.field] ?? titles.default : t('goal.title');
 
   return (
-    <section className={`card goal-card${compact ? ' goal-card-compact' : ''}`} aria-label="هدف کانکور">
+    <section className={`card goal-card${compact ? ' goal-card-compact' : ''}`} aria-label={t('goal.title')}>
       <div className="row spread">
-        <h2>{title || 'هدف کانکور'}</h2>
-        {onChangeGoal && <button type="button" className="btn" onClick={onChangeGoal}>تغییر هدف یا برنامه</button>}
+        <h2>{title}</h2>
+        {onChangeGoal && <button type="button" className="btn" onClick={onChangeGoal}>{t('goal.change')}</button>}
       </div>
       {program ? (
         <>
           <div className="goal-identity">
-            <p className="muted small">{program.field}</p>
+            <p className="muted small">{fieldLabel(program.field)}</p>
             <p>{program.program}</p>
           </div>
           <dl className="goal-metrics">
             <div className="goal-metric-primary">
-              <dt>کمترین نمرهٔ قبولی عمومی {faNum(CUTOFFS_1405.year)}</dt>
+              <dt>{t('goal.cutoff', { year: faNum(CUTOFFS_1405.year) })}</dt>
               <dd>{faNum(program.cutoff)}</dd>
             </div>
-            <div><dt>میانگین نمره</dt><dd>{faNum(program.avg)}</dd></div>
-            <div><dt>بالاترین نمره</dt><dd>{faNum(program.top)}</dd></div>
-            <div><dt>تعداد قبول‌شده</dt><dd>{faNum(program.count)}</dd></div>
+            <div><dt>{t('goal.average')}</dt><dd>{faNum(program.avg)}</dd></div>
+            <div><dt>{t('goal.highest')}</dt><dd>{faNum(program.top)}</dd></div>
+            <div><dt>{t('goal.admitted')}</dt><dd>{faNum(program.count)}</dd></div>
           </dl>
         </>
-      ) : <p className="muted">اطلاعات رشتهٔ انتخاب‌شده در جدول قبولی موجود نیست.</p>}
-      <p className="goal-disclaimer small">{CUTOFF_DISCLAIMER_DARI}</p>
+      ) : <p className="muted">{t('goal.missingProgram')}</p>}
+      <p className="goal-disclaimer small">{t('goal.cutoffDisclaimer')}</p>
     </section>
   );
 }

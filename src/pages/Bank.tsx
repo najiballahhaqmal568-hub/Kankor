@@ -1,3 +1,4 @@
+import { useI18n } from '../lib/i18n';
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ALL_QUESTIONS } from '../data/bank';
@@ -18,6 +19,7 @@ export default function Bank() {
 }
 
 function BankPractice({ initialFilters }: { initialFilters: ReturnType<typeof readBankFilters> }) {
+  const { t, subjectLabel, difficultyLabel } = useI18n();
   const [subject, setSubject] = useState<SubjectId | 'all'>(initialFilters.subject);
   const [topic, setTopic] = useState(initialFilters.topic);
   const [difficulty, setDifficulty] = useState<string>('all');
@@ -28,7 +30,7 @@ function BankPractice({ initialFilters }: { initialFilters: ReturnType<typeof re
   const [pSelected, setPSelected] = useState<number | null>(null);
   const [pCorrect, setPCorrect] = useState(0);
 
-  const [practiceError, setPracticeError] = useState('');
+  const [practiceError, setPracticeError] = useState(false);
   const subjectQuestions = useMemo(
     () => subject === 'all' ? ALL_QUESTIONS : ALL_QUESTIONS.filter((q) => q.subject === subject),
     [subject],
@@ -50,7 +52,7 @@ function BankPractice({ initialFilters }: { initialFilters: ReturnType<typeof re
   );
 
   const startPractice = () => {
-    setPracticeError('');
+    setPracticeError(false);
     setPractice(shuffle(filtered));
     setPIndex(0);
     setPSelected(null);
@@ -67,7 +69,7 @@ function BankPractice({ initialFilters }: { initialFilters: ReturnType<typeof re
       try {
         await enqueueOrResetWrong(q.id, q.subject);
       } catch {
-        setPracticeError('ذخیرهٔ سؤال در صف مرور ممکن نشد.');
+        setPracticeError(true);
       }
     }
   };
@@ -88,13 +90,13 @@ function BankPractice({ initialFilters }: { initialFilters: ReturnType<typeof re
     const finished = pIndex + 1 >= practice.length && pSelected != null;
     return (
       <div className="stack">
-        {practiceError && <p className="card" role="alert">{practiceError}</p>}
+        {practiceError && <p className="card" role="alert">{t('bank.saveError')}</p>}
         <div className="row spread">
           <button className="btn" onClick={() => setPractice(null)}>
-            ← پایان تمرین
+            {t('bank.endPractice')}
           </button>
           <span className="chip">
-            درست: {faNum(pCorrect)} از {faNum(pIndex + (pSelected != null ? 1 : 0))}
+            {t('bank.correctCount', { correct: faNum(pCorrect), total: faNum(pIndex + Number(pSelected != null)) })}
           </span>
         </div>
         <div className="card">
@@ -109,7 +111,7 @@ function BankPractice({ initialFilters }: { initialFilters: ReturnType<typeof re
         </div>
         {pSelected != null && (
           <button className="btn btn-primary btn-lg" onClick={next}>
-            {finished ? 'پایان و بازگشت' : 'سؤال بعدی ←'}
+            {t(finished ? 'bank.finish' : 'bank.nextQuestion')}
           </button>
         )}
       </div>
@@ -119,11 +121,11 @@ function BankPractice({ initialFilters }: { initialFilters: ReturnType<typeof re
   // ---------- نمای فیلتر ----------
   return (
     <div className="stack">
-      <h1 className="page-title">بانک سؤالات</h1>
+      <h1 className="page-title">{t('bank.title')}</h1>
 
       <div className="card stack">
         <div>
-          <p className="small muted">مضمون</p>
+          <p className="small muted">{t('common.subject')}</p>
           <div className="filter-group">
             <button
               className={`chip chip-btn ${subject === 'all' ? 'active' : ''}`}
@@ -133,7 +135,7 @@ function BankPractice({ initialFilters }: { initialFilters: ReturnType<typeof re
                 setDifficulty('all');
               }}
             >
-              همه
+              {t('common.all')}
             </button>
             {subjectOptions.map((s) => (
               <button
@@ -145,20 +147,20 @@ function BankPractice({ initialFilters }: { initialFilters: ReturnType<typeof re
                   setDifficulty('all');
                 }}
               >
-                {s.icon} {s.name}
+                {s.icon} {subjectLabel(s.id)}
               </button>
             ))}
           </div>
         </div>
 
         <div>
-          <p className="small muted">مبحث</p>
+          <p className="small muted">{t('common.topic')}</p>
           <div className="filter-group">
             <button
               className={`chip chip-btn ${topic === 'all' ? 'active' : ''}`}
               onClick={() => setTopic('all')}
             >
-              همه
+              {t('common.all')}
             </button>
             {topicOptions.map((t) => (
               <button
@@ -173,13 +175,13 @@ function BankPractice({ initialFilters }: { initialFilters: ReturnType<typeof re
         </div>
 
         <div>
-          <p className="small muted">سطح سختی</p>
+          <p className="small muted">{t('bank.difficulty')}</p>
           <div className="filter-group">
             <button
               className={`chip chip-btn ${difficulty === 'all' ? 'active' : ''}`}
               onClick={() => setDifficulty('all')}
             >
-              همه
+              {t('common.all')}
             </button>
             {difficulties.map((d) => (
               <button
@@ -187,21 +189,26 @@ function BankPractice({ initialFilters }: { initialFilters: ReturnType<typeof re
                 className={`chip chip-btn ${difficulty === d ? 'active' : ''}`}
                 onClick={() => setDifficulty(d)}
               >
-                {d}
+                {difficultyLabel(d)}
               </button>
             ))}
           </div>
         </div>
       </div>
 
+      {filtered.length === 0 && (
+        <p className="card muted" role="status">
+          {t(subjectQuestions.length === 0 && subject !== 'all' ? 'bank.noSubjectQuestions' : 'bank.noMatches')}
+        </p>
+      )}
       <div className="row spread">
-        <span className="muted">{faNum(filtered.length)} سؤال یافت شد</span>
+        <span className="muted">{t('bank.matchCount', { count: faNum(filtered.length) })}</span>
         <button
           className="btn btn-primary btn-lg"
           onClick={startPractice}
           disabled={filtered.length === 0}
         >
-          شروع تمرین
+          {t('bank.startPractice')}
         </button>
       </div>
     </div>

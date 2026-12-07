@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ALL_CURRICULUM_NODES } from '../data/curriculum';
 import type { PlanCommitment, PlanTask } from '../data/plannerSchema';
 import type { Attempt } from '../data/schema';
+import { localizePlanReason, localizePlanTaskTitle } from '../lib/planCopy';
 import { computeFinalMonthRounds, generateFinalMonthTasks, isFirstCurriculumPassComplete } from './finalMonth';
 
 const commitment: PlanCommitment = {
@@ -22,6 +23,16 @@ function mock(finishedAt: number, score: number, biology = 7, chemistry = 6, mod
 }
 
 const challengingMocks = [mock(200, 80, 2, 4), mock(300, 65, 3, 5)];
+
+it('localizes a final-month recommendation and a stored cycle title for display', () => {
+  const result = generateFinalMonthTasks(commitment, [], ALL_CURRICULUM_NODES, '2026-03-08');
+  const simulation = result.tasks.find(({ activity }) => activity === 'simulation')!;
+  expect(localizePlanReason(result.reasonDari, 'ps-AF')).toContain('له څلورو دورو پیل وکړه');
+  expect(localizePlanTaskTitle(simulation.title, 'ps-AF')).toBe('بشپړه تمریني ازموینه — له ۴ دورو څخه ۱مه دوره');
+  expect(simulation.title).toBe('شبیه‌ساز کامل آزمون — دور ۱ از ۴');
+  expect(localizePlanReason('پیش از دورهٔ نهایی وقت کافی برای این وظیفه نمانده است.', 'ps-AF'))
+    .toBe('تر وروستي پړاو مخکې دې دندې ته پوره وخت نه دی پاتې.');
+});
 
 describe('computeFinalMonthRounds', () => {
   it('starts with four rounds and a supportive explanation without mock data', () => {

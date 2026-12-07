@@ -1,10 +1,10 @@
+import { useI18n, type AppLang, type TranslationKey } from '../lib/i18n';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import GoalCard from '../components/GoalCard';
 import { ALL_QUESTIONS } from '../data/bank';
-import { CUTOFF_DISCLAIMER_DARI, CUTOFF_FIELDS, CUTOFFS_1405, getCutoffProgram, searchCutoffPrograms } from '../data/cutoffs';
+import { CUTOFF_FIELDS, CUTOFFS_1405, getCutoffProgram, searchCutoffPrograms } from '../data/cutoffs';
 import { ALL_CURRICULUM_NODES } from '../data/curriculum';
-import { FIELD_WEIGHT_LABEL } from '../data/fieldWeights';
 import type { LearnerStage, PlanCommitment, PlanTask } from '../data/plannerSchema';
 import { db } from '../db/db';
 import { getActiveExam, startExam } from '../db/examSession';
@@ -14,12 +14,12 @@ import { clearPlanDraft, matchesPlanDiagnostic, PLAN_DRAFT_KEY, readPlanDraft } 
 import type { PlanDraft, PlanSetupValues } from '../lib/planDraft';
 import { buildDiagnosticBlueprint, computeAdjustedWeights, generateInitialPlan, getTimeBand } from '../logic/planner';
 
-const steps = ['انتخاب هدف', 'شرایط مطالعه', 'آزمون تشخیصی اختیاری', 'پیش‌نمایش و تأیید برنامه'];
-const stages: { id: LearnerStage; label: string }[] = [
-  { id: 'grade10', label: `صنف ${faNum(10)}` },
-  { id: 'grade11', label: `صنف ${faNum(11)}` },
-  { id: 'grade12', label: `صنف ${faNum(12)}` },
-  { id: 'graduate', label: 'فارغ' },
+const steps = ['planSetup.chooseGoal', 'planSetup.studyConditions', 'planSetup.optionalDiagnostic', 'planSetup.previewAndConfirm'] as const;
+const stages: { id: LearnerStage; grade?: number }[] = [
+  { id: 'grade10', grade: 10 },
+  { id: 'grade11', grade: 11 },
+  { id: 'grade12', grade: 12 },
+  { id: 'graduate' },
 ];
 const diagnostic = buildDiagnosticBlueprint(ALL_QUESTIONS, 40);
 const diagnosticSubjects = Object.keys(diagnostic.counts);
@@ -55,10 +55,10 @@ function addCalendarMonths(iso: string, months: number): string {
   return date.toISOString().slice(0, 10);
 }
 
-function summarizeMonths(tasks: readonly PlanTask[]) {
+function summarizeMonths(tasks: readonly PlanTask[], lang: AppLang) {
   const months = new Map<string, { tasks: number; chapters: Set<string> }>();
   for (const task of tasks) {
-    const label = faDate(Date.parse(task.dateIso), { year: 'numeric', month: 'long', timeZone: 'UTC' });
+    const label = faDate(Date.parse(task.dateIso), { year: 'numeric', month: 'long', timeZone: 'UTC' }, lang);
     const month = months.get(label) ?? { tasks: 0, chapters: new Set<string>() };
     month.tasks++;
     if (task.nodeId && (task.activity === 'study_practice' || task.activity === 'memorize_read')) {
@@ -84,6 +84,7 @@ function Choice({
 }
 
 export default function PlanSetup() {
+  const { lang, t, fieldLabel, subjectLabel } = useI18n();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const returnedAttemptId = params.get('diagnosticAttemptId');
@@ -93,7 +94,7 @@ export default function PlanSetup() {
   const [step, setStep] = useState(1);
   const [loaded, setLoaded] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<TranslationKey>();
   const [diagnosticAttemptId, setDiagnosticAttemptId] = useState<string>();
   const [diagnosticScores, setDiagnosticScores] = useState<DiagnosticScores>();
   const busyRef = useRef(false);
@@ -122,13 +123,13 @@ export default function PlanSetup() {
       }
       if (!returnedAttemptId) return;
       if (!draft || !matchesPlanDiagnostic(draft, returnedAttemptId)) {
-        setError('پیش‌نویس این آزمون تشخیصی پیدا نشد.');
+        setError('planSetup.missingDraft');
         return;
       }
       const attempt = await db.attempts.get(returnedAttemptId);
       if (!mounted) return;
       if (attempt?.mode !== 'custom') {
-        setError('نتیجهٔ آزمون تشخیصی پیدا نشد.');
+        setError('planSetup.missingDiagnostic');
         return;
       }
       setDiagnosticAttemptId(attempt.id);
@@ -138,7 +139,7 @@ export default function PlanSetup() {
       setStep(getCutoffProgram(draft.programId) ? (isFutureDate(draft.examDateIso, today) ? 4 : 2) : 1);
     };
     void restore()
-      .catch(() => { if (mounted) setError('خواندن پیش‌نویس برنامه ممکن نشد.'); })
+      .catch(() => { if (mounted) setError('planSetup.draftReadError'); })
       .finally(() => { if (mounted) setLoaded(true); });
     return () => { mounted = false; };
   }, [returnedAttemptId, today]);
@@ -174,17 +175,18 @@ export default function PlanSetup() {
     return {
       commitment, time, tasks,
       weights: computeAdjustedWeights(program.field, diagnosticScores, time.band),
-      months: summarizeMonths(tasks),
     };
   }, [step, program, validDate, commitmentId, values, today, diagnosticAttemptId, diagnosticScores]);
 
+  const months = useMemo(() => summarizeMonths(preview?.tasks ?? [], lang), [preview, lang]);
+
   function update<K extends keyof PlanSetupValues>(key: K, value: PlanSetupValues[K]) {
     setValues((current) => ({ ...current, [key]: value }));
-    setError('');
+    setError(undefined);
   }
 
   function go(next: number) {
-    setError('');
+    setError(undefined);
     setStep(next);
   }
 
@@ -192,7 +194,7 @@ export default function PlanSetup() {
     if (busyRef.current || !program || !validDate || !diagnosticCount) return;
     busyRef.current = true;
     setBusy(true);
-    setError('');
+    setError(undefined);
     const previousDraft = readPlanDraft();
     let draftWritten = false;
     try {
@@ -202,7 +204,7 @@ export default function PlanSetup() {
         navigate('/exam/run');
         return;
       }
-      if (current && !confirm('یک آزمون نیمه‌کاره دارید. با شروع آزمون تشخیصی، پاسخ‌های آزمون قبلی پاک می‌شود. ادامه می‌دهید؟')) return;
+      if (current && !confirm(t('planSetup.replaceIncomplete'))) return;
       const draft: PlanDraft = {
         programId: values.programId, examDateIso: values.examDateIso, dailyMinutes: values.dailyMinutes,
         learnerStage: values.learnerStage, studyMode: values.studyMode, pendingDiagnostic: true,
@@ -223,7 +225,7 @@ export default function PlanSetup() {
           try { sessionStorage.setItem(PLAN_DRAFT_KEY, JSON.stringify(previousDraft)); } catch { /* پیش‌نویس در حافظه است. */ }
         }
       }
-      setError('شروع آزمون یا ذخیرهٔ پیش‌نویس ممکن نشد. دوباره تلاش کن یا بدون آزمون ادامه بده.');
+      setError('planSetup.diagnosticStartError');
     } finally {
       busyRef.current = false;
       setBusy(false);
@@ -234,55 +236,55 @@ export default function PlanSetup() {
     if (busyRef.current || !preview) return;
     busyRef.current = true;
     setBusy(true);
-    setError('');
+    setError(undefined);
     try {
       await saveCommitmentAndPlan(preview.commitment, preview.tasks);
       clearPlanDraft();
       navigate('/plan', { replace: true });
     } catch {
-      setError('ذخیرهٔ برنامه ممکن نشد. دوباره تلاش کن.');
+      setError('planSetup.saveError');
     } finally {
       busyRef.current = false;
       setBusy(false);
     }
   }
 
-  if (!loaded) return <p className="muted" role="status">برنامه در حال بارگذاری است…</p>;
+  if (!loaded) return <p className="muted" role="status">{t('common.planLoading')}</p>;
 
   return (
     <div className="stack plan-setup">
-      <h1 className="page-title" ref={headingRef} tabIndex={-1}>ساخت برنامهٔ شخصی</h1>
-      <ol className="plan-stepper" aria-label="مراحل ساخت برنامه">
+      <h1 className="page-title" ref={headingRef} tabIndex={-1}>{t('planSetup.title')}</h1>
+      <ol className="plan-stepper" aria-label={t('planSetup.steps')}>
         {steps.map((label, index) => (
           <li key={label} aria-current={step === index + 1 ? 'step' : undefined}>
-            <span className="plan-step-number">{faNum(index + 1)}</span> {label}
+            <span className="plan-step-number">{faNum(index + 1)}</span> {t(label)}
           </li>
         ))}
       </ol>
-      {error && <p className="card plan-error" role="alert">{error}</p>}
+      {error && <p className="card plan-error" role="alert">{t(error)}</p>}
 
       {step === 1 && (
         <div className="plan-goal-layout">
           <section className="card stack">
-            <h2>انتخاب هدف</h2>
-            <div className="filter-group" role="group" aria-label="فیلتر رشته">
-              <Choice active={!field} onClick={() => setField('')}>همهٔ رشته‌ها</Choice>
-              {CUTOFF_FIELDS.map((name) => <Choice key={name} active={field === name} onClick={() => setField(name)}>{name}</Choice>)}
+            <h2>{t('planSetup.chooseGoal')}</h2>
+            <div className="filter-group" role="group" aria-label={t('planSetup.fieldFilter')}>
+              <Choice active={!field} onClick={() => setField('')}>{t('planSetup.allFields')}</Choice>
+              {CUTOFF_FIELDS.map((name) => <Choice key={name} active={field === name} onClick={() => setField(name)}>{fieldLabel(name)}</Choice>)}
             </div>
             <label className="plan-input">
-              جست‌وجوی رشته یا پوهنتون
-              <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} />
+              {t('planSetup.searchProgram')}
+              <input type="search" placeholder={t('planSetup.searchProgram')} value={query} onChange={(event) => setQuery(event.target.value)} />
             </label>
-            <div className="plan-program-list" role="group" aria-label="رشته‌ها و پوهنتون‌ها">
+            <div className="plan-program-list" role="group" aria-label={t('planSetup.programs')}>
               {programs.length ? programs.map((item) => (
                 <button key={item.id} type="button" className="plan-program" aria-pressed={item.id === program?.id}
                   onClick={() => update('programId', item.id)}>
                   <span>{item.program}</span>
-                  <span className="small muted">حداقل قبولی {faNum(CUTOFFS_1405.year)} · {faNum(item.cutoff)}</span>
+                  <span className="small muted">{t('planSetup.programCutoff', { year: faNum(CUTOFFS_1405.year), cutoff: faNum(item.cutoff) })}</span>
                 </button>
-              )) : <p className="muted">نتیجه‌ای برای این جست‌وجو پیدا نشد.</p>}
+              )) : <p className="muted">{t('planSetup.noResults')}</p>}
             </div>
-            {!program && <p className="goal-disclaimer small">{CUTOFF_DISCLAIMER_DARI}</p>}
+            {!program && <p className="goal-disclaimer small">{t('goal.cutoffDisclaimer')}</p>}
           </section>
           {program && <GoalCard programId={program.id} compact />}
         </div>
@@ -290,50 +292,51 @@ export default function PlanSetup() {
 
       {step === 2 && (
         <section className="card stack">
-          <h2>شرایط مطالعه</h2>
+          <h2>{t('planSetup.studyConditions')}</h2>
           <div className="plan-options">
             <label className="plan-input">
-              تاریخ تقریبی کانکور
+              {t('planSetup.approximateExamDate')}
               <input type="date" value={values.examDateIso} min={tomorrow}
                 onChange={(event) => update('examDateIso', event.target.value)}
                 aria-describedby="plan-exam-date-hint" aria-invalid={Boolean(values.examDateIso && !validDate)} />
             </label>
-            <div className="filter-group" role="group" aria-label="انتخاب سریع تاریخ">
+            <div className="filter-group" role="group" aria-label={t('planSetup.quickDate')}>
               {[3, 6, 9, 12].map((months) => (
                 <Choice key={months} active={values.examDateIso === addCalendarMonths(today, months)}
                   onClick={() => update('examDateIso', addCalendarMonths(today, months))}>
-                  {faNum(months)} ماه دیگر
+                  {t('planSetup.monthsAway', { months: faNum(months) })}
                 </Choice>
               ))}
             </div>
             <p id="plan-exam-date-hint" className="small muted">
-              {validDate ? formatExamDate(values.examDateIso) : 'تاریخی پس از امروز انتخاب کن.'}
+              {validDate ? formatExamDate(values.examDateIso) : t('planSetup.futureDate')}
             </p>
           </div>
           <div className="plan-options">
-            <h3 id="plan-budget-label">وقت مطالعهٔ روزانه</h3>
+            <h3 id="plan-budget-label">{t('planSetup.dailyTime')}</h3>
             <div className="filter-group" role="group" aria-labelledby="plan-budget-label">
               {[60, 120, 180, 240].map((minutes) => (
                 <Choice key={minutes} active={values.dailyMinutes === minutes} onClick={() => update('dailyMinutes', minutes)}>
-                  {faNum(minutes / 60)} ساعت
+                  {t('common.hoursCount', { hours: faNum(minutes / 60) })}
                 </Choice>
               ))}
             </div>
-            <span className="small muted">{faNum(values.dailyMinutes)} دقیقه در روز</span>
+            <span className="small muted">{t('planSetup.minutesPerDay', { minutes: faNum(values.dailyMinutes) })}</span>
           </div>
           <div className="plan-options">
-            <h3 id="plan-stage-label">وضعیت شاگرد</h3>
+            <h3 id="plan-stage-label">{t('planSetup.learnerStage')}</h3>
             <div className="filter-group" role="group" aria-labelledby="plan-stage-label">
-              {stages.map(({ id, label }) => (
-                <Choice key={id} active={values.learnerStage === id} onClick={() => update('learnerStage', id)}>{label}</Choice>
+              {stages.map(({ id, grade }) => (
+                <Choice key={id} active={values.learnerStage === id} onClick={() => update('learnerStage', id)}>
+                  {grade === undefined ? t('planSetup.graduate') : t('common.gradeNumber', { grade: faNum(grade) })}</Choice>
               ))}
             </div>
           </div>
           <div className="plan-options">
-            <h3 id="plan-mode-label">شیوهٔ مطالعه</h3>
+            <h3 id="plan-mode-label">{t('planSetup.studyMode')}</h3>
             <div className="filter-group" role="group" aria-labelledby="plan-mode-label">
-              <Choice active={values.studyMode === 'independent'} onClick={() => update('studyMode', 'independent')}>خودخوان</Choice>
-              <Choice active={values.studyMode === 'course'} onClick={() => update('studyMode', 'course')}>همراه با کورس</Choice>
+              <Choice active={values.studyMode === 'independent'} onClick={() => update('studyMode', 'independent')}>{t('planSetup.independent')}</Choice>
+              <Choice active={values.studyMode === 'course'} onClick={() => update('studyMode', 'course')}>{t('planSetup.withCourse')}</Choice>
             </div>
           </div>
         </section>
@@ -341,20 +344,21 @@ export default function PlanSetup() {
 
       {step === 3 && (
         <section className="card stack">
-          <h2>آزمون تشخیصی اختیاری</h2>
+          <h2>{t('planSetup.optionalDiagnostic')}</h2>
           {diagnosticCount ? (
-            <p>این آزمون ترکیبی {faNum(diagnosticCount)} سؤال دارد و برای تنظیم وقت مطالعهٔ مضامین ضعیف‌تر کمک می‌کند.
-              مضامین موجود در بانک فعلی: {diagnosticSubjects.join('، ')}.</p>
-          ) : <p>در حال حاضر برای آزمون تشخیصی سؤالی در بانک موجود نیست.</p>}
+            <p>{t('planSetup.diagnosticDescription', {
+              count: faNum(diagnosticCount), subjects: diagnosticSubjects.map(subjectLabel).join('، '),
+            })}</p>
+          ) : <p>{t('planSetup.noDiagnosticQuestions')}</p>}
           <div className="row plan-actions">
             <button type="button" className="btn btn-primary" disabled={busy || !diagnosticCount || !program || !validDate} onClick={beginDiagnostic}>
-              شروع آزمون تشخیصی
+              {t('planSetup.startDiagnostic')}
             </button>
             <button type="button" className="btn" disabled={busy || !program || !validDate} onClick={() => {
               setDiagnosticAttemptId(undefined);
               setDiagnosticScores(undefined);
               go(4);
-            }}>رد شدن و ساخت برنامه بدون آزمون تشخیصی</button>
+            }}>{t('planSetup.skipDiagnostic')}</button>
           </div>
         </section>
       )}
@@ -364,31 +368,33 @@ export default function PlanSetup() {
           {program && <GoalCard programId={program.id} compact />}
           {diagnosticScores && (
             <section className="card stack">
-              <h2>نتیجهٔ آزمون تشخیصی</h2>
+              <h2>{t('planSetup.diagnosticResult')}</h2>
               <dl className="plan-weights">
                 {Object.entries(diagnosticScores).map(([subject, score]) => score !== undefined && (
-                  <div key={subject}><dt>{subject}</dt><dd>{faPercent(score)}</dd></div>
+                  <div key={subject}><dt>{subjectLabel(subject)}</dt><dd>{faPercent(score)}</dd></div>
                 ))}
               </dl>
             </section>
           )}
           <section className="card stack">
-            <h2>{FIELD_WEIGHT_LABEL}</h2>
+            <h2>{t('goal.strategy')}</h2>
             <dl className="plan-weights">
               {Object.entries(preview.weights).sort((a, b) => b[1] - a[1]).map(([subject, weight]) => (
-                <div key={subject}><dt>{subject}</dt><dd>{faPercent(weight / 100)}</dd></div>
+                <div key={subject}><dt>{subjectLabel(subject)}</dt><dd>{faPercent(weight / 100)}</dd></div>
               ))}
             </dl>
           </section>
           <section className="card stack">
-            <h2>پیش‌نمایش ماه‌به‌ماه</h2>
-            <p>{faNum(30)} روز پایانی برای مرور و شبیه‌سازی در نظر گرفته شده است. در این برنامه، دورهٔ نهایی
-              از {formatExamDate(preview.time.finalMonthStartIso)} آغاز می‌شود و {faNum(Math.min(30, preview.time.daysRemaining))} روز دارد.</p>
+            <h2>{t('planSetup.monthlyPreview')}</h2>
+            <p>{t('planSetup.finalPeriodPreview', {
+              days: faNum(30), start: formatExamDate(preview.time.finalMonthStartIso),
+              duration: faNum(Math.min(30, preview.time.daysRemaining)),
+            })}</p>
             <ul className="plan-task-preview">
-              {[...preview.months].map(([month, summary]) => (
+              {[...months].map(([month, summary]) => (
                 <li className="row spread" key={month}>
                   <strong>{month}</strong>
-                  <span className="muted">{faNum(summary.chapters.size)} فصل · {faNum(summary.tasks)} وظیفه</span>
+                  <span className="muted">{t('planSetup.chapterTaskCounts', { chapters: faNum(summary.chapters.size), tasks: faNum(summary.tasks) })}</span>
                 </li>
               ))}
             </ul>
@@ -398,15 +404,15 @@ export default function PlanSetup() {
 
       <div className="row spread plan-actions">
         {step > 1
-          ? <button type="button" className="btn" disabled={busy} onClick={() => go(step - 1)}>گام قبلی</button>
-          : <Link to="/plan" className="btn">بازگشت به برنامه</Link>}
+          ? <button type="button" className="btn" disabled={busy} onClick={() => go(step - 1)}>{t('planSetup.previousStep')}</button>
+          : <Link to="/plan" className="btn">{t('planSetup.backToPlan')}</Link>}
         {step < 3 && (
           <button type="button" className="btn btn-primary" disabled={step === 1 ? !program : !validDate}
-            onClick={() => go(step + 1)}>ادامه</button>
+            onClick={() => go(step + 1)}>{t('common.continue')}</button>
         )}
         {step === 4 && (
           <button type="button" className="btn btn-primary" disabled={busy || !preview} onClick={savePlan}>
-            تأیید و شروع برنامه
+            {t('planSetup.confirm')}
           </button>
         )}
       </div>

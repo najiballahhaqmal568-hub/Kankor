@@ -5,7 +5,7 @@ import { ALL_QUESTIONS, BANK_VERSION } from '../data/bank';
 import { getCurriculumNode } from '../data/curriculum';
 import type { PlanCommitment, PlanTask } from '../data/plannerSchema';
 import type { ActiveExam, AnswerRecord, Attempt, ExamBlueprint, SrsCard } from '../data/schema';
-import { clearAllProgress, exportProgressBackup, importProgressBackup, validateBackupPayload, type KankorBackupV1 } from './backup';
+import { BackupValidationError, clearAllProgress, exportProgressBackup, importProgressBackup, validateBackupPayload, type KankorBackupV1 } from './backup';
 import { db } from './db';
 import { finishExam, getActiveExam, saveActiveExam, startExam } from './examSession';
 import {
@@ -519,6 +519,17 @@ describe('offline backup', () => {
     const stored = await exportProgressBackup();
     const invalid = { ...stored, data: { ...stored.data, [table]: [{ ...stored.data[table][0], ...patch }] } };
     await expect(importProgressBackup(JSON.stringify(invalid))).rejects.toThrow(message);
+    expect((await exportProgressBackup()).data).toEqual(stored.data);
+  });
+
+  it('localizes a backup validation error with its original table and row details', async () => {
+    const stored = await exportProgressBackup();
+    const broken = { ...stored, data: { ...stored.data, planTasks: [{}] } };
+    const error = await importProgressBackup(JSON.stringify(broken)).catch((issue: unknown) => issue);
+    expect(error).toBeInstanceOf(BackupValidationError);
+    if (!(error instanceof BackupValidationError)) throw new Error('Expected backup validation to fail');
+    expect(error.message).toBe('رکورد ۱ در بخش «وظیفه‌های برنامهٔ مطالعه» معتبر نیست.');
+    expect(error.localizedMessage('ps-AF')).toBe('د «د مطالعې د پلان دندې» په برخه کې ۱مه ثبت شوې لیکنه سمه نه ده.');
     expect((await exportProgressBackup()).data).toEqual(stored.data);
   });
 
