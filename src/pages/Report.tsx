@@ -1,9 +1,9 @@
 import { useI18n } from '../lib/i18n';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import type { AnswerRecord, Attempt } from '../data/schema';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
-import { getQuestion } from '../db/questions';
+import { getQuestions } from '../db/questions';
 import { getSubject } from '../data/subjects';
 import {
   overallMessage,
@@ -30,24 +30,21 @@ export default function Report() {
   const { lang, t, subjectLabel } = useI18n();
   const { attemptId } = useParams();
   const { ids, pending, errors, addToReview } = useReviewQueueActions();
-  const [attempt, setAttempt] = useState<Attempt | null>(null);
-  const [answers, setAnswers] = useState<AnswerRecord[]>([]);
-  const [loading, setLoading] = useState(true);
   const [showQuestions, setShowQuestions] = useState(false);
-
-  useEffect(() => {
-    if (!attemptId) return;
-    (async () => {
-      const a = await db.attempts.get(attemptId);
-      const ans = await db.answers.where('attemptId').equals(attemptId).toArray();
-      setAttempt(a ?? null);
-      setAnswers(ans);
-      setLoading(false);
-    })();
+  const report = useLiveQuery(async () => {
+    if (!attemptId) return null;
+    return db.transaction('r', db.attempts, db.answers, db.questions, async () => {
+      const attempt = await db.attempts.get(attemptId);
+      if (!attempt) return null;
+      const answers = await db.answers.where('attemptId').equals(attemptId).toArray();
+      const questions = await getQuestions(attempt.questionIds);
+      return { attempt, answers, questions };
+    }).catch(() => 'error' as const);
   }, [attemptId]);
 
-  if (loading) return <p className="muted">{t('common.loading')}</p>;
-  if (!attempt) {
+  if (report === undefined) return <p className="muted">{t('common.loading')}</p>;
+  if (report === 'error') return <p className="card" role="alert">{t('report.loadError')}</p>;
+  if (!report) {
     return (
       <div className="empty-state">
         <span className="emoji">🔍</span>
@@ -57,6 +54,9 @@ export default function Report() {
     );
   }
 
+  const { attempt, answers, questions } = report;
+  const questionsById = new Map(questions.map((question) => [question.id, question]));
+  const getQuestion = (id: string) => questionsById.get(id);
   const ratio = attempt.total ? attempt.score / attempt.total : 0;
   const topics = topicBreakdown(answers, getQuestion);
   const bySubject = subjectTopicBreakdown(topics);
@@ -209,6 +209,9 @@ export default function Report() {
       </button>
       {showQuestions && (
         <div className="stack">
+          {questions.length < attempt.questionIds.length && (
+            <p className="card muted" role="status">{t('report.missingPackQuestions')}</p>
+          )}
           {attempt.questionIds.map((qid, i) => {
             const q = getQuestion(qid);
             if (!q) return null;

@@ -1,5 +1,4 @@
 import { db } from './db';
-import { getQuestion } from './questions';
 import { MIN_EASINESS, reviewCard } from '../logic/sm2';
 import type { SrsCard, SubjectId } from '../data/schema';
 
@@ -53,16 +52,17 @@ export async function enqueueOrResetWrong(
   });
 }
 
-function dueInBank(now: number) {
-  return db.srsCards.where('dueDate').belowOrEqual(now).filter((card) => !!getQuestion(card.questionId));
-}
-
-export function getDueCount(now = Date.now()): Promise<number> {
-  return dueInBank(now).count();
-}
-
 export function getDueCards(now = Date.now()): Promise<SrsCard[]> {
-  return dueInBank(now).toArray();
+  return db.transaction('r', db.srsCards, db.questions, async () => {
+    const cards = await db.srsCards.where('dueDate').belowOrEqual(now).toArray();
+    if (!cards.length) return cards;
+    const present = new Set(await db.questions.where('id').anyOf(cards.map(({ questionId }) => questionId)).primaryKeys());
+    return cards.filter(({ questionId }) => present.has(questionId));
+  });
+}
+
+export async function getDueCount(now = Date.now()): Promise<number> {
+  return (await getDueCards(now)).length;
 }
 
 /** اعمال نتیجه مرور (SM-2) روی یک کارت و ذخیره آن */

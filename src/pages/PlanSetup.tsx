@@ -2,7 +2,8 @@ import { useI18n, type AppLang, type TranslationKey } from '../lib/i18n';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import GoalCard from '../components/GoalCard';
-import { ALL_QUESTIONS } from '../data/bank';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { buildDiagnosticBlueprintFromCounts, getQuestionCountsBySubject } from '../db/questionQueries';
 import { CUTOFF_FIELDS, CUTOFFS_1405, getCutoffProgram, searchCutoffPrograms } from '../data/cutoffs';
 import { ALL_CURRICULUM_NODES } from '../data/curriculum';
 import type { LearnerStage, PlanCommitment, PlanTask } from '../data/plannerSchema';
@@ -12,7 +13,7 @@ import { getActiveCommitment, saveCommitmentAndPlan } from '../db/planner';
 import { faDate, faNum, faPercent } from '../lib/format';
 import { clearPlanDraft, matchesPlanDiagnostic, PLAN_DRAFT_KEY, readPlanDraft } from '../lib/planDraft';
 import type { PlanDraft, PlanSetupValues } from '../lib/planDraft';
-import { buildDiagnosticBlueprint, computeAdjustedWeights, generateInitialPlan, getTimeBand } from '../logic/planner';
+import { computeAdjustedWeights, generateInitialPlan, getTimeBand } from '../logic/planner';
 
 const steps = ['planSetup.chooseGoal', 'planSetup.studyConditions', 'planSetup.optionalDiagnostic', 'planSetup.previewAndConfirm'] as const;
 const stages: { id: LearnerStage; grade?: number }[] = [
@@ -21,9 +22,6 @@ const stages: { id: LearnerStage; grade?: number }[] = [
   { id: 'grade12', grade: 12 },
   { id: 'graduate' },
 ];
-const diagnostic = buildDiagnosticBlueprint(ALL_QUESTIONS, 40);
-const diagnosticSubjects = Object.keys(diagnostic.counts);
-const diagnosticCount = Object.values(diagnostic.counts).reduce<number>((sum, count) => sum + (count ?? 0), 0);
 const initialValues: PlanSetupValues = {
   programId: '',
   examDateIso: '',
@@ -87,6 +85,10 @@ export default function PlanSetup() {
   const { lang, t, fieldLabel, subjectLabel } = useI18n();
   const navigate = useNavigate();
   const [params] = useSearchParams();
+  const questionCounts = useLiveQuery(() => getQuestionCountsBySubject().catch(() => null), []);
+  const diagnostic = useMemo(() => buildDiagnosticBlueprintFromCounts(questionCounts ?? {}, 40), [questionCounts]);
+  const diagnosticSubjects = Object.keys(diagnostic.counts);
+  const diagnosticCount = Object.values(diagnostic.counts).reduce<number>((sum, count) => sum + (count ?? 0), 0);
   const returnedAttemptId = params.get('diagnosticAttemptId');
   const [values, setValues] = useState(initialValues);
   const [field, setField] = useState('');
@@ -345,7 +347,7 @@ export default function PlanSetup() {
       {step === 3 && (
         <section className="card stack">
           <h2>{t('planSetup.optionalDiagnostic')}</h2>
-          {diagnosticCount ? (
+          {questionCounts === undefined ? <p role="status">{t('common.loading')}</p> : diagnosticCount ? (
             <p>{t('planSetup.diagnosticDescription', {
               count: faNum(diagnosticCount), subjects: diagnosticSubjects.map(subjectLabel).join('، '),
             })}</p>

@@ -9,6 +9,7 @@ import PlanTaskCard from '../components/PlanTaskCard';
 import { ALL_CURRICULUM_NODES } from '../data/curriculum';
 import type { PlanTask, ReplanSummary } from '../data/plannerSchema';
 import { db } from '../db/db';
+import { getQuestionCountsBySubject } from '../db/questionQueries';
 import { activateFinalMonthPlan, applyReplan, ReplanPreviewChangedError, togglePlanTaskDone } from '../db/planner';
 import { faDate, faNum, faPercent } from '../lib/format';
 import { localizePlanReason, localizePlanTaskTitle } from '../lib/planCopy';
@@ -74,6 +75,7 @@ function PlanDashboard({ planner, todayIso }: { planner: ActivePlan; todayIso: s
   const locks = useRef(new Set<string>());
   const planUpdateLock = useRef(false);
 
+  const questionCounts = useLiveQuery(() => getQuestionCountsBySubject().catch(() => null), []);
   const attempts = useLiveQuery(() => db.attempts.where('mode').equals('full').toArray().catch(() => null), []);
   const time = getTimeBand(todayIso, commitment.examDateIso);
   const inFinalMonth = time.band === 'final_month' && time.daysRemaining > 0;
@@ -247,7 +249,7 @@ function PlanDashboard({ planner, todayIso }: { planner: ActivePlan; todayIso: s
             <h3><time dateTime={dateIso}>{displayDate(dateIso)}</time></h3>
             <ul className="plan-task-list">
               {rows.map((task) => (
-                <PlanTaskCard key={task.id} task={task} busy={applying || pendingIds.has(task.id)} onToggle={toggle} />
+                <PlanTaskCard key={task.id} task={task} subjectQuestionCount={questionCounts?.[task.subject]} busy={applying || pendingIds.has(task.id)} onToggle={toggle} />
               ))}
             </ul>
           </section>

@@ -1,6 +1,7 @@
 import { useI18n, type TranslationKey } from '../lib/i18n';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { Link, useNavigate } from 'react-router-dom';
 import type { ActiveExam } from '../data/schema';
 import { getQuestions } from '../db/questions';
 import { clearActiveExam, finishExam, getActiveExam, saveActiveExam } from '../db/examSession';
@@ -39,12 +40,14 @@ export default function ExamRunner() {
 
   const attemptId = exam?.attemptId;
   const questionIds = exam?.questionIds;
-  const questions = useMemo(
-    () => attemptId && questionIds ? getQuestions(questionIds) : [],
+  const loadedQuestions = useLiveQuery(
+    () => questionIds ? getQuestions(questionIds).catch(() => null) : Promise.resolve([]),
     [attemptId, questionIds],
   );
+  const questions = loadedQuestions ?? [];
   const index = Math.max(0, Math.min(questions.length - 1, Math.floor(exam?.currentIndex || 0)));
-  const questionId = questions[index]?.id;
+  const questionsMissing = !!questionIds && questions.length !== questionIds.length;
+  const questionId = questionsMissing ? undefined : questions[index]?.id;
   const deadline = exam?.deadline;
 
   const persist = useCallback((next: ActiveExam) => {
@@ -159,18 +162,23 @@ export default function ExamRunner() {
     }
   };
 
-  if (loading) return <p className="muted">{t('common.loading')}</p>;
+  if (loading || (exam && loadedQuestions === undefined)) return <p className="muted">{t('common.loading')}</p>;
 
   const q = questions[index];
-  if (!exam || !q) {
+  if (!exam || !q || questionsMissing) {
     return (
       <div className="empty-state card">
         <p role={error || exam ? 'alert' : undefined}>
-          {t(error ?? (exam ? 'runner.questionsUnavailable' : 'runner.noExam'))}
+          {t(error ?? (loadedQuestions === null ? 'runner.loadError' : exam ? 'runner.questionsUnavailable' : 'runner.noExam'))}
         </p>
-        <button className="btn btn-primary" onClick={() => navigate('/exam')}>
-          {t('runner.backToSetup')}
-        </button>
+        <div className="row">
+          <button className="btn btn-primary" onClick={() => navigate('/exam')}>
+            {t('runner.backToSetup')}
+          </button>
+          {exam && questionsMissing && loadedQuestions !== null && (
+            <Link className="btn" to="/settings#packs">{t('packs.title')}</Link>
+          )}
+        </div>
       </div>
     );
   }

@@ -4,6 +4,7 @@ import { applyFontSize, getFontSize, type FontSize } from '../lib/settings';
 import { applyTheme, getTheme, subscribeTheme, type Theme } from '../lib/theme';
 import { BackupValidationError, clearAllProgress, exportProgressBackup, importProgressBackup } from '../db/backup';
 import { clearPlanDraft } from '../lib/planDraft';
+import PackManager from '../components/PackManager';
 import { BANK_VERSION } from '../data/bank';
 import { faNum } from '../lib/format';
 
@@ -143,6 +144,8 @@ export default function Settings() {
           </div>
         </div>
       </div>
+
+      <PackManager />
 
       <div className="card stack">
         <h3>{t('settings.backupRestore')}</h3>

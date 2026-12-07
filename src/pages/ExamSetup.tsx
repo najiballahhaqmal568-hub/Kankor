@@ -1,20 +1,14 @@
 import { useI18n, type TranslationKey } from '../lib/i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { getSubject } from '../data/subjects';
 import {
-  FULL_EXAM_DURATION_SEC,
-  FULL_EXAM_TOTAL,
-  SUBJECTS,
-  countQuestionsBySubject,
-  fullExamBlueprint,
-  subjectBlueprint,
-} from '../data/subjects';
-import { ALL_QUESTIONS } from '../data/bank';
+  buildFullExamBlueprintFromCounts, FULL_EXAM_MAX_QUESTIONS, getQuestionCountsBySubject,
+} from '../db/questionQueries';
 import type { ExamBlueprint, ExamMode, SubjectId } from '../data/schema';
 import { getActiveExam, startExam } from '../db/examSession';
 import { faDuration, faNum } from '../lib/format';
-
-const AVAILABLE = countQuestionsBySubject(ALL_QUESTIONS);
 
 function sumCounts(counts: Partial<Record<SubjectId, number>>): number {
   let total = 0;
@@ -26,7 +20,7 @@ export default function ExamSetup() {
   const { lang, t, subjectLabel } = useI18n();
   const navigate = useNavigate();
   const [mode, setMode] = useState<ExamMode>('full');
-  const [subject, setSubject] = useState<SubjectId>(SUBJECTS[0]?.id ?? '');
+  const [subject, setSubject] = useState<SubjectId>('');
   const [custom, setCustom] = useState<Partial<Record<SubjectId, number>>>({});
   const [hasActive, setHasActive] = useState(false);
   const [starting, setStarting] = useState(false);
@@ -37,18 +31,27 @@ export default function ExamSetup() {
     getActiveExam().then((a) => setHasActive(!!a)).catch(() => setError('exam.checkIncompleteError'));
   }, []);
 
+  const counts = useLiveQuery(() => getQuestionCountsBySubject().catch(() => null), []);
+  const subjects = Object.keys(counts ?? {}).filter((id) => counts![id] > 0);
+  const selectedSubject = subjects.includes(subject) ? subject : subjects[0] ?? '';
+  const full = useMemo(() => buildFullExamBlueprintFromCounts(counts ?? {}), [counts]);
+  const fullTotal = sumCounts(full.counts);
+
   const blueprint: ExamBlueprint = useMemo(() => {
-    if (mode === 'full') return fullExamBlueprint();
+    if (mode === 'full') return full;
     if (mode === 'subject') {
-      const count = Math.min(10, AVAILABLE.get(subject) ?? 0);
-      return subjectBlueprint(subject, count);
+      const count = Math.min(10, counts?.[selectedSubject] ?? 0);
+      const durationSec = Math.max(60, Math.round(count * full.durationSec / (fullTotal || 1)));
+      return { mode, counts: { [selectedSubject]: count }, durationSec };
     }
-    const counts = Object.fromEntries(
-      Object.entries(custom).filter(([, n]) => n && n > 0),
-    ) as Partial<Record<SubjectId, number>>;
-    const total = sumCounts(counts);
-    return { mode: 'custom', counts, durationSec: total * 60 };
-  }, [mode, subject, custom]);
+    let remaining = FULL_EXAM_MAX_QUESTIONS;
+    const selected = Object.fromEntries(Object.entries(custom).map(([id, wanted]) => {
+      const count = Math.min(wanted ?? 0, counts?.[id] ?? 0, remaining);
+      remaining -= count;
+      return [id, count];
+    }));
+    return { mode, counts: selected, durationSec: (FULL_EXAM_MAX_QUESTIONS - remaining) * 60 };
+  }, [mode, custom, counts, selectedSubject, full, fullTotal]);
 
   const totalQuestions = sumCounts(blueprint.counts);
 
@@ -75,6 +78,8 @@ export default function ExamSetup() {
       <h1 className="page-title">{t('exam.title')}</h1>
 
       {error && <p className="card" role="alert">{t(error)}</p>}
+      {counts === undefined && <p role="status">{t('common.loading')}</p>}
+      {counts === null && <p className="card" role="alert">{t('bank.loadError')}</p>}
 
       {hasActive && (
         <div className="card" style={{ borderColor: 'var(--saffron)' }}>
@@ -94,7 +99,7 @@ export default function ExamSetup() {
         >
           <strong>{t('exam.full')}</strong>
           <p className="small muted">
-            {t('exam.fullDetails', { count: faNum(FULL_EXAM_TOTAL), duration: faDuration(FULL_EXAM_DURATION_SEC, lang) })}
+            {t('exam.fullDetails', { count: faNum(fullTotal), duration: faDuration(full.durationSec, lang) })}
           </p>
         </button>
         <button
@@ -117,13 +122,13 @@ export default function ExamSetup() {
         <div className="card">
           <p className="small muted">{t('exam.chooseSubject')}</p>
           <div className="filter-group">
-            {SUBJECTS.map((s) => (
+            {subjects.map(getSubject).map((s) => (
               <button
                 key={s.id}
-                className={`chip chip-btn ${subject === s.id ? 'active' : ''}`}
+                className={`chip chip-btn ${selectedSubject === s.id ? 'active' : ''}`}
                 onClick={() => setSubject(s.id)}
               >
-                {s.icon} {subjectLabel(s.id)} ({faNum(AVAILABLE.get(s.id) ?? 0)})
+                {s.icon} {subjectLabel(s.id)} ({faNum(counts?.[s.id] ?? 0)})
               </button>
             ))}
           </div>
@@ -133,26 +138,32 @@ export default function ExamSetup() {
       {mode === 'custom' && (
         <div className="card stack">
           <p className="small muted">{t('exam.chooseCounts')}</p>
-          {SUBJECTS.map((s) => (
-            <div key={s.id} className="row spread">
-              <span>
-                {s.icon} {subjectLabel(s.id)} <span className="muted small">{t('exam.maxCount', { count: faNum(AVAILABLE.get(s.id) ?? 0) })}</span>
-              </span>
-              <input
-                type="number"
-                aria-label={subjectLabel(s.id)}
-                min={0}
-                step="1"
-                max={AVAILABLE.get(s.id) ?? 0}
-                value={custom[s.id] ?? 0}
-                style={{ inlineSize: '5rem' }}
-                onChange={(e) => {
-                  const v = Math.max(0, Math.min(AVAILABLE.get(s.id) ?? 0, Math.floor(Number(e.target.value) || 0)));
-                  setCustom((c) => ({ ...c, [s.id]: v }));
-                }}
-              />
-            </div>
-          ))}
+          {subjects.map((id) => {
+            const current = blueprint.counts[id] ?? 0;
+            const available = counts?.[id] ?? 0;
+            const max = Math.min(available, FULL_EXAM_MAX_QUESTIONS - totalQuestions + current);
+            return (
+              <div key={id} className="row spread">
+                <span>
+                  {getSubject(id).icon} {subjectLabel(id)}{' '}
+                  <span className="muted small">{t('exam.maxCount', { count: faNum(max) })}</span>
+                </span>
+                <input
+                  type="number"
+                  aria-label={subjectLabel(id)}
+                  min={0}
+                  step="1"
+                  max={max}
+                  value={current}
+                  style={{ inlineSize: '5rem' }}
+                  onChange={(event) => {
+                    const value = Math.max(0, Math.min(max, Math.floor(Number(event.target.value) || 0)));
+                    setCustom({ ...blueprint.counts, [id]: value });
+                  }}
+                />
+              </div>
+            );
+          })}
         </div>
       )}
 

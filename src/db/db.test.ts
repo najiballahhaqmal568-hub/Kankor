@@ -8,6 +8,7 @@ import type { PlanCommitment, PlanTask } from '../data/plannerSchema';
 import type { ActiveExam, AnswerRecord, Attempt, ExamBlueprint, Question, SrsCard } from '../data/schema';
 import { BackupValidationError, clearAllProgress, exportProgressBackup, importProgressBackup, validateBackupPayload, type KankorBackupV1 } from './backup';
 import { db } from './db';
+import { getQuestions } from './questions';
 import { finishExam, getActiveExam, saveActiveExam, startExam } from './examSession';
 import {
   activateFinalMonthPlan, appendCourseRevisionTasks, applyReplan, clearPlannerData, getActiveCommitment,
@@ -17,8 +18,9 @@ import { enqueueManualReview, enqueueOrResetWrong, getDueCards, getDueCount, get
 import { seedBankIfNeeded } from './seed';
 import { fetchAndInstallPack, fetchPackManifest, getInstalledPacks, installQuestionPack, removeQuestionPack } from './packs';
 import {
-  buildDiagnosticBlueprintFromCounts, buildExamFromDb, getDistinctTopicsForSubject, getQuestionCountsBySubject,
-  getTotalQuestionCount, queryQuestionsPage,
+  buildDiagnosticBlueprintFromCounts, buildExamFromDb, buildFullExamBlueprintFromCounts, getBankFilterOptions,
+  getDistinctTopicsForSubject, getQuestionCountsBySubject,
+  getTotalQuestionCount, queryQuestionsPage, samplePracticeQuestions,
 } from './questionQueries';
 import { replanTasks } from '../logic/planner';
 
@@ -413,6 +415,24 @@ describe('indexed question queries', () => {
       .toEqual([physicsRows[1].topic, physicsRows[0].topic, legacyTopic]);
   });
 
+  it('exposes indexed facets and samples only a bounded batch matching the bank filters', async () => {
+    expect(await getBankFilterOptions('فزیک')).toEqual({
+      topics: [physicsRows[1].topic, physicsRows[0].topic],
+      difficulties: [packQuestion.difficulty],
+    });
+    const sample = await samplePracticeQuestions({ subject: 'فزیک', topic: physicsRows[1].topic, search: 'کاربرد' }, 1);
+    expect(sample.map(({ id }) => id)).toEqual([physicsRows[1].id]);
+    const limited = await samplePracticeQuestions({ subject: 'فزیک' }, 1);
+    expect(limited).toHaveLength(1);
+    expect(physicsRows.map(({ id }) => id)).toContain(limited[0].id);
+  });
+
+  it('keeps the full simulation bounded and includes subjects with downloaded questions', () => {
+    expect(buildFullExamBlueprintFromCounts({ ریاضیات: 50_000, فزیک: 8 })).toEqual({
+      mode: 'full', counts: { ریاضیات: 152, فزیک: 8 }, durationSec: 180 * 60,
+    });
+  });
+
   it('samples only the requested available rows and balances diagnostic counts', async () => {
     const exam = await buildExamFromDb({ ...blueprint, counts: { فزیک: 1, ریاضیات: 5, کیمیا: 1 } });
     expect(exam.map(({ subject }) => subject)).toEqual(['فزیک', 'ریاضیات']);
@@ -425,6 +445,37 @@ describe('indexed question queries', () => {
 });
 
 describe('exam transactions', () => {
+  beforeEach(async () => {
+    await db.open();
+    await seedBankIfNeeded(db, [question, otherQuestion], BANK_VERSION, 'prod');
+  });
+
+  it('starts and grades a downloaded question and resolves its report by ID', async () => {
+    await installQuestionPack(packMeta, [packQuestion]);
+    const exam = await startExam({ mode: 'subject', counts: { [packQuestion.subject]: 1 }, durationSec: 60 });
+    expect(exam.questionIds).toEqual([packQuestion.id]);
+    exam.answers[packQuestion.id] = packQuestion.options.findIndex(({ correct }) => correct);
+    const result = await finishExam(exam);
+    expect(result).toMatchObject({ score: 1, total: 1 });
+    expect(await getQuestions(result.questionIds)).toEqual([{ ...packQuestion, packId: packMeta.id }]);
+    await removeQuestionPack(packMeta.id);
+    expect(await db.attempts.get(result.id)).toEqual(result);
+    expect(await getQuestions(result.questionIds)).toEqual([]);
+  });
+
+  it('preserves an in-progress exam when a required pack is removed and allows submission after reinstall', async () => {
+    await installQuestionPack(packMeta, [packQuestion]);
+    const exam = await startExam({
+      mode: 'custom', counts: { [question.subject]: 1, [packQuestion.subject]: 1 }, durationSec: 120,
+    });
+    await removeQuestionPack(packMeta.id);
+    await expect(finishExam(exam)).rejects.toThrow();
+    expect(await getActiveExam()).toEqual(exam);
+    expect(await db.attempts.count()).toBe(0);
+    await installQuestionPack(packMeta, [packQuestion]);
+    expect(await finishExam(exam)).toMatchObject({ total: 2 });
+  });
+
   it('replaces the active exam and rolls back a failed replacement', async () => {
     await db.open();
     await db.activeExam.add(progress.exam);
@@ -484,7 +535,21 @@ describe('exam transactions', () => {
 });
 
 describe('manual review queue', () => {
-  beforeEach(async () => { await db.open(); });
+  beforeEach(async () => {
+    await db.open();
+    await seedBankIfNeeded(db, [question], BANK_VERSION, 'prod');
+  });
+
+  it('surfaces review cards for installed packs and retains them through removal and reinstall', async () => {
+    await installQuestionPack(packMeta, [packQuestion]);
+    await enqueueManualReview(packQuestion.id, packQuestion.subject, now);
+    expect(await getDueCount(now)).toBe(1);
+    await removeQuestionPack(packMeta.id);
+    expect(await getDueCount(now)).toBe(0);
+    expect(await getSrsQuestionIds()).toEqual(new Set([packQuestion.id]));
+    await installQuestionPack(packMeta, [packQuestion]);
+    expect(await getDueCards(now)).toEqual([expect.objectContaining({ questionId: packQuestion.id })]);
+  });
 
   it('adds a new card that is immediately due with the initial SM-2 values', async () => {
     expect(await enqueueManualReview(question.id, question.subject, now)).toBe('added');

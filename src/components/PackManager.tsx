@@ -1,0 +1,170 @@
+import { useLiveQuery } from 'dexie-react-hooks';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import type { QuestionPackMeta } from '../data/packSchema';
+import { fetchAndInstallPack, fetchPackManifest, getInstalledPacks, removeQuestionPack } from '../db/packs';
+import { faNum, faPercent } from '../lib/format';
+import { useI18n, type TranslationKey } from '../lib/i18n';
+
+interface PackAction {
+  id: string;
+  kind: 'install' | 'remove';
+  written: number;
+  total: number;
+}
+
+export default function PackManager() {
+  const { lang, subjectLabel, t } = useI18n();
+  const { hash } = useLocation();
+  const section = useRef<HTMLElement>(null);
+  const locked = useRef(false);
+  const [online, setOnline] = useState(() => navigator.onLine);
+  const [catalog, setCatalog] = useState<QuestionPackMeta[]>();
+  const [catalogError, setCatalogError] = useState(false);
+  const [refresh, setRefresh] = useState(0);
+  const [action, setAction] = useState<PackAction>();
+  const [feedback, setFeedback] = useState<{ message: TranslationKey; error: boolean }>();
+  const installed = useLiveQuery(() => getInstalledPacks().catch(() => null), [refresh]);
+
+  useEffect(() => {
+    if (hash === '#packs') section.current?.scrollIntoView({ block: 'start' });
+  }, [hash]);
+
+  useEffect(() => {
+    const syncOnline = () => setOnline(navigator.onLine);
+    window.addEventListener('online', syncOnline);
+    window.addEventListener('offline', syncOnline);
+    return () => {
+      window.removeEventListener('online', syncOnline);
+      window.removeEventListener('offline', syncOnline);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!online) return;
+    let current = true;
+    setCatalogError(false);
+    void fetchPackManifest().then(({ packs }) => {
+      if (current) setCatalog(packs.filter(({ id }) => id !== 'core'));
+    }).catch(() => {
+      if (current) setCatalogError(true);
+    });
+    return () => { current = false; };
+  }, [online, refresh]);
+
+  async function run(id: string, kind: PackAction['kind'], work: () => Promise<unknown>) {
+    if (locked.current) return;
+    locked.current = true;
+    setAction({ id, kind, written: 0, total: 0 });
+    setFeedback(undefined);
+    try {
+      await work();
+      setFeedback({ message: kind === 'install' ? 'packs.installDone' : 'packs.removeDone', error: false });
+    } catch {
+      setFeedback({ message: kind === 'install' ? 'packs.installError' : 'packs.removeError', error: true });
+    } finally {
+      locked.current = false;
+      setAction(undefined);
+    }
+  }
+
+  function install(meta: QuestionPackMeta) {
+    if (!online) return;
+    void run(meta.id, 'install', () => fetchAndInstallPack(meta, {
+      onProgress: (written, total) => setAction({ id: meta.id, kind: 'install', written, total }),
+    }));
+  }
+
+  function remove(id: string) {
+    if (locked.current || !window.confirm(t('packs.removeConfirm'))) return;
+    void run(id, 'remove', () => removeQuestionPack(id));
+  }
+
+  const byId = new Map(installed?.map((record) => [record.packId, record]));
+  const core = byId.get('core');
+  const externalIds = new Set([
+    ...(catalog?.map(({ id }) => id) ?? []),
+    ...(installed?.filter(({ packId }) => packId !== 'core').map(({ packId }) => packId) ?? []),
+  ]);
+  const catalogById = new Map(catalog?.map((meta) => [meta.id, meta]));
+  const size = (bytes: number) => {
+    if (bytes < 1024 * 1024) return t('packs.kilobytes', { size: faNum(Math.ceil(bytes / 1024)) });
+    return t('packs.megabytes', { size: faNum((bytes / (1024 * 1024)).toFixed(1).replace('.', '٫')) });
+  };
+
+  return (
+    <section ref={section} id="packs" className="card stack" aria-labelledby="packs-title">
+      <h2 id="packs-title">{t('packs.title')}</h2>
+      {installed === undefined && <p role="status">{t('common.loading')}</p>}
+      {installed === null && (
+        <div className="stack">
+          <p role="alert">{t('packs.storageError')}</p>
+          <button type="button" className="btn" onClick={() => setRefresh((value) => value + 1)}>{t('common.retry')}</button>
+        </div>
+      )}
+      {core && (
+        <div className="card row spread">
+          <div>
+            <strong>{t('packs.core')}</strong>
+            <div className="small muted">{t('packs.count', { count: faNum(core.questionCount) })}</div>
+          </div>
+          <span className="chip">{t('packs.installed')}</span>
+        </div>
+      )}
+      {!online ? <p className="small muted" role="status">{t('packs.offline')}</p> : catalogError ? (
+        <div className="row spread">
+          <p className="small muted" role="status">{t('packs.catalogError')}</p>
+          <button type="button" className="btn" onClick={() => setRefresh((value) => value + 1)}>{t('common.retry')}</button>
+        </div>
+      ) : !catalog && <p className="small muted" role="status">{t('packs.checking')}</p>}
+      {catalog?.length === 0 && core && <p className="card muted">{t('packs.empty')}</p>}
+
+      {Array.from(externalIds, (id) => {
+        const meta = catalogById.get(id);
+        const record = byId.get(id);
+        const subject = meta?.subject ?? record?.subject;
+        const needsUpdate = !!(record && meta && meta.version > record.version);
+        const active = action?.id === id ? action : undefined;
+        const title = meta ? (lang === 'ps-AF' ? meta.titlePashto : meta.titleDari) : subjectLabel(subject ?? '');
+        const name = meta?.shardIndex ? t('packs.part', { title, part: faNum(meta.shardIndex) }) : title;
+
+        return (
+          <article key={id} className="card stack">
+            <div className="row spread">
+              <div>
+                <strong>{name}</strong>
+                {subject && title !== subjectLabel(subject) && <div className="small muted">{subjectLabel(subject)}</div>}
+                <div className="small muted">
+                  {t('packs.count', { count: faNum(record?.questionCount ?? meta?.verifiedCount ?? 0) })}
+                  {meta && <> · {size(meta.sizeBytes)}</>}
+                </div>
+              </div>
+              <span className="chip">{t(needsUpdate ? 'packs.updateAvailable' : record ? 'packs.installed' : 'packs.available')}</span>
+            </div>
+            <div className="row">
+              {meta && (!record || needsUpdate) && (
+                <button type="button" className="btn btn-primary" disabled={!online || !installed || !!action}
+                  onClick={() => install(meta)}>{t(record ? 'packs.update' : 'packs.download')}</button>
+              )}
+              {record && (
+                <button type="button" className="btn" disabled={!!action} onClick={() => remove(id)}>{t('packs.remove')}</button>
+              )}
+            </div>
+            {active && (
+              <div className="row" role="status">
+                {active.kind === 'install' && active.total > 0 ? (
+                  <>
+                    <progress className="pack-progress" value={active.written} max={active.total}
+                      aria-label={t('packs.progress')} />
+                    <span>{faPercent(active.written / active.total)}</span>
+                  </>
+                ) : t(active.kind === 'install' ? 'packs.downloading' : 'packs.removing')}
+              </div>
+            )}
+          </article>
+        );
+      })}
+      {feedback && <p role={feedback.error ? 'alert' : 'status'}>{t(feedback.message)}</p>}
+    </section>
+  );
+}

@@ -1,14 +1,8 @@
-import { ALL_QUESTIONS } from '../data/bank';
 import type { Question } from '../data/schema';
+import { db } from './db';
 
-const BY_ID = new Map(ALL_QUESTIONS.map((q) => [q.id, q]));
-
-/** یافتن سؤال از روی شناسه (از بانک استاتیک) */
-export function getQuestion(id: string): Question | undefined {
-  return BY_ID.get(id);
-}
-
-/** یافتن چند سؤال به‌ترتیب شناسه‌ها */
-export function getQuestions(ids: string[]): Question[] {
-  return ids.map((id) => BY_ID.get(id)).filter((q): q is Question => q != null);
+/** Resolve only the requested rows, in the caller's order. Removed packs can leave missing IDs. */
+export async function getQuestions(ids: readonly string[]): Promise<Question[]> {
+  if (!ids.length) return [];
+  return (await db.questions.bulkGet([...ids])).filter((question): question is Question => question !== undefined);
 }

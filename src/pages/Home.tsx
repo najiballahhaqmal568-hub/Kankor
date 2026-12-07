@@ -1,4 +1,5 @@
 import { useI18n } from '../lib/i18n';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { db } from '../db/db';
@@ -7,13 +8,14 @@ import PlanStatus from '../components/PlanStatus';
 import { useActivePlan } from '../lib/useActivePlan';
 import { getDueCount } from '../db/reviewQueue';
 import { getActiveExam } from '../db/examSession';
-import { ALL_QUESTIONS } from '../data/bank';
+import { getTotalQuestionCount } from '../db/questionQueries';
 import type { Attempt } from '../data/schema';
 import { faNum, faPercent } from '../lib/format';
 
 export default function Home() {
   const { t } = useI18n();
-  const [due, setDue] = useState(0);
+  const due = useLiveQuery(() => getDueCount().catch(() => 0), [], 0);
+  const total = useLiveQuery(() => getTotalQuestionCount().catch(() => null), []);
   const [lastAttempt, setLastAttempt] = useState<Attempt | null>(null);
   const [attemptCount, setAttemptCount] = useState(0);
   const [hasActive, setHasActive] = useState(false);
@@ -24,7 +26,6 @@ export default function Home() {
 
   useEffect(() => {
     (async () => {
-      setDue(await getDueCount());
       setLastAttempt((await db.attempts.orderBy('finishedAt').last()) ?? null);
       setAttemptCount(await db.attempts.count());
       setHasActive(!!(await getActiveExam()));
@@ -80,7 +81,7 @@ export default function Home() {
           <div className="stat-label">{t('home.examsTaken')}</div>
         </div>
         <div className="stat-tile">
-          <div className="stat-value">{faNum(ALL_QUESTIONS.length)}</div>
+          <div className="stat-value">{typeof total === 'number' ? faNum(total) : '—'}</div>
           <div className="stat-label">{t('home.bankQuestions')}</div>
         </div>
       </div>

@@ -1,16 +1,20 @@
 import { useI18n } from '../lib/i18n';
-import { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { ALL_QUESTIONS } from '../data/bank';
-import { getBankFacets, getSubject, SUBJECTS } from '../data/subjects';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { getCurriculumBySubject, getCurriculumNode } from '../data/curriculum';
+import { getBankFilterOptions, getQuestionCountsBySubject, queryQuestionsPage, samplePracticeQuestions } from '../db/questionQueries';
+import { getSubject } from '../data/subjects';
 import type { Question, SubjectId } from '../data/schema';
 import { getCorrectIndex } from '../data/schema';
 import GradeLabel from '../components/GradeLabel';
 import QuestionView from '../components/QuestionView';
 import { useReviewQueueActions } from '../lib/useReviewQueueActions';
-import { shuffle } from '../logic/examEngine';
+import MathText from '../components/MathText';
 import { faNum } from '../lib/format';
 import { readBankFilters } from '../lib/bankFilters';
+
+const PAGE_SIZE = 20;
 
 export default function Bank() {
   const [params] = useSearchParams();
@@ -24,6 +28,22 @@ function BankPractice({ initialFilters }: { initialFilters: ReturnType<typeof re
   const [topic, setTopic] = useState(initialFilters.topic);
   const [difficulty, setDifficulty] = useState<string>('all');
 
+  const [search, setSearch] = useState('');
+  const [settledSearch, setSettledSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [queryVersion, setQueryVersion] = useState(0);
+  const [starting, setStarting] = useState(false);
+  const [practiceError, setPracticeError] = useState(false);
+  const startLock = useRef(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setSettledSearch(search);
+      setPage(1);
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [search]);
+
   // حالت تمرین
   const [practice, setPractice] = useState<Question[] | null>(null);
   const [pIndex, setPIndex] = useState(0);
@@ -31,32 +51,59 @@ function BankPractice({ initialFilters }: { initialFilters: ReturnType<typeof re
   const [pCorrect, setPCorrect] = useState(0);
 
   const { ids, pending, errors, addToReview, addWrongToReview } = useReviewQueueActions();
-  const subjectQuestions = useMemo(
-    () => subject === 'all' ? ALL_QUESTIONS : ALL_QUESTIONS.filter((q) => q.subject === subject),
-    [subject],
-  );
-  const { topics, difficulties, topicNodes } = useMemo(() => getBankFacets(subjectQuestions), [subjectQuestions]);
+  const counts = useLiveQuery(() => getQuestionCountsBySubject().catch(() => null), [queryVersion]);
+  const facets = useLiveQuery(async () => ({
+    subject, result: await getBankFilterOptions(subject).catch(() => null),
+  }), [subject, queryVersion]);
+  const filter = { subject, topic, difficulty, search: settledSearch };
+  const queryKey = JSON.stringify([filter, page, queryVersion]);
+  const queried = useLiveQuery(async () => ({
+    key: queryKey,
+    result: await queryQuestionsPage({ ...filter, page, pageSize: PAGE_SIZE }).catch(() => null),
+  }), [queryKey]);
+  const result = queried?.key === queryKey ? queried.result : undefined;
+  const searching = search !== settledSearch;
+  const totalPages = Math.max(1, Math.ceil((result?.totalCount ?? 0) / PAGE_SIZE));
 
-  const subjectOptions = subject !== 'all' && !SUBJECTS.some(({ id }) => id === subject)
-    ? [...SUBJECTS, getSubject(subject)] : SUBJECTS;
+  useEffect(() => {
+    if (result && page > totalPages) setPage(totalPages);
+  }, [result, page, totalPages]);
+
+  const subjectOptions = Object.keys(counts ?? {}).sort((a, b) => a.localeCompare(b, 'fa'));
+  const activeFacets = facets?.subject === subject ? facets.result : undefined;
+  const { topics, difficulties } = activeFacets ?? { topics: [], difficulties: [] };
   const topicOptions = topic !== 'all' && !topics.includes(topic) ? [...topics, topic] : topics;
+  const topicNodes = new Map(getCurriculumBySubject(subject).map((node) => [node.title, node]));
 
-  const filtered = useMemo(
-    () =>
-      subjectQuestions.filter(
-        (q) =>
-          (topic === 'all' || q.topic === topic) &&
-          (difficulty === 'all' || q.difficulty === difficulty),
-      ),
-    [subjectQuestions, topic, difficulty],
-  );
-
-  const startPractice = () => {
-    setPractice(shuffle(filtered));
+  function startPractice(questions: Question[]) {
+    setPractice(questions);
     setPIndex(0);
     setPSelected(null);
     setPCorrect(0);
-  };
+  }
+
+  async function startRandomPractice() {
+    if (startLock.current) return;
+    startLock.current = true;
+    setStarting(true);
+    setPracticeError(false);
+    try {
+      const questions = await samplePracticeQuestions(filter, PAGE_SIZE);
+      if (questions.length) startPractice(questions);
+    } catch {
+      setPracticeError(true);
+    } finally {
+      startLock.current = false;
+      setStarting(false);
+    }
+  }
+
+  function selectSubject(nextSubject: SubjectId | 'all') {
+    setSubject(nextSubject);
+    setTopic('all');
+    setDifficulty('all');
+    setPage(1);
+  }
 
   const answer = async (i: number) => {
     if (pSelected != null || !practice) return;
@@ -122,94 +169,115 @@ function BankPractice({ initialFilters }: { initialFilters: ReturnType<typeof re
     <div className="stack">
       <h1 className="page-title">{t('bank.title')}</h1>
 
-      <div className="card stack">
+      <fieldset className="card stack bank-filters" disabled={starting}>
+        <label className="stack">
+          {t('bank.search')}
+          <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
+        </label>
+
         <div>
           <p className="small muted">{t('common.subject')}</p>
-          <div className="filter-group">
-            <button
+          <div className="filter-group" role="group" aria-label={t('common.subject')}>
+            <button type="button" aria-pressed={subject === 'all'}
               className={`chip chip-btn ${subject === 'all' ? 'active' : ''}`}
-              onClick={() => {
-                setSubject('all');
-                setTopic('all');
-                setDifficulty('all');
-              }}
-            >
+              onClick={() => selectSubject('all')}>
               {t('common.all')}
             </button>
-            {subjectOptions.map((s) => (
-              <button
-                key={s.id}
-                className={`chip chip-btn ${subject === s.id ? 'active' : ''}`}
-                onClick={() => {
-                  setSubject(s.id);
-                  setTopic('all');
-                  setDifficulty('all');
-                }}
-              >
-                {s.icon} {subjectLabel(s.id)}
+            {subjectOptions.map((id) => (
+              <button type="button" key={id} aria-pressed={subject === id}
+                className={`chip chip-btn ${subject === id ? 'active' : ''}`}
+                onClick={() => selectSubject(id)}>
+                {getSubject(id).icon} {subjectLabel(id)} ({faNum(counts?.[id] ?? 0)})
               </button>
             ))}
           </div>
         </div>
 
-        <div>
-          <p className="small muted">{t('common.topic')}</p>
-          <div className="filter-group">
-            <button
-              className={`chip chip-btn ${topic === 'all' ? 'active' : ''}`}
-              onClick={() => setTopic('all')}
-            >
-              {t('common.all')}
-            </button>
-            {topicOptions.map((t) => (
-              <button
-                key={t}
-                className={`chip chip-btn ${topic === t ? 'active' : ''}`}
-                onClick={() => setTopic(t)}
-              >
-                {t} <GradeLabel grade={topicNodes.get(t)?.grade} />
-              </button>
-            ))}
-          </div>
-        </div>
+        <label className="stack">
+          <span>{t('common.topic')} <GradeLabel grade={topicNodes.get(topic)?.grade} /></span>
+          <select value={topic} onChange={(event) => { setTopic(event.target.value); setPage(1); }}>
+            <option value="all">{t('common.all')}</option>
+            {topicOptions.map((title) => <option key={title} value={title}>{title}</option>)}
+          </select>
+        </label>
 
         <div>
           <p className="small muted">{t('bank.difficulty')}</p>
-          <div className="filter-group">
-            <button
-              className={`chip chip-btn ${difficulty === 'all' ? 'active' : ''}`}
-              onClick={() => setDifficulty('all')}
-            >
-              {t('common.all')}
-            </button>
-            {difficulties.map((d) => (
-              <button
-                key={d}
-                className={`chip chip-btn ${difficulty === d ? 'active' : ''}`}
-                onClick={() => setDifficulty(d)}
-              >
-                {difficultyLabel(d)}
+          <div className="filter-group" role="group" aria-label={t('bank.difficulty')}>
+            {['all', ...difficulties].map((value) => (
+              <button type="button" key={value} aria-pressed={difficulty === value}
+                className={`chip chip-btn ${difficulty === value ? 'active' : ''}`}
+                onClick={() => { setDifficulty(value); setPage(1); }}>
+                {value === 'all' ? t('common.all') : difficultyLabel(value)}
               </button>
             ))}
           </div>
         </div>
-      </div>
+      </fieldset>
 
-      {filtered.length === 0 && (
-        <p className="card muted" role="status">
-          {t(subjectQuestions.length === 0 && subject !== 'all' ? 'bank.noSubjectQuestions' : 'bank.noMatches')}
-        </p>
+      {practiceError && <p className="card" role="alert">{t('bank.loadError')}</p>}
+      {result === null || counts === null || activeFacets === null ? (
+        <div className="card stack">
+          <p role="alert">{t('bank.loadError')}</p>
+          <button type="button" className="btn" onClick={() => setQueryVersion((version) => version + 1)}>
+            {t('common.retry')}
+          </button>
+        </div>
+      ) : searching || !result ? (
+        <p className="muted" role="status">{t('common.loading')}</p>
+      ) : (
+        <>
+          <div className="row spread">
+            <span className="muted" role="status">{t('bank.matchCount', { count: faNum(result.totalCount) })}</span>
+            {result.totalCount > 0 && (
+              <button type="button" className="btn btn-primary" disabled={starting} onClick={startRandomPractice}>
+                {t(starting ? 'common.loading' : 'bank.startPractice')}
+              </button>
+            )}
+          </div>
+
+          {result.totalCount === 0 && (
+            <div className="card stack">
+              <p className="muted">
+                {t(subject !== 'all' && counts?.[subject] === 0 ? 'bank.noSubjectQuestions' : 'bank.noMatches')}
+              </p>
+              {subject !== 'all' && counts?.[subject] === 0 && (
+                <Link className="chip" to="/settings#packs">{t('packs.title')}</Link>
+              )}
+            </div>
+          )}
+
+          {result.items.length > 0 && (
+            <ul className="bank-results stack">
+              {result.items.map((question) => (
+                <li className="card stack" key={question.id}>
+                  <div className="row small muted">
+                    <span>{subjectLabel(question.subject)} · {question.topic}</span>
+                    <GradeLabel grade={getCurriculumNode(question.curriculum_node_id)?.grade} />
+                  </div>
+                  <button type="button" className="btn bank-stem" disabled={starting}
+                    onClick={() => startPractice([question])}>
+                    <MathText text={question.question} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {totalPages > 1 && (
+            <div className="row spread" role="group" aria-label={t('bank.pagination')}>
+              <button type="button" className="btn" disabled={page <= 1 || starting}
+                onClick={() => setPage(page - 1)}>{t('bank.previousPage')}</button>
+              <span className="small muted">
+                {t('common.position', { current: faNum(page), total: faNum(totalPages) })}
+              </span>
+              <button type="button" className="btn" disabled={!result.hasMore || starting}
+                onClick={() => setPage(page + 1)}>
+                {t('bank.nextPage', { count: faNum(Math.min(PAGE_SIZE, Math.max(0, result.totalCount - page * PAGE_SIZE))) })}
+              </button>
+            </div>
+          )}
+        </>
       )}
-      <div className="row spread">
-        <span className="muted">{t('bank.matchCount', { count: faNum(filtered.length) })}</span>
-        <button
-          className="btn btn-primary btn-lg"
-          onClick={startPractice}
-          disabled={filtered.length === 0}
-        >
-          {t('bank.startPractice')}
-        </button>
-      </div>
     </div>
   );
 }

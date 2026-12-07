@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useSearchParams } from 'react-router-dom';
 import QuestionView from '../components/QuestionView';
 import type { Question, SrsCard, SubjectId } from '../data/schema';
 import { getCorrectIndex } from '../data/schema';
-import { getQuestion } from '../db/questions';
+import { db } from '../db/db';
 import { getDueCards, gradeCard } from '../db/reviewQueue';
 import { faNum } from '../lib/format';
 import { useI18n } from '../lib/i18n';
@@ -112,24 +113,29 @@ export default function Review() {
     }
   }
 
-  if (loadError) return (
+  // Validate deep links against the initial due cards so a finished subject stays selected.
+  const requestedSubject = params.get('subject');
+  const selectedSubject = requestedSubject && cards?.some(({ subject }) => subject === requestedSubject)
+    ? requestedSubject : 'all';
+  const allDueCards = (cards ?? []).filter(({ questionId }) => !reviewedIds.has(questionId));
+  const dueCounts = countDueBySubject(allDueCards);
+  const subjects = Object.keys(dueCounts).sort((a, b) => subjectLabel(a).localeCompare(subjectLabel(b), lang));
+  const queue = filterDueCardsBySubject(allDueCards, selectedSubject);
+  const questionId = queue[0]?.questionId;
+  const loadedQuestion = useLiveQuery(async () => ({
+    id: questionId,
+    question: questionId ? (await db.questions.get(questionId).catch(() => undefined)) ?? null : null,
+  }), [questionId]);
+  const question = loadedQuestion?.id === questionId ? loadedQuestion?.question : undefined;
+
+  if (loadError || (questionId && question === null)) return (
     <div className="card stack">
       <p role="alert">{t('review.loadError')}</p>
       <button className="btn" onClick={reload}>{t('common.retry')}</button>
     </div>
   );
-  if (!cards) return <p className="muted">{t('common.loading')}</p>;
+  if (!cards || (questionId && !question)) return <p className="muted">{t('common.loading')}</p>;
 
-  // Validate deep links against the initial due cards so a finished subject stays selected.
-  const requestedSubject = params.get('subject');
-  const selectedSubject = requestedSubject && cards.some(({ subject }) => subject === requestedSubject)
-    ? requestedSubject : 'all';
-  const allDueCards = cards.filter(({ questionId }) => !reviewedIds.has(questionId));
-  const dueCounts = countDueBySubject(allDueCards);
-  const subjects = Object.keys(dueCounts).sort((a, b) => subjectLabel(a).localeCompare(subjectLabel(b), lang));
-  const queue = filterDueCardsBySubject(allDueCards, selectedSubject);
-  const current = queue[0];
-  const question = current && getQuestion(current.questionId);
   const subjectTotal = filterDueCardsBySubject(cards, selectedSubject).length;
   const reviewedCount = reviewedIds.size;
 

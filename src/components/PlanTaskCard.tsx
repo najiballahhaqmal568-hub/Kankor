@@ -2,7 +2,6 @@ import { useI18n } from '../lib/i18n';
 import { Link } from 'react-router-dom';
 import { getCurriculumNode } from '../data/curriculum';
 import type { PlanTask } from '../data/plannerSchema';
-import { SUBJECTS } from '../data/subjects';
 import { activityLabels as dariActivities } from '../data/locales/fa-AF';
 import { activityLabels as pashtoActivities } from '../data/locales/ps-AF';
 import { localizePlanReason, localizePlanTaskTitle } from '../lib/planCopy';
@@ -12,10 +11,11 @@ import GradeLabel from './GradeLabel';
 interface Props {
   task: PlanTask;
   busy?: boolean;
+  subjectQuestionCount?: number;
   onToggle: (id: string) => void;
 }
 
-export default function PlanTaskCard({ task, busy, onToggle }: Props) {
+export default function PlanTaskCard({ task, busy, onToggle, subjectQuestionCount }: Props) {
   const { lang, t, subjectLabel } = useI18n();
   const historical = task.status === 'rescheduled' || task.status === 'dropped';
   const node = task.nodeId ? getCurriculumNode(task.nodeId) : undefined;
@@ -26,7 +26,7 @@ export default function PlanTaskCard({ task, busy, onToggle }: Props) {
     task.activity === 'course_revision_test';
   const targetedReview = task.activity === 'rapid_review' || task.activity === 'remediation';
   const formulaReview = task.activity === 'formula_review';
-  const hasBank = SUBJECTS.some(({ id }) => id === task.subject);
+  const hasBank = (subjectQuestionCount ?? 0) > 0;
   const subjectBankPath = task.subject === 'mixed' ? '/bank' : `/bank?${new URLSearchParams({ subject: task.subject })}`;
 
   return (
@@ -64,7 +64,7 @@ export default function PlanTaskCard({ task, busy, onToggle }: Props) {
               {t('task.topicQuestions')}
             </Link>
           )}
-          {chapterPractice && !hasBank && (
+          {chapterPractice && subjectQuestionCount === 0 && (
             <p className="small muted">{t('task.bankIncomplete')}</p>
           )}
         </div>

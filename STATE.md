@@ -42,12 +42,13 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 ## SRS usability mini-sprint
 
 - [x] Added manual review saves from practice feedback and exam reports. Existing cards keep their SM-2 schedule, and new cards are due immediately.
-- [x] Added bilingual due counts and subject filters, with a prompt to continue reviewing other subjects and a session count that persists when switching filters. Dexie remains at schema v3.
+- [x] Added bilingual due counts and subject filters, with a prompt to continue reviewing other subjects and a session count that persists when switching filters. This mini-sprint used Dexie schema v3.
 
 ## Sprint F — Scalable question packs
 
 - [x] Step 1. Added Dexie v4 pack ownership and indexes, atomic chunked core and external pack installation, paginated query services, Gate #4 for duplicate stems, and the subject pack sharding CLI. Canonical topic lookup uses compound index keys, with support for older rows awaiting a core reseed.
-- [ ] Step 2. Paginated Bank + Offline Pack Manager UI + DB-backed Exam/Planner.
+- [x] Step 2. Paginated Bank, bilingual Offline Pack Manager, and DB-backed Exam, Report, Review, and Planner.
+- [x] Sprint F complete (ADR-030 and ADR-031).
 
 ## Current Ground Truth Snapshot
 
@@ -60,12 +61,16 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Ingest Gates #3 and #4 | Curriculum validation and normalized/near-duplicate stem checks active |
 | Dexie and external pack manifest | Schema v4, empty downloadable catalog, pack files excluded from precache |
 | Wayfinder Ticket 004 | Closed |
-| `npm run test` | 279 passed across 15 files, 0 failures |
+| `npm run test` | 284 passed across 15 files, 0 failures |
 | `npm run build` | 1 successful production PWA build, 0 errors, 0 chunk-size warnings |
 | Sprint F verification | v3 migration preserved all six progress tables, pack collision rolled back, Gate #4 CLI and override verified, and a temporary 2.3 MB shard stayed out of precache |
+| Chromium Sprint F smoke check | Verified 20-row pagination and filters, Pack Manager in Dari/Pashto and both themes at 320 px, offline reload, fixture-pack download/update/removal, offline exams and planner diagnostics, report explanations, manual SRS, and recovery for an active exam after pack removal |
 | Chromium SRS smoke check | Manual and automatic queueing, subject filters in both languages and themes, distinct answer explanations, cumulative completion, and offline queueing from Report verified at 320 px |
 | Chromium Our Stars smoke check | 320 px Dari/Pashto, both themes, official figures, empty consent state, and first offline visit and reload with all nine split JS chunks verified |
 | Chromium localization smoke check | 320 px Dari/Pashto RTL, both themes, synchronized controls, local Vazirmatn, dual explanations, planner and exam flows, and offline reload verified |
 | Chromium planner smoke check | Dark and light Dari RTL, activation, completed rounds, offline reload and update, calm final day, and task history verified |
 
-**Next Recommended Action** — Implement Sprint F Step 2 (Paginated Bank + Offline Pack Manager UI + DB-backed Exam/Planner).
+**Next Recommended Action**
+
+1. Build the textbook-grounded Question Verification Factory: map textbook PDFs to curriculum chapters, OCR exam forms, triage verification as green/yellow/red, and publish verified subject packs.
+2. Package the Android APK with Capacitor.
