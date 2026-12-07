@@ -6,6 +6,7 @@
  *   node scripts/merge-batch.mjs                    ← همه فایل‌های جدید content/questions را ادغام کن
  *   node scripts/merge-batch.mjs <path-to-batch>    ← فقط همین فایل را ادغام کن
  *   --strict                                      ← در صورت رد شدن سؤال، کد خروج ۱
+ *   --allow-similar                               ← گذر صریح از دروازهٔ چهارم پس از بازبینی
  *
  * جریان کاری پیشنهادی: فایل خام بچ را در content/questions/ بگذار و اسکریپت را
  * بدون آرگومان اجرا کن. فایل‌های قبلاً پردازش‌شده (بر اساس هش محتوا در
@@ -43,6 +44,8 @@ const BANK_PATH = path.join(__dirname, '../src/data/bank/questions.json');
 const BANK_INDEX_PATH = path.join(__dirname, '../src/data/bank/index.ts');
 const CONTENT_DIR = path.join(__dirname, '../content/questions');
 const MANIFEST_PATH = path.join(CONTENT_DIR, '.merged.json');
+const PUBLIC_DIR = path.join(__dirname, '../public');
+const PACK_MANIFEST_PATH = path.join(PUBLIC_DIR, 'packs/manifest.json');
 const PENDING_PATH = path.join(CONTENT_DIR, '.merge-pending.local');
 const BANK_VERSION_PATTERN = /(export const BANK_VERSION = )(\d+)/;
 
@@ -264,6 +267,100 @@ export function validateCanonicalQuestion(question, existingIds) {
   return errors;
 }
 
+export function normalizeForDedup(text) {
+  return text.normalize('NFKC')
+    .replace(/[يى]/g, 'ی')
+    .replace(/ك/g, 'ک')
+    .replace(/ة/g, 'ه')
+    .replace(/[ـ\p{M}]/gu, '')
+    .replace(/[٠-٩۰-۹]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(digit) % 10))
+    .replace(/[\p{P}\p{Z}\s\u200C\u200D]+/gu, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+function tokensIn(normalized) {
+  return normalized ? normalized.split(' ') : [];
+}
+
+export function stemSimilarity(a, b) {
+  const first = new Set(tokensIn(normalizeForDedup(a)));
+  const second = new Set(tokensIn(normalizeForDedup(b)));
+  let overlap = 0;
+  for (const token of first) if (second.has(token)) overlap++;
+  const union = first.size + second.size - overlap;
+  return union === 0 ? 1 : overlap / union;
+}
+
+export function createDuplicateIndex(existing = []) {
+  const bySubject = new Map();
+
+  function add(question) {
+    const stem = normalizeForDedup(question.question);
+    if (!stem) return;
+    if (!bySubject.has(question.subject)) bySubject.set(question.subject, { exact: new Map(), words: new Map() });
+    const { exact, words } = bySubject.get(question.subject);
+    if (!exact.has(stem)) exact.set(stem, question.id);
+
+    const tokens = tokensIn(stem);
+    if (tokens.length < 4) return;
+    const unique = new Set(tokens);
+    const entry = { id: question.id, tokenCount: unique.size };
+    for (const token of unique) {
+      if (!words.has(token)) words.set(token, []);
+      words.get(token).push(entry);
+    }
+  }
+
+  function find(candidate, threshold = 0.88) {
+    const subject = bySubject.get(candidate.subject);
+    if (!subject) return null;
+    const stem = normalizeForDedup(candidate.question);
+    const existingId = subject.exact.get(stem);
+    if (existingId !== undefined) return { kind: 'exact_stem', existingId, similarity: 1 };
+    const tokens = tokensIn(stem);
+    if (tokens.length < 4) return null;
+
+    const unique = new Set(tokens);
+    const overlaps = new Map();
+    for (const token of unique) {
+      for (const entry of subject.words.get(token) ?? []) {
+        overlaps.set(entry, (overlaps.get(entry) ?? 0) + 1);
+      }
+    }
+
+    let best = null;
+    for (const [entry, overlap] of overlaps) {
+      const similarity = overlap / (unique.size + entry.tokenCount - overlap);
+      if (similarity >= threshold && (!best || similarity > best.similarity)) {
+        best = { kind: 'near_duplicate', existingId: entry.id, similarity };
+      }
+    }
+    return best;
+  }
+
+  for (const question of existing) add(question);
+  return { add, find };
+}
+
+export function findDuplicateQuestion(candidate, existing, threshold = 0.88) {
+  return createDuplicateIndex(existing).find(candidate, threshold);
+}
+
+function readPublishedQuestions() {
+  if (!existsSync(PACK_MANIFEST_PATH)) return [];
+  const { packs } = JSON.parse(readFileSync(PACK_MANIFEST_PATH, 'utf8'));
+  return packs.flatMap(({ url, bundled }) => {
+    if (bundled) return [];
+    if (typeof url !== 'string' || !/^packs\/[a-z-]+-\d{3,}\.json$/.test(url)) {
+      throw new Error('مسیر بسته در manifest معتبر نیست');
+    }
+    const questions = JSON.parse(readFileSync(path.join(PUBLIC_DIR, url), 'utf8'));
+    if (!Array.isArray(questions)) throw new Error(`بسته باید آرایهٔ سؤالات باشد: ${url}`);
+    return questions;
+  });
+}
+
 function sha256(contents) {
   return createHash('sha256').update(contents).digest('hex');
 }
@@ -276,7 +373,7 @@ function manifestKey(filePath) {
   return relative.split(path.sep).join('/');
 }
 
-function processBatch(contents, bank, existingIds) {
+function processBatch(contents, bank, existingIds, duplicates) {
   const stats = { added: 0, duplicates: 0, rejected: [] };
   let raw;
   try {
@@ -300,14 +397,23 @@ function processBatch(contents, bank, existingIds) {
       stats.duplicates++;
       continue;
     }
+    const duplicate = duplicates?.find(question);
+    if (duplicate) {
+      stats.rejected.push({
+        id: question.id,
+        reasons: [`دروازهٔ ۴ (${duplicate.kind}): متن سؤال با ${duplicate.existingId} تکراری یا خیلی شبیه است`],
+      });
+      continue;
+    }
     bank.questions.push(question);
+    duplicates?.add(question);
     existingIds.add(question.id);
     stats.added++;
   }
   return stats;
 }
 
-function replaceFile(filePath, contents) {
+export function replaceFile(filePath, contents) {
   const temporary = `${filePath}.${randomUUID()}.local`;
   try {
     writeFileSync(temporary, contents, { flag: 'wx' });
@@ -345,15 +451,18 @@ function recoverBankVersion(bankSource) {
 
 function main(args) {
   const strict = args.includes('--strict');
-  const paths = args.filter((arg) => arg !== '--strict');
+  const allowSimilar = args.includes('--allow-similar');
+  const paths = args.filter((arg) => arg !== '--strict' && arg !== '--allow-similar');
   if (paths.length > 1 || paths.some((arg) => arg.startsWith('--'))) {
-    throw new Error('استفاده: node scripts/merge-batch.mjs [--strict] [path-to-batch]');
+    throw new Error('استفاده: node scripts/merge-batch.mjs [--strict] [--allow-similar] [path-to-batch]');
   }
   const [explicitPath] = paths;
   const bankSource = readFileSync(BANK_PATH, 'utf8');
   recoverBankVersion(bankSource);
   const bank = JSON.parse(bankSource);
-  const existingIds = new Set(bank.questions.map((question) => question.id));
+  const existing = [...bank.questions, ...readPublishedQuestions()];
+  const existingIds = new Set(existing.map((question) => question.id));
+  const duplicates = allowSimilar ? undefined : createDuplicateIndex(existing);
   const manifest = Object.assign(
     Object.create(null),
     existsSync(MANIFEST_PATH) ? JSON.parse(readFileSync(MANIFEST_PATH, 'utf8')) : {},
@@ -374,7 +483,7 @@ function main(args) {
     const key = manifestKey(filePath);
     const contents = readFileSync(filePath, 'utf8');
     const hash = sha256(contents);
-    if (!explicitPath && manifest[key]?.hash === hash) {
+    if (!explicitPath && manifest[key]?.hash === hash && !(allowSimilar && manifest[key].rejected?.length)) {
       if (strict && manifest[key].rejected?.length) {
         console.log(`❌ ${key}: ${manifest[key].rejected.join('، ')}`);
         totalRejected += manifest[key].rejected.length;
@@ -383,7 +492,7 @@ function main(args) {
     }
     processed = true;
     console.log(`\n📄 ${key ?? path.basename(filePath)}`);
-    const stats = processBatch(contents, bank, existingIds);
+    const stats = processBatch(contents, bank, existingIds, duplicates);
     totalAdded += stats.added;
     totalRejected += stats.rejected.length;
     console.log(`   افزوده: ${stats.added} · تکراری (قبلاً در بانک): ${stats.duplicates} · ردشده: ${stats.rejected.length}`);

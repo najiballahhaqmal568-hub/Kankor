@@ -1,4 +1,5 @@
 import Dexie, { type Table } from 'dexie';
+import type { InstalledPackRecord } from '../data/packSchema';
 import type { PlanCommitment, PlanTask } from '../data/plannerSchema';
 import type {
   ActiveExam,
@@ -27,6 +28,7 @@ export class KankorDB extends Dexie {
   meta!: Table<MetaRecord, string>;
   commitments!: Table<PlanCommitment, string>;
   planTasks!: Table<PlanTask, string>;
+  installedPacks!: Table<InstalledPackRecord, string>;
 
   constructor() {
     super('kankor');
@@ -55,6 +57,21 @@ export class KankorDB extends Dexie {
       meta: 'key',
       commitments: 'id, active, updatedAt',
       planTasks: 'id, commitmentId, dateIso, status, [commitmentId+dateIso], [commitmentId+status]',
+    });
+    this.version(4).stores({
+      questions: 'id, subject, topic, difficulty, curriculum_node_id, packId, [subject+difficulty], [subject+curriculum_node_id]',
+      attempts: 'id, mode, finishedAt',
+      answers: '++id, attemptId, questionId, subject',
+      srsCards: 'questionId, subject, dueDate',
+      activeExam: 'attemptId',
+      meta: 'key',
+      commitments: 'id, active, updatedAt',
+      planTasks: 'id, commitmentId, dateIso, status, [commitmentId+dateIso], [commitmentId+status]',
+      installedPacks: 'packId, subject, version',
+    }).upgrade(async (tx) => {
+      await tx.table<Question, string>('questions').toCollection().modify((question) => {
+        if (!question.packId) question.packId = 'core';
+      });
     });
   }
 }

@@ -52,9 +52,11 @@ export interface QuestionOption {
   why_wrong?: string;
 }
 
-/** ساختار دقیق یک سؤال — منطبق بر questions.json (بدون هیچ فیلد اضافه یا حذف‌شده) */
+/** ساختار سؤال، با شناسهٔ بسته برای رکوردهای IndexedDB */
 export interface Question {
   id: string;
+  /** شناسهٔ بسته فقط برای مالکیت در IndexedDB ثبت می‌شود. */
+  packId?: string;
   subject: SubjectId;
   topic: string;
   /** شناسهٔ گرهٔ اصلی نصاب برای این سؤال (ADR-022) */

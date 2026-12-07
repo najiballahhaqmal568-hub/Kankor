@@ -88,10 +88,19 @@ export function buildDiagnosticBlueprint(
   availableQuestions: readonly Question[],
   targetTotal = 40,
 ): ExamBlueprint {
-  const remaining = countQuestionsBySubject(availableQuestions);
+  return buildDiagnosticBlueprintFromCounts(Object.fromEntries(countQuestionsBySubject(availableQuestions)), targetTotal);
+}
+
+export function buildDiagnosticBlueprintFromCounts(
+  availableCounts: Readonly<Record<SubjectId, number>>,
+  targetTotal = 40,
+): ExamBlueprint {
+  const remaining = new Map(Object.entries(availableCounts)
+    .filter(([, count]) => Number.isFinite(count) && count >= 1)
+    .map(([subject, count]) => [subject, Math.floor(count)]));
   const subjects = [...remaining.keys()].sort((a, b) => a.localeCompare(b, 'fa'));
   const counts = new Map<SubjectId, number>();
-  const limit = Math.min(wholeMinutes(targetTotal), availableQuestions.length);
+  const limit = Math.min(wholeMinutes(targetTotal), [...remaining.values()].reduce((sum, count) => sum + count, 0));
   let allocated = 0;
   // سهم مساوی تا وقتی که موجودی هر مضمون اجازه بدهد.
   while (allocated < limit) {

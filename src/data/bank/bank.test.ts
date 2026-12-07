@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { normalizeQuestion, validateCanonicalQuestion } from '../../../scripts/merge-batch.mjs';
+import {
+  findDuplicateQuestion, normalizeForDedup, normalizeQuestion, stemSimilarity, validateCanonicalQuestion,
+} from '../../../scripts/merge-batch.mjs';
+import { shardQuestionsIntoPacks } from '../../../scripts/shard-packs.mjs';
 import { getCurriculumNode } from '../curriculum';
 import { validateBank } from './index';
 import rawBank from './questions.json';
@@ -259,5 +262,64 @@ describe('Ingest Gate #3', () => {
       question: null,
       errors: expect.arrayContaining([expect.stringContaining('شناسهٔ گرهٔ اصلی')]),
     });
+  });
+});
+
+describe('Ingest Gate #4', () => {
+  it('normalizes Arabic and Dari variants, both digit sets, punctuation, spacing and case', () => {
+    expect(normalizeForDedup('  كِتابــتِ يكى، مَدرسة؛ ۰۷ و ٣٤! ABC\u200CDEF  '))
+      .toBe('کتابت یکی مدرسه 07 و 34 abc def');
+    expect(stemSimilarity('ABC، ۳', 'abc ٣')).toBe(1);
+  });
+
+  it('identifies an exact normalized stem only within the same subject', () => {
+    const existing = { ...canonical, id: 'bank-original', question: 'كتاب ۱۲؟' };
+    const candidate = { ...canonical, id: 'candidate', question: '  کتاب، ١٢!' };
+    expect(findDuplicateQuestion(candidate, [existing])).toEqual({
+      kind: 'exact_stem', existingId: 'bank-original', similarity: 1,
+    });
+    expect(findDuplicateQuestion({ ...candidate, subject: 'علوم دینی' }, [existing])).toBeNull();
+  });
+
+  it('rejects similar stems above the threshold and identifies the conflicting ID', () => {
+    const existing = { ...canonical, id: 'near-source', question: 'one two three four five six seven eight nine ten' };
+    const candidate = { ...canonical, id: 'candidate', question: 'ten nine eight seven six five four three two one extra' };
+    expect(stemSimilarity(existing.question, candidate.question)).toBeCloseTo(10 / 11);
+    expect(findDuplicateQuestion(candidate, [existing])).toEqual({
+      kind: 'near_duplicate', existingId: 'near-source', similarity: 10 / 11,
+    });
+    expect(findDuplicateQuestion(candidate, [existing], 0.95)).toBeNull();
+  });
+
+  it('accepts distinct questions and skips near matching on short stems', () => {
+    const existing = { ...canonical, id: 'short', question: 'منطق استدلال ریاضی' };
+    expect(findDuplicateQuestion({ ...canonical, question: 'قانون جاذبه نیوتن را شرح دهید' }, [existing])).toBeNull();
+    expect(findDuplicateQuestion({ ...canonical, question: 'منطق استدلال' }, [existing], 0.5)).toBeNull();
+  });
+});
+
+describe('subject pack sharding', () => {
+  it('splits 2,350 questions into 1,000-row shards with stable IDs and exact UTF-8 sizes', () => {
+    const rows = Array.from({ length: 2350 }, (_, index) => ({ ...canonical, id: `mock-${index}` }));
+    const shards = shardQuestionsIntoPacks(canonical.subject, rows);
+    expect(shards.map(({ questions }) => questions.length)).toEqual([1000, 1000, 350]);
+    expect(shards.flatMap(({ questions }) => questions)).toEqual(rows);
+    for (const [i, { meta, questions }] of shards.entries()) {
+      expect(meta).toMatchObject({
+        id: `math-00${i + 1}`, subject: canonical.subject, version: 1, shardIndex: i + 1,
+        questionCount: questions.length, verifiedCount: questions.length, bundled: false,
+        url: `packs/math-00${i + 1}.json`,
+      });
+      expect(meta.sizeBytes).toBe(new TextEncoder().encode(JSON.stringify(questions) + '\n').length);
+    }
+  });
+
+  it('supports a custom shard size and version and counts only verified records', () => {
+    const rows = [canonical, { ...canonical, id: 'draft', verified: false }];
+    const shards = shardQuestionsIntoPacks(canonical.subject, rows, { maxPerShard: 1, version: 3 });
+    expect(shards.map(({ meta }) => [meta.version, meta.questionCount, meta.verifiedCount]))
+      .toEqual([[3, 1, 1], [3, 1, 0]]);
+    expect(shardQuestionsIntoPacks(canonical.subject, [])).toEqual([]);
+    expect(() => shardQuestionsIntoPacks(canonical.subject, rows, { maxPerShard: 0 })).toThrow();
   });
 });

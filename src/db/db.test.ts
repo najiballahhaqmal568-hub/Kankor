@@ -1,10 +1,11 @@
 import 'fake-indexeddb/auto';
 import Dexie from 'dexie';
-import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ALL_QUESTIONS, BANK_VERSION } from '../data/bank';
+import type { QuestionPackMeta } from '../data/packSchema';
 import { getCurriculumNode } from '../data/curriculum';
 import type { PlanCommitment, PlanTask } from '../data/plannerSchema';
-import type { ActiveExam, AnswerRecord, Attempt, ExamBlueprint, SrsCard } from '../data/schema';
+import type { ActiveExam, AnswerRecord, Attempt, ExamBlueprint, Question, SrsCard } from '../data/schema';
 import { BackupValidationError, clearAllProgress, exportProgressBackup, importProgressBackup, validateBackupPayload, type KankorBackupV1 } from './backup';
 import { db } from './db';
 import { finishExam, getActiveExam, saveActiveExam, startExam } from './examSession';
@@ -14,6 +15,11 @@ import {
 } from './planner';
 import { enqueueManualReview, enqueueOrResetWrong, getDueCards, getDueCount, getSrsQuestionIds } from './reviewQueue';
 import { seedBankIfNeeded } from './seed';
+import { fetchAndInstallPack, fetchPackManifest, getInstalledPacks, installQuestionPack, removeQuestionPack } from './packs';
+import {
+  buildDiagnosticBlueprintFromCounts, buildExamFromDb, getDistinctTopicsForSubject, getQuestionCountsBySubject,
+  getTotalQuestionCount, queryQuestionsPage,
+} from './questionQueries';
 import { replanTasks } from '../logic/planner';
 
 const [question, otherQuestion] = ALL_QUESTIONS;
@@ -110,7 +116,7 @@ afterAll(async () => {
 });
 
 describe('Dexie schema and seeding', () => {
-  it.each([1, 2])('upgrades v%s to v3 and preserves all progress and meta records', async (version) => {
+  it.each([1, 2])('upgrades v%s to v4 and preserves all progress and meta records', async (version) => {
     const legacy = new Dexie(db.name);
     legacy.version(version).stores({
       questions: 'id, subject, topic, difficulty',
@@ -132,14 +138,14 @@ describe('Dexie schema and seeding', () => {
     }
 
     await db.open();
-    expect(db.verno).toBe(3);
+    expect(db.verno).toBe(4);
     expect(db.answers.schema.indexes.map(({ name }) => name)).toEqual(['attemptId', 'questionId', 'subject']);
     expect(await db.attempts.toArray()).toEqual([progress.attempt]);
     expect(await db.answers.toArray()).toEqual([progress.answer]);
     expect(await db.srsCards.toArray()).toEqual([progress.card]);
     expect(await db.activeExam.toArray()).toEqual([progress.exam]);
     expect(await db.meta.toArray()).toEqual([progress.meta]);
-    expect(await db.questions.toArray()).toEqual([question]);
+    expect(await db.questions.toArray()).toEqual([{ ...question, packId: 'core' }]);
     expect(await db.commitments.toArray()).toEqual([]);
     expect(await db.planTasks.toArray()).toEqual([]);
   });
@@ -151,7 +157,7 @@ describe('Dexie schema and seeding', () => {
       seedBankIfNeeded(db, [otherQuestion], BANK_VERSION, 'prod'),
     ]);
     expect(results).toHaveLength(2);
-    expect(await db.questions.toArray()).toEqual([question]);
+    expect(await db.questions.toArray()).toEqual([{ ...question, packId: 'core' }]);
     expect(await db.meta.toArray()).toEqual([
       { key: 'bankEnv', value: 'prod' },
       { key: 'bankVersion', value: BANK_VERSION },
@@ -168,11 +174,232 @@ describe('Dexie schema and seeding', () => {
     expect(await db.questions.get(unverified.id)).toBeUndefined();
     expect(await db.meta.get('bankEnv')).toEqual({ key: 'bankEnv', value: 'prod' });
     await seedBankIfNeeded(db, [question, unverified], BANK_VERSION, 'dev');
-    expect(await db.questions.get(unverified.id)).toEqual(unverified);
+    expect(await db.questions.get(unverified.id)).toEqual({ ...unverified, packId: 'core' });
     await seedBankIfNeeded(db, [otherQuestion], BANK_VERSION + 1, 'dev');
-    expect(await db.questions.toArray()).toEqual([otherQuestion]);
+    expect(await db.questions.toArray()).toEqual([{ ...otherQuestion, packId: 'core' }]);
     expect(await db.meta.get('bankVersion')).toEqual({ key: 'bankVersion', value: BANK_VERSION + 1 });
     expect(await db.activeExam.toArray()).toEqual([progress.exam]);
+  });
+});
+
+const physics = ALL_QUESTIONS.find((item) => item.subject === 'فزیک' && item.verified)!;
+const packQuestion: Question = { ...physics, id: 'physics-downloaded-1' };
+const packMeta: QuestionPackMeta = {
+  id: 'physics-001', subject: 'فزیک', titleDari: 'فزیک', titlePashto: 'فزیک',
+  version: 1, questionCount: 1, verifiedCount: 1, sizeBytes: 200,
+  bundled: false, shardIndex: 1, url: 'packs/physics-001.json',
+};
+
+describe('Dexie v4 and subject packs', () => {
+  it('upgrades a v3 database, tagging legacy rows and preserving all six progress tables', async () => {
+    const legacy = new Dexie(db.name);
+    legacy.version(3).stores({
+      questions: 'id, subject, topic, difficulty',
+      attempts: 'id, mode, finishedAt',
+      answers: '++id, attemptId, questionId, subject',
+      srsCards: 'questionId, subject, dueDate',
+      activeExam: 'attemptId',
+      meta: 'key',
+      commitments: 'id, active, updatedAt',
+      planTasks: 'id, commitmentId, dateIso, status, [commitmentId+dateIso], [commitmentId+status]',
+    });
+    const task = plannerTask('legacy-task');
+    try {
+      await legacy.table('questions').bulkAdd([question, { ...packQuestion, packId: packMeta.id }]);
+      await legacy.table('attempts').add(progress.attempt);
+      await legacy.table('answers').add(progress.answer);
+      await legacy.table('srsCards').add(progress.card);
+      await legacy.table('activeExam').add(progress.exam);
+      await legacy.table('commitments').add(commitment);
+      await legacy.table('planTasks').add(task);
+    } finally {
+      legacy.close();
+    }
+
+    await db.open();
+    expect(db.verno).toBe(4);
+    expect(await db.questions.get(question.id)).toEqual({ ...question, packId: 'core' });
+    expect(await db.questions.get(packQuestion.id)).toEqual({ ...packQuestion, packId: packMeta.id });
+    expect(await db.questions.where('[subject+difficulty]').equals([question.subject, question.difficulty]).count()).toBe(1);
+    expect(await db.questions.where('[subject+curriculum_node_id]').equals([question.subject, question.curriculum_node_id]).count()).toBe(1);
+    const { data } = await exportProgressBackup();
+    expect(data.attempts).toEqual([progress.attempt]);
+    expect(data.answers).toEqual([expect.objectContaining({ questionId: question.id, attemptId: progress.attempt.id })]);
+    expect(data.srsCards).toEqual([progress.card]);
+    expect(data.activeExam).toEqual([progress.exam]);
+    expect(data.commitments).toEqual([commitment]);
+    expect(data.planTasks).toEqual([task]);
+  });
+
+  it('reseeds the core in 500-row writes and preserves the downloaded pack', async () => {
+    await db.open();
+    await seedBankIfNeeded(db, [question], BANK_VERSION, 'prod');
+    const installed = await installQuestionPack(packMeta, [packQuestion]);
+    await db.questions.add({ ...question, id: 'untagged-legacy' });
+    const replacement = Array.from({ length: 1001 }, (_, i) => ({ ...otherQuestion, id: `core-test-${i}` }));
+    const bulkPut = vi.spyOn(db.questions, 'bulkPut');
+    try {
+      await seedBankIfNeeded(db, replacement, BANK_VERSION + 1, 'prod');
+      expect(bulkPut.mock.calls.map(([rows]) => rows.length)).toEqual([500, 500, 1]);
+    } finally {
+      bulkPut.mockRestore();
+    }
+    expect(await db.questions.get(question.id)).toBeUndefined();
+    expect(await db.questions.get('untagged-legacy')).toBeUndefined();
+    expect(await db.questions.get(packQuestion.id)).toEqual({ ...packQuestion, packId: packMeta.id });
+    expect(await getInstalledPacks()).toEqual([
+      expect.objectContaining({ packId: 'core', version: BANK_VERSION + 1, questionCount: 1001 }),
+      installed,
+    ]);
+  });
+
+  it('replaces only its own pack, filters unverified questions in production, and preserves progress on removal', async () => {
+    await db.open();
+    await seedBankIfNeeded(db, [question], BANK_VERSION, 'prod');
+    await installQuestionPack(packMeta, [packQuestion]);
+    const secondMeta = { ...packMeta, id: 'physics-002', url: 'packs/physics-002.json' };
+    const otherPackQuestion = { ...packQuestion, id: 'other-pack' };
+    await installQuestionPack(secondMeta, [otherPackQuestion]);
+    const devOnly = { ...packQuestion, id: 'pack-draft', verified: false };
+    const live = { ...packQuestion, id: 'pack-published' };
+    const meta = { ...packMeta, version: 2, questionCount: 2 };
+    await installQuestionPack(meta, [live, devOnly], { env: 'dev' });
+    expect(await db.questions.get(devOnly.id)).toBeDefined();
+    const installed = await installQuestionPack(meta, [live, devOnly], { env: 'prod' });
+    expect(installed).toMatchObject({ version: 2, questionCount: 1 });
+    expect(await db.questions.get(devOnly.id)).toBeUndefined();
+    expect(await db.questions.get(packQuestion.id)).toBeUndefined();
+    await db.attempts.add(progress.attempt);
+    await db.answers.add(progress.answer);
+    const saved = { ...progress.card, questionId: live.id, subject: live.subject };
+    await db.srsCards.add(saved);
+
+    await expect(removeQuestionPack('core')).rejects.toThrow(/cannot be removed/);
+    expect(await removeQuestionPack(packMeta.id)).toBe(1);
+    expect(await removeQuestionPack(packMeta.id)).toBe(0);
+    expect(await db.installedPacks.get(packMeta.id)).toBeUndefined();
+    expect(await db.questions.get(live.id)).toBeUndefined();
+    expect(await db.questions.get(otherPackQuestion.id)).toMatchObject({ packId: secondMeta.id });
+    expect(await db.questions.get(question.id)).toMatchObject({ packId: 'core' });
+    expect(await db.attempts.get(progress.attempt.id)).toEqual(progress.attempt);
+    expect(await db.answers.get(progress.answer.id)).toEqual(progress.answer);
+    expect(await db.srsCards.get(live.id)).toEqual(saved);
+  });
+
+  it('rolls back prior chunks and the old copy when a later chunk collides with core', async () => {
+    await db.open();
+    await seedBankIfNeeded(db, [physics], BANK_VERSION, 'prod');
+    const old = await installQuestionPack(packMeta, [packQuestion]);
+    const replacement = Array.from({ length: 500 }, (_, i) => ({ ...packQuestion, id: `new-${i}` }));
+    replacement.push(physics);
+    const onProgress = vi.fn();
+    await expect(installQuestionPack({ ...packMeta, version: 2 }, replacement, { onProgress }))
+      .rejects.toThrow(/already belongs to another pack/);
+    expect(onProgress.mock.calls).toEqual([[500, 501]]);
+    expect(await db.installedPacks.get(packMeta.id)).toEqual(old);
+    expect(await db.questions.get(packQuestion.id)).toMatchObject({ packId: packMeta.id });
+    expect(await db.questions.get(physics.id)).toMatchObject({ packId: 'core' });
+    expect(await db.questions.count()).toBe(2);
+  });
+
+  it('rejects invalid subject, options, curriculum IDs and duplicate question IDs', async () => {
+    await db.open();
+    for (const invalid of [
+      [{ ...packQuestion, subject: 'علوم دینی' }],
+      [{ ...packQuestion, options: packQuestion.options.slice(1) }],
+      [{ ...packQuestion, curriculum_node_id: 'unknown' }],
+      [packQuestion, packQuestion],
+    ]) {
+      await expect(installQuestionPack(packMeta, invalid)).rejects.toThrow(/Invalid or duplicate question/);
+    }
+    expect(await db.questions.count()).toBe(0);
+  });
+
+  it('fetches a fresh manifest and rejects unsafe paths or inconsistent metadata', async () => {
+    const fetch = vi.fn();
+    vi.stubGlobal('fetch', fetch);
+    try {
+      const manifest = { schemaVersion: 1, generatedAt: '2026-12-01T00:00:00Z', packs: [packMeta] };
+      fetch.mockResolvedValueOnce(Response.json(manifest));
+      expect(await fetchPackManifest('/test/manifest.json')).toEqual(manifest);
+      expect(fetch).toHaveBeenCalledWith('/test/manifest.json', { cache: 'no-cache' });
+      for (const packs of [
+        [{ ...packMeta, url: '../outside.json' }],
+        [{ ...packMeta, url: 'https://example.invalid/pack.json' }],
+        [{ ...packMeta, verifiedCount: 2 }],
+        [packMeta, packMeta],
+      ]) {
+        fetch.mockResolvedValueOnce(Response.json({ ...manifest, packs }));
+        await expect(fetchPackManifest()).rejects.toThrow(/Invalid question pack manifest/);
+      }
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('downloads the manifest path, verifies the payload and reports installed row counts', async () => {
+    await db.open();
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(Response.json({ questions: [packQuestion] }))
+      .mockResolvedValueOnce(Response.json([packQuestion]));
+    const onProgress = vi.fn();
+    vi.stubGlobal('fetch', fetch);
+    try {
+      const meta = { ...packMeta, url: '/packs/physics-001.json' };
+      await expect(fetchAndInstallPack(meta)).rejects.toThrow(/does not match/);
+      const result = await fetchAndInstallPack(meta, { onProgress });
+      expect(fetch).toHaveBeenLastCalledWith(`${import.meta.env.BASE_URL}packs/physics-001.json`, { cache: 'no-cache' });
+      expect(onProgress).toHaveBeenCalledWith(1, 1);
+      expect(result).toMatchObject({ packId: packMeta.id, questionCount: 1 });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
+
+describe('indexed question queries', () => {
+  const physicsRows = ['phys-10-optics', 'phys-10-measurement'].map((id, i) => {
+    const node = getCurriculumNode(id)!;
+    return { ...packQuestion, id: `indexed-${i}`, curriculum_node_id: node.id, topic: node.title, question: `كاربرد داده ${i}` };
+  });
+
+  beforeEach(async () => {
+    await db.open();
+    await seedBankIfNeeded(db, [question], BANK_VERSION, 'prod');
+    await installQuestionPack(packMeta, [physicsRows[0]]);
+    await installQuestionPack({ ...packMeta, id: 'physics-002' }, [physicsRows[1]]);
+  });
+
+  it('paginates combined indexed filters and applies normalized search before counting', async () => {
+    const filter = { subject: 'فزیک', difficulty: packQuestion.difficulty, search: 'کاربرد', pageSize: 1 };
+    const first = await queryQuestionsPage(filter);
+    const second = await queryQuestionsPage({ ...filter, page: 2 });
+    expect(first).toMatchObject({ totalCount: 2, page: 1, pageSize: 1, hasMore: true });
+    expect(second).toMatchObject({ totalCount: 2, page: 2, pageSize: 1, hasMore: false });
+    expect([...first.items, ...second.items].map(({ id }) => id)).toEqual(physicsRows.map(({ id }) => id));
+    expect(await queryQuestionsPage({ ...filter, page: 3 })).toMatchObject({ items: [], totalCount: 2, hasMore: false });
+    expect(await queryQuestionsPage({ topic: physicsRows[1].topic })).toMatchObject({ totalCount: 1, pageSize: 20 });
+    expect(await queryQuestionsPage({ ...filter, topic: physicsRows[1].topic })).toMatchObject({ totalCount: 1 });
+    expect(await queryQuestionsPage({ ...filter, search: 'غایب' })).toMatchObject({ totalCount: 0, items: [] });
+  });
+
+  it('counts canonical subjects and returns only the present topics in curriculum order', async () => {
+    expect(await getTotalQuestionCount()).toBe(3);
+    const counts = await getQuestionCountsBySubject();
+    expect(Object.keys(counts)).toHaveLength(10);
+    expect(counts).toMatchObject({ ریاضیات: 1, فزیک: 2, 'علوم دینی': 0 });
+    expect(await getDistinctTopicsForSubject('فزیک')).toEqual([physicsRows[1].topic, physicsRows[0].topic]);
+    expect(await getDistinctTopicsForSubject('علوم دینی')).toEqual([]);
+  });
+
+  it('samples only the requested available rows and balances diagnostic counts', async () => {
+    const exam = await buildExamFromDb({ ...blueprint, counts: { فزیک: 1, ریاضیات: 5, کیمیا: 1 } });
+    expect(exam.map(({ subject }) => subject)).toEqual(['فزیک', 'ریاضیات']);
+    expect(physicsRows.map(({ id }) => id)).toContain(exam[0].id);
+    expect(await buildExamFromDb({ ...blueprint, counts: { فزیک: 0, ریاضیات: -1 } })).toEqual([]);
+    expect(buildDiagnosticBlueprintFromCounts(await getQuestionCountsBySubject(), 40)).toEqual({
+      mode: 'custom', counts: { ریاضیات: 1, فزیک: 2 }, durationSec: 180,
+    });
   });
 });
 
