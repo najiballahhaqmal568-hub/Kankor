@@ -5,6 +5,32 @@
  */
 export type SubjectId = string;
 
+export type CurriculumKind = 'practice' | 'memorization';
+export type GradeLevel = 10 | 11 | 12;
+
+export interface TextbookEditionRef {
+  edition: string;
+  pages?: string;
+}
+
+export interface CurriculumNode {
+  id: string;
+  subject: SubjectId;
+  grade: GradeLevel;
+  order: number;
+  title: string;
+  kind: CurriculumKind;
+  estMinutes: number;
+  textbookRef?: TextbookEditionRef;
+  aliases?: string[];
+}
+
+export interface CurriculumFile {
+  schema_version: string;
+  textbook_edition: string;
+  nodes: CurriculumNode[];
+}
+
 export interface Subject {
   id: SubjectId;
   /** نام دری برای نمایش — همان id */

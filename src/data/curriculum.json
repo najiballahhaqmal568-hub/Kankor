@@ -1,0 +1,1554 @@
+{
+  "schema_version": "1.0.0",
+  "textbook_edition": "نصاب رسمی معارف افغانستان (صنوف ۱۰، ۱۱ و ۱۲)",
+  "nodes": [
+    {
+      "id": "math-10-logic",
+      "subject": "ریاضیات",
+      "grade": 10,
+      "order": 1,
+      "title": "منطق و استدلال ریاضی",
+      "kind": "practice",
+      "estMinutes": 90,
+      "aliases": [
+        "مبانی منطق"
+      ]
+    },
+    {
+      "id": "math-10-sets-relations",
+      "subject": "ریاضیات",
+      "grade": 10,
+      "order": 2,
+      "title": "ست‌ها و رابطه‌ها",
+      "kind": "practice",
+      "estMinutes": 120,
+      "aliases": [
+        "روابط و مجموعه‌ها"
+      ]
+    },
+    {
+      "id": "math-10-quadratic-equations",
+      "subject": "ریاضیات",
+      "grade": 10,
+      "order": 3,
+      "title": "معادلات درجه دوم",
+      "kind": "practice",
+      "estMinutes": 150,
+      "aliases": [
+        "معادلات",
+        "معادلهٔ درجه دوم — ممیز"
+      ]
+    },
+    {
+      "id": "math-10-trigonometry",
+      "subject": "ریاضیات",
+      "grade": 10,
+      "order": 4,
+      "title": "مثلثات",
+      "kind": "practice",
+      "estMinutes": 180,
+      "aliases": [
+        "اتحادهای مثلثاتی",
+        "زاویه — واحدها",
+        "زاویه — رادیان"
+      ]
+    },
+    {
+      "id": "math-10-logarithms",
+      "subject": "ریاضیات",
+      "grade": 10,
+      "order": 5,
+      "title": "توابع نمایی و لوگاریتم",
+      "kind": "practice",
+      "estMinutes": 150,
+      "aliases": [
+        "لوگاریتم"
+      ]
+    },
+    {
+      "id": "math-10-statistics",
+      "subject": "ریاضیات",
+      "grade": 10,
+      "order": 6,
+      "title": "احصائیه",
+      "kind": "practice",
+      "estMinutes": 150,
+      "aliases": [
+        "انحراف معیاری"
+      ]
+    },
+    {
+      "id": "math-11-functions",
+      "subject": "ریاضیات",
+      "grade": 11,
+      "order": 1,
+      "title": "توابع و گراف آن‌ها",
+      "kind": "practice",
+      "estMinutes": 180,
+      "aliases": [
+        "توابع",
+        "گراف توابع — انتقال"
+      ]
+    },
+    {
+      "id": "math-11-sequences",
+      "subject": "ریاضیات",
+      "grade": 11,
+      "order": 2,
+      "title": "ترادف‌های حسابی و هندسی",
+      "kind": "practice",
+      "estMinutes": 150,
+      "aliases": [
+        "ردیف‌ها",
+        "ترادف حسابی"
+      ]
+    },
+    {
+      "id": "math-11-matrices",
+      "subject": "ریاضیات",
+      "grade": 11,
+      "order": 3,
+      "title": "ماتریکس و دیترمینانت",
+      "kind": "practice",
+      "estMinutes": 180,
+      "aliases": [
+        "ماتریکس",
+        "متریکس",
+        "ماتریکس‌ها"
+      ]
+    },
+    {
+      "id": "math-11-vectors",
+      "subject": "ریاضیات",
+      "grade": 11,
+      "order": 4,
+      "title": "وکتورها",
+      "kind": "practice",
+      "estMinutes": 150
+    },
+    {
+      "id": "math-11-space-geometry",
+      "subject": "ریاضیات",
+      "grade": 11,
+      "order": 5,
+      "title": "هندسه فضایی",
+      "kind": "practice",
+      "estMinutes": 120
+    },
+    {
+      "id": "math-11-analytic-geometry",
+      "subject": "ریاضیات",
+      "grade": 11,
+      "order": 6,
+      "title": "هندسه تحلیلی و مقاطع مخروطی",
+      "kind": "practice",
+      "estMinutes": 210,
+      "aliases": [
+        "هندسه تحلیلی",
+        "هایپربولا"
+      ]
+    },
+    {
+      "id": "math-11-complex-numbers",
+      "subject": "ریاضیات",
+      "grade": 11,
+      "order": 7,
+      "title": "اعداد مختلط",
+      "kind": "practice",
+      "estMinutes": 150
+    },
+    {
+      "id": "math-12-limits",
+      "subject": "ریاضیات",
+      "grade": 12,
+      "order": 1,
+      "title": "لیمیت و استمرار توابع",
+      "kind": "practice",
+      "estMinutes": 180,
+      "aliases": [
+        "لیمیت",
+        "لیمیت‌ها"
+      ]
+    },
+    {
+      "id": "math-12-derivatives",
+      "subject": "ریاضیات",
+      "grade": 12,
+      "order": 2,
+      "title": "مشتق و کاربردهای آن",
+      "kind": "practice",
+      "estMinutes": 210,
+      "aliases": [
+        "مشتق",
+        "مشتق توابع",
+        "کاربرد مشتق",
+        "مشتق — میل منحنی"
+      ]
+    },
+    {
+      "id": "math-12-integrals",
+      "subject": "ریاضیات",
+      "grade": 12,
+      "order": 3,
+      "title": "انتیگرال و کاربردهای آن",
+      "kind": "practice",
+      "estMinutes": 240,
+      "aliases": [
+        "انتیگرال",
+        "انتگرال",
+        "انتگرال معین",
+        "انتیگرال معین"
+      ]
+    },
+    {
+      "id": "math-12-probability",
+      "subject": "ریاضیات",
+      "grade": 12,
+      "order": 4,
+      "title": "ترکیبات و احتمالات",
+      "kind": "practice",
+      "estMinutes": 180,
+      "aliases": [
+        "ترکیبات",
+        "احتمالات",
+        "احتمالات و ترکیب",
+        "احتمال — فضای نمونه"
+      ]
+    },
+    {
+      "id": "phys-10-measurement",
+      "subject": "فزیک",
+      "grade": 10,
+      "order": 1,
+      "title": "اندازه‌گیری و واحدات فزیکی",
+      "kind": "practice",
+      "estMinutes": 90
+    },
+    {
+      "id": "phys-10-forces-equilibrium",
+      "subject": "فزیک",
+      "grade": 10,
+      "order": 2,
+      "title": "مومنت قوه و توازن اجسام",
+      "kind": "practice",
+      "estMinutes": 150,
+      "aliases": [
+        "مومنت قوه"
+      ]
+    },
+    {
+      "id": "phys-10-fluids",
+      "subject": "فزیک",
+      "grade": 10,
+      "order": 3,
+      "title": "کثافت، فشار و سیالات",
+      "kind": "practice",
+      "estMinutes": 180,
+      "aliases": [
+        "کثافت",
+        "قوهٔ ارشمیدس"
+      ]
+    },
+    {
+      "id": "phys-10-heat",
+      "subject": "فزیک",
+      "grade": 10,
+      "order": 4,
+      "title": "حرارت و تبادلهٔ حرارتی",
+      "kind": "practice",
+      "estMinutes": 150
+    },
+    {
+      "id": "phys-10-optics",
+      "subject": "فزیک",
+      "grade": 10,
+      "order": 5,
+      "title": "نوریات، آینه‌ها و عدسیه‌ها",
+      "kind": "practice",
+      "estMinutes": 180,
+      "aliases": [
+        "نوریات",
+        "نورشناسی",
+        "آینه‌ها — تصویر",
+        "عدسیه‌ها"
+      ]
+    },
+    {
+      "id": "phys-11-kinematics",
+      "subject": "فزیک",
+      "grade": 11,
+      "order": 1,
+      "title": "میخانیک: حرکت اجسام",
+      "kind": "practice",
+      "estMinutes": 180,
+      "aliases": [
+        "حرکت",
+        "سقوط آزاد"
+      ]
+    },
+    {
+      "id": "phys-11-dynamics",
+      "subject": "فزیک",
+      "grade": 11,
+      "order": 2,
+      "title": "قوه و قوانین نیوتن",
+      "kind": "practice",
+      "estMinutes": 180
+    },
+    {
+      "id": "phys-11-work-energy",
+      "subject": "فزیک",
+      "grade": 11,
+      "order": 3,
+      "title": "کار، انرژی و طاقت",
+      "kind": "practice",
+      "estMinutes": 150,
+      "aliases": [
+        "کار"
+      ]
+    },
+    {
+      "id": "phys-11-momentum",
+      "subject": "فزیک",
+      "grade": 11,
+      "order": 4,
+      "title": "مومنتم و تصادم اجسام",
+      "kind": "practice",
+      "estMinutes": 150,
+      "aliases": [
+        "مومنتم",
+        "مومنتم خطی"
+      ]
+    },
+    {
+      "id": "phys-11-oscillations",
+      "subject": "فزیک",
+      "grade": 11,
+      "order": 5,
+      "title": "حرکت اهتزازی",
+      "kind": "practice",
+      "estMinutes": 150,
+      "aliases": [
+        "رقاصهٔ فنری"
+      ]
+    },
+    {
+      "id": "phys-11-waves-sound",
+      "subject": "فزیک",
+      "grade": 11,
+      "order": 6,
+      "title": "امواج و صوت",
+      "kind": "practice",
+      "estMinutes": 150
+    },
+    {
+      "id": "phys-12-electrostatics",
+      "subject": "فزیک",
+      "grade": 12,
+      "order": 1,
+      "title": "برق ساکن و ساحهٔ برقی",
+      "kind": "practice",
+      "estMinutes": 180
+    },
+    {
+      "id": "phys-12-circuits",
+      "subject": "فزیک",
+      "grade": 12,
+      "order": 2,
+      "title": "جریان برق و مدارهای برقی",
+      "kind": "practice",
+      "estMinutes": 180
+    },
+    {
+      "id": "phys-12-magnetism",
+      "subject": "فزیک",
+      "grade": 12,
+      "order": 3,
+      "title": "برق و مقناطیس",
+      "kind": "practice",
+      "estMinutes": 180,
+      "aliases": [
+        "مقناطیس"
+      ]
+    },
+    {
+      "id": "phys-12-induction",
+      "subject": "فزیک",
+      "grade": 12,
+      "order": 4,
+      "title": "القای الکترومقناطیسی",
+      "kind": "practice",
+      "estMinutes": 150
+    },
+    {
+      "id": "phys-12-modern-physics",
+      "subject": "فزیک",
+      "grade": 12,
+      "order": 5,
+      "title": "فزیک جدید",
+      "kind": "practice",
+      "estMinutes": 180,
+      "aliases": [
+        "نسبیت خاص"
+      ]
+    },
+    {
+      "id": "chem-10-atomic-structure",
+      "subject": "کیمیا",
+      "grade": 10,
+      "order": 1,
+      "title": "ساختمان اتوم",
+      "kind": "practice",
+      "estMinutes": 150,
+      "aliases": [
+        "ساختمان اتوم — نیوترون",
+        "ساختمان اتوم — پروتون"
+      ]
+    },
+    {
+      "id": "chem-10-periodic-table",
+      "subject": "کیمیا",
+      "grade": 10,
+      "order": 2,
+      "title": "جدول تناوبی عناصر",
+      "kind": "practice",
+      "estMinutes": 150,
+      "aliases": [
+        "جدول تناوبی",
+        "جدول تناوبی — اکتینایدها"
+      ]
+    },
+    {
+      "id": "chem-10-bonding",
+      "subject": "کیمیا",
+      "grade": 10,
+      "order": 3,
+      "title": "روابط کیمیاوی",
+      "kind": "practice",
+      "estMinutes": 180
+    },
+    {
+      "id": "chem-10-reactions",
+      "subject": "کیمیا",
+      "grade": 10,
+      "order": 4,
+      "title": "تعاملات کیمیاوی و محاسبات آن",
+      "kind": "practice",
+      "estMinutes": 180
+    },
+    {
+      "id": "chem-11-states-of-matter",
+      "subject": "کیمیا",
+      "grade": 11,
+      "order": 1,
+      "title": "حالات ماده و خواص گازات",
+      "kind": "practice",
+      "estMinutes": 150
+    },
+    {
+      "id": "chem-11-solutions",
+      "subject": "کیمیا",
+      "grade": 11,
+      "order": 2,
+      "title": "محلول‌ها، تیزاب‌ها و القلی‌ها",
+      "kind": "practice",
+      "estMinutes": 210,
+      "aliases": [
+        "محلول‌ها",
+        "عیارسازی",
+        "تیتریشن"
+      ]
+    },
+    {
+      "id": "chem-11-equilibrium",
+      "subject": "کیمیا",
+      "grade": 11,
+      "order": 3,
+      "title": "سرعت تعامل و تعادل کیمیاوی",
+      "kind": "practice",
+      "estMinutes": 180
+    },
+    {
+      "id": "chem-11-redox",
+      "subject": "کیمیا",
+      "grade": 11,
+      "order": 4,
+      "title": "تعاملات اکسیدیشن و ریداکشن",
+      "kind": "practice",
+      "estMinutes": 180,
+      "aliases": [
+        "ریداکشن-اکسیدیشن",
+        "اکسیدیشن-ریداکشن",
+        "تعاملات ریدوکس"
+      ]
+    },
+    {
+      "id": "chem-11-electrochemistry",
+      "subject": "کیمیا",
+      "grade": 11,
+      "order": 5,
+      "title": "الکتروکیمیا",
+      "kind": "practice",
+      "estMinutes": 150
+    },
+    {
+      "id": "chem-12-organic-hydrocarbons",
+      "subject": "کیمیا",
+      "grade": 12,
+      "order": 1,
+      "title": "کیمیای عضوی: هایدروکاربن‌ها",
+      "kind": "practice",
+      "estMinutes": 180,
+      "aliases": [
+        "هایدروکاربن‌ها",
+        "کیمیای عضوی — الکان‌ها",
+        "الکان‌ها — حالت فیزیکی"
+      ]
+    },
+    {
+      "id": "chem-12-oxygenated-compounds",
+      "subject": "کیمیا",
+      "grade": 12,
+      "order": 2,
+      "title": "مرکبات اکسیجن‌دار و گروپ کاربونیل",
+      "kind": "practice",
+      "estMinutes": 180,
+      "aliases": [
+        "گروپ کاربونیل",
+        "کیمیای ارگانیک"
+      ]
+    },
+    {
+      "id": "chem-12-carbohydrates",
+      "subject": "کیمیا",
+      "grade": 12,
+      "order": 3,
+      "title": "کاربوهایدرات‌ها",
+      "kind": "practice",
+      "estMinutes": 150
+    },
+    {
+      "id": "chem-12-amino-acids-proteins",
+      "subject": "کیمیا",
+      "grade": 12,
+      "order": 4,
+      "title": "امینو اسیدها و پروتین‌ها",
+      "kind": "practice",
+      "estMinutes": 150,
+      "aliases": [
+        "امینو اسیدها"
+      ]
+    },
+    {
+      "id": "chem-12-polymers",
+      "subject": "کیمیا",
+      "grade": 12,
+      "order": 5,
+      "title": "پولیمرها و مواد مصنوعی",
+      "kind": "practice",
+      "estMinutes": 120
+    },
+    {
+      "id": "bio-10-cells",
+      "subject": "بیولوژی",
+      "grade": 10,
+      "order": 1,
+      "title": "ساختمان حجره و وظایف اعضای آن",
+      "kind": "memorization",
+      "estMinutes": 150,
+      "aliases": [
+        "انتقال مواد در حجره"
+      ]
+    },
+    {
+      "id": "bio-10-biomolecules",
+      "subject": "بیولوژی",
+      "grade": 10,
+      "order": 2,
+      "title": "ترکیبات عضوی حجره",
+      "kind": "memorization",
+      "estMinutes": 150,
+      "aliases": [
+        "پروتین و امینو اسیدها"
+      ]
+    },
+    {
+      "id": "bio-10-metabolism",
+      "subject": "بیولوژی",
+      "grade": 10,
+      "order": 3,
+      "title": "میتابولیزم حجروی و تنفس حجروی",
+      "kind": "memorization",
+      "estMinutes": 180,
+      "aliases": [
+        "میتابولیزم قندها",
+        "گلایکولیز"
+      ]
+    },
+    {
+      "id": "bio-10-classification",
+      "subject": "بیولوژی",
+      "grade": 10,
+      "order": 4,
+      "title": "تصنیف موجودات زنده",
+      "kind": "memorization",
+      "estMinutes": 120
+    },
+    {
+      "id": "bio-10-plants",
+      "subject": "بیولوژی",
+      "grade": 10,
+      "order": 5,
+      "title": "ساختمان نباتات و ترکیب ضیایی",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "bio-11-genetics",
+      "subject": "بیولوژی",
+      "grade": 11,
+      "order": 1,
+      "title": "وراثت و قوانین مندل",
+      "kind": "memorization",
+      "estMinutes": 180,
+      "aliases": [
+        "تاریخ علم — وراثت"
+      ]
+    },
+    {
+      "id": "bio-11-cell-division",
+      "subject": "بیولوژی",
+      "grade": 11,
+      "order": 2,
+      "title": "تقسیم حجروی و کروموزوم‌ها",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "bio-11-reproduction",
+      "subject": "بیولوژی",
+      "grade": 11,
+      "order": 3,
+      "title": "تکثر و انکشاف موجودات زنده",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "bio-11-ecology",
+      "subject": "بیولوژی",
+      "grade": 11,
+      "order": 4,
+      "title": "ایکولوژی و روابط موجودات زنده",
+      "kind": "memorization",
+      "estMinutes": 150,
+      "aliases": [
+        "روابط اکولوژیک",
+        "اکولوژی"
+      ]
+    },
+    {
+      "id": "bio-11-animal-diversity",
+      "subject": "بیولوژی",
+      "grade": 11,
+      "order": 5,
+      "title": "تنوع حیوانات و سازگاری آن‌ها",
+      "kind": "memorization",
+      "estMinutes": 150,
+      "aliases": [
+        "تنظیم حرارت",
+        "دستگاه تنفسی پرندگان"
+      ]
+    },
+    {
+      "id": "bio-12-nutrition",
+      "subject": "بیولوژی",
+      "grade": 12,
+      "order": 1,
+      "title": "تغذیه و سیستم هضمی",
+      "kind": "memorization",
+      "estMinutes": 150,
+      "aliases": [
+        "جذب منرال‌ها"
+      ]
+    },
+    {
+      "id": "bio-12-circulation",
+      "subject": "بیولوژی",
+      "grade": 12,
+      "order": 2,
+      "title": "خون و سیستم دوران خون",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "bio-12-respiration",
+      "subject": "بیولوژی",
+      "grade": 12,
+      "order": 3,
+      "title": "سیستم تنفسی انسان",
+      "kind": "memorization",
+      "estMinutes": 120
+    },
+    {
+      "id": "bio-12-excretion",
+      "subject": "بیولوژی",
+      "grade": 12,
+      "order": 4,
+      "title": "دستگاه اطراح",
+      "kind": "memorization",
+      "estMinutes": 120
+    },
+    {
+      "id": "bio-12-nervous-system",
+      "subject": "بیولوژی",
+      "grade": 12,
+      "order": 5,
+      "title": "دستگاه عصبی و اعضای حسی",
+      "kind": "memorization",
+      "estMinutes": 150,
+      "aliases": [
+        "دستگاه عصبی"
+      ]
+    },
+    {
+      "id": "bio-12-endocrine-system",
+      "subject": "بیولوژی",
+      "grade": 12,
+      "order": 6,
+      "title": "غده‌های داخلی و هورمون‌ها",
+      "kind": "memorization",
+      "estMinutes": 150,
+      "aliases": [
+        "هورمون‌ها"
+      ]
+    },
+    {
+      "id": "bio-12-immunity",
+      "subject": "بیولوژی",
+      "grade": 12,
+      "order": 7,
+      "title": "دفاع بدن در برابر امراض",
+      "kind": "memorization",
+      "estMinutes": 120
+    },
+    {
+      "id": "dari-10-reading",
+      "subject": "دری",
+      "grade": 10,
+      "order": 1,
+      "title": "خوانش و معنی متن‌های دری",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "dari-10-grammar",
+      "subject": "دری",
+      "grade": 10,
+      "order": 2,
+      "title": "دستور زبان: اسم، صفت و ضمیر",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "dari-10-sentence",
+      "subject": "دری",
+      "grade": 10,
+      "order": 3,
+      "title": "فعل و ساختمان جمله",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "dari-10-writing",
+      "subject": "دری",
+      "grade": 10,
+      "order": 4,
+      "title": "املا، نشانه‌گذاری و انشا",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "dari-10-poetry",
+      "subject": "دری",
+      "grade": 10,
+      "order": 5,
+      "title": "نظم و نثر دری",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "dari-11-literary-reading",
+      "subject": "دری",
+      "grade": 11,
+      "order": 1,
+      "title": "خوانش و تحلیل متن‌های ادبی",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "dari-11-literary-history",
+      "subject": "دری",
+      "grade": 11,
+      "order": 2,
+      "title": "تاریخ ادبیات دری و شاعران کلاسیک",
+      "kind": "memorization",
+      "estMinutes": 180
+    },
+    {
+      "id": "dari-11-grammar",
+      "subject": "دری",
+      "grade": 11,
+      "order": 3,
+      "title": "اجزای جمله و انواع جمله",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "dari-11-rhetoric",
+      "subject": "دری",
+      "grade": 11,
+      "order": 4,
+      "title": "بیان ادبی و آرایه‌های شعر",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "dari-11-composition",
+      "subject": "دری",
+      "grade": 11,
+      "order": 5,
+      "title": "نگارش مقاله، نامه و خلاصه",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "dari-12-classical-prose",
+      "subject": "دری",
+      "grade": 12,
+      "order": 1,
+      "title": "نثر کلاسیک و نویسندگان زبان دری",
+      "kind": "memorization",
+      "estMinutes": 180
+    },
+    {
+      "id": "dari-12-modern-literature",
+      "subject": "دری",
+      "grade": 12,
+      "order": 2,
+      "title": "ادبیات معاصر دری در افغانستان",
+      "kind": "memorization",
+      "estMinutes": 180
+    },
+    {
+      "id": "dari-12-poetry-analysis",
+      "subject": "دری",
+      "grade": 12,
+      "order": 3,
+      "title": "قالب‌های شعر، قافیه و تحلیل نظم",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "dari-12-grammar",
+      "subject": "دری",
+      "grade": 12,
+      "order": 4,
+      "title": "رابطهٔ جمله‌ها و پیوستگی متن",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "dari-12-composition",
+      "subject": "دری",
+      "grade": 12,
+      "order": 5,
+      "title": "انشا، گزارش و نقد متن",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "pashto-10-reading",
+      "subject": "پشتو",
+      "grade": 10,
+      "order": 1,
+      "title": "خوانش و درک متن‌های پشتو",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "pashto-10-grammar",
+      "subject": "پشتو",
+      "grade": 10,
+      "order": 2,
+      "title": "دستور پشتو: اسم، ضمیر و صفت",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "pashto-10-verbs",
+      "subject": "پشتو",
+      "grade": 10,
+      "order": 3,
+      "title": "فعل و زمان‌های فعل در پشتو",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "pashto-10-writing",
+      "subject": "پشتو",
+      "grade": 10,
+      "order": 4,
+      "title": "املا و نگارش جمله در پشتو",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "pashto-10-literature",
+      "subject": "پشتو",
+      "grade": 10,
+      "order": 5,
+      "title": "شعر و نثر پشتو",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "pashto-11-reading",
+      "subject": "پشتو",
+      "grade": 11,
+      "order": 1,
+      "title": "خوانش و تحلیل نثر پشتو",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "pashto-11-grammar",
+      "subject": "پشتو",
+      "grade": 11,
+      "order": 2,
+      "title": "ساختمان جمله و مطابقت اجزای آن",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "pashto-11-classical-poetry",
+      "subject": "پشتو",
+      "grade": 11,
+      "order": 3,
+      "title": "شعر کلاسیک و شاعران پشتو",
+      "kind": "memorization",
+      "estMinutes": 180
+    },
+    {
+      "id": "pashto-11-folk-literature",
+      "subject": "پشتو",
+      "grade": 11,
+      "order": 4,
+      "title": "ادبیات شفاهی پشتو: لندی و متل",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "pashto-11-composition",
+      "subject": "پشتو",
+      "grade": 11,
+      "order": 5,
+      "title": "انشا، نامه و خلاصه‌نویسی به پشتو",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "pashto-12-literary-history",
+      "subject": "پشتو",
+      "grade": 12,
+      "order": 1,
+      "title": "تاریخ ادبیات پشتو و نویسندگان آن",
+      "kind": "memorization",
+      "estMinutes": 180
+    },
+    {
+      "id": "pashto-12-modern-literature",
+      "subject": "پشتو",
+      "grade": 12,
+      "order": 2,
+      "title": "شعر و نثر معاصر پشتو",
+      "kind": "memorization",
+      "estMinutes": 180
+    },
+    {
+      "id": "pashto-12-grammar",
+      "subject": "پشتو",
+      "grade": 12,
+      "order": 3,
+      "title": "جمله‌های ساده و مرکب در پشتو",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "pashto-12-rhetoric",
+      "subject": "پشتو",
+      "grade": 12,
+      "order": 4,
+      "title": "قالب‌ها و صنایع شعر پشتو",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "pashto-12-composition",
+      "subject": "پشتو",
+      "grade": 12,
+      "order": 5,
+      "title": "نگارش مقاله و تحلیل متن به پشتو",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "english-10-reading",
+      "subject": "انگلیسی",
+      "grade": 10,
+      "order": 1,
+      "title": "خوانش متن و واژگان انگلیسی",
+      "kind": "practice",
+      "estMinutes": 150
+    },
+    {
+      "id": "english-10-present-past",
+      "subject": "انگلیسی",
+      "grade": 10,
+      "order": 2,
+      "title": "زمان حال و گذشته در انگلیسی",
+      "kind": "practice",
+      "estMinutes": 150
+    },
+    {
+      "id": "english-10-questions",
+      "subject": "انگلیسی",
+      "grade": 10,
+      "order": 3,
+      "title": "جمله‌های سوالی و منفی",
+      "kind": "practice",
+      "estMinutes": 120
+    },
+    {
+      "id": "english-10-communication",
+      "subject": "انگلیسی",
+      "grade": 10,
+      "order": 4,
+      "title": "گفت‌وگو، معرفی و درخواست",
+      "kind": "practice",
+      "estMinutes": 120
+    },
+    {
+      "id": "english-10-writing",
+      "subject": "انگلیسی",
+      "grade": 10,
+      "order": 5,
+      "title": "نگارش جمله و پراگراف",
+      "kind": "practice",
+      "estMinutes": 150
+    },
+    {
+      "id": "english-11-reading",
+      "subject": "انگلیسی",
+      "grade": 11,
+      "order": 1,
+      "title": "درک مطلب و معنی لغت از سیاق",
+      "kind": "practice",
+      "estMinutes": 150
+    },
+    {
+      "id": "english-11-verb-tenses",
+      "subject": "انگلیسی",
+      "grade": 11,
+      "order": 2,
+      "title": "زمان‌های کامل و استمراری",
+      "kind": "practice",
+      "estMinutes": 180
+    },
+    {
+      "id": "english-11-modal-verbs",
+      "subject": "انگلیسی",
+      "grade": 11,
+      "order": 3,
+      "title": "افعال کمکی و کاربرد آن‌ها",
+      "kind": "practice",
+      "estMinutes": 150
+    },
+    {
+      "id": "english-11-clauses",
+      "subject": "انگلیسی",
+      "grade": 11,
+      "order": 4,
+      "title": "جمله‌های موصولی و کلمات ربط",
+      "kind": "practice",
+      "estMinutes": 150
+    },
+    {
+      "id": "english-11-writing",
+      "subject": "انگلیسی",
+      "grade": 11,
+      "order": 5,
+      "title": "پراگراف، نامه و خلاصه‌نویسی",
+      "kind": "practice",
+      "estMinutes": 150
+    },
+    {
+      "id": "english-12-reading",
+      "subject": "انگلیسی",
+      "grade": 12,
+      "order": 1,
+      "title": "خوانش تحلیلی و دریافت مفکورهٔ اصلی",
+      "kind": "practice",
+      "estMinutes": 180
+    },
+    {
+      "id": "english-12-conditionals",
+      "subject": "انگلیسی",
+      "grade": 12,
+      "order": 2,
+      "title": "جمله‌های شرطی",
+      "kind": "practice",
+      "estMinutes": 150
+    },
+    {
+      "id": "english-12-passive-voice",
+      "subject": "انگلیسی",
+      "grade": 12,
+      "order": 3,
+      "title": "معلوم و مجهول",
+      "kind": "practice",
+      "estMinutes": 150
+    },
+    {
+      "id": "english-12-reported-speech",
+      "subject": "انگلیسی",
+      "grade": 12,
+      "order": 4,
+      "title": "نقل قول مستقیم و غیرمستقیم",
+      "kind": "practice",
+      "estMinutes": 150
+    },
+    {
+      "id": "english-12-writing",
+      "subject": "انگلیسی",
+      "grade": 12,
+      "order": 5,
+      "title": "نگارش مقاله و مراسلات رسمی",
+      "kind": "practice",
+      "estMinutes": 150
+    },
+    {
+      "id": "islamic-10-quran",
+      "subject": "علوم دینی",
+      "grade": 10,
+      "order": 1,
+      "title": "قرآن کریم: تلاوت و فهم آیات",
+      "kind": "memorization",
+      "estMinutes": 180
+    },
+    {
+      "id": "islamic-10-belief",
+      "subject": "علوم دینی",
+      "grade": 10,
+      "order": 2,
+      "title": "عقاید اسلامی و ارکان ایمان",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "islamic-10-hadith",
+      "subject": "علوم دینی",
+      "grade": 10,
+      "order": 3,
+      "title": "احادیث نبوی و پیام‌های آن",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "islamic-10-worship",
+      "subject": "علوم دینی",
+      "grade": 10,
+      "order": 4,
+      "title": "فقه عبادات: طهارت، نماز و روزه",
+      "kind": "memorization",
+      "estMinutes": 180
+    },
+    {
+      "id": "islamic-10-ethics",
+      "subject": "علوم دینی",
+      "grade": 10,
+      "order": 5,
+      "title": "اخلاق اسلامی و آداب معاشرت",
+      "kind": "memorization",
+      "estMinutes": 120
+    },
+    {
+      "id": "islamic-11-quran",
+      "subject": "علوم دینی",
+      "grade": 11,
+      "order": 1,
+      "title": "ترجمه و تفسیر آیات منتخب",
+      "kind": "memorization",
+      "estMinutes": 180
+    },
+    {
+      "id": "islamic-11-hadith",
+      "subject": "علوم دینی",
+      "grade": 11,
+      "order": 2,
+      "title": "حدیث و سنت نبوی",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "islamic-11-fiqh",
+      "subject": "علوم دینی",
+      "grade": 11,
+      "order": 3,
+      "title": "فقه عبادات و معاملات",
+      "kind": "memorization",
+      "estMinutes": 180
+    },
+    {
+      "id": "islamic-11-seerah",
+      "subject": "علوم دینی",
+      "grade": 11,
+      "order": 4,
+      "title": "سیرت پیامبر اسلام",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "islamic-11-social-ethics",
+      "subject": "علوم دینی",
+      "grade": 11,
+      "order": 5,
+      "title": "حقوق و مسؤولیت‌های اجتماعی در اسلام",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "islamic-12-quran",
+      "subject": "علوم دینی",
+      "grade": 12,
+      "order": 1,
+      "title": "فهم آیات قرآن و رهنمودهای آن",
+      "kind": "memorization",
+      "estMinutes": 180
+    },
+    {
+      "id": "islamic-12-hadith",
+      "subject": "علوم دینی",
+      "grade": 12,
+      "order": 2,
+      "title": "احادیث در باب اخلاق و معاملات",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "islamic-12-sources",
+      "subject": "علوم دینی",
+      "grade": 12,
+      "order": 3,
+      "title": "منابع احکام و اصول فقه",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "islamic-12-fiqh",
+      "subject": "علوم دینی",
+      "grade": 12,
+      "order": 4,
+      "title": "احکام خانواده و معاملات",
+      "kind": "memorization",
+      "estMinutes": 180
+    },
+    {
+      "id": "islamic-12-civilization",
+      "subject": "علوم دینی",
+      "grade": 12,
+      "order": 5,
+      "title": "فرهنگ و تمدن اسلامی",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "hist-10-sources",
+      "subject": "تاریخ",
+      "grade": 10,
+      "order": 1,
+      "title": "مفهوم تاریخ و منابع تاریخی",
+      "kind": "memorization",
+      "estMinutes": 90
+    },
+    {
+      "id": "hist-10-ancient-world",
+      "subject": "تاریخ",
+      "grade": 10,
+      "order": 2,
+      "title": "تمدن‌های باستانی جهان",
+      "kind": "memorization",
+      "estMinutes": 180
+    },
+    {
+      "id": "hist-10-ancient-afghanistan",
+      "subject": "تاریخ",
+      "grade": 10,
+      "order": 3,
+      "title": "افغانستان باستان: آریانا و باختر",
+      "kind": "memorization",
+      "estMinutes": 180
+    },
+    {
+      "id": "hist-10-kushan-period",
+      "subject": "تاریخ",
+      "grade": 10,
+      "order": 4,
+      "title": "افغانستان در دورهٔ کوشانیان",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "hist-10-spread-of-islam",
+      "subject": "تاریخ",
+      "grade": 10,
+      "order": 5,
+      "title": "ظهور اسلام و گسترش آن در منطقه",
+      "kind": "memorization",
+      "estMinutes": 180
+    },
+    {
+      "id": "hist-11-islamic-afghanistan",
+      "subject": "تاریخ",
+      "grade": 11,
+      "order": 1,
+      "title": "افغانستان در دوره‌های نخست اسلامی",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "hist-11-ghaznavids-ghurids",
+      "subject": "تاریخ",
+      "grade": 11,
+      "order": 2,
+      "title": "غزنویان و غوریان",
+      "kind": "memorization",
+      "estMinutes": 180
+    },
+    {
+      "id": "hist-11-mongols-timurids",
+      "subject": "تاریخ",
+      "grade": 11,
+      "order": 3,
+      "title": "مغولان و تیموریان هرات",
+      "kind": "memorization",
+      "estMinutes": 180
+    },
+    {
+      "id": "hist-11-hotaks-durranis",
+      "subject": "تاریخ",
+      "grade": 11,
+      "order": 4,
+      "title": "دولت‌های هوتکی و درانی",
+      "kind": "memorization",
+      "estMinutes": 180
+    },
+    {
+      "id": "hist-11-regional-powers",
+      "subject": "تاریخ",
+      "grade": 11,
+      "order": 5,
+      "title": "تحولات سیاسی منطقه در دورهٔ سلطنت‌های اسلامی",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "hist-12-nineteenth-century",
+      "subject": "تاریخ",
+      "grade": 12,
+      "order": 1,
+      "title": "افغانستان در قرن نزدهم",
+      "kind": "memorization",
+      "estMinutes": 180
+    },
+    {
+      "id": "hist-12-independence",
+      "subject": "تاریخ",
+      "grade": 12,
+      "order": 2,
+      "title": "استرداد استقلال افغانستان و دورهٔ امانی",
+      "kind": "memorization",
+      "estMinutes": 180
+    },
+    {
+      "id": "hist-12-contemporary-afghanistan",
+      "subject": "تاریخ",
+      "grade": 12,
+      "order": 3,
+      "title": "تحولات سیاسی و اجتماعی افغانستان معاصر",
+      "kind": "memorization",
+      "estMinutes": 180
+    },
+    {
+      "id": "hist-12-world-wars",
+      "subject": "تاریخ",
+      "grade": 12,
+      "order": 4,
+      "title": "جنگ‌های جهانی اول و دوم",
+      "kind": "memorization",
+      "estMinutes": 180
+    },
+    {
+      "id": "hist-12-international-order",
+      "subject": "تاریخ",
+      "grade": 12,
+      "order": 5,
+      "title": "جهان پس از جنگ دوم و سازمان ملل متحد",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "geo-10-maps",
+      "subject": "جغرافیه",
+      "grade": 10,
+      "order": 1,
+      "title": "نقشه‌خوانی، مقیاس و مختصات جغرافیایی",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "geo-10-earth",
+      "subject": "جغرافیه",
+      "grade": 10,
+      "order": 2,
+      "title": "زمین، ساختمان و حرکات آن",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "geo-10-landforms",
+      "subject": "جغرافیه",
+      "grade": 10,
+      "order": 3,
+      "title": "ناهمواری‌ها و عوامل تغییر سطح زمین",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "geo-10-climate",
+      "subject": "جغرافیه",
+      "grade": 10,
+      "order": 4,
+      "title": "هوا، اقلیم و مناطق اقلیمی",
+      "kind": "memorization",
+      "estMinutes": 180
+    },
+    {
+      "id": "geo-10-water",
+      "subject": "جغرافیه",
+      "grade": 10,
+      "order": 5,
+      "title": "آب‌ها و منابع طبیعی زمین",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "geo-11-location",
+      "subject": "جغرافیه",
+      "grade": 11,
+      "order": 1,
+      "title": "موقعیت، حدود و تقسیمات اداری افغانستان",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "geo-11-relief",
+      "subject": "جغرافیه",
+      "grade": 11,
+      "order": 2,
+      "title": "کوه‌ها، دشت‌ها و ناهمواری‌های افغانستان",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "geo-11-climate-water",
+      "subject": "جغرافیه",
+      "grade": 11,
+      "order": 3,
+      "title": "اقلیم، دریاها و حوزه‌های آب‌ریز افغانستان",
+      "kind": "memorization",
+      "estMinutes": 180
+    },
+    {
+      "id": "geo-11-population",
+      "subject": "جغرافیه",
+      "grade": 11,
+      "order": 4,
+      "title": "نفوس و پراکندگی آبادی‌ها در افغانستان",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "geo-11-economy",
+      "subject": "جغرافیه",
+      "grade": 11,
+      "order": 5,
+      "title": "زراعت، معادن، صنایع و تجارت افغانستان",
+      "kind": "memorization",
+      "estMinutes": 180
+    },
+    {
+      "id": "geo-12-asia",
+      "subject": "جغرافیه",
+      "grade": 12,
+      "order": 1,
+      "title": "جغرافیای آسیا و کشورهای همسایهٔ افغانستان",
+      "kind": "memorization",
+      "estMinutes": 180
+    },
+    {
+      "id": "geo-12-europe",
+      "subject": "جغرافیه",
+      "grade": 12,
+      "order": 2,
+      "title": "جغرافیای طبیعی و انسانی اروپا",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "geo-12-africa",
+      "subject": "جغرافیه",
+      "grade": 12,
+      "order": 3,
+      "title": "جغرافیای طبیعی و انسانی افریقا",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "geo-12-americas",
+      "subject": "جغرافیه",
+      "grade": 12,
+      "order": 4,
+      "title": "جغرافیای امریکای شمالی و جنوبی",
+      "kind": "memorization",
+      "estMinutes": 180
+    },
+    {
+      "id": "geo-12-oceania",
+      "subject": "جغرافیه",
+      "grade": 12,
+      "order": 5,
+      "title": "آسترالیا، اقیانوسیه و نواحی قطبی",
+      "kind": "memorization",
+      "estMinutes": 150
+    },
+    {
+      "id": "geo-12-world-economy",
+      "subject": "جغرافیه",
+      "grade": 12,
+      "order": 6,
+      "title": "نفوس، منابع و فعالیت‌های اقتصادی جهان",
+      "kind": "memorization",
+      "estMinutes": 180
+    }
+  ]
+}
