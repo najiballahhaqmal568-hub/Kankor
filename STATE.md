@@ -74,6 +74,13 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 - The raw Gemini inputs, consensus report, and quarantine file are retained under `content/factory/`. The canonical source and sharded pack contain the same 12 approved questions.
 - Chromium at 320 px confirmed installation from Pack Manager, immediate History Bank availability, and offline reload with both answer explanations and the textbook reference.
 
+## Grade 10 History batch 02
+
+- [x] Validated one-to-one alignment of all 100 original question IDs across both passes. Remapped only the ID prefix to `hist-10-b02-` and saved both inputs under `content/factory/inbox/`.
+- [x] Published 74 questions accepted by triple consensus and zero by double-blind consensus. The factory quarantined 14, rejected 12 pilot duplicates at Gate #4, and recorded zero other gate rejections.
+- [x] Verified that the canonical source and public shard contain all 12 pilot rows and exactly the 74 accepted additions. Zero quarantined or gate-rejected rows appear in pack files. `history-001` v2 contains 86 verified questions and is 121,626 bytes.
+- [x] Confirmed the history shard and pack manifest are present in the production build and excluded from Workbox precache.
+
 ## Current Ground Truth Snapshot
 
 | Marker | Observed value |
@@ -83,7 +90,7 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Curriculum | 155 nodes |
 | Distinct bank topics | 44, down from 75 before remapping |
 | Ingest Gates #3 and #4 | Curriculum validation and normalized/near-duplicate stem checks active |
-| Dexie and external pack manifest | Schema v4, one downloadable History shard (12 questions, 20,987 bytes), shard and manifest excluded from precache |
+| Dexie and external pack manifest | Schema v4, one downloadable History shard v2 (86 questions, 121,626 bytes), shard and manifest excluded from precache |
 | Wayfinder Ticket 004 | Closed |
 | `npm run test` | 336 passed across 16 files, 0 failures |
 | `npm run build` | 1 successful production PWA build, 0 errors, 0 chunk-size warnings |
@@ -97,5 +104,5 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 
 **Next Recommended Action**
 
-1. Run the next textbook-grounded batch through the bulk two-pass workflow and publish the questions the factory accepts.
+1. Run the next textbook-grounded batch through both factory passes with its own question ID prefix and publish the questions the factory accepts.
 2. Package the Android APK with Capacitor.

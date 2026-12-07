@@ -1,0 +1,4103 @@
+{
+  "schemaVersion": 1,
+  "batchId": "hist-10-b02",
+  "subject": "تاریخ",
+  "sourceLabel": "بانک سؤالات تاریخ صنف ۱۰ — بسته ۲",
+  "createdAt": "2026-12-07T16:16:31.292Z",
+  "summary": {
+    "totalInput": 100,
+    "autoVerified": 74,
+    "tripleConsensus": 74,
+    "doubleBlind": 0,
+    "quarantined": 14,
+    "gateRejected": 12
+  },
+  "autoVerifiedItems": [
+    {
+      "id": "hist-10-b02-002",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "آریایی‌ها برای بار نخست وارد کدام یکی از ولایات افغانستان شدند؟",
+      "options": [
+        {
+          "text": "کابل",
+          "correct": false,
+          "why_wrong": "طبق کتاب درسی، آریاییان از طرف شمال وارد شمال افغانستان به خصوص بلخ شدند، نه کابل."
+        },
+        {
+          "text": "هرات",
+          "correct": false,
+          "why_wrong": "در متن درس اول، ورود نخستین آریاییان به شمال افغانستان و به خصوص بلخ ذکر شده است، نه هرات."
+        },
+        {
+          "text": "قندهار",
+          "correct": false,
+          "why_wrong": "قندهار نخستین محل ورود آریایی‌ها نبوده، بلکه آن‌ها ابتدا وارد شمال افغانستان به خصوص بلخ شدند."
+        },
+        {
+          "text": "بلخ",
+          "correct": true,
+          "why_correct": "طبق متن کتاب درسی، ثابت شده است که آریاییان از طرف شمال وارد شمال افغانستان به خصوص بلخ شدند."
+        }
+      ],
+      "explanation": "آریاییان از طرف شمال افغانستان (آمو دریا و سیر دریا) وارد شمال افغانستان به خصوص بلخ شده و نخستین مدنیت عصر آریایی را در آنجا اساس گذاشتند.",
+      "chapter_ref": "صنف ۱۰، صفحه ۳",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 3,
+        "pass1_index": 3,
+        "pass2_index": 3,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "آریاییان از طرف شمال افغانستان (آمو دریا و سیر دریا) وارد شمال افغانستان به خصوص بلخ شده",
+        "pass1_page": "3",
+        "pass2_quote": "آریاییان از طرف شمال افغانستان (آمو دریا و سیر دریا) وارد شمال افغانستان به خصوص بلخ شده",
+        "pass2_page": "3",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-018",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "آیا در عصر ویدی‌ها ساختن ظروف مرسوم بود؟",
+      "options": [
+        {
+          "text": "بلی",
+          "correct": true,
+          "why_correct": "در صفحه ۵ کتاب درسی به صراحت آمده است که ساختن ظرف‌های گلی در عصر ویدی مرسوم بود."
+        },
+        {
+          "text": "نخیر",
+          "correct": false,
+          "why_wrong": "این گزینه خلاف متن کتاب درسی است؛ زیرا ساختن ظرف‌های گلی در عصر ویدی رایج بود."
+        },
+        {
+          "text": "امکان ندارد",
+          "correct": false,
+          "why_wrong": "ساختن ظرف‌های گلی صراحتاً در کتاب درسی به عنوان یکی از پیشه‌های مرسوم عصر ویدی ذکر شده است."
+        },
+        {
+          "text": "هیچکدام",
+          "correct": false,
+          "why_wrong": "گزینهٔ اول (بلی) دقیقاً مطابق متن کتاب درسی است."
+        }
+      ],
+      "explanation": "در عصر ویدی ساختن ظرف‌های گلی مرسوم بود و همچنین زیورات نیز ساخته می‌شد که در جشن‌ها و میله‌ها از آن استفاده می‌گردید.",
+      "chapter_ref": "صنف ۱۰، صفحه ۵",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 0,
+        "pass1_index": 0,
+        "pass2_index": 0,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "ساختن ظرف های گلی مرسوم بود و زیورات نیز ساخته میشد و از آن در جشن و میله ها استفاده صورت می گرفت.",
+        "pass1_page": "5",
+        "pass2_quote": "ساختن ظرف های گلی مرسوم بود و زیورات نیز ساخته میشد و از آن در جشن و میله ها استفاده صورت می گرفت.",
+        "pass2_page": "5",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-021",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "متوسط",
+      "question": "کدام سال قبل از میلاد آغاز آشکار مدنیت ویدی محسوب می‌شود؟",
+      "options": [
+        {
+          "text": "۱۵۰۰ ق.م",
+          "correct": false,
+          "why_wrong": "سال ۱۵۰۰ ق.م آغاز آشکار مدنیت ویدی در کتاب درسی ذکر نگردیده است."
+        },
+        {
+          "text": "۱۶۰۰ ق.م",
+          "correct": false,
+          "why_wrong": "سال ۱۶۰۰ ق.م در کتاب درسی به عنوان آغاز آشکار مدنیت ویدی نیامده است."
+        },
+        {
+          "text": "۱۷۰۰ ق.م",
+          "correct": false,
+          "why_wrong": "در متن درس دوم سال ۱۷۰۰ ق.م ذکر نشده، بلکه ۱۸۰۰ ق.م آمده است."
+        },
+        {
+          "text": "۱۸۰۰ ق.م",
+          "correct": true,
+          "why_correct": "طبق صفحه ۶ کتاب درسی، سال ۱۸۰۰ ق.م آغاز آشکار مدنیت ویدی محسوب می‌شود."
+        }
+      ],
+      "explanation": "در کتاب درسی آمده است که قدیمی‌ترین حادثهٔ یاد شده در سروده‌های ویدی به ۱۸۰۰ ق.م می‌رسد و همین سال آغاز آشکار مدنیت ویدی به شمار می‌رود.",
+      "chapter_ref": "صنف ۱۰، صفحه ۶",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 3,
+        "pass1_index": 3,
+        "pass2_index": 3,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "اما قدیمی ترین حادثه یاد شده در سروده های ویدی به ۱۸۰۰ ق م می رسد که آغاز آشکار مدنیت ویدی محسوب میشود.",
+        "pass1_page": "6",
+        "pass2_quote": "اما قدیمی ترین حادثه یاد شده در سروده های ویدی به ۱۸۰۰ ق م می رسد که آغاز آشکار مدنیت ویدی محسوب میشود.",
+        "pass2_page": "6",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-023",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "چند سال قبل از میلاد مدنیت اوستایی در بلخ یا بخدی قدیم پی‌ریزی شد؟",
+      "options": [
+        {
+          "text": "صد سال ق.م",
+          "correct": false,
+          "why_wrong": "صد سال ق.م زمان ظهور ساک‌ها در جنوب افغانستان است، نه پی‌ریزی مدنیت اوستایی."
+        },
+        {
+          "text": "۱۰۰۰ سال ق.م",
+          "correct": true,
+          "why_correct": "طبق نخستین جملهٔ درس سوم کتاب درسی، حدود هزار سال قبل از میلاد مدنیت اوستایی در بلخ یا بخدی قدیم پی‌ریزی شد."
+        },
+        {
+          "text": "۲۰۰۰ سال ق.م",
+          "correct": false,
+          "why_wrong": "۲۰۰۰ سال قبل از میلاد مربوط به آغاز سروده‌های ویدی است، نه مدنیت اوستایی."
+        },
+        {
+          "text": "۳۰۰۰ سال ق.م",
+          "correct": false,
+          "why_wrong": "سال ۳۰۰۰ ق.م در کتاب درسی به پی‌ریزی مدنیت اوستایی نسبت داده نشده است."
+        }
+      ],
+      "explanation": "حدود هزار سال قبل از میلاد مدنیت اوستایی در بلخ یا بخدی قدیم پی‌ریزی شد.",
+      "chapter_ref": "صنف ۱۰، صفحه ۷",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 1,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "حدود هزار سال قبل از میلاد مدنیت اوستایی در بلخ یا بخدی قدیم پی ریزی شد.",
+        "pass1_page": "7",
+        "pass2_quote": "حدود هزار سال قبل از میلاد مدنیت اوستایی در بلخ یا بخدی قدیم پی ریزی شد.",
+        "pass2_page": "7",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-024",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "کتاب اوستا توسط چی کسی نوشته شده است؟",
+      "options": [
+        {
+          "text": "زردشت",
+          "correct": false,
+          "why_wrong": "کتاب درسی هر دو نام «زردشت یا سپین تمان» را ذکر کرده است؛ بناً این گزینه به تنهایی کامل نیست."
+        },
+        {
+          "text": "سپین تمان",
+          "correct": false,
+          "why_wrong": "سپین تمان نام دیگر زردشت است و چون هر دو نام در گزینه‌ها آمده، این گزینه به تنهایی ناقص است."
+        },
+        {
+          "text": "هر دو",
+          "correct": true,
+          "why_correct": "طبق صفحه ۷ کتاب درسی، اوستا مجموعه‌ای از نصایحی است که توسط زردشت یا سپین تمان نوشته شده است."
+        },
+        {
+          "text": "هیچکدام",
+          "correct": false,
+          "why_wrong": "هر دو نام زردشت و سپین تمان صراحتاً در کتاب درسی به عنوان نویسندهٔ اوستا آمده است."
+        }
+      ],
+      "explanation": "اوستا مجموعه‌ای از نصایحی است که توسط زردشت یا سپین تمان نوشته شده و پس از مرگ او جمع‌آوری و به نام اوستا انتشار یافت.",
+      "chapter_ref": "صنف ۱۰، صفحه ۷",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 2,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "اوستا مجموعه یی از نصایحی است که توسط زردشت یا سپین تمان نوشته شده",
+        "pass1_page": "7",
+        "pass2_quote": "اوستا مجموعه یی از نصایحی است که توسط زردشت یا سپین تمان نوشته شده",
+        "pass2_page": "7",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-025",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "متوسط",
+      "question": "نخستین متن اوستایی در چند پوست حیوان نوشته شده است؟",
+      "options": [
+        {
+          "text": "۱۰۰۰۰",
+          "correct": false,
+          "why_wrong": "عدد ۱۰۰۰۰ در کتاب درسی ذکر نشده، بلکه تعداد پوست‌ها ۱۲۰۰۰ بیان شده است."
+        },
+        {
+          "text": "۱۲۰۰۰",
+          "correct": true,
+          "why_correct": "طبق متن صفحه ۷ کتاب درسی، نخستین متن اوستایی در ۱۲۰۰۰ پوست حیوان نوشته شده بود."
+        },
+        {
+          "text": "۱۴۰۰۰",
+          "correct": false,
+          "why_wrong": "تعداد ۱۴۰۰۰ پوست با متن کتاب درسی مطابقت ندارد."
+        },
+        {
+          "text": "۱۶۰۰۰",
+          "correct": false,
+          "why_wrong": "در کتاب درسی عدد ۱۶۰۰۰ ذکر نشده بلکه ۱۲۰۰۰ پوست حیوان ثبت شده است."
+        }
+      ],
+      "explanation": "نخستین متن اوستایی در ۱۲۰۰۰ پوست حیوان نوشته شده بود که در زمان حملات سکندر قسمت زیاد آن سوختانده شد.",
+      "chapter_ref": "صنف ۱۰، صفحه ۷",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 1,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "نخستین متن اوستایی در (۱۲۰۰۰) پوست حیوان نوشته شده بود که در زمان حملات سکندر قسمتی زیاد آن سوختانده شد.",
+        "pass1_page": "7",
+        "pass2_quote": "نخستین متن اوستایی در (۱۲۰۰۰) پوست حیوان نوشته شده بود که در زمان حملات سکندر قسمتی زیاد آن سوختانده شد.",
+        "pass2_page": "7",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-026",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "کلمهٔ اوستا کدام یکی از معانی ذیل را افاده می‌کند؟",
+      "options": [
+        {
+          "text": "قانون",
+          "correct": false,
+          "why_wrong": "دانشمندان اوستا را علاوه بر قانون، به معنای هدایت نیز تعریف کرده‌اند؛ بناً این گزینه به تنهایی ناقص است."
+        },
+        {
+          "text": "هدایت",
+          "correct": false,
+          "why_wrong": "اوستا تنها به معنای هدایت نیست، بلکه به معنای قانون و هدایت تعریف شده است."
+        },
+        {
+          "text": "هر دو",
+          "correct": true,
+          "why_correct": "طبق متن کتاب درسی، تعداد زیادی از دانشمندان اوستا را به معنای قانون و هدایت تعریف کردند."
+        },
+        {
+          "text": "هیچکدام",
+          "correct": false,
+          "why_wrong": "هر دو معنای قانون و هدایت صراحتاً در صفحه ۷ کتاب درسی برای اوستا ذکر شده است."
+        }
+      ],
+      "explanation": "تعداد زیادی از دانشمندان کلمهٔ اوستا را به معنای «قانون و هدایت» تعریف کرده‌اند.",
+      "chapter_ref": "صنف ۱۰، صفحه ۷",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 2,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "تعداد زیادی از دانشمندان اوستا را به معنای قانون و هدایت تعریف کردند",
+        "pass1_page": "7",
+        "pass2_quote": "تعداد زیادی از دانشمندان اوستا را به معنای قانون و هدایت تعریف کردند",
+        "pass2_page": "7",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-027",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "متوسط",
+      "question": "پیروان آیین زردشتی برای بار دوم کتاب اوستا را در چند بخش به رشتهٔ تحریر درآوردند؟",
+      "options": [
+        {
+          "text": "دو بخش",
+          "correct": false,
+          "why_wrong": "در کتاب درسی تعداد بخش‌های اوستا پس از جمع‌آوری مجدد پنج بخش ذکر شده است، نه دو بخش."
+        },
+        {
+          "text": "سه بخش",
+          "correct": false,
+          "why_wrong": "سه بخش نادرست است؛ پیروان زردشتی بقایای اوستا را در پنج بخش تدوین کردند."
+        },
+        {
+          "text": "چهار بخش",
+          "correct": false,
+          "why_wrong": "چهار بخش نادرست است؛ زیرا بخش‌های پنج‌گانه عبارت از یسنا، ویسپرد، وندیداد، یشت و خرده اوستا می‌باشد."
+        },
+        {
+          "text": "پنج بخش",
+          "correct": true,
+          "why_correct": "طبق صفحه ۷ کتاب درسی، پیروان آیین زردشتی پس از حملات سکندر بقایای کتاب اوستا را در پنج بخش به رشتهٔ تحریر درآوردند."
+        }
+      ],
+      "explanation": "بعد از حملات سکندر، پیروان آیین زردشتی بار دیگر بقایای اوستا را جمع‌آوری کرده و در پنج بخش (یسنا، ویسپرد، وندیداد، یشت و خرده اوستا) به رشتهٔ تحریر درآوردند.",
+      "chapter_ref": "صنف ۱۰، صفحه ۷",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 3,
+        "pass1_index": 3,
+        "pass2_index": 3,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "بعد از حملات سکندر پیروان آیین زردشتی بار دیگر بقایای کتاب اوستا را جمع آوری نموده و در پنج بخش آن را به رشته تحریر در آوردند",
+        "pass1_page": "7",
+        "pass2_quote": "بعد از حملات سکندر پیروان آیین زردشتی بار دیگر بقایای کتاب اوستا را جمع آوری نموده و در پنج بخش آن را به رشته تحریر در آوردند",
+        "pass2_page": "7",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-028",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "متوسط",
+      "question": "زردشت در کدام سال قبل از میلاد در بلخ به دنیا آمد؟",
+      "options": [
+        {
+          "text": "۲۲۰ ق.م",
+          "correct": false,
+          "why_wrong": "سال ۲۲۰ ق.م سال قیام آی تیدیوم بر ضد دیودتس است، نه سال تولد زردشت."
+        },
+        {
+          "text": "۵۵۰ ق.م",
+          "correct": false,
+          "why_wrong": "این تاریخ با متن کتاب درسی مطابقت ندارد؛ سال تولد زردشت ۶۶۰ ق.م ذکر شده است."
+        },
+        {
+          "text": "۶۶۰ ق.م",
+          "correct": true,
+          "why_correct": "طبق صفحه ۷ کتاب درسی، گفته می‌شود که زردشت در سال ۶۶۰ قبل از میلاد در بلخ به دنیا آمد."
+        },
+        {
+          "text": "۸۸۰ ق.م",
+          "correct": false,
+          "why_wrong": "سال ۸۸۰ ق.م در کتاب درسی برای تولد زردشت ذکر نشده است."
+        }
+      ],
+      "explanation": "بر اساس متن درس سوم کتاب درسی، زردشت در سال ۶۶۰ قبل از میلاد در بلخ به دنیا آمد.",
+      "chapter_ref": "صنف ۱۰، صفحه ۷",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 2,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "گفته می شود که زردشت در سال ۶۶۰ قبل از میلاد در بلخ به دنیا آمد",
+        "pass1_page": "7",
+        "pass2_quote": "گفته می شود که زردشت در سال ۶۶۰ قبل از میلاد در بلخ به دنیا آمد",
+        "pass2_page": "7",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-029",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "متوسط",
+      "question": "زردشت در چند سالگی رهبر آیین زردشتی گردید؟",
+      "options": [
+        {
+          "text": "۴۲",
+          "correct": true,
+          "why_correct": "طبق متن صفحه ۷ کتاب درسی، زردشت در عمر ۴۲ سالگی رهبر آیین خود گردید."
+        },
+        {
+          "text": "۴۵",
+          "correct": false,
+          "why_wrong": "سن ۴۵ سالگی در کتاب درسی ذکر نشده است."
+        },
+        {
+          "text": "۵۰",
+          "correct": false,
+          "why_wrong": "سن ۵۰ سالگی نادرست بوده و با متن درس سوم مطابقت ندارد."
+        },
+        {
+          "text": "۲۰",
+          "correct": false,
+          "why_wrong": "زردشت در سن ۲۰ سالگی منزوی گشت، اما در ۴۲ سالگی رهبر آیین خود گردید."
+        }
+      ],
+      "explanation": "زردشت در سن ۲۰ سالگی منزوی گشت تا اینکه در عمر ۴۲ سالگی رهبر آیین خود گردید.",
+      "chapter_ref": "صنف ۱۰، صفحه ۷",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 0,
+        "pass1_index": 0,
+        "pass2_index": 0,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "به سن ۲۰ ساله گی منزوی گشت تا این که در عمر ۴۲ ساله گی رهبر آیین خود گردید.",
+        "pass1_page": "7",
+        "pass2_quote": "و به سن ۲۰ ساله گی منزوی گشت تا این که در عمر ۴۲ ساله گی رهبر آیین خود گردید.",
+        "pass2_page": "7",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-030",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "زردشت کدام یکی از پادشاهان ذیل را برای آیین خود دعوت نمود؟",
+      "options": [
+        {
+          "text": "تهمورث",
+          "correct": false,
+          "why_wrong": "تهمورث از شاهان سلسلهٔ پیشدادیان بود و در کتاب درسی ذکری از دعوت او توسط زردشت نیامده است."
+        },
+        {
+          "text": "کیومرث",
+          "correct": false,
+          "why_wrong": "کیومرث نخستین حاکم پیشدادیان بود، نه پادشاهی که زردشت او را به آیین خود دعوت کرد."
+        },
+        {
+          "text": "گشتاسپ",
+          "correct": true,
+          "why_correct": "طبق متن صفحه ۷ کتاب درسی، زردشت گشتاسپ پادشاه را به آیین خود دعوت نمود و او دعوتش را پذیرفت."
+        },
+        {
+          "text": "همه",
+          "correct": false,
+          "why_wrong": "در متن درس سوم تنها از دعوت گشتاسپ پادشاه توسط زردشت یاد شده است."
+        }
+      ],
+      "explanation": "زردشت پس از آغاز نصایح خویش، گشتاسپ پادشاه را به آیین خود دعوت نمود و گشتاسپ دعوت وی را پذیرفته به دین زردشتی گرایید.",
+      "chapter_ref": "صنف ۱۰، صفحه ۷",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 2,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "گشتاسپ پادشاه را به آیین خود دعوت نمود گشتاسپ دعوت وی را پذیرفت و به دین زردشتی گرایید.",
+        "pass1_page": "7",
+        "pass2_quote": "بعد از آن نصایح خویش را آغاز کرد و گشتاسپ پادشاه را به آیین خود دعوت نمود",
+        "pass2_page": "7",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-031",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "زردشت کدام یکی از این‌ها را خدای نیکویی می‌دانست؟",
+      "options": [
+        {
+          "text": "آهورامزدا",
+          "correct": true,
+          "why_correct": "طبق متن صفحه ۷ کتاب درسی، زردشت در آیین خویش آهورامزدا را خدای نیکویی می‌دانست."
+        },
+        {
+          "text": "اهریمن",
+          "correct": false,
+          "why_wrong": "در آیین زردشتی، اهریمن خدای بدی‌ها یا شر دانسته شده است، نه خدای نیکویی."
+        },
+        {
+          "text": "هر دو",
+          "correct": false,
+          "why_wrong": "آهورامزدا و اهریمن در تقابل با هم بودند و تنها آهورامزدا خدای نیکویی به شمار می‌رفت."
+        },
+        {
+          "text": "هیچکدام",
+          "correct": false,
+          "why_wrong": "آهورامزدا صراحتاً در کتاب درسی به عنوان خدای نیکویی معرفی شده است."
+        }
+      ],
+      "explanation": "زردشت در آیین خویش آهورامزدا را خدای نیکویی و اهریمن را خدای بدی‌ها یا شر می‌دانست.",
+      "chapter_ref": "صنف ۱۰، صفحه ۷",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 0,
+        "pass1_index": 0,
+        "pass2_index": 0,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "زردشت در آیین خویش آهورامزدا را خدای نیکویی و اهریمن را خدای بدیها یا شر دانسته",
+        "pass1_page": "7",
+        "pass2_quote": "زردشت در آیین خویش آهورامزدا را خدای نیکویی و اهریمن را خدای بدیها یا شر دانسته",
+        "pass2_page": "7",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-032",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "زردشت کدام یکی از این‌ها را خدای بدی‌ها می‌دانست؟",
+      "options": [
+        {
+          "text": "آهورامزدا",
+          "correct": false,
+          "why_wrong": "طبق کتاب درسی، آهورامزدا خدای نیکویی بود، نه خدای بدی‌ها."
+        },
+        {
+          "text": "اهریمن",
+          "correct": true,
+          "why_correct": "طبق متن صفحه ۷ کتاب درسی، زردشت اهریمن را خدای بدی‌ها یا شر می‌دانست."
+        },
+        {
+          "text": "هر دو",
+          "correct": false,
+          "why_wrong": "تنها اهریمن خدای بدی‌ها بود و آهورامزدا خدای نیکویی محسوب می‌شد."
+        },
+        {
+          "text": "هیچکدام",
+          "correct": false,
+          "why_wrong": "گزینهٔ دوم (اهریمن) صراحتاً در کتاب درسی به عنوان خدای بدی‌ها ذکر شده است."
+        }
+      ],
+      "explanation": "در آیین زردشت، اهریمن به عنوان خدای بدی‌ها یا شر معرفی شده و مجادلهٔ میان او و آهورامزدا همیشگی دانسته شده است.",
+      "chapter_ref": "صنف ۱۰، صفحه ۷",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 1,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "زردشت در آیین خویش آهورامزدا را خدای نیکویی و اهریمن را خدای بدیها یا شر دانسته",
+        "pass1_page": "7",
+        "pass2_quote": "زردشت در آیین خویش آهورامزدا را خدای نیکویی و اهریمن را خدای بدیها یا شر دانسته",
+        "pass2_page": "7",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-033",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "آیا رسم جشن سال نو در عصر اوستا در بین آریایی‌ها موجود بود؟",
+      "options": [
+        {
+          "text": "بلی",
+          "correct": true,
+          "why_correct": "طبق صفحه ۸ کتاب درسی، جشن سال نو از جمله رسوم و عادات آریایی‌ها در عصر اوستا بوده است."
+        },
+        {
+          "text": "نخیر",
+          "correct": false,
+          "why_wrong": "این گزینه خلاف متن کتاب درسی است؛ زیرا جشن سال نو صراحتاً در میان رسوم عصر اوستا ذکر شده است."
+        },
+        {
+          "text": "امکان ندارد",
+          "correct": false,
+          "why_wrong": "موجودیت جشن سال نو در عصر اوستا به روشنی در کتاب درسی بیان گردیده است."
+        },
+        {
+          "text": "هیچکدام",
+          "correct": false,
+          "why_wrong": "گزینهٔ اول (بلی) دقیقاً مطابق متن کتاب درسی می‌باشد."
+        }
+      ],
+      "explanation": "آریایی‌ها در عصر اوستا رسوم و عاداتی مانند نیزه‌بازی، اسب‌دوانی، جشن سال نو، اتن، ترانه، روزهای میله و موسیقی داشتند.",
+      "chapter_ref": "صنف ۱۰، صفحه ۸",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 0,
+        "pass1_index": 0,
+        "pass2_index": 0,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "به طور مثال از نیزه بازی اسب دوانی جشن سال نو اتن، ترانه روزهای میله موسیقی و غیره میتوان یاد کرد.",
+        "pass1_page": "8",
+        "pass2_quote": "آریایی ها در عصر اوستا رسوم و عاداتی داشتند که تا هنوز هم در میان یک تعداد اقوام و قبایل معمول است به طور مثال از نیزه بازی اسب دوانی جشن سال نو اتن، ترانه روزهای میله موسیقی و غیره میتوان یاد کرد.",
+        "pass2_page": "8",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-034",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "نخستین حاکمیت سیاسی افغانستان در کتاب اوستا به کدام نام یاد شده است؟",
+      "options": [
+        {
+          "text": "کیانیان",
+          "correct": false,
+          "why_wrong": "کیانیان سلسلهٔ دوم تاریخ اساطیری افغانستان است، نه نخستین حاکمیت سیاسی."
+        },
+        {
+          "text": "پیشدادیان",
+          "correct": true,
+          "why_correct": "طبق صفحه ۹ کتاب درسی، نخستین حاکمیت سیاسی کشور ما در کتاب اوستا به نام پیشدادیان یاد شده است."
+        },
+        {
+          "text": "اسپه",
+          "correct": false,
+          "why_wrong": "خاندان اسپه سلسلهٔ سوم تاریخ اساطیری افغانستان می‌باشد، نه سلسلهٔ نخست."
+        },
+        {
+          "text": "همه",
+          "correct": false,
+          "why_wrong": "در کتاب اوستا تنها پیشدادیان به عنوان نخستین حاکمیت سیاسی معرفی شده است."
+        }
+      ],
+      "explanation": "بر اساس متون اوستایی، نخستین حاکمیت سیاسی کشور ما به نام «پیشدادیان» یاد شده است.",
+      "chapter_ref": "صنف ۱۰، صفحه ۹",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 1,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "نخستین حاکمیت سیاسی کشور ما در کتاب اوستا به نام پیشدادیان یاد شده است،",
+        "pass1_page": "9",
+        "pass2_quote": "نخستین حاکمیت سیاسی کشور ما در کتاب اوستا به نام پیشدادیان یاد شده است،",
+        "pass2_page": "9",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-035",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "اولین حاکم خانوادهٔ پیشدادیان چی نام داشت؟",
+      "options": [
+        {
+          "text": "جمشید",
+          "correct": false,
+          "why_wrong": "جمشید یا یما پس از تهمورث به قدرت رسید و اولین حاکم پیشدادیان نبود."
+        },
+        {
+          "text": "یما",
+          "correct": false,
+          "why_wrong": "یما همان جمشید است که بعد از تهمورث پادشاه شد، نه اولین حاکم این خانواده."
+        },
+        {
+          "text": "تهمورث",
+          "correct": false,
+          "why_wrong": "تهمورث پسر کیومرث بود که بعد از او به قدرت رسید."
+        },
+        {
+          "text": "کیومرث",
+          "correct": true,
+          "why_correct": "طبق متن صفحه ۹ کتاب درسی، اولین حاکم خانوادهٔ پیشدادیان کیومرث شاه نامیده می‌شد."
+        }
+      ],
+      "explanation": "اولین حاکم خانوادهٔ پیشدادیان کیومرث شاه بود که اساس حاکمیت سیاسی بلخ را گذاشت.",
+      "chapter_ref": "صنف ۱۰، صفحه ۹",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 3,
+        "pass1_index": 3,
+        "pass2_index": 3,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "اولین حاکم این خانواده کیومرث شاه نامیده میشد.",
+        "pass1_page": "9",
+        "pass2_quote": "اولین حاکم این خانواده کیومرث شاه نامیده میشد.",
+        "pass2_page": "9",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-036",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "متوسط",
+      "question": "ابوریحان البیرونی در نوشته‌های خویش کیومرث را به کدام نام یاد کرده است؟",
+      "options": [
+        {
+          "text": "جمشید",
+          "correct": false,
+          "why_wrong": "جمشید نام دیگر یما است و البیرونی کیومرث را به این نام یاد نکرده است."
+        },
+        {
+          "text": "هوشنگ",
+          "correct": true,
+          "why_correct": "طبق صفحه ۹ کتاب درسی، ابوریحان البیرونی در نوشته‌های خویش کیومرث را به نام هوشنگ یاد کرده است."
+        },
+        {
+          "text": "تهمورث",
+          "correct": false,
+          "why_wrong": "تهمورث پسر کیومرث بود، نه نامی که البیرونی برای کیومرث به کار برده است."
+        },
+        {
+          "text": "یما",
+          "correct": false,
+          "why_wrong": "یما یکی دیگر از شاهان پیشدادیان است و به کیومرث اطلاق نشده است."
+        }
+      ],
+      "explanation": "ابوریحان البیرونی در نوشته‌های خویش کیومرث (اولین حاکم پیشدادیان) را به نام «هوشنگ» یاد کرده است.",
+      "chapter_ref": "صنف ۱۰، صفحه ۹",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 1,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "ابوریحان البیرونی در نوشته های خويش کيومرث را به نام هوشنگ یاد کرده است.",
+        "pass1_page": "9",
+        "pass2_quote": "ابوریحان البیرونی در نوشته های خويش کيومرث را به نام هوشنگ یاد کرده است.",
+        "pass2_page": "9",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-037",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "بعد از کیومرث چی کسی به قدرت رسید؟",
+      "options": [
+        {
+          "text": "جمشید",
+          "correct": false,
+          "why_wrong": "جمشید (یما) بعد از تهمورث به قدرت رسید، نه مستقیماً بعد از کیومرث."
+        },
+        {
+          "text": "هوشنگ",
+          "correct": false,
+          "why_wrong": "طبق کتاب درسی، هوشنگ نامی است که ابوریحان البیرونی برای خود کیومرث به کار برده است."
+        },
+        {
+          "text": "تهمورث",
+          "correct": true,
+          "why_correct": "طبق صفحه ۹ کتاب درسی، بعد از کیومرث پسر وی تهمورث به قدرت رسید."
+        },
+        {
+          "text": "یما",
+          "correct": false,
+          "why_wrong": "یما پس از تهمورث به تخت نشست، نه بلافاصله بعد از کیومرث."
+        }
+      ],
+      "explanation": "پس از کیومرث، پسر وی تهمورث به قدرت رسید که وزیر مدبر و لایقی به نام شیداسپ داشت.",
+      "chapter_ref": "صنف ۱۰، صفحه ۹",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 2,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "بعد از کیومرث، پسر وی تهمورث به قدرت رسید در زمانی پادشاهی موصوف وزیر مدبر و لایق شیداسپ در امور دولتی سهم فعال داشت.",
+        "pass1_page": "9",
+        "pass2_quote": "بعد از کیومرث، پسر وی تهمورث به قدرت رسید",
+        "pass2_page": "9",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-038",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "متوسط",
+      "question": "اولین پادشاهی که اساس شهر بلخ را گذاشت کدام یکی از این‌ها بودند؟",
+      "options": [
+        {
+          "text": "جمشید",
+          "correct": false,
+          "why_wrong": "جمشید نام دیگر یما است؛ چون گزینهٔ ۳ (یما) نیز درست است، این گزینه به تنهایی کامل نیست."
+        },
+        {
+          "text": "هوشنگ",
+          "correct": false,
+          "why_wrong": "هوشنگ (کیومرث) اساس حاکمیت سیاسی بلخ را گذاشت، اما اساس شهر بلخ را یما (جمشید) گذاشت."
+        },
+        {
+          "text": "یما",
+          "correct": false,
+          "why_wrong": "یما همان جمشید است و چون گزینهٔ ۱ نیز صحیح می‌باشد، گزینهٔ جامع‌تر گزینهٔ ۴ است."
+        },
+        {
+          "text": "۱ و ۳ درست است",
+          "correct": true,
+          "why_correct": "طبق صفحه ۹ کتاب درسی، یما یا جمشید اولین پادشاهی بود که اساس شهر را در بلخ گذاشت."
+        }
+      ],
+      "explanation": "یما یا جمشید که بعد از تهمورث به قدرت رسید، اولین پادشاهی بود که به هدایت آهورامزدا اساس شهر بلخ را گذاشت.",
+      "chapter_ref": "صنف ۱۰، صفحه ۹",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 3,
+        "pass1_index": 3,
+        "pass2_index": 3,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "یکی از شاهان معروف سلسله پیشدادیان یما یا جمشید نامیده میشد که بعد از تهمورث به قدرت رسید، یما اولین پادشاهی بود که اساس شهر را در بلخ گذاشت",
+        "pass1_page": "9",
+        "pass2_quote": "یکی از شاهان معروف سلسله پیشدادیان یما یا جمشید نامیده میشد که بعد از تهمورث به قدرت رسید، یما اولین پادشاهی بود که اساس شهر را در بلخ گذاشت",
+        "pass2_page": "9",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-039",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "کاوه آهنگر مردم را در مقابل کدام یکی از اشخاص ذیل به قیام دعوت نمود؟",
+      "options": [
+        {
+          "text": "یما",
+          "correct": false,
+          "why_wrong": "در زمان یما مردم در رفاه و آرامش به سر می‌بردند و قیام کاوه علیه او نبود."
+        },
+        {
+          "text": "کیومرث",
+          "correct": false,
+          "why_wrong": "کیومرث بنیان‌گذار پیشدادیان بود و در کتاب درسی قیامی علیه او ذکر نشده است."
+        },
+        {
+          "text": "تهمورث",
+          "correct": false,
+          "why_wrong": "قیام کاوه آهنگر بر ضد تهمورث نبود، بلکه بر ضد ظلم ضحاک صورت گرفت."
+        },
+        {
+          "text": "ضحاک",
+          "correct": true,
+          "why_correct": "طبق متن صفحه ۹ کتاب درسی، کاوه آهنگر چرم روی پاهای خود را منحیث بیرق بلند نمود و مردم را در مقابل ضحاک به قیام دعوت کرد."
+        }
+      ],
+      "explanation": "زمانی که ضحاک بر یما پیروز شد و با زور و جبر مردم را آزار داد، کاوه آهنگر مردم را در مقابل ضحاک به قیام دعوت نمود.",
+      "chapter_ref": "صنف ۱۰، صفحه ۹",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 3,
+        "pass1_index": 3,
+        "pass2_index": 3,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "کاوه آهنگر چرم روی پاهای خود را منحیث بیرق بلند نمود و مردم را در مقابل ضحاک به قیام دعوت نمود",
+        "pass1_page": "9",
+        "pass2_quote": "کاوه آهنگر چرم روی پاهای خود را منحیث بیرق بلند نمود و مردم را در مقابل ضحاک به قیام دعوت نمود",
+        "pass2_page": "9",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-041",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "فریدون قلمرو تحت حاکمیت خویش را بین کی‌ها تقسیم نمود؟",
+      "options": [
+        {
+          "text": "برادرانش",
+          "correct": false,
+          "why_wrong": "در کتاب درسی ذکری از تقسیم قلمرو فریدون میان برادرانش نیامده است."
+        },
+        {
+          "text": "پسرانش",
+          "correct": true,
+          "why_correct": "طبق صفحه ۹ کتاب درسی، فریدون قلمرو تحت حاکمیت خویش را بین پسرانش ایرج، تور و سلم تقسیم کرد."
+        },
+        {
+          "text": "هر دو",
+          "correct": false,
+          "why_wrong": "فریدون قلمرو خود را فقط میان پسرانش تقسیم نمود، نه برادرانش."
+        },
+        {
+          "text": "هیچکدام",
+          "correct": false,
+          "why_wrong": "گزینهٔ دوم (پسرانش) دقیقاً در متن کتاب درسی بیان شده است."
+        }
+      ],
+      "explanation": "فریدون پس از شکست دادن ضحاک، قلمرو تحت حاکمیت خویش را بین سه پسرش ایرج، تور و سلم تقسیم کرد.",
+      "chapter_ref": "صنف ۱۰، صفحه ۹",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 1,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "فريدون قلمرو تحت حاکمیت خویش را بین پسرانش ایرج تور و سلم تقسیم کرد.",
+        "pass1_page": "9",
+        "pass2_quote": "فريدون قلمرو تحت حاکمیت خویش را بین پسرانش ایرج تور و سلم تقسیم کرد.",
+        "pass2_page": "9",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-043",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "آخرین حاکم سلسلهٔ پیشدادیان چی نام داشت؟",
+      "options": [
+        {
+          "text": "نوذر",
+          "correct": false,
+          "why_wrong": "نوذر پیش از اوزوه و گرشاسپ حکومت می‌کرد و آخرین حاکم پیشدادیان نبود."
+        },
+        {
+          "text": "اوزوه",
+          "correct": false,
+          "why_wrong": "اوزوه بعد از نوذر و پیش از گرشاسپ به قدرت رسید و آخرین حاکم این سلسله نبود."
+        },
+        {
+          "text": "گرشاسپ",
+          "correct": true,
+          "why_correct": "طبق متن صفحه ۱۰ کتاب درسی، آخرین حاکم سلسلهٔ پیشدادیان گرشاسپ (کرشاسپ) بود."
+        },
+        {
+          "text": "افراسیاب",
+          "correct": false,
+          "why_wrong": "افراسیاب پادشاه تورانیان بود که گرشاسپ را شکست داد، نه حاکم پیشدادیان."
+        }
+      ],
+      "explanation": "آخرین حاکم سلسلهٔ پیشدادیان گرشاسپ بود که پس از ۹ سال زمامداری به دست افراسیاب شکست خورد و حاکمیت پیشدادیان پایان یافت.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۰",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 2,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "آخرین حاکم سلسله پیشدادیان کرشاسپ بود که بعد از مدت ۹ سال زمامداری به دست افراسیاب شکست خورد",
+        "pass1_page": "10",
+        "pass2_quote": "آخرین حاکم سلسله پیشدادیان کرشاسپ بود که بعد از مدت ۹ سال زمامداری به دست افراسیاب شکست خورد",
+        "pass2_page": "10",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-044",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "متوسط",
+      "question": "گرشاسپ چند سال حاکمیت کرد؟",
+      "options": [
+        {
+          "text": "۸",
+          "correct": false,
+          "why_wrong": "مدت ۸ سال نادرست است؛ در کتاب درسی مدت زمامداری گرشاسپ ۹ سال ذکر شده است."
+        },
+        {
+          "text": "۹",
+          "correct": true,
+          "why_correct": "طبق صفحه ۱۰ کتاب درسی، گرشاسپ پس از مدت ۹ سال زمامداری به دست افراسیاب شکست خورد."
+        },
+        {
+          "text": "۱۰",
+          "correct": false,
+          "why_wrong": "مدت ۱۰ سال با متن کتاب درسی مطابقت ندارد."
+        },
+        {
+          "text": "۱۲",
+          "correct": false,
+          "why_wrong": "مدت ۱۲ سال در کتاب درسی برای حاکمیت گرشاسپ نیامده است."
+        }
+      ],
+      "explanation": "گرشاسپ به مدت ۹ سال بر سلسلهٔ پیشدادیان زمامداری کرد و سپس به دست افراسیاب شکست خورد.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۰",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 1,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "آخرین حاکم سلسله پیشدادیان کرشاسپ بود که بعد از مدت ۹ سال زمامداری به دست افراسیاب شکست خورد",
+        "pass1_page": "10",
+        "pass2_quote": "آخرین حاکم سلسله پیشدادیان کرشاسپ بود که بعد از مدت ۹ سال زمامداری به دست افراسیاب شکست خورد",
+        "pass2_page": "10",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-046",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "متوسط",
+      "question": "در متون ویدی و اوستایی «کاو» به کدام معنی اطلاق شده است؟",
+      "options": [
+        {
+          "text": "دانا",
+          "correct": false,
+          "why_wrong": "دانا یکی از سه معنای کلمهٔ کاو است و به تنهایی کامل نیست."
+        },
+        {
+          "text": "بزرگ",
+          "correct": false,
+          "why_wrong": "بزرگ نیز تنها یکی از معانی کاو می‌باشد؛ کتاب درسی هر سه معنای دانا، بزرگ و امیر را ذکر کرده است."
+        },
+        {
+          "text": "امیر",
+          "correct": false,
+          "why_wrong": "امیر نیز یکی از معانی است و دو معنای دیگر (دانا و بزرگ) را در بر نمی‌گیرد."
+        },
+        {
+          "text": "همه",
+          "correct": true,
+          "why_correct": "طبق صفحه ۱۱ کتاب درسی، کلمهٔ کاو در متون ویدی و اوستایی به معنای دانا، بزرگ و امیر اطلاق شده است."
+        }
+      ],
+      "explanation": "واژهٔ «کاو» در متون ویدی و اوستایی به معنای دانا، بزرگ و امیر اطلاق شده و چون پیشوند «کی» با نام تمام شاهان این سلسله پیوند دارد، به کیانی معروف شده‌اند.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۱",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 3,
+        "pass1_index": 3,
+        "pass2_index": 3,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "کاو در متون ویدی و اوستایی به معنای دانا بزرگ و امیر اطلاق شده",
+        "pass1_page": "11",
+        "pass2_quote": "کاو در متون ویدی و اوستایی به معنای دانا بزرگ و امیر اطلاق شده",
+        "pass2_page": "11",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-047",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "نخستین زمامدار خاندان کیانی چی نام داشت؟",
+      "options": [
+        {
+          "text": "کیکاوس",
+          "correct": false,
+          "why_wrong": "کیکاوس پسر کیقباد بود که بعد از وی به تخت بلخ نشست."
+        },
+        {
+          "text": "کیقباد",
+          "correct": true,
+          "why_correct": "طبق متن صفحه ۱۱ کتاب درسی، نخستین زمامدار خاندان کیانی کیقباد نام داشت."
+        },
+        {
+          "text": "سیاوش",
+          "correct": false,
+          "why_wrong": "سیاوش بعد از کیکاوس صاحب تاج و تخت بلخ شد، نه نخستین زمامدار این خاندان."
+        },
+        {
+          "text": "هیچکدام",
+          "correct": false,
+          "why_wrong": "نام کیقباد صراحتاً در کتاب درسی به عنوان نخستین زمامدار کیانیان آمده است."
+        }
+      ],
+      "explanation": "نخستین زمامدار خاندان کیانی کیقباد بود که بنابر خواست پدر رستم پهلوان بر تخت کوه البرز در حوالی بلخ نشست.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۱",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 1,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "نخستین زمامدار خاندان کیانی کیقباد نام داشت که بنابر خواست پدر رستم پهلوان بر تخت کوه البرز در حوالی بلخ نشست",
+        "pass1_page": "11",
+        "pass2_quote": "نخستین زمامدار خاندان کیانی کیقباد نام داشت که بنابر خواست پدر رستم پهلوان بر تخت کوه البرز در حوالی بلخ نشست",
+        "pass2_page": "11",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-048",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "متوسط",
+      "question": "زمامداری کیقباد چند سال دوام کرد؟",
+      "options": [
+        {
+          "text": "۱۰",
+          "correct": false,
+          "why_wrong": "مدت ۱۰ سال نادرست است؛ در کتاب درسی زمامداری کیقباد ۱۵ سال ذکر شده است."
+        },
+        {
+          "text": "۱۲",
+          "correct": false,
+          "why_wrong": "مدت ۱۲ سال با متن درس پنجم مطابقت ندارد."
+        },
+        {
+          "text": "۱۵",
+          "correct": true,
+          "why_correct": "طبق متن صفحه ۱۱ کتاب درسی، زمامداری کیقباد ۱۵ سال دوام یافت."
+        },
+        {
+          "text": "۲۰",
+          "correct": false,
+          "why_wrong": "مدت ۲۰ سال برای زمامداری کیقباد در کتاب درسی نیامده است."
+        }
+      ],
+      "explanation": "کیقباد نخستین زمامدار کیانیان بود که زمامداری وی ۱۵ سال دوام یافت.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۱",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 2,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "نخستین زمامدار خاندان کیانی کیقباد نام داشت که بنابر خواست پدر رستم پهلوان بر تخت کوه البرز در حوالی بلخ نشست و زمامداری وی ۱۵ سال دوام یافت.",
+        "pass1_page": "11",
+        "pass2_quote": "نخستین زمامدار خاندان کیانی کیقباد نام داشت که بنابر خواست پدر رستم پهلوان بر تخت کوه البرز در حوالی بلخ نشست و زمامداری وی ۱۵ سال دوام یافت.",
+        "pass2_page": "11",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-049",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "بعد از کیقباد چی کسی به تخت بلخ نشست؟",
+      "options": [
+        {
+          "text": "سیاوش",
+          "correct": false,
+          "why_wrong": "سیاوش بعد از کیکاوس به تخت بلخ نشست، نه بلافاصله بعد از کیقباد."
+        },
+        {
+          "text": "کیکاوس",
+          "correct": true,
+          "why_correct": "طبق صفحه ۱۱ کتاب درسی، بعد از کیقباد پسر وی کیکاوس به تخت بلخ نشست."
+        },
+        {
+          "text": "کیخسرو",
+          "correct": false,
+          "why_wrong": "کیخسرو پسر سیاوش بود که پس از کشته شدن پدرش حکمران بلخ شد."
+        },
+        {
+          "text": "افراسیاب",
+          "correct": false,
+          "why_wrong": "افراسیاب پادشاه تورانیان بود، نه جانشین کیقباد."
+        }
+      ],
+      "explanation": "پس از پایان زمامداری کیقباد، پسر وی کیکاوس به تخت بلخ نشست.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۱",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 1,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "بعد از کیقباد پسر وی کیکاوس به تخت بلخ نشست.",
+        "pass1_page": "11",
+        "pass2_quote": "بعد از کیقباد پسر وی کیکاوس به تخت بلخ نشست.",
+        "pass2_page": "11",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-050",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "متوسط",
+      "question": "وزیر عاقل و هوشیار کیکاوس چی نام داشت؟",
+      "options": [
+        {
+          "text": "سیاوش",
+          "correct": false,
+          "why_wrong": "سیاوش پس از کیکاوس به پادشاهی بلخ رسید و وزیر او نبود."
+        },
+        {
+          "text": "کیخسرو",
+          "correct": false,
+          "why_wrong": "کیخسرو پسر سیاوش و آخرین پادشاه کیانیان بود، نه وزیر کیکاوس."
+        },
+        {
+          "text": "پوره جیره",
+          "correct": true,
+          "why_correct": "طبق متن صفحه ۱۱ کتاب درسی، کیکاوس وزیر عاقل، هوشیار و دانا به نام پوره جیره یا اوشنر داشت."
+        },
+        {
+          "text": "کیقباد",
+          "correct": false,
+          "why_wrong": "کیقباد پدر کیکاوس و نخستین زمامدار خاندان کیانی بود."
+        }
+      ],
+      "explanation": "کیکاوس وزیر عاقل، هوشیار و دانایی به نام «پوره جیره» یا «اوشنر» داشت که در اواخر زمامداری‌اش او را به قتل رساند.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۱",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 2,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "كيكاوس وزیر عاقل، هوشیار و دانا به نام پوره جیره یا اوشنر داشت که در زبان پشتوی معاصر به معنای پوره ځیر (چالاک) استعمال می شود.",
+        "pass1_page": "11",
+        "pass2_quote": "كيكاوس وزیر عاقل، هوشیار و دانا به نام پوره جیره یا اوشنر داشت",
+        "pass2_page": "11",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-051",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "بعد از کیکاوس چی کسی صاحب تاج و تخت بلخ شد؟",
+      "options": [
+        {
+          "text": "سیاوش",
+          "correct": true,
+          "why_correct": "طبق متن صفحه ۱۱ کتاب درسی، بعد از کیکاوس سیاوش صاحب تاج و تخت بلخ شد."
+        },
+        {
+          "text": "کیخسرو",
+          "correct": false,
+          "why_wrong": "کیخسرو پس از کشته شدن سیاوش به حکومت بلخ رسید، نه مستقیماً بعد از کیکاوس."
+        },
+        {
+          "text": "پوره جیره",
+          "correct": false,
+          "why_wrong": "پوره جیره وزیر کیکاوس بود که به دست خود کیکاوس کشته شد."
+        },
+        {
+          "text": "کیقباد",
+          "correct": false,
+          "why_wrong": "کیقباد پدر کیکاوس بود و پیش از وی حکومت می‌کرد."
+        }
+      ],
+      "explanation": "بعد از کیکاوس، سیاوش که در متون اوستایی به نام سیاورشن ذکر شده، صاحب تاج و تخت بلخ گردید.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۱",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 0,
+        "pass1_index": 0,
+        "pass2_index": 0,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "بعد از کیکاوس سياوش صاحب تاج و تخت بلخ شد.",
+        "pass1_page": "11",
+        "pass2_quote": "بعد از کیکاوس سياوش صاحب تاج و تخت بلخ شد.",
+        "pass2_page": "11",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-052",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "سیاوش با دختر کدام یکی از پادشاهان ذیل ازدواج کرد؟",
+      "options": [
+        {
+          "text": "کیخسرو",
+          "correct": false,
+          "why_wrong": "کیخسرو پسر سیاوش بود، نه پدر همسر وی."
+        },
+        {
+          "text": "کیقباد",
+          "correct": false,
+          "why_wrong": "کیقباد نخستین زمامدار کیانیان بود و سیاوش با دختر او ازدواج نکرد."
+        },
+        {
+          "text": "افراسیاب",
+          "correct": true,
+          "why_correct": "طبق صفحه ۱۱ کتاب درسی، سیاوش با فرنگیس دختر افراسیاب پادشاه تورانی‌ها ازدواج کرد."
+        },
+        {
+          "text": "هیچکدام",
+          "correct": false,
+          "why_wrong": "نام افراسیاب به صراحت در کتاب درسی به عنوان پدر همسر سیاوش آمده است."
+        }
+      ],
+      "explanation": "سیاوش با فرنگیس دختر افراسیاب پادشاه تورانی‌ها ازدواج کرد و از آن‌ها پسری به نام کیخسرو به دنیا آمد.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۱",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 2,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "وی بافرنگیس دختر افراسیاب پادشاه تورانی ها ازدواج کرد و پسری از آنها به دنیا آمد که کیخسرو نام داشت.",
+        "pass1_page": "11",
+        "pass2_quote": "وی بافرنگیس دختر افراسیاب پادشاه تورانی ها ازدواج کرد و پسری از آنها به دنیا آمد که کیخسرو نام داشت.",
+        "pass2_page": "11",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-055",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "بعد از خاندان کیانی کدام سلسله به قدرت رسید؟",
+      "options": [
+        {
+          "text": "هخامنشیان",
+          "correct": false,
+          "why_wrong": "هخامنشیان بعد از دورهٔ حکمرانان اوستایی به بخش‌هایی از افغانستان لشکر کشیدند، نه بلافاصله بعد از کیانیان."
+        },
+        {
+          "text": "پیشدادیان",
+          "correct": false,
+          "why_wrong": "پیشدادیان سلسلهٔ اول و پیش از کیانیان بودند، نه بعد از آن‌ها."
+        },
+        {
+          "text": "اسپه",
+          "correct": true,
+          "why_correct": "طبق صفحه ۱۳ کتاب درسی، بعد از خانوادهٔ کیانی سلسلهٔ اسپه (خانوادهٔ اسپه) به قدرت رسید."
+        },
+        {
+          "text": "یونانی‌ها",
+          "correct": false,
+          "why_wrong": "یونانی‌ها بسیار دیرتر و پس از سقوط هخامنشیان وارد افغانستان شدند."
+        }
+      ],
+      "explanation": "بعد از خانوادهٔ کیانی، سلسلهٔ سوم تاریخ اساطیری به نام «اسپه» به قدرت رسید.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۳",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 2,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "بعد از خانواده کیانی سلسلهٔ دیگری به قدرت رسید که به نام اسپه (خانواده اسپه) شهرت یافته است",
+        "pass1_page": "13",
+        "pass2_quote": "بعد از خانواده کیانی سلسلهٔ دیگری به قدرت رسید که به نام اسپه (خانواده اسپه) شهرت یافته است",
+        "pass2_page": "13",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-056",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "اولین پادشاه سلسلهٔ اسپه چی نام داشت؟",
+      "options": [
+        {
+          "text": "لهراسپ",
+          "correct": true,
+          "why_correct": "طبق صفحه ۱۳ کتاب درسی، بر اساس روایات تاریخی اولین پادشاه سلسلهٔ اسپه لهراسپ نامیده می‌شد."
+        },
+        {
+          "text": "ویشت اسپه",
+          "correct": false,
+          "why_wrong": "ویشت اسپه پسر لهراسپ بود که بعد از مرگ پدرش حاکم بخدی شد."
+        },
+        {
+          "text": "زری وری",
+          "correct": false,
+          "why_wrong": "زری وری پسر دوم لهراسپ بود و اولین پادشاه این سلسله نبود."
+        },
+        {
+          "text": "گشتاسپ",
+          "correct": false,
+          "why_wrong": "گشتاسپ نام دیگر ویشت اسپه پسر لهراسپ است که بعد از لهراسپ به حکومت رسید."
+        }
+      ],
+      "explanation": "بر اساس روایات تاریخی، اولین پادشاه سلسلهٔ اسپه «لهراسپ» بود که بر تمام بخش‌های قلمرو کیانیان حکم می‌راند.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۳",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 0,
+        "pass1_index": 0,
+        "pass2_index": 0,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "بر اساس روایات تاریخی اولین پادشاه این سلسله لهراسپ نامیده میشد",
+        "pass1_page": "13",
+        "pass2_quote": "بر اساس روایات تاریخی اولین پادشاه این سلسله لهراسپ نامیده میشد",
+        "pass2_page": "13",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-057",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "از لهراسپ چند پسر باقی مانده است؟",
+      "options": [
+        {
+          "text": "یک پسر",
+          "correct": false,
+          "why_wrong": "در کتاب درسی تعداد پسران لهراسپ دو تن ذکر شده است، نه یک پسر."
+        },
+        {
+          "text": "دو پسر",
+          "correct": true,
+          "why_correct": "طبق صفحه ۱۳ کتاب درسی، از لهراسپ دو پسر به نام‌های ویشت اسپه و زری وری باقی ماند."
+        },
+        {
+          "text": "سه پسر",
+          "correct": false,
+          "why_wrong": "سه پسر نادرست است؛ فریدون سه پسر داشت، اما از لهراسپ دو پسر باقی ماند."
+        },
+        {
+          "text": "چهار پسر",
+          "correct": false,
+          "why_wrong": "چهار پسر با متن درس ششم کتاب درسی مطابقت ندارد."
+        }
+      ],
+      "explanation": "از لهراسپ دو پسر باقی ماند که یکی «ویشت اسپه» و دومی «زری وری» نام داشت.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۳",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 1,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "از وی دو پسر باقی ماند که یکی ویشت اسپه و دومی زری وری نام داشت.",
+        "pass1_page": "13",
+        "pass2_quote": "از وی دو پسر باقی ماند که یکی ویشت اسپه و دومی زری وری نام داشت.",
+        "pass2_page": "13",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-058",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "بعد از مرگ لهراسپ چی کسی حاکم بخدی شد؟",
+      "options": [
+        {
+          "text": "ویشت اسپه",
+          "correct": false,
+          "why_wrong": "ویشت اسپه همان گشتاسپ است و چون هر دو نام در گزینه‌ها آمده، این گزینه به تنهایی ناقص است."
+        },
+        {
+          "text": "گشتاسپ",
+          "correct": false,
+          "why_wrong": "گشتاسپ نام دیگر ویشت اسپه است؛ از این رو گزینهٔ «هر دو» دقیق‌تر و کامل‌تر است."
+        },
+        {
+          "text": "هر دو",
+          "correct": true,
+          "why_correct": "طبق صفحه ۱۳ کتاب درسی، ویشت اسپه یا گشتاسپ بعد از مرگ پدرش (لهراسپ) حاکم بخدی شد."
+        },
+        {
+          "text": "هیچکدام",
+          "correct": false,
+          "why_wrong": "هر دو نام ویشت اسپه و گشتاسپ در کتاب درسی برای جانشین لهراسپ آمده است."
+        }
+      ],
+      "explanation": "ویشت اسپه یا گشتاسپ بعد از مرگ پدرش لهراسپ حاکم بخدی شد و به خاطر همکاری با زردشت شهرت خاص یافت.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۳",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 2,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "ویشت اسپه یا گشتاسپ بعد از مرگ پدرش حاکم بخدی شد و به خاطر همکاری با زردشت شهرت خاص یافت",
+        "pass1_page": "13",
+        "pass2_quote": "ویشت اسپه یا گشتاسپ بعد از مرگ پدرش حاکم بخدی شد و به خاطر همکاری با زردشت شهرت خاص یافت",
+        "pass2_page": "13",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-059",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "گشتاسپ به خاطر همکاری با کدام یکی از اشخاص ذیل شهرت خاص یافت؟",
+      "options": [
+        {
+          "text": "کیومرث",
+          "correct": false,
+          "why_wrong": "کیومرث اولین حاکم سلسلهٔ پیشدادیان بود و هم‌عصر گشتاسپ نبود."
+        },
+        {
+          "text": "زردشت",
+          "correct": true,
+          "why_correct": "طبق متن صفحه ۱۳ کتاب درسی، گشتاسپ به خاطر همکاری با زردشت و گسترش آیین زردشتی شهرت خاص یافت."
+        },
+        {
+          "text": "سیاوش",
+          "correct": false,
+          "why_wrong": "سیاوش از حاکمان سلسلهٔ کیانیان بود و همکاری گشتاسپ با او ذکر نشده است."
+        },
+        {
+          "text": "لهراسپ",
+          "correct": false,
+          "why_wrong": "لهراسپ پدر گشتاسپ بود، اما شهرت خاص گشتاسپ در کتاب درسی به خاطر همکاری با زردشت ذکر شده است."
+        }
+      ],
+      "explanation": "گشتاسپ (ویشت اسپه) به خاطر همکاری با زردشت و تلاش فراوان در جهت گسترش آیین زردشتی شهرت خاص یافت.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۳",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 1,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "ویشت اسپه یا گشتاسپ بعد از مرگ پدرش حاکم بخدی شد و به خاطر همکاری با زردشت شهرت خاص یافت",
+        "pass1_page": "13",
+        "pass2_quote": "ویشت اسپه یا گشتاسپ بعد از مرگ پدرش حاکم بخدی شد و به خاطر همکاری با زردشت شهرت خاص یافت",
+        "pass2_page": "13",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-060",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "متوسط",
+      "question": "بنابر حکم گشتاسپ تمام گفتارهای زردشت در چند هزار پوست گاو تحریر شد؟",
+      "options": [
+        {
+          "text": "۱۰ هزار",
+          "correct": false,
+          "why_wrong": "عدد ۱۰ هزار نادرست است؛ در کتاب درسی ۱۲ هزار پوست گاو ذکر شده است."
+        },
+        {
+          "text": "۱۲ هزار",
+          "correct": true,
+          "why_correct": "طبق صفحه ۱۳ کتاب درسی، بنابر حکم گشتاسپ تمامی گفتارهای زردشت (اوستا) در ۱۲ هزار پوست گاو تحریر شد."
+        },
+        {
+          "text": "۱۳ هزار",
+          "correct": false,
+          "why_wrong": "عدد ۱۳ هزار در متن درس ششم کتاب درسی نیامده است."
+        },
+        {
+          "text": "۱۴ هزار",
+          "correct": false,
+          "why_wrong": "عدد ۱۴ هزار با متن کتاب درسی مطابقت ندارد."
+        }
+      ],
+      "explanation": "بنابر حکم گشتاسپ، تمامی گفتارهای زردشت (اوستا) در ۱۲ هزار پوست گاو تحریر شد.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۳",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 1,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "بنابر حکم گشتاسپ تمامی گفتارهای زردشت (اوستا) در ۱۲ هزار پوست گاو تحریر  شد.",
+        "pass1_page": "13",
+        "pass2_quote": "بنابر حکم گشتاسپ تمامی گفتارهای زردشت (اوستا) در ۱۲ هزار پوست گاو تحریر  شد.",
+        "pass2_page": "13",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-061",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "پسر گشتاسپ چی نام داشت؟",
+      "options": [
+        {
+          "text": "سپینتوداتا",
+          "correct": false,
+          "why_wrong": "سپینتوداتا نام دیگر اسفندیار است و چون هر دو در گزینه‌ها آمده، این گزینه به تنهایی ناقص است."
+        },
+        {
+          "text": "اسفندیار",
+          "correct": false,
+          "why_wrong": "در کتاب درسی هر دو نام سپینتوداتا یا اسفندیار برای پسر گشتاسپ ذکر شده است."
+        },
+        {
+          "text": "هر دو",
+          "correct": true,
+          "why_correct": "طبق صفحه ۱۳ کتاب درسی، پسر گشتاسپ «سپینتوداتا یا اسفندیار» نام داشت."
+        },
+        {
+          "text": "هیچکدام",
+          "correct": false,
+          "why_wrong": "هر دو نام سپینتوداتا و اسفندیار صراحتاً در صفحه ۱۳ کتاب درسی آمده است."
+        }
+      ],
+      "explanation": "پسر گشتاسپ «سپینتوداتا» یا «اسفندیار» نام داشت که پادشاه دلیر و هوشیاری بود.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۳",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 2,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "اما راجع به حاکمیت پسر گشتاسپ که (سپینتوداتا یا اسفندیار نام داشت معلومات زیادی موجود است",
+        "pass1_page": "13",
+        "pass2_quote": "اما راجع به حاکمیت پسر گشتاسپ که (سپینتوداتا یا اسفندیار نام داشت معلومات زیادی موجود است",
+        "pass2_page": "13",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-062",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "با مرگ کدام یکی از اشخاص ذیل حاکمیت خاندان اسپه پایان یافت؟",
+      "options": [
+        {
+          "text": "گشتاسپ",
+          "correct": false,
+          "why_wrong": "پس از گشتاسپ پسران وی به خصوص اسفندیار به قدرت رسیدند؛ بناً با مرگ او سلسله پایان نیافت."
+        },
+        {
+          "text": "ویشت اسپه",
+          "correct": false,
+          "why_wrong": "ویشت اسپه همان گشتاسپ است که پس از وی اسفندیار حکومت کرد."
+        },
+        {
+          "text": "زری وری",
+          "correct": false,
+          "why_wrong": "زری وری برادر گشتاسپ بود و پایان حاکمیت اسپه با مرگ اسفندیار ثبت شده است."
+        },
+        {
+          "text": "اسفندیار",
+          "correct": true,
+          "why_correct": "طبق صفحه ۱۴ کتاب درسی، با مرگ اسفندیار حاکمیت خاندان اسپه به پایان رسید."
+        }
+      ],
+      "explanation": "اسفندیار آخرین زمامدار خاندان اسپه بود و با مرگ او حاکمیت این خاندان به پایان رسید.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۴",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 3,
+        "pass1_index": 3,
+        "pass2_index": 3,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "با مرگ اسفندیار حاکمیت خاندان اسپه به پایان رسید.",
+        "pass1_page": "14",
+        "pass2_quote": "با مرگ اسفندیار حاکمیت خاندان اسپه به پایان رسید.",
+        "pass2_page": "14",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-063",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "در زمان حکمرانی کدام یکی از اشخاص ذیل امپراتوری هخامنشی در شرق و غرب دست‌درازی‌هایی کرد؟",
+      "options": [
+        {
+          "text": "کوروش",
+          "correct": true,
+          "why_correct": "طبق صفحه ۱۵ کتاب درسی، در زمان حکمرانی کوروش هخامنشی در شرق و غرب دست‌درازی‌هایی کردند."
+        },
+        {
+          "text": "داریوش",
+          "correct": false,
+          "why_wrong": "داریوش پس از کمبوجیه به قدرت رسید، اما عبارت یادشده در کتاب درسی مربوط به زمان کوروش است."
+        },
+        {
+          "text": "اردشیر",
+          "correct": false,
+          "why_wrong": "اردشیر دوم در میان حکمرانان بعدی هخامنشی ذکر شده، نه در این عبارت کتاب درسی."
+        },
+        {
+          "text": "هیچکدام",
+          "correct": false,
+          "why_wrong": "نام کوروش صراحتاً در صفحه ۱۵ کتاب درسی ذکر شده است."
+        }
+      ],
+      "explanation": "هخامنشی‌ها در زمان حکمرانی کوروش در شرق و غرب دست‌درازی‌هایی کردند و در ۵۴۹ ق.م قسمت‌هایی از افغانستان را برای مدتی متصرف شدند.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۵",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 0,
+        "pass1_index": 0,
+        "pass2_index": 0,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "در زمان حکمرانی کوروش هخامنشی در شرق و غرب دست درازیهای کردند.",
+        "pass1_page": "15",
+        "pass2_quote": "در زمان حکمرانی کوروش هخامنشی در شرق و غرب دست درازیهای کردند.",
+        "pass2_page": "15",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-064",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "متوسط",
+      "question": "در کدام سال لشکری تحت فرمان کوروش قسمت‌هایی از افغانستان را برای مدتی به تصرف درآورد؟",
+      "options": [
+        {
+          "text": "۵۴۰ ق.م",
+          "correct": false,
+          "why_wrong": "سال ۵۴۰ ق.م در کتاب درسی ذکر نشده است."
+        },
+        {
+          "text": "۵۴۵ ق.م",
+          "correct": false,
+          "why_wrong": "سال ۵۴۵ ق.م نادرست بوده و با متن درس هفتم مطابقت ندارد."
+        },
+        {
+          "text": "۵۴۹ ق.م",
+          "correct": true,
+          "why_correct": "طبق صفحه ۱۵ کتاب درسی، در سال ۵۴۹ قبل از میلاد لشکری تحت فرمان کوروش قسمت‌هایی از افغانستان را برای مدتی به تصرف درآورد."
+        },
+        {
+          "text": "۵۶۰ ق.م",
+          "correct": false,
+          "why_wrong": "سال ۵۶۰ ق.م در کتاب درسی برای لشکرکشی کوروش به افغانستان نیامده است."
+        }
+      ],
+      "explanation": "در سال ۵۴۹ قبل از میلاد، لشکری تحت فرمان کوروش هخامنشی قسمت‌هایی از افغانستان را برای مدتی به تصرف درآورد.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۵",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 2,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "در سال ۵۴۹ قبل از میلاد لشکری تحت فرمان کوروش قسمتهای از افغانستان را برای مدتی به تصرف درآورد.",
+        "pass1_page": "15",
+        "pass2_quote": "در سال ۵۴۹ قبل از میلاد لشکری تحت فرمان کوروش قسمتهای از افغانستان را برای مدتی به تصرف درآورد.",
+        "pass2_page": "15",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-065",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "بعد از کوروش چی کسی به قدرت رسید؟",
+      "options": [
+        {
+          "text": "داریوش",
+          "correct": false,
+          "why_wrong": "داریوش اول بعد از کمبوجیه به قدرت رسید، نه بلافاصله بعد از کوروش."
+        },
+        {
+          "text": "کمبوجیه",
+          "correct": true,
+          "why_correct": "طبق صفحه ۱۵ کتاب درسی، بعد از کوروش پسر وی کمبوجیه به قدرت رسید."
+        },
+        {
+          "text": "اردشیر",
+          "correct": false,
+          "why_wrong": "اردشیر دوم از حکمرانان بعدی هخامنشی بود و جانشین مستقیم کوروش نبود."
+        },
+        {
+          "text": "هیچکدام",
+          "correct": false,
+          "why_wrong": "نام کمبوجیه صراحتاً در کتاب درسی به عنوان جانشین کوروش آمده است."
+        }
+      ],
+      "explanation": "بعد از کوروش پسر وی «کمبوجیه» به قدرت رسید و بیشتر به مرزهای غربی فارس توجه کرد.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۵",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 1,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "بعد از کوروش پسر وی کمبوجیه به قدرت رسید، وی بیشتر به مرزهای غربی فارس توجه کرد",
+        "pass1_page": "15",
+        "pass2_quote": "بعد از کوروش پسر وی کمبوجیه به قدرت رسید، وی بیشتر به مرزهای غربی فارس توجه کرد",
+        "pass2_page": "15",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-066",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "کدام یکی از پادشاهان ذیل در زمان هخامنشی‌ها با فرعون مصر جنگید و او را مغلوب ساخت؟",
+      "options": [
+        {
+          "text": "داریوش",
+          "correct": false,
+          "why_wrong": "داریوش به سوی هند و دریای سند لشکر کشید؛ مغلوب کردن فرعون مصر کار کمبوجیه بود."
+        },
+        {
+          "text": "کمبوجیه",
+          "correct": true,
+          "why_correct": "طبق صفحه ۱۵ کتاب درسی، کمبوجیه با فرعون مصر جنگید، او را مغلوب ساخت و نواحی تحت حاکمیت او را تصرف کرد."
+        },
+        {
+          "text": "اردشیر",
+          "correct": false,
+          "why_wrong": "در کتاب درسی فتح مصر به اردشیر نسبت داده نشده است."
+        },
+        {
+          "text": "هیچکدام",
+          "correct": false,
+          "why_wrong": "نام کمبوجیه به صراحت در کتاب درسی در این زمینه ذکر شده است."
+        }
+      ],
+      "explanation": "کمبوجیه پسر کوروش با فرعون مصر جنگید، او را مغلوب ساخت و نواحی تحت حاکمیت او را تصرف نمود.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۵",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 1,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "بعد از کوروش پسر وی کمبوجیه به قدرت رسید، وی بیشتر به مرزهای غربی فارس توجه کرد، با فرعون مصر جنگید. او را مغلوب ساخت",
+        "pass1_page": "15",
+        "pass2_quote": "بعد از کوروش پسر وی کمبوجیه به قدرت رسید، وی بیشتر به مرزهای غربی فارس توجه کرد، با فرعون مصر جنگید. او را مغلوب ساخت",
+        "pass2_page": "15",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-067",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "داریوش جهت تسخیر هند از کجا عبور کرد؟",
+      "options": [
+        {
+          "text": "دریای سند",
+          "correct": true,
+          "why_correct": "طبق صفحه ۱۶ کتاب درسی، داریوش اول جهت تسخیر هند از دریای سند عبور کرد و سند و پنجاب را متصرف شد."
+        },
+        {
+          "text": "پنجاب",
+          "correct": false,
+          "why_wrong": "پنجاب منطقه‌ای بود که پس از عبور از دریای سند متصرف شد، نه گذرگاه عبور."
+        },
+        {
+          "text": "دهلی",
+          "correct": false,
+          "why_wrong": "در متن درس هفتم کتاب درسی هیچ نامی از دهلی برده نشده است."
+        },
+        {
+          "text": "همه",
+          "correct": false,
+          "why_wrong": "طبق متن کتاب، داریوش مشخصاً از «دریای سند» عبور کرد."
+        }
+      ],
+      "explanation": "داریوش اول جهت تسخیر هند از دریای سند عبور کرد و مناطق سند و پنجاب را به تصرف درآورد.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۶",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 0,
+        "pass1_index": 0,
+        "pass2_index": 0,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "بعد از کمبوجیه داریوش اول از مشاهیره مساله هخامنشیها به قدرت رسید جهت تسخیر هند از دریای سند عبور کرد",
+        "pass1_page": "16",
+        "pass2_quote": "بعد از کمبوجیه داریوش اول از مشاهیره مساله هخامنشیها به قدرت رسید جهت تسخیر هند از دریای سند عبور کرد",
+        "pass2_page": "16",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-068",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "متوسط",
+      "question": "سالانه چند تالانه طلا به قسم باج به حکمرانان هخامنشی از سوی بومیان سند و پنجاب پرداخت می‌شد؟",
+      "options": [
+        {
+          "text": "۳۰۰ تالانه",
+          "correct": false,
+          "why_wrong": "مقدار ۳۰۰ تالانه نادرست است؛ کتاب درسی ۳۶۰ تالانه طلا ذکر کرده است."
+        },
+        {
+          "text": "۳۴۰ تالانه",
+          "correct": false,
+          "why_wrong": "مقدار ۳۴۰ تالانه با متن کتاب درسی مطابقت ندارد."
+        },
+        {
+          "text": "۳۶۰ تالانه",
+          "correct": true,
+          "why_correct": "طبق صفحه ۱۶ کتاب درسی، سالانه به اندازهٔ ۳۶۰ تالانه طلا به قسم باج از سوی بومیان سند و پنجاب پرداخت می‌شد."
+        },
+        {
+          "text": "۳۸۰ تالانه",
+          "correct": false,
+          "why_wrong": "مقدار ۳۸۰ تالانه در کتاب درسی نیامده است."
+        }
+      ],
+      "explanation": "پس از تصرف سند و پنجاب توسط داریوش، سالانه ۳۶۰ تالانه طلا (واحد قیاسی آن زمان) به قسم باج به حکمرانان هخامنشی پرداخت می‌شد.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۶",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 2,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "و سالانه به اندازه یی ۳۶۰ تالانه طلا (واحد قیاسی آن زمان به قسم باج به حکمرانان هخامنشی از سوی بومیان سند و پنجاب پرداخت میشد.",
+        "pass1_page": "16",
+        "pass2_quote": "و سالانه به اندازه یی ۳۶۰ تالانه طلا (واحد قیاسی آن زمان به قسم باج به حکمرانان هخامنشی از سوی بومیان سند و پنجاب پرداخت میشد.",
+        "pass2_page": "16",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-069",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "متوسط",
+      "question": "در ترکیب امپراتوری داریوش چند نوع نژاد وجود داشت؟",
+      "options": [
+        {
+          "text": "۴۰ نوع",
+          "correct": false,
+          "why_wrong": "عدد ۴۰ نوع نادرست است؛ کتاب درسی ۴۸ نوع نژاد را ثبت کرده است."
+        },
+        {
+          "text": "۴۴ نوع",
+          "correct": false,
+          "why_wrong": "عدد ۴۴ نوع با متن درس هفتم مطابقت ندارد."
+        },
+        {
+          "text": "۴۵ نوع",
+          "correct": false,
+          "why_wrong": "عدد ۴۵ نوع در کتاب درسی ذکر نشده است."
+        },
+        {
+          "text": "۴۸ نوع",
+          "correct": true,
+          "why_correct": "طبق صفحه ۱۶ کتاب درسی، در ترکیب امپراتوری وسیع داریوش ۴۸ نوع نژاد وجود داشت."
+        }
+      ],
+      "explanation": "داریوش امپراتوری وسیع خویش را که در ترکیب آن ۴۸ نوع نژاد، آیین‌های مختلف و لسان‌های متنوع وجود داشت، با تدبیر خاص اداره می‌کرد.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۶",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 3,
+        "pass1_index": 3,
+        "pass2_index": 3,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "داریوش امپراتوری وسیع خویش را که در ترکیب آن ۴۸ نوع نژاد، آیینهای مختلف رسوم عادات و لسانهای متنوع وجود داشت، با تدبیر خاص اداره می نمود.",
+        "pass1_page": "16",
+        "pass2_quote": "داریوش امپراتوری وسیع خویش را که در ترکیب آن ۴۸ نوع نژاد، آیینهای مختلف رسوم عادات و لسانهای متنوع وجود داشت، با تدبیر خاص اداره می نمود.",
+        "pass2_page": "16",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-070",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "متوسط",
+      "question": "در کدام سال امپراتوری هخامنشی‌ها از بین رفت؟",
+      "options": [
+        {
+          "text": "۲۲۲ ق.م",
+          "correct": false,
+          "why_wrong": "سال ۲۲۲ ق.م در کتاب درسی برای سقوط هخامنشی‌ها ذکر نشده است."
+        },
+        {
+          "text": "۳۰۳ ق.م",
+          "correct": false,
+          "why_wrong": "سال ۳۰۳ ق.م نادرست بوده و با متن صفحه ۱۶ مطابقت ندارد."
+        },
+        {
+          "text": "۳۳۳ ق.م",
+          "correct": true,
+          "why_correct": "طبق صفحه ۱۶ کتاب درسی، در سال ۳۳۳ قبل از میلاد امپراتوری هخامنشی‌ها توسط یونانیان از بین رفت."
+        },
+        {
+          "text": "۵۴۴ ق.م",
+          "correct": false,
+          "why_wrong": "سال ۵۴۴ ق.م مربوط به آغاز دورهٔ هخامنشی است، نه سقوط آن."
+        }
+      ],
+      "explanation": "در سال ۳۳۳ قبل از میلاد، امپراتوری هخامنشی‌ها توسط یونانیان از بین رفت و متصرفات آن به امپراتوری یونانی ملحق گردید.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۶",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 2,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "اما در ۳۳۳ قبل از میلاد امپراتوری هخامنشیها توسط یونانیان از بین رفت و متصرفات آن با امپراتوری یونانی ملحق گردید.",
+        "pass1_page": "16",
+        "pass2_quote": "اما در ۳۳۳ قبل از میلاد امپراتوری هخامنشیها توسط یونانیان از بین رفت و متصرفات آن با امپراتوری یونانی ملحق گردید.",
+        "pass2_page": "16",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-071",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "امپراتوری هخامنشی‌ها توسط کی‌ها از بین رفت؟",
+      "options": [
+        {
+          "text": "کیانیان",
+          "correct": false,
+          "why_wrong": "کیانیان پیش از هخامنشیان و در تاریخ اساطیری افغانستان بودند."
+        },
+        {
+          "text": "یونانیان",
+          "correct": true,
+          "why_correct": "طبق صفحه ۱۶ کتاب درسی، امپراتوری هخامنشی‌ها در ۳۳۳ ق.م توسط یونانیان از بین رفت."
+        },
+        {
+          "text": "موریایی‌ها",
+          "correct": false,
+          "why_wrong": "موریایی‌ها در هند پس از مرگ اسکندر به قدرت رسیدند و هخامنشی‌ها را از بین نبردند."
+        },
+        {
+          "text": "پیشدادیان",
+          "correct": false,
+          "why_wrong": "پیشدادیان نخستین سلسلهٔ تاریخ اساطیری افغانستان بودند و ارتباطی به سقوط هخامنشیان ندارند."
+        }
+      ],
+      "explanation": "امپراتوری هخامنشی‌ها در سال ۳۳۳ ق.م توسط یونانیان (به رهبری اسکندر مقدونی) از بین رفت.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۶",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 1,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "اما در ۳۳۳ قبل از میلاد امپراتوری هخامنشیها توسط یونانیان از بین رفت و متصرفات آن با امپراتوری یونانی ملحق گردید.",
+        "pass1_page": "16",
+        "pass2_quote": "اما در ۳۳۳ قبل از میلاد امپراتوری هخامنشیها توسط یونانیان از بین رفت و متصرفات آن با امپراتوری یونانی ملحق گردید.",
+        "pass2_page": "16",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-072",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "کدام یکی از اشخاص ذیل امپراتوری هخامنشی‌ها را از بین برد؟",
+      "options": [
+        {
+          "text": "چنگیز",
+          "correct": false,
+          "why_wrong": "چنگیز قرن‌ها بعد در دورهٔ اسلامی ظهور کرد و ارتباطی به هخامنشیان نداشت."
+        },
+        {
+          "text": "تیمور",
+          "correct": false,
+          "why_wrong": "تیمور از حاکمان دورهٔ اسلامی بوده و امپراتوری هخامنشی را از بین نبرده است."
+        },
+        {
+          "text": "اسکندر مقدونی",
+          "correct": true,
+          "why_correct": "طبق صفحه ۱۷ کتاب درسی، اسکندر مقدونی امپراتوری هخامنشی‌ها را از بین برد."
+        },
+        {
+          "text": "صلاح‌الدین",
+          "correct": false,
+          "why_wrong": "صلاح‌الدین از شخصیت‌های تاریخ اسلامی است و ارتباطی به دورهٔ باستان ندارد."
+        }
+      ],
+      "explanation": "اسکندر مقدونی امپراتوری هخامنشی‌ها را از بین برد و آخرین حکمران آن‌ها (داریوش سوم) به طرف افغانستان فرار نمود.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۷",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 2,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "اسکندر مقدونی امپراتوری هخامنشیها را از بین برد و آخرین حکمران هخامنشی ها داریوش سوم به طرف افغانستان فرار نمود.",
+        "pass1_page": "17",
+        "pass2_quote": "اسکندر مقدونی امپراتوری هخامنشیها را از بین برد و آخرین حکمران هخامنشی ها داریوش سوم به طرف افغانستان فرار نمود.",
+        "pass2_page": "17",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-073",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "آخرین حکمران هخامنشی‌ها چی نام داشت؟",
+      "options": [
+        {
+          "text": "داریوش اول",
+          "correct": false,
+          "why_wrong": "داریوش اول از نخستین حکمرانان هخامنشی بعد از کمبوجیه بود، نه آخرین آن‌ها."
+        },
+        {
+          "text": "داریوش دوم",
+          "correct": false,
+          "why_wrong": "داریوش دوم پیش از داریوش سوم حکومت می‌کرد و آخرین حکمران هخامنشی نبود."
+        },
+        {
+          "text": "داریوش سوم",
+          "correct": true,
+          "why_correct": "طبق صفحه ۱۷ کتاب درسی، آخرین حکمران هخامنشی‌ها داریوش سوم بود."
+        },
+        {
+          "text": "داریوش چهارم",
+          "correct": false,
+          "why_wrong": "در کتاب درسی هیچ حکمرانی به نام داریوش چهارم ذکر نشده است."
+        }
+      ],
+      "explanation": "آخرین حکمران امپراتوری هخامنشی «داریوش سوم» بود که پس از شکست از اسکندر مقدونی به طرف افغانستان فرار نمود.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۷",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 2,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "اسکندر مقدونی امپراتوری هخامنشیها را از بین برد و آخرین حکمران هخامنشی ها داریوش سوم به طرف افغانستان فرار نمود.",
+        "pass1_page": "17",
+        "pass2_quote": "اسکندر مقدونی امپراتوری هخامنشیها را از بین برد و آخرین حکمران هخامنشی ها داریوش سوم به طرف افغانستان فرار نمود.",
+        "pass2_page": "17",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-074",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "متوسط",
+      "question": "اسکندر مقدونی در کدام سال به قصد تعقیب داریوش سوم سوقیات سپاه را آغاز کرد؟",
+      "options": [
+        {
+          "text": "۳۳۰ ق.م",
+          "correct": true,
+          "why_correct": "طبق صفحه ۱۷ کتاب درسی، اسکندر مقدونی در سال ۳۳۰ ق.م به قصد تعقیب داریوش سوم ابتدا به هرات و بعد به طرف باختر سوقیات سپاه را آغاز کرد."
+        },
+        {
+          "text": "۳۳۱ ق.م",
+          "correct": false,
+          "why_wrong": "سال ۳۳۱ ق.م در درس هشتم کتاب درسی ذکر نشده است."
+        },
+        {
+          "text": "۳۳۲ ق.م",
+          "correct": false,
+          "why_wrong": "سال ۳۳۲ ق.م با متن صفحه ۱۷ کتاب درسی مطابقت ندارد."
+        },
+        {
+          "text": "۳۳۳ ق.م",
+          "correct": false,
+          "why_wrong": "سال ۳۳۳ ق.م سال سقوط هخامنشی‌ها ذکر شده، اما آغاز سوقیات سپاه به هرات و باختر ۳۳۰ ق.م بود."
+        }
+      ],
+      "explanation": "اسکندر مقدونی در سال ۳۳۰ ق.م به قصد تعقیب داریوش سوم ابتدا به هرات و سپس به طرف باختر سوقیات سپاه را آغاز کرد.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۷",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 0,
+        "pass1_index": 0,
+        "pass2_index": 0,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "اسکندر مقدونی در سال ۳۳۰ ق.م به قصد تعقیب داریوش سوم ابتدا به هرات و بعد به طرف باختر سوقیات سپاه را آغاز کرد،",
+        "pass1_page": "17",
+        "pass2_quote": "اسکندر مقدونی در سال ۳۳۰ ق.م به قصد تعقیب داریوش سوم ابتدا به هرات و بعد به طرف باختر سوقیات سپاه را آغاز کرد،",
+        "pass2_page": "17",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-075",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "داریوش سوم در کجا به قتل رسید؟",
+      "options": [
+        {
+          "text": "هرات",
+          "correct": false,
+          "why_wrong": "هرات نخستین شهری بود که اسکندر به آن لشکر کشید، اما داریوش سوم در آنجا کشته نشد."
+        },
+        {
+          "text": "باختر",
+          "correct": false,
+          "why_wrong": "بسوس والی باختر بود، ولی قتل داریوش سوم در حوالی دامغان رخ داد نه در باختر."
+        },
+        {
+          "text": "دامغان",
+          "correct": true,
+          "why_correct": "طبق صفحه ۱۷ کتاب درسی، داریوش سوم از طرف هواداران بسوس والی باختر در حوالی دامغان به قتل رسید."
+        },
+        {
+          "text": "هیچکدام",
+          "correct": false,
+          "why_wrong": "نام دامغان صراحتاً در کتاب درسی به عنوان محل قتل داریوش سوم ذکر شده است."
+        }
+      ],
+      "explanation": "داریوش سوم آخرین پادشاه هخامنشی از طرف هواداران بسوس والی باختر در حوالی دامغان به قتل رسید.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۷",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 2,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "داریوش سوم از طرف هواداران بسوس والی باختر در حوالی دامغان به قتل رسید.",
+        "pass1_page": "17",
+        "pass2_quote": "داریوش سوم از طرف هواداران بسوس والی باختر در حوالی دامغان به قتل رسید.",
+        "pass2_page": "17",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-076",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "اسکندریه نام قدیم کدام یکی از شهرهای ذیل می‌باشد؟",
+      "options": [
+        {
+          "text": "قندهار",
+          "correct": false,
+          "why_wrong": "نام قدیم قندهار در کتاب درسی اراکوزیا ذکر شده است، نه اسکندریه."
+        },
+        {
+          "text": "هرات",
+          "correct": true,
+          "why_correct": "طبق صفحه ۱۷ کتاب درسی، اسکندر به نام اسکندریه یک شهر را تأسیس کرد که همانا هرات فعلی به شمار می‌رود."
+        },
+        {
+          "text": "کابل",
+          "correct": false,
+          "why_wrong": "در کتاب درسی، کابل به نام اسکندریه یاد نشده بلکه بگرام به نام اسکندریه قفقاز یاد شده است."
+        },
+        {
+          "text": "جلال‌آباد",
+          "correct": false,
+          "why_wrong": "جلال‌آباد در کتاب درسی به نام اسکندریه معرفی نگردیده است."
+        }
+      ],
+      "explanation": "اسکندر مقدونی پس از سرکوب قیام هرات، برای حفظ و نگهداری عساکر یونانی شهری به نام اسکندریه تأسیس کرد که همان هرات فعلی می‌باشد.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۷",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 1,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "به نام اسکندریه یک شهر را تأسیس کرد که همانا هرات فعلی به شمار میرود.",
+        "pass1_page": "17",
+        "pass2_quote": "به نام اسکندریه یک شهر را تأسیس کرد که همانا هرات فعلی به شمار میرود.",
+        "pass2_page": "17",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-078",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "اراکوزیا نام قدیم کدام یکی از شهرهای ذیل می‌باشد؟",
+      "options": [
+        {
+          "text": "قندهار",
+          "correct": true,
+          "why_correct": "طبق صفحه ۱۸ کتاب درسی، اراکوزیا نام قدیم قندهار می‌باشد."
+        },
+        {
+          "text": "هرات",
+          "correct": false,
+          "why_wrong": "نام قدیم هرات در کتاب درسی آریا، هریوا و اسکندریه ذکر شده است، نه اراکوزیا."
+        },
+        {
+          "text": "کابل",
+          "correct": false,
+          "why_wrong": "اراکوزیا نام قدیم کابل نبوده، بلکه مربوط به قندهار است."
+        },
+        {
+          "text": "جلال‌آباد",
+          "correct": false,
+          "why_wrong": "جلال‌آباد در ناحیهٔ گندهارا قرار داشت و اراکوزیا نام آن نبود."
+        }
+      ],
+      "explanation": "بر اساس متن درس هشتم کتاب درسی، اراکوزیا نام قدیم ولایت قندهار می‌باشد.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۸",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 0,
+        "pass1_index": 0,
+        "pass2_index": 0,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "بعد سوقیات خويش را به طرف اراکوزیا (قندهار) آغاز کردند. در سال ۳۲۹ ق. م. اراکوزیا را تصرف نمودند",
+        "pass1_page": "18",
+        "pass2_quote": "بعد سوقیات خويش را به طرف اراکوزیا (قندهار) آغاز کردند. در سال ۳۲۹ ق. م. اراکوزیا را تصرف نمودند",
+        "pass2_page": "18",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-079",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "متوسط",
+      "question": "اسکندر در کدام سال به کابل رسید؟",
+      "options": [
+        {
+          "text": "۳۲۰ ق.م",
+          "correct": false,
+          "why_wrong": "سال ۳۲۰ ق.م پس از وفات اسکندر است و در متن کتاب نیامده است."
+        },
+        {
+          "text": "۳۲۵ ق.م",
+          "correct": false,
+          "why_wrong": "در سال ۳۲۵ ق.م اسکندر به بندر بحری کراچی رسید، نه کابل."
+        },
+        {
+          "text": "۳۲۹ ق.م",
+          "correct": true,
+          "why_correct": "طبق صفحه ۱۸ کتاب درسی، اسکندر به تعقیب اشغال هرات، سیستان و قندهار در سال ۳۲۹ ق.م به کابل رسید."
+        },
+        {
+          "text": "۳۳۰ ق.م",
+          "correct": false,
+          "why_wrong": "در سال ۳۳۰ ق.م اسکندر تازه سوقیات خود را به سوی هرات آغاز کرده بود."
+        }
+      ],
+      "explanation": "اسکندر مقدونی پس از اشغال هرات، سیستان و قندهار متوجه تسخیر کابل شد و در سال ۳۲۹ ق.م به کابل رسید.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۸",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 2,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "به تعقیب اشغال هرات سیستان و قندهار اسکندر متوجه تسخیر کابل شد. وی در سال ۳۲۹ ق. م. به کابل رسید",
+        "pass1_page": "18",
+        "pass2_quote": "به تعقیب اشغال هرات سیستان و قندهار اسکندر متوجه تسخیر کابل شد. وی در سال ۳۲۹ ق. م. به کابل رسید",
+        "pass2_page": "18",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-080",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "اسکندر مقدونی در چند سالگی وفات یافت؟",
+      "options": [
+        {
+          "text": "۲۳",
+          "correct": false,
+          "why_wrong": "سن ۲۳ سالگی نادرست است؛ اسکندر در ۳۲ سالگی وفات یافت."
+        },
+        {
+          "text": "۳۲",
+          "correct": true,
+          "why_correct": "طبق صفحه ۱۹ کتاب درسی، اسکندر مقدونی در اثر مرض ملاریا به عمر ۳۲ سالگی وفات یافت."
+        },
+        {
+          "text": "۳۵",
+          "correct": false,
+          "why_wrong": "سن ۳۵ سالگی با متن درس هشتم کتاب درسی مطابقت ندارد."
+        },
+        {
+          "text": "۳۶",
+          "correct": false,
+          "why_wrong": "سن ۳۶ سالگی در کتاب درسی برای وفات اسکندر ذکر نشده است."
+        }
+      ],
+      "explanation": "اسکندر مقدونی هنگامی که به بابل رسید به مرض ملاریا مبتلا شد و در عمر ۳۲ سالگی وفات یافت.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۹",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 1,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "وی زمانی که به بابل رسید در آنجا به مرض ملاریا مبتلا شد که در نتیجه آن به عمر ۳۲ سالگی وفات یافت.",
+        "pass1_page": "19",
+        "pass2_quote": "وی زمانی که به بابل رسید در آنجا به مرض ملاریا مبتلا شد که در نتیجه آن به عمر ۳۲ سالگی وفات یافت.",
+        "pass2_page": "19",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-081",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "اسکندر مقدونی در اثر کدام مریضی وفات یافت؟",
+      "options": [
+        {
+          "text": "محرقه",
+          "correct": false,
+          "why_wrong": "در کتاب درسی مرض اسکندر محرقه ذکر نشده، بلکه ملاریا بیان شده است."
+        },
+        {
+          "text": "ملاریا",
+          "correct": true,
+          "why_correct": "طبق صفحه ۱۹ کتاب درسی، اسکندر در بابل به مرض ملاریا مبتلا شد و در نتیجهٔ آن وفات یافت."
+        },
+        {
+          "text": "سرطان",
+          "correct": false,
+          "why_wrong": "بیماری سرطان در کتاب درسی به عنوان علت وفات اسکندر نیامده است."
+        },
+        {
+          "text": "هیچکدام",
+          "correct": false,
+          "why_wrong": "مرض ملاریا به صراحت در صفحه ۱۹ کتاب درسی ذکر شده است."
+        }
+      ],
+      "explanation": "اسکندر مقدونی در بابل به مرض ملاریا مبتلا شد و در اثر همان مریضی به عمر ۳۲ سالگی درگذشت.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۹",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 1,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "وی زمانی که به بابل رسید در آنجا به مرض ملاریا مبتلا شد که در نتیجه آن به عمر ۳۲ سالگی وفات یافت.",
+        "pass1_page": "19",
+        "pass2_quote": "وی زمانی که به بابل رسید در آنجا به مرض ملاریا مبتلا شد که در نتیجه آن به عمر ۳۲ سالگی وفات یافت.",
+        "pass2_page": "19",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-082",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "کاسندر یکی از قوماندانان اسکندر بعد از مرگ وی در کدام شهر به قدرت رسید؟",
+      "options": [
+        {
+          "text": "اسکندریه",
+          "correct": false,
+          "why_wrong": "کاسندر در اسکندریه به قدرت نرسید؛ طبق کتاب درسی او در شهر مقدونیه به قدرت رسید."
+        },
+        {
+          "text": "مقدونیه",
+          "correct": true,
+          "why_correct": "طبق صفحه ۱۹ کتاب درسی، کاسندر یکی از قوماندانان اسکندر پس از مرگ او در شهر مقدونیه به قدرت رسید."
+        },
+        {
+          "text": "اراکوزیا",
+          "correct": false,
+          "why_wrong": "اراکوزیا (قندهار) محل به قدرت رسیدن کاسندر نبود."
+        },
+        {
+          "text": "بخدی",
+          "correct": false,
+          "why_wrong": "کاسندر در بخدی حاکم نبود، بلکه در مقدونیه قدرت را به دست گرفت."
+        }
+      ],
+      "explanation": "پس از مرگ اسکندر میان قوماندانان وی اختلاف پیدا شد و در نتیجه، کاسندر در شهر مقدونیه به قدرت رسید.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۹",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 1,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "در نتیجه، شخصی به نام کاسندر یکی از قوماندانان او در شهر مقدونیه به قدرت رسید.",
+        "pass1_page": "19",
+        "pass2_quote": "در نتیجه، شخصی به نام کاسندر یکی از قوماندانان او در شهر مقدونیه به قدرت رسید.",
+        "pass2_page": "19",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-083",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "متوسط",
+      "question": "کدام یکی از اشخاص ذیل مادر اسکندر را در شهر پیرنا محاصره نموده و بعداً به قتل رسانید؟",
+      "options": [
+        {
+          "text": "سلیکوس",
+          "correct": false,
+          "why_wrong": "سلیکوس در سوریه به قدرت رسید و نقشی در قتل مادر اسکندر در کتاب درسی به او نسبت داده نشده است."
+        },
+        {
+          "text": "انتی گوس",
+          "correct": false,
+          "why_wrong": "انتی گوس بعداً در مقدونیه به قدرت رسید و قاتل مادر اسکندر در متن کتاب کاسندر ذکر شده است."
+        },
+        {
+          "text": "کاسندر",
+          "correct": true,
+          "why_correct": "طبق صفحه ۱۹ کتاب درسی، کاسندر مادر اسکندر را در شهر پیرنا محاصره نموده و بعد به قتل رساند."
+        },
+        {
+          "text": "هیچکدام",
+          "correct": false,
+          "why_wrong": "نام کاسندر به صراحت در صفحه ۱۹ کتاب درسی ذکر شده است."
+        }
+      ],
+      "explanation": "کاسندر یکی از قوماندانان اسکندر پس از به قدرت رسیدن در مقدونیه، مادر اسکندر را در شهر پیرنا محاصره کرد و سپس به قتل رساند.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۹",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 2,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "وی مادر اسکندر را در شهر پیرنا محاصره نموده و بعد به قتل رساند.",
+        "pass1_page": "19",
+        "pass2_quote": "در نتیجه، شخصی به نام کاسندر یکی از قوماندانان او در شهر مقدونیه به قدرت رسید. وی مادر اسکندر را در شهر پیرنا محاصره نموده و بعد به قتل رساند.",
+        "pass2_page": "19",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-084",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "بعد از مرگ اسکندر امپراتوری یونانی به چند مرکز بزرگ تقسیم شد؟",
+      "options": [
+        {
+          "text": "دو مرکز",
+          "correct": false,
+          "why_wrong": "در کتاب درسی تقسیم امپراتوری یونانی به سه مرکز بزرگ ذکر شده است، نه دو مرکز."
+        },
+        {
+          "text": "سه مرکز",
+          "correct": true,
+          "why_correct": "طبق صفحه ۱۹ کتاب درسی، در پی هرج و مرج پس از مرگ اسکندر، امپراتوری یونانی به سه مرکز بزرگ تقسیم شد."
+        },
+        {
+          "text": "چهار مرکز",
+          "correct": false,
+          "why_wrong": "چهار مرکز با متن صفحه ۱۹ کتاب درسی مطابقت ندارد."
+        },
+        {
+          "text": "پنج مرکز",
+          "correct": false,
+          "why_wrong": "پنج مرکز نادرست است؛ کتاب درسی سه مرکز (مصر، مقدونیه و سوریه) را برشمرده است."
+        }
+      ],
+      "explanation": "پس از مرگ اسکندر و بروز هرج و مرج، امپراتوری یونانی به سه مرکز بزرگ (مصر، مقدونیه و سوریه تا هند) تقسیم شد.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۹",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 1,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "نتیجه همان شد تا امپراتوری یونانی به سه مرکز بزرگ تقسیم شود.",
+        "pass1_page": "19",
+        "pass2_quote": "نتیجه همان شد تا امپراتوری یونانی به سه مرکز بزرگ تقسیم شود.",
+        "pass2_page": "19",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-085",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "بعد از مرگ اسکندر چی کسی مصر را از پیکر امپراتوری یونان جدا کرد و در تصرف خویش درآورد؟",
+      "options": [
+        {
+          "text": "بطلیموس",
+          "correct": true,
+          "why_correct": "طبق صفحه ۱۹ کتاب درسی، بعد از مرگ اسکندر بطلیموس مصر را از پیکر امپراتوری یونان جدا کرد و به تصرف خویش درآورد."
+        },
+        {
+          "text": "انتی گوس",
+          "correct": false,
+          "why_wrong": "انتی گوس در مقدونیه به قدرت رسید، نه در مصر."
+        },
+        {
+          "text": "سلیکوس",
+          "correct": false,
+          "why_wrong": "سلیکوس در سوریه و متصرفات شرقی امپراتوری یونان به قدرت رسید."
+        },
+        {
+          "text": "هیچکدام",
+          "correct": false,
+          "why_wrong": "نام بطلیموس به صراحت در کتاب درسی برای تصرف مصر ذکر شده است."
+        }
+      ],
+      "explanation": "بعد از مرگ اسکندر، بطلیموس مصر را از پیکر امپراتوری یونان جدا ساخت و اعضای خانوادهٔ او تا ۳۰ ق.م بر آن حکم راندند.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۹",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 0,
+        "pass1_index": 0,
+        "pass2_index": 0,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "بعد از مرگ اسکندر بطلیموس، مصر را از پیکر امپراتوری یونان جدا کرد و به تصرف خویش در آورد",
+        "pass1_page": "19",
+        "pass2_quote": "۱- بعد از مرگ اسکندر بطلیموس، مصر را از پیکر امپراتوری یونان جدا کرد و به تصرف خویش در آورد",
+        "pass2_page": "19",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-086",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "متوسط",
+      "question": "بعد از بطلیموس اعضای خانوادهٔ او به صورت دوامدار تا کدام سال بر مربوطات مصر حاکمیت داشتند؟",
+      "options": [
+        {
+          "text": "۲۰ ق.م",
+          "correct": false,
+          "why_wrong": "سال ۲۰ ق.م نادرست است؛ در کتاب درسی تا سال ۳۰ ق.م ذکر شده است."
+        },
+        {
+          "text": "۳۰ ق.م",
+          "correct": true,
+          "why_correct": "طبق صفحه ۱۹ کتاب درسی، اعضای خانوادهٔ بطلیموس به صورت دوامدار تا سال ۳۰ ق.م بر مربوطات مصر حاکمیت داشتند."
+        },
+        {
+          "text": "۳۵ ق.م",
+          "correct": false,
+          "why_wrong": "سال ۳۵ ق.م در کتاب درسی برای پایان حاکمیت بطالمه در مصر نیامده است."
+        },
+        {
+          "text": "۲۵ ق.م",
+          "correct": false,
+          "why_wrong": "سال ۲۵ ق.م با متن صفحه ۱۹ کتاب درسی مطابقت ندارد."
+        }
+      ],
+      "explanation": "پس از بطلیموس، اعضای خانوادهٔ او به صورت دوامدار تا سال ۳۰ قبل از میلاد بر مربوطات مصر حاکمیت داشتند.",
+      "chapter_ref": "صنف ۱۰، صفحه ۱۹",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 1,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "بعد از بطلیموس به صورت دوامدار اعضای خانواده او تا سال ۳۰ ق. م. بر مربوطات مصر حاکمیت داشتند.",
+        "pass1_page": "19",
+        "pass2_quote": "بعد از بطلیموس به صورت دوامدار اعضای خانواده او تا سال ۳۰ ق. م. بر مربوطات مصر حاکمیت داشتند.",
+        "pass2_page": "19",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-088",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "کدام یکی از اشخاص ذیل در سوریه به قدرت رسید و متصرفات شرقی امپراتوری یونانی را از سوریه تا هند تحت تصرف خود درآورد؟",
+      "options": [
+        {
+          "text": "انتی گوس",
+          "correct": false,
+          "why_wrong": "انتی گوس در مقدونیه و حوالی آن حکمرانی نمود، نه در سوریه و متصرفات شرقی."
+        },
+        {
+          "text": "سلیکوس",
+          "correct": true,
+          "why_correct": "طبق صفحه ۲۰ کتاب درسی، سلیکوس در سوریه به قدرت رسید و متصرفات شرقی امپراتوری یونانی را از سوریه تا هند تحت تصرف خود درآورد."
+        },
+        {
+          "text": "بطلیموس",
+          "correct": false,
+          "why_wrong": "بطلیموس بر مصر حاکمیت داشت، نه بر سوریه تا هند."
+        },
+        {
+          "text": "کاسندر",
+          "correct": false,
+          "why_wrong": "کاسندر در شهر مقدونیه به قدرت رسید و حاکم سوریه نبود."
+        }
+      ],
+      "explanation": "حکمران یونانی به نام «سلیکوس» در سوریه به قدرت رسید و متصرفات شرقی امپراتوری یونانی را از سوریه تا هند (از جمله افغانستان) تحت تصرف خود درآورد.",
+      "chapter_ref": "صنف ۱۰، صفحه ۲۰",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 1,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "حکمران یونانی دیگر به نام سلیکوس در سوریه به قدرت رسید. و متصرفات شرقی امپراتوری یونانی را از سوریه تاهند تحت تصرف خود در آورد",
+        "pass1_page": "20",
+        "pass2_quote": "حکمران یونانی دیگر به نام سلیکوس در سوریه به قدرت رسید. و متصرفات شرقی امپراتوری یونانی را از سوریه تاهند تحت تصرف خود در آورد",
+        "pass2_page": "20",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-089",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "کدام یکی از شهرهای ذیل پایتخت امپراتوری یونانی بود؟",
+      "options": [
+        {
+          "text": "اراکوزیا",
+          "correct": false,
+          "why_wrong": "اراکوزیا (قندهار) یکی از ولایات افغانستان باستان بود، نه پایتخت امپراتوری یونانی."
+        },
+        {
+          "text": "دامغان",
+          "correct": false,
+          "why_wrong": "دامغان محل کشته شدن داریوش سوم بود و پایتخت یونانیان نبود."
+        },
+        {
+          "text": "قندهار",
+          "correct": false,
+          "why_wrong": "قندهار همان اراکوزیا است و پایتخت امپراتوری یونانی نبود."
+        },
+        {
+          "text": "مقدونیه",
+          "correct": true,
+          "why_correct": "طبق صفحه ۲۰ کتاب درسی، مقدونیه به عنوان پایتخت امپراتوری یونانی معرفی شده است."
+        }
+      ],
+      "explanation": "در صفحه ۲۰ کتاب درسی از «مقدونیه» به عنوان پایتخت امپراتوری یونانی یاد شده است که انتی گوس در آن به قدرت رسید.",
+      "chapter_ref": "صنف ۱۰، صفحه ۲۰",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 3,
+        "pass1_index": 3,
+        "pass2_index": 3,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "۲- در پایتخت امپراتوری یونانی (مقدونیه) انتی گوس به قدرت رسید",
+        "pass1_page": "20",
+        "pass2_quote": "۲- در پایتخت امپراتوری یونانی (مقدونیه) انتی گوس به قدرت رسید",
+        "pass2_page": "20",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-090",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "اولین حاکم موریایی‌ها چی نام داشت؟",
+      "options": [
+        {
+          "text": "چندراگوپتا",
+          "correct": true,
+          "why_correct": "طبق نخستین جملهٔ درس نهم (صفحه ۲۱)، اولین حاکم موریایی‌ها چندراگوپتا نام داشت."
+        },
+        {
+          "text": "بندوسارا",
+          "correct": false,
+          "why_wrong": "بندوسارا پسر چندراگوپتا بود که پس از مرگ پدرش به قدرت رسید."
+        },
+        {
+          "text": "انتیاکوس",
+          "correct": false,
+          "why_wrong": "انتیاکوس از حکمرانان سلوکیدی یونان بود، نه از موریایی‌ها."
+        },
+        {
+          "text": "هیچکدام",
+          "correct": false,
+          "why_wrong": "نام چندراگوپتا صراحتاً در صفحه ۲۱ کتاب درسی به عنوان اولین حاکم موریایی‌ها آمده است."
+        }
+      ],
+      "explanation": "اولین حاکم سلسلهٔ موریایی‌ها «چندراگوپتا» بود که در سال ۳۲۴ ق.م زمامداری خود را در نواحی مختلف هند آغاز کرد.",
+      "chapter_ref": "صنف ۱۰، صفحه ۲۱",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 0,
+        "pass1_index": 0,
+        "pass2_index": 0,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "اولین حاکم موریایی ها، چندراگو پتا نام داشت که در سال ۳۲۴ ق.م زمامداری آن بر نواحی مختلف هند توسط چند را گوپتا آغاز شد",
+        "pass1_page": "21",
+        "pass2_quote": "اولین حاکم موریایی ها، چندراگو پتا نام داشت که در سال ۳۲۴ ق.م زمامداری آن بر نواحی مختلف هند توسط چند را گوپتا آغاز شد",
+        "pass2_page": "21",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-091",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "کدام یکی از اشخاص ذیل باختر و کابل را متصرف شد و چندراگوپتا را تا دریای سند به عقب راند؟",
+      "options": [
+        {
+          "text": "بندوسارا",
+          "correct": false,
+          "why_wrong": "بندوسارا پسر چندراگوپتا بود و با پدرش نجنگید."
+        },
+        {
+          "text": "انتیاکوس",
+          "correct": false,
+          "why_wrong": "انتیاکوس با بندوسارا روابط حسنه داشت و در کتاب درسی این نبرد به سلیکوس نسبت داده شده است."
+        },
+        {
+          "text": "سلیکوس",
+          "correct": true,
+          "why_correct": "طبق صفحه ۲۱ کتاب درسی، نیروهای سلیکوس یونانی ابتدا باختر و بعد وادی کابل را متصرف شدند و چندراگوپتا را تا دریای سند به عقب راندند."
+        },
+        {
+          "text": "هیچکدام",
+          "correct": false,
+          "why_wrong": "نام سلیکوس صراحتاً در صفحه ۲۱ کتاب درسی ذکر شده است."
+        }
+      ],
+      "explanation": "نیروهای سلیکوس یونانی ابتدا باختر و بعد وادی کابل را متصرف شدند و چندراگوپتا را تا دریای سند به عقب راندند.",
+      "chapter_ref": "صنف ۱۰، صفحه ۲۱",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 2,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "در این زمان نیروهای سلیکوس یونانی ابتدا، باختر و بعد از آن وادی کابل را متصرف شدند. و چندرا گوپتا را تا دریای سند به عقب راندند",
+        "pass1_page": "21",
+        "pass2_quote": "در این زمان نیروهای سلیکوس یونانی ابتدا، باختر و بعد از آن وادی کابل را متصرف شدند. و چندرا گوپتا را تا دریای سند به عقب راندند",
+        "pass2_page": "21",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-092",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "متوسط",
+      "question": "چندراگوپتا در کدام سال درگذشت؟",
+      "options": [
+        {
+          "text": "۲۰۰ ق.م",
+          "correct": false,
+          "why_wrong": "سال ۲۰۰ ق.م نادرست است؛ چندراگوپتا در سال ۳۰۰ ق.م درگذشت."
+        },
+        {
+          "text": "۳۰۰ ق.م",
+          "correct": true,
+          "why_correct": "طبق صفحه ۲۱ کتاب درسی، چندراگوپتا در سال ۳۰۰ ق.م درگذشت و پسر وی بندوسارا به قدرت رسید."
+        },
+        {
+          "text": "۴۰۰ ق.م",
+          "correct": false,
+          "why_wrong": "سال ۴۰۰ ق.م پیش از آغاز زمامداری چندراگوپتا (۳۲۴ ق.م) بوده است."
+        },
+        {
+          "text": "۵۰۰ ق.م",
+          "correct": false,
+          "why_wrong": "سال ۵۰۰ ق.م در کتاب درسی برای درگذشت چندراگوپتا ذکر نشده است."
+        }
+      ],
+      "explanation": "چندراگوپتا اولین حاکم موریایی‌ها در سال ۳۰۰ قبل از میلاد درگذشت.",
+      "chapter_ref": "صنف ۱۰، صفحه ۲۱",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 1,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "چندرا گوپتا در سال ۳۰۰ ق.م. در گذشت، پسر وی بندو سارا به قدرت رسید،",
+        "pass1_page": "21",
+        "pass2_quote": "چندرا گوپتا در سال ۳۰۰ ق.م. در گذشت، پسر وی بندو سارا به قدرت رسید،",
+        "pass2_page": "21",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-093",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "بعد از چندراگوپتا چی کسی به قدرت رسید؟",
+      "options": [
+        {
+          "text": "بندوسارا",
+          "correct": true,
+          "why_correct": "طبق صفحه ۲۱ کتاب درسی، پس از درگذشت چندراگوپتا در سال ۳۰۰ ق.م، پسر وی بندوسارا به قدرت رسید."
+        },
+        {
+          "text": "انتیاکوس",
+          "correct": false,
+          "why_wrong": "انتیاکوس از حکمرانان سلوکیدی بود، نه جانشین چندراگوپتا."
+        },
+        {
+          "text": "سلیکوس",
+          "correct": false,
+          "why_wrong": "سلیکوس حاکم یونانی سوریه بود، نه جانشین چندراگوپتا در هند."
+        },
+        {
+          "text": "هیچکدام",
+          "correct": false,
+          "why_wrong": "نام بندوسارا صراحتاً در صفحه ۲۱ کتاب درسی به عنوان جانشین چندراگوپتا آمده است."
+        }
+      ],
+      "explanation": "پس از درگذشت چندراگوپتا در سال ۳۰۰ ق.م، پسر وی «بندوسارا» به قدرت رسید.",
+      "chapter_ref": "صنف ۱۰، صفحه ۲۱",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 0,
+        "pass1_index": 0,
+        "pass2_index": 0,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "چندرا گوپتا در سال ۳۰۰ ق.م. در گذشت، پسر وی بندو سارا به قدرت رسید،",
+        "pass1_page": "21",
+        "pass2_quote": "چندرا گوپتا در سال ۳۰۰ ق.م. در گذشت، پسر وی بندو سارا به قدرت رسید،",
+        "pass2_page": "21",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-094",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "بعد از بندوسارا چی کسی به قدرت رسید؟",
+      "options": [
+        {
+          "text": "انتیاکوس",
+          "correct": false,
+          "why_wrong": "انتیاکوس حکمران سلوکیدی بود و جانشین بندوسارا نبود."
+        },
+        {
+          "text": "سلیکوس",
+          "correct": false,
+          "why_wrong": "سلیکوس حاکم یونانی بود و در دورهٔ چندراگوپتا می‌زیست."
+        },
+        {
+          "text": "آشوکا",
+          "correct": true,
+          "why_correct": "طبق صفحه ۲۲ کتاب درسی، بعد از بندوسارا حکمران معروف «آشوکا» به قدرت رسید."
+        },
+        {
+          "text": "هیچکدام",
+          "correct": false,
+          "why_wrong": "نام آشوکا صراحتاً در صفحه ۲۲ کتاب درسی به عنوان جانشین بندوسارا آمده است."
+        }
+      ],
+      "explanation": "بعد از بندوسارا، حکمران معروف «آشوکا» به قدرت رسید که در راه نشر دین بودایی زحمات زیادی کشید و فرمان‌هایی بر روی سنگ‌ها نوشت.",
+      "chapter_ref": "صنف ۱۰، صفحه ۲۲",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 2,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "بعد از بندو سارا حکمران معروف سلسله گوپتایی (آشوکا) به قدرت رسید.",
+        "pass1_page": "22",
+        "pass2_quote": "بعد از بندو سارا حکمران معروف سلسله گوپتایی (آشوکا) به قدرت رسید.",
+        "pass2_page": "22",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-095",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "متوسط",
+      "question": "آی تیدیوم در کدام سال بر ضد دیودتس دوم قیام کرد؟",
+      "options": [
+        {
+          "text": "۲۰۰ ق.م",
+          "correct": false,
+          "why_wrong": "سال ۲۰۰ ق.م در کتاب درسی برای قیام آی تیدیوم ذکر نشده است."
+        },
+        {
+          "text": "۲۱۰ ق.م",
+          "correct": false,
+          "why_wrong": "سال ۲۱۰ ق.م با متن درس دهم مطابقت ندارد."
+        },
+        {
+          "text": "۲۲۰ ق.م",
+          "correct": true,
+          "why_correct": "طبق صفحه ۲۵ کتاب درسی، آی تیدیوم در سال ۲۲۰ ق.م بر ضد دیودتس دوم قیام نمود و به حاکمیت سلسلهٔ دیودتس نقطهٔ پایان گذاشت."
+        },
+        {
+          "text": "۲۳۰ ق.م",
+          "correct": false,
+          "why_wrong": "سال ۲۳۰ ق.م پایان دورهٔ حکمرانی دیودتس دوم ذکر شده، اما تاریخ قیام آی تیدیوم ۲۲۰ ق.م است."
+        }
+      ],
+      "explanation": "یک تن از فرماندهان به نام آی تیدیوم در سال ۲۲۰ ق.م بر ضد دیودتس دوم قیام کرد و حاکم مستقل جدید باختر شد.",
+      "chapter_ref": "صنف ۱۰، صفحه ۲۵",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 2,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "زیرا یک تن از فرماندهان به نام آی تیدیوم در سال ۲۲۰ ق. م. بر ضد وی قیام نمود و به حاکمیت سلسله دیودتس نقطهٔ پایان گذاشت.",
+        "pass1_page": "25",
+        "pass2_quote": "زیرا یک تن از فرماندهان به نام آی تیدیوم در سال ۲۲۰ ق. م. بر ضد وی قیام نمود و به حاکمیت سلسله دیودتس نقطهٔ پایان گذاشت.",
+        "pass2_page": "25",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-096",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "متوسط",
+      "question": "دیودتس دوم تا کدام سال بر سرزمین باختر حکمرانی کرد؟",
+      "options": [
+        {
+          "text": "۲۳۰ ق.م",
+          "correct": true,
+          "why_correct": "طبق صفحه ۲۵ کتاب درسی، دیودتس دوم تا سال ۲۳۰ ق.م بر سرزمین باختر حکمرانی کرد."
+        },
+        {
+          "text": "۲۴۰ ق.م",
+          "correct": false,
+          "why_wrong": "سال ۲۴۰ ق.م در درس دهم کتاب درسی ذکر نشده است."
+        },
+        {
+          "text": "۲۵۰ ق.م",
+          "correct": false,
+          "why_wrong": "سال ۲۵۰ ق.م سال وفات دیودتس اول و آغاز حکومت دیودتس دوم بود."
+        },
+        {
+          "text": "۲۴۵ ق.م",
+          "correct": false,
+          "why_wrong": "سال ۲۴۵ ق.م با متن صفحه ۲۵ کتاب درسی مطابقت ندارد."
+        }
+      ],
+      "explanation": "پس از مرگ دیودتس اول در ۲۵۰ ق.م، پسر وی دیودتس دوم به قدرت رسید و تا سال ۲۳۰ ق.م بر سرزمین باختر حکمرانی کرد.",
+      "chapter_ref": "صنف ۱۰، صفحه ۲۵",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 0,
+        "pass1_index": 0,
+        "pass2_index": 0,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "بعد از مرگ او پسر وی دیودتس دوم به قدرت رسید. وی تا سال ۲۳۰ ق. م. بر سرزمین باختر حکمرانی کرد.",
+        "pass1_page": "25",
+        "pass2_quote": "بعد از مرگ او پسر وی دیودتس دوم به قدرت رسید. وی تا سال ۲۳۰ ق. م. بر سرزمین باختر حکمرانی کرد.",
+        "pass2_page": "25",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-097",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "متوسط",
+      "question": "دیودتس اول در کدام سال وفات یافت؟",
+      "options": [
+        {
+          "text": "۲۵۳ ق.م",
+          "correct": false,
+          "why_wrong": "سال ۲۵۳ ق.م در کتاب درسی برای وفات دیودتس اول ذکر نشده است."
+        },
+        {
+          "text": "۲۵۲ ق.م",
+          "correct": false,
+          "why_wrong": "سال ۲۵۲ ق.م با متن درس دهم مطابقت ندارد."
+        },
+        {
+          "text": "۲۵۰ ق.م",
+          "correct": true,
+          "why_correct": "طبق صفحه ۲۵ کتاب درسی، دیودتس اول در سال ۲۵۰ ق.م وفات یافت."
+        },
+        {
+          "text": "۲۴۵ ق.م",
+          "correct": false,
+          "why_wrong": "سال ۲۴۵ ق.م نادرست بوده و در متن کتاب نیامده است."
+        }
+      ],
+      "explanation": "دیودتس اول مؤسس دولت یونان - باختری در سال ۲۵۰ قبل از میلاد وفات یافت و پسرش دیودتس دوم جانشین وی شد.",
+      "chapter_ref": "صنف ۱۰، صفحه ۲۵",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 2,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "دیودتس اول در سال ۲۵۰ ق. م. وفات یافت. بعد از مرگ او پسر وی دیودتس دوم به قدرت رسید.",
+        "pass1_page": "25",
+        "pass2_quote": "دیودتس اول در سال ۲۵۰ ق. م. وفات یافت. بعد از مرگ او پسر وی دیودتس دوم به قدرت رسید.",
+        "pass2_page": "25",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-098",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "آسان",
+      "question": "حکمرانی دیودتس اول دارای چند مرحله بود؟",
+      "options": [
+        {
+          "text": "دو مرحله",
+          "correct": true,
+          "why_correct": "طبق صفحه ۲۵ کتاب درسی، حکمرانی دیودتس دارای دو مرحله است."
+        },
+        {
+          "text": "سه مرحله",
+          "correct": false,
+          "why_wrong": "سه مرحله نادرست است؛ کتاب درسی حکمرانی دیودتس را دارای دو مرحله دانسته است."
+        },
+        {
+          "text": "چهار مرحله",
+          "correct": false,
+          "why_wrong": "چهار مرحله با متن درس دهم کتاب درسی مطابقت ندارد."
+        },
+        {
+          "text": "پنج مرحله",
+          "correct": false,
+          "why_wrong": "پنج مرحله نادرست است؛ تنها دو مرحله بر اساس نوع مسکوکات وی ذکر شده است."
+        }
+      ],
+      "explanation": "حکمرانی دیودتس اول دارای دو مرحله است که بر اساس نقش سکه‌های ضرب‌شده در هر مرحله از هم متمایز می‌شوند.",
+      "chapter_ref": "صنف ۱۰، صفحه ۲۵",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 0,
+        "pass1_index": 0,
+        "pass2_index": 0,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "حکمرانی دیودتس دارای دو مرحله است: در مرحله نخست وی سکه هایی را ضرب زد که در یک روی آن عکس دیودتس",
+        "pass1_page": "25",
+        "pass2_quote": "حکمرانی دیودتس دارای دو مرحله است: در مرحله نخست وی سکه هایی را ضرب زد",
+        "pass2_page": "25",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-099",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "متوسط",
+      "question": "دیودتس اول در کدام سال در باختر استقلال خویش را از سلوکیدها اعلام نمود؟",
+      "options": [
+        {
+          "text": "۲۵۵ ق.م",
+          "correct": true,
+          "why_correct": "طبق صفحه ۲۵ کتاب درسی، دیودتس اول در سال ۲۵۵ ق.م در باختر استقلال خویش را از سلوکیدها اعلام نمود."
+        },
+        {
+          "text": "۲۷۷ ق.م",
+          "correct": false,
+          "why_wrong": "سال ۲۷۷ ق.م در کتاب درسی ذکر نشده است."
+        },
+        {
+          "text": "۲۸۸ ق.م",
+          "correct": false,
+          "why_wrong": "سال ۲۸۸ ق.م با متن درس دهم مطابقت ندارد."
+        },
+        {
+          "text": "۲۹۵ ق.م",
+          "correct": false,
+          "why_wrong": "سال ۲۹۵ ق.م نادرست بوده و سال اعلام استقلال ۲۵۵ ق.م است."
+        }
+      ],
+      "explanation": "دیودتس اول مؤسس دولت یونان - باختری در سال ۲۵۵ قبل از میلاد در باختر استقلال خویش را از سلوکیدیان اعلام کرد.",
+      "chapter_ref": "صنف ۱۰، صفحه ۲۵",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 0,
+        "pass1_index": 0,
+        "pass2_index": 0,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "ديودتس اول مؤسس دولت یونان - باختری میباشد. وی در سال ۲۵۵ ق.م در باختر استقلال خویش را از سلوکیدها اعلام نمود.",
+        "pass1_page": "25",
+        "pass2_quote": "ديودتس اول مؤسس دولت یونان - باختری میباشد. وی در سال ۲۵۵ ق.م در باختر استقلال خویش را از سلوکیدها اعلام نمود.",
+        "pass2_page": "25",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    },
+    {
+      "id": "hist-10-b02-100",
+      "subject": "تاریخ",
+      "topic": "افغانستان باستان: آریانا و باختر",
+      "curriculum_node_id": "hist-10-ancient-afghanistan",
+      "difficulty": "متوسط",
+      "question": "در کدام سال آی تیودیم حملات باختر را تا مناطق جنوبی هندوکش رسانید و استقلال افغانستان را اعلام کرد؟",
+      "options": [
+        {
+          "text": "۴۵۲ ق.م",
+          "correct": false,
+          "why_wrong": "سال ۴۵۲ ق.م بسیار پیش از دورهٔ یونان - باختری است و نادرست می‌باشد."
+        },
+        {
+          "text": "۲۵۴ ق.م",
+          "correct": true,
+          "why_correct": "طبق صفحه ۲۲ کتاب درسی، تا سال ۲۵۴ ق.م ای تیودیم حملات باختر را تا مناطق جنوبی هندوکش رسانید و استقلال افغانستان را اعلام کرد."
+        },
+        {
+          "text": "۵۵۶ ق.م",
+          "correct": false,
+          "why_wrong": "سال ۵۵۶ ق.م مربوط به دورهٔ هخامنشی است، نه زمان آی تیودیم."
+        },
+        {
+          "text": "هیچکدام",
+          "correct": false,
+          "why_wrong": "سال ۲۵۴ ق.م صراحتاً در صفحه ۲۲ کتاب درسی ذکر شده است."
+        }
+      ],
+      "explanation": "بر اساس صفحه ۲۲ کتاب درسی، با آغاز زمامداری ای تیودیم، یکی از والیان آشوکا شکست خورد و تا سال ۲۵۴ ق.م وی حملات باختر را تا مناطق جنوبی هندوکش رسانید و استقلال افغانستان را اعلام کرد.",
+      "chapter_ref": "صنف ۱۰، صفحه ۲۲",
+      "language": "dari",
+      "source": "فورم کانکور",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": 1,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "تا سال ۲۵۴ ق.م. ای تیودیم حملات باختر را تا مناطق جنوبی هندوکش رسانید و استقلال افغانستان را اعلام کرد.",
+        "pass1_page": "22",
+        "pass2_quote": "تا سال ۲۵۴ ق.م. ای تیودیم حملات باختر را تا مناطق جنوبی هندوکش رسانید و استقلال افغانستان را اعلام کرد.",
+        "pass2_page": "22",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-07T16:16:31.292Z",
+        "tier": "triple_consensus"
+      }
+    }
+  ],
+  "quarantinedItems": [
+    {
+      "id": "hist-10-b02-004",
+      "question": "کدام یکی از این‌ها مهم‌ترین منابع و مآخذ در رابطه به شناخت آریایی‌ها بودند؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": 0,
+        "pass1_index": 0,
+        "pass2_index": 0,
+        "pass1_confidence": "high",
+        "pass2_confidence": "medium",
+        "pass1_quote": "سروده های ویدی یکی از مهمترین منابع و مآخذ در رابطه به شناخت آریاییها میباشد.",
+        "pass1_page": "3",
+        "pass2_quote": "سروده های ویدی یکی از مهمترین منابع و مآخذ در رابطه به شناخت آریاییها میباشد.",
+        "pass2_page": "3",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-07T16:16:31.292Z"
+      }
+    },
+    {
+      "id": "hist-10-b02-008",
+      "question": "در سروده‌های ویدی ساکنان هرات کنونی را به کدام نام یاد کرده‌اند؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": 2,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "medium",
+        "pass1_quote": "به عنوان نمونه از هریوا (هرات) هراوتی (دهراوت) بلهیکه (بلخ) می توان نام برد.",
+        "pass1_page": "3",
+        "pass2_quote": "در سرودهای ویدی از مناطق تحت حاکمیت آریاییها نیز تذکر به عمل آمده که قسمت زیادی از این مناطق طبق ارزیابی جغرافیه دانان تاریخی در افغانستان کنونی تشخیص و شناسایی شده است. به عنوان نمونه از هریوا (هرات) هراوتی (دهراوت) بلهیکه (بلخ) می توان نام برد.",
+        "pass2_page": "3",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-07T16:16:31.292Z"
+      }
+    },
+    {
+      "id": "hist-10-b02-009",
+      "question": "در سروده‌های ویدی ساکنان بلخ را به کدام نام یاد کرده‌اند؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": 3,
+        "pass1_index": 3,
+        "pass2_index": 3,
+        "pass1_confidence": "high",
+        "pass2_confidence": "medium",
+        "pass1_quote": "به عنوان نمونه از هریوا (هرات) هراوتی (دهراوت) بلهیکه (بلخ) می توان نام برد.",
+        "pass1_page": "3",
+        "pass2_quote": "به عنوان نمونه از هریوا (هرات) هراوتی (دهراوت) بلهیکه (بلخ) می توان نام برد.",
+        "pass2_page": "3",
+        "quarantine_reasons": [
+          "sanity_duplicate_options_1_2",
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-07T16:16:31.292Z"
+      }
+    },
+    {
+      "id": "hist-10-b02-012",
+      "question": "آغاز سروده‌های ویدی به چند هزار سال قبل از میلاد برمی‌گردد؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": 2,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "medium",
+        "pass1_quote": "آغاز سروده ها به (۲۰۰۰) سال قبل از میلاد میرسند که بصورت شفاهی از یک نسل به نسلی دیگر منتقل شده",
+        "pass1_page": "5",
+        "pass2_quote": "آغاز سروده ها به (۲۰۰۰) سال قبل از میلاد میرسند که بصورت شفاهی از یک نسل به نسلی دیگر منتقل شده",
+        "pass2_page": "5",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-07T16:16:31.292Z"
+      }
+    },
+    {
+      "id": "hist-10-b02-015",
+      "question": "در عصر ویدی کدام یک از این‌ها به جای سکه اساس مبادلات داد و ستد بود؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": 1,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "medium",
+        "pass2_confidence": "medium",
+        "pass1_quote": "تبادله حیوانات به جای سکه اساس مبادلات داد و ستد بود که آن را پیسو میگفتند و معاملات جنس به جنس صورت می گرفت.",
+        "pass1_page": "5",
+        "pass2_quote": "تبادله حيوانات به جای سکه اساس مبادلات داد و ستد بود که آن را پیسو میگفتند و معاملات جنس به جنس صورت می گرفت.",
+        "pass2_page": "5",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "form_key_conflict",
+          "pass1_confidence_not_high",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-07T16:16:31.292Z"
+      }
+    },
+    {
+      "id": "hist-10-b02-017",
+      "question": "ویدی‌ها در کدام عرصه زیادتر پیشرفت نموده بودند؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": 0,
+        "pass1_index": 0,
+        "pass2_index": 0,
+        "pass1_confidence": "high",
+        "pass2_confidence": "medium",
+        "pass1_quote": "در عرصه زراعت به پیشرفتهای نایل شده بودند، اقسام غله ها و حبوبات را می شناختند و زرع مینمودند",
+        "pass1_page": "5",
+        "pass2_quote": "در عرصه زراعت به پیشرفتهای نایل شده بودند، اقسام غله ها و حبوبات را می شناختند و زرع مینمودند",
+        "pass2_page": "5",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-07T16:16:31.292Z"
+      }
+    },
+    {
+      "id": "hist-10-b02-022",
+      "question": "مدنیت ویدی به طور ناگسستنی چند سال قبل از میلاد دوام داشت؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": 1,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "high",
+        "pass2_confidence": "medium",
+        "pass1_quote": "مدنیت ویدی به طور ناگسستنی از ۱۲۰۰- ۱۰۰۰ سال قبل از میلاد دوام داشت.",
+        "pass1_page": "6",
+        "pass2_quote": "مدنیت ویدی به طور ناگسستنی از ۱۲۰۰- ۱۰۰۰ سال قبل از میلاد دوام داشت.",
+        "pass2_page": "6",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-07T16:16:31.292Z"
+      }
+    },
+    {
+      "id": "hist-10-b02-040",
+      "question": "کدام یکی از اشخاص ذیل در تاریخ به نام درفش کاویانی شهرت داشت؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": 2,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "medium",
+        "pass1_quote": "تا سرانجام کاوه آهنگر چرم روی پاهای خود را منحیث بیرق بلند نمود و مردم را در مقابل ضحاک به قیام دعوت نمود که در تاریخ به نام درفش کاویانی شهرت یافت.",
+        "pass1_page": "9",
+        "pass2_quote": "تا سرانجام کاوه آهنگر چرم روی پاهای خود را منحیث بیرق بلند نمود و مردم را در مقابل ضحاک به قیام دعوت نمود که در تاریخ به نام درفش کاویانی شهرت یافت.",
+        "pass2_page": "9",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-07T16:16:31.292Z"
+      }
+    },
+    {
+      "id": "hist-10-b02-042",
+      "question": "بعد از فریدون چی کسی به قدرت رسید؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": 3,
+        "pass1_index": 3,
+        "pass2_index": 3,
+        "pass1_confidence": "high",
+        "pass2_confidence": "medium",
+        "pass1_quote": "بعد از فریدون پسر وی نوذر به قدرت رسید در زمان زمامداری وی افراسیاب تورانی بعد از سه جنگ موفق شد",
+        "pass1_page": "10",
+        "pass2_quote": "بعد از فریدون پسر وی نوذر به قدرت رسید در زمان زمامداری وی افراسیاب تورانی بعد از سه جنگ موفق شد",
+        "pass2_page": "10",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-07T16:16:31.292Z"
+      }
+    },
+    {
+      "id": "hist-10-b02-045",
+      "question": "سلسلهٔ دوم تاریخ اساطیری افغانستان به کدام نام یاد شده است؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": 0,
+        "pass1_index": 0,
+        "pass2_index": 0,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "سلسله دوم تاریخ اساطیری افغانستان به نام کیانیان یاد شده است.",
+        "pass1_page": "11",
+        "pass2_quote": "سلسله دوم تاریخ اساطیری افغانستان به نام کیانیان یاد شده است.",
+        "pass2_page": "11",
+        "quarantine_reasons": [
+          "sanity_duplicate_options_3_4",
+          "pass2_flagged_ambiguity_or_flaw"
+        ],
+        "verified_at": "2026-12-07T16:16:31.292Z"
+      }
+    },
+    {
+      "id": "hist-10-b02-053",
+      "question": "کیخسرو پسر کی بود؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": 0,
+        "pass1_index": 0,
+        "pass2_index": 0,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "سیاوش در جنگ رویارویی با تورانی ها کشته شد و بعد از آن پسرش کیخسرو حکمران بلخ شد.",
+        "pass1_page": "11",
+        "pass2_quote": "سیاوش در جنگ رویارویی با تورانی ها کشته شد و بعد از آن پسرش کیخسرو حکمران بلخ شد.",
+        "pass2_page": "11",
+        "quarantine_reasons": [
+          "sanity_duplicate_options_2_4",
+          "pass2_flagged_ambiguity_or_flaw"
+        ],
+        "verified_at": "2026-12-07T16:16:31.292Z"
+      }
+    },
+    {
+      "id": "hist-10-b02-054",
+      "question": "آخرین حاکم کیانیان چی نام داشت؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": 2,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "بعد از کیخسرو سلسله حاکمیت کیاینان به پایان رسید و حکمرانان خاندان سوم که به نام اسپه یاد می شود به قدرت رسیدند.",
+        "pass1_page": "12",
+        "pass2_quote": "بعد از کیخسرو سلسله حاکمیت کیاینان به پایان رسید و حکمرانان خاندان سوم که به نام اسپه یاد می شود به قدرت رسیدند.",
+        "pass2_page": "12",
+        "quarantine_reasons": [
+          "form_key_conflict"
+        ],
+        "verified_at": "2026-12-07T16:16:31.292Z"
+      }
+    },
+    {
+      "id": "hist-10-b02-077",
+      "question": "اسکندر در کدام سال ارغنداب را تصرف نمود؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": 2,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "low",
+        "pass2_confidence": "low",
+        "pass1_quote": "بعد سوقیات خويش را به طرف اراکوزیا (قندهار) آغاز کردند. در سال ۳۲۹ ق. م. اراکوزیا را تصرف نمودند",
+        "pass1_page": "18",
+        "pass2_quote": "بعد سوقیات خويش را به طرف اراکوزیا (قندهار) آغاز کردند. در سال ۳۲۹ ق. م. اراکوزیا را تصرف نمودند",
+        "pass2_page": "18",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass1_confidence_not_high",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-07T16:16:31.292Z"
+      }
+    },
+    {
+      "id": "hist-10-b02-087",
+      "question": "بعد از مرگ اسکندر کدام یکی از اشخاص ذیل در مقدونیه به قدرت رسید؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": 3,
+        "pass1_index": 3,
+        "pass2_index": 3,
+        "pass1_confidence": "medium",
+        "pass2_confidence": "medium",
+        "pass1_quote": "بعد از مرگ اسکندر میان قوماندانان وی برسر قدرت اختلاف پیدا شد و جنگ های خونینی به وقوع پیوست در نتیجه، شخصی به نام کاسندر یکی از قوماندانان او در شهر مقدونیه به قدرت رسید.",
+        "pass1_page": "19",
+        "pass2_quote": "در نتیجه، شخصی به نام کاسندر یکی از قوماندانان او در شهر مقدونیه به قدرت رسید.",
+        "pass2_page": "19",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass1_confidence_not_high",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-07T16:16:31.292Z"
+      }
+    }
+  ],
+  "gateRejected": [
+    {
+      "index": 0,
+      "id": "hist-10-b02-001",
+      "reasons": [
+        "Gate #4 (exact_stem): hist-10-form-001"
+      ]
+    },
+    {
+      "index": 2,
+      "id": "hist-10-b02-003",
+      "reasons": [
+        "Gate #4 (exact_stem): hist-10-form-002"
+      ]
+    },
+    {
+      "index": 4,
+      "id": "hist-10-b02-005",
+      "reasons": [
+        "Gate #4 (exact_stem): hist-10-form-004"
+      ]
+    },
+    {
+      "index": 5,
+      "id": "hist-10-b02-006",
+      "reasons": [
+        "Gate #4 (exact_stem): hist-10-form-005"
+      ]
+    },
+    {
+      "index": 6,
+      "id": "hist-10-b02-007",
+      "reasons": [
+        "Gate #4 (exact_stem): hist-10-form-006"
+      ]
+    },
+    {
+      "index": 9,
+      "id": "hist-10-b02-010",
+      "reasons": [
+        "Gate #4 (exact_stem): hist-10-form-008"
+      ]
+    },
+    {
+      "index": 10,
+      "id": "hist-10-b02-011",
+      "reasons": [
+        "Gate #4 (exact_stem): hist-10-form-009"
+      ]
+    },
+    {
+      "index": 12,
+      "id": "hist-10-b02-013",
+      "reasons": [
+        "Gate #4 (exact_stem): hist-10-form-010"
+      ]
+    },
+    {
+      "index": 13,
+      "id": "hist-10-b02-014",
+      "reasons": [
+        "Gate #4 (exact_stem): hist-10-form-011"
+      ]
+    },
+    {
+      "index": 15,
+      "id": "hist-10-b02-016",
+      "reasons": [
+        "Gate #4 (exact_stem): hist-10-form-012"
+      ]
+    },
+    {
+      "index": 18,
+      "id": "hist-10-b02-019",
+      "reasons": [
+        "Gate #4 (exact_stem): hist-10-form-013"
+      ]
+    },
+    {
+      "index": 19,
+      "id": "hist-10-b02-020",
+      "reasons": [
+        "Gate #4 (exact_stem): hist-10-form-014"
+      ]
+    }
+  ]
+}

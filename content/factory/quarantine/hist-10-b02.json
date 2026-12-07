@@ -1,0 +1,392 @@
+{
+  "schemaVersion": 1,
+  "batchId": "hist-10-b02",
+  "subject": "تاریخ",
+  "createdAt": "2026-12-07T16:16:31.292Z",
+  "quarantinedItems": [
+    {
+      "id": "hist-10-b02-004",
+      "question": "کدام یکی از این‌ها مهم‌ترین منابع و مآخذ در رابطه به شناخت آریایی‌ها بودند؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": 0,
+        "pass1_index": 0,
+        "pass2_index": 0,
+        "pass1_confidence": "high",
+        "pass2_confidence": "medium",
+        "pass1_quote": "سروده های ویدی یکی از مهمترین منابع و مآخذ در رابطه به شناخت آریاییها میباشد.",
+        "pass1_page": "3",
+        "pass2_quote": "سروده های ویدی یکی از مهمترین منابع و مآخذ در رابطه به شناخت آریاییها میباشد.",
+        "pass2_page": "3",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-07T16:16:31.292Z"
+      }
+    },
+    {
+      "id": "hist-10-b02-008",
+      "question": "در سروده‌های ویدی ساکنان هرات کنونی را به کدام نام یاد کرده‌اند؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": 2,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "medium",
+        "pass1_quote": "به عنوان نمونه از هریوا (هرات) هراوتی (دهراوت) بلهیکه (بلخ) می توان نام برد.",
+        "pass1_page": "3",
+        "pass2_quote": "در سرودهای ویدی از مناطق تحت حاکمیت آریاییها نیز تذکر به عمل آمده که قسمت زیادی از این مناطق طبق ارزیابی جغرافیه دانان تاریخی در افغانستان کنونی تشخیص و شناسایی شده است. به عنوان نمونه از هریوا (هرات) هراوتی (دهراوت) بلهیکه (بلخ) می توان نام برد.",
+        "pass2_page": "3",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-07T16:16:31.292Z"
+      }
+    },
+    {
+      "id": "hist-10-b02-009",
+      "question": "در سروده‌های ویدی ساکنان بلخ را به کدام نام یاد کرده‌اند؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": 3,
+        "pass1_index": 3,
+        "pass2_index": 3,
+        "pass1_confidence": "high",
+        "pass2_confidence": "medium",
+        "pass1_quote": "به عنوان نمونه از هریوا (هرات) هراوتی (دهراوت) بلهیکه (بلخ) می توان نام برد.",
+        "pass1_page": "3",
+        "pass2_quote": "به عنوان نمونه از هریوا (هرات) هراوتی (دهراوت) بلهیکه (بلخ) می توان نام برد.",
+        "pass2_page": "3",
+        "quarantine_reasons": [
+          "sanity_duplicate_options_1_2",
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-07T16:16:31.292Z"
+      }
+    },
+    {
+      "id": "hist-10-b02-012",
+      "question": "آغاز سروده‌های ویدی به چند هزار سال قبل از میلاد برمی‌گردد؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": 2,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "medium",
+        "pass1_quote": "آغاز سروده ها به (۲۰۰۰) سال قبل از میلاد میرسند که بصورت شفاهی از یک نسل به نسلی دیگر منتقل شده",
+        "pass1_page": "5",
+        "pass2_quote": "آغاز سروده ها به (۲۰۰۰) سال قبل از میلاد میرسند که بصورت شفاهی از یک نسل به نسلی دیگر منتقل شده",
+        "pass2_page": "5",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-07T16:16:31.292Z"
+      }
+    },
+    {
+      "id": "hist-10-b02-015",
+      "question": "در عصر ویدی کدام یک از این‌ها به جای سکه اساس مبادلات داد و ستد بود؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": 1,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "medium",
+        "pass2_confidence": "medium",
+        "pass1_quote": "تبادله حیوانات به جای سکه اساس مبادلات داد و ستد بود که آن را پیسو میگفتند و معاملات جنس به جنس صورت می گرفت.",
+        "pass1_page": "5",
+        "pass2_quote": "تبادله حيوانات به جای سکه اساس مبادلات داد و ستد بود که آن را پیسو میگفتند و معاملات جنس به جنس صورت می گرفت.",
+        "pass2_page": "5",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "form_key_conflict",
+          "pass1_confidence_not_high",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-07T16:16:31.292Z"
+      }
+    },
+    {
+      "id": "hist-10-b02-017",
+      "question": "ویدی‌ها در کدام عرصه زیادتر پیشرفت نموده بودند؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": 0,
+        "pass1_index": 0,
+        "pass2_index": 0,
+        "pass1_confidence": "high",
+        "pass2_confidence": "medium",
+        "pass1_quote": "در عرصه زراعت به پیشرفتهای نایل شده بودند، اقسام غله ها و حبوبات را می شناختند و زرع مینمودند",
+        "pass1_page": "5",
+        "pass2_quote": "در عرصه زراعت به پیشرفتهای نایل شده بودند، اقسام غله ها و حبوبات را می شناختند و زرع مینمودند",
+        "pass2_page": "5",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-07T16:16:31.292Z"
+      }
+    },
+    {
+      "id": "hist-10-b02-022",
+      "question": "مدنیت ویدی به طور ناگسستنی چند سال قبل از میلاد دوام داشت؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": 1,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "high",
+        "pass2_confidence": "medium",
+        "pass1_quote": "مدنیت ویدی به طور ناگسستنی از ۱۲۰۰- ۱۰۰۰ سال قبل از میلاد دوام داشت.",
+        "pass1_page": "6",
+        "pass2_quote": "مدنیت ویدی به طور ناگسستنی از ۱۲۰۰- ۱۰۰۰ سال قبل از میلاد دوام داشت.",
+        "pass2_page": "6",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-07T16:16:31.292Z"
+      }
+    },
+    {
+      "id": "hist-10-b02-040",
+      "question": "کدام یکی از اشخاص ذیل در تاریخ به نام درفش کاویانی شهرت داشت؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": 2,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "medium",
+        "pass1_quote": "تا سرانجام کاوه آهنگر چرم روی پاهای خود را منحیث بیرق بلند نمود و مردم را در مقابل ضحاک به قیام دعوت نمود که در تاریخ به نام درفش کاویانی شهرت یافت.",
+        "pass1_page": "9",
+        "pass2_quote": "تا سرانجام کاوه آهنگر چرم روی پاهای خود را منحیث بیرق بلند نمود و مردم را در مقابل ضحاک به قیام دعوت نمود که در تاریخ به نام درفش کاویانی شهرت یافت.",
+        "pass2_page": "9",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-07T16:16:31.292Z"
+      }
+    },
+    {
+      "id": "hist-10-b02-042",
+      "question": "بعد از فریدون چی کسی به قدرت رسید؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": 3,
+        "pass1_index": 3,
+        "pass2_index": 3,
+        "pass1_confidence": "high",
+        "pass2_confidence": "medium",
+        "pass1_quote": "بعد از فریدون پسر وی نوذر به قدرت رسید در زمان زمامداری وی افراسیاب تورانی بعد از سه جنگ موفق شد",
+        "pass1_page": "10",
+        "pass2_quote": "بعد از فریدون پسر وی نوذر به قدرت رسید در زمان زمامداری وی افراسیاب تورانی بعد از سه جنگ موفق شد",
+        "pass2_page": "10",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-07T16:16:31.292Z"
+      }
+    },
+    {
+      "id": "hist-10-b02-045",
+      "question": "سلسلهٔ دوم تاریخ اساطیری افغانستان به کدام نام یاد شده است؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": 0,
+        "pass1_index": 0,
+        "pass2_index": 0,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "سلسله دوم تاریخ اساطیری افغانستان به نام کیانیان یاد شده است.",
+        "pass1_page": "11",
+        "pass2_quote": "سلسله دوم تاریخ اساطیری افغانستان به نام کیانیان یاد شده است.",
+        "pass2_page": "11",
+        "quarantine_reasons": [
+          "sanity_duplicate_options_3_4",
+          "pass2_flagged_ambiguity_or_flaw"
+        ],
+        "verified_at": "2026-12-07T16:16:31.292Z"
+      }
+    },
+    {
+      "id": "hist-10-b02-053",
+      "question": "کیخسرو پسر کی بود؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": 0,
+        "pass1_index": 0,
+        "pass2_index": 0,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "سیاوش در جنگ رویارویی با تورانی ها کشته شد و بعد از آن پسرش کیخسرو حکمران بلخ شد.",
+        "pass1_page": "11",
+        "pass2_quote": "سیاوش در جنگ رویارویی با تورانی ها کشته شد و بعد از آن پسرش کیخسرو حکمران بلخ شد.",
+        "pass2_page": "11",
+        "quarantine_reasons": [
+          "sanity_duplicate_options_2_4",
+          "pass2_flagged_ambiguity_or_flaw"
+        ],
+        "verified_at": "2026-12-07T16:16:31.292Z"
+      }
+    },
+    {
+      "id": "hist-10-b02-054",
+      "question": "آخرین حاکم کیانیان چی نام داشت؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": 2,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "بعد از کیخسرو سلسله حاکمیت کیاینان به پایان رسید و حکمرانان خاندان سوم که به نام اسپه یاد می شود به قدرت رسیدند.",
+        "pass1_page": "12",
+        "pass2_quote": "بعد از کیخسرو سلسله حاکمیت کیاینان به پایان رسید و حکمرانان خاندان سوم که به نام اسپه یاد می شود به قدرت رسیدند.",
+        "pass2_page": "12",
+        "quarantine_reasons": [
+          "form_key_conflict"
+        ],
+        "verified_at": "2026-12-07T16:16:31.292Z"
+      }
+    },
+    {
+      "id": "hist-10-b02-077",
+      "question": "اسکندر در کدام سال ارغنداب را تصرف نمود؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": 2,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "low",
+        "pass2_confidence": "low",
+        "pass1_quote": "بعد سوقیات خويش را به طرف اراکوزیا (قندهار) آغاز کردند. در سال ۳۲۹ ق. م. اراکوزیا را تصرف نمودند",
+        "pass1_page": "18",
+        "pass2_quote": "بعد سوقیات خويش را به طرف اراکوزیا (قندهار) آغاز کردند. در سال ۳۲۹ ق. م. اراکوزیا را تصرف نمودند",
+        "pass2_page": "18",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass1_confidence_not_high",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-07T16:16:31.292Z"
+      }
+    },
+    {
+      "id": "hist-10-b02-087",
+      "question": "بعد از مرگ اسکندر کدام یکی از اشخاص ذیل در مقدونیه به قدرت رسید؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": 3,
+        "pass1_index": 3,
+        "pass2_index": 3,
+        "pass1_confidence": "medium",
+        "pass2_confidence": "medium",
+        "pass1_quote": "بعد از مرگ اسکندر میان قوماندانان وی برسر قدرت اختلاف پیدا شد و جنگ های خونینی به وقوع پیوست در نتیجه، شخصی به نام کاسندر یکی از قوماندانان او در شهر مقدونیه به قدرت رسید.",
+        "pass1_page": "19",
+        "pass2_quote": "در نتیجه، شخصی به نام کاسندر یکی از قوماندانان او در شهر مقدونیه به قدرت رسید.",
+        "pass2_page": "19",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass1_confidence_not_high",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-07T16:16:31.292Z"
+      }
+    }
+  ],
+  "gateRejected": [
+    {
+      "index": 0,
+      "id": "hist-10-b02-001",
+      "reasons": [
+        "Gate #4 (exact_stem): hist-10-form-001"
+      ]
+    },
+    {
+      "index": 2,
+      "id": "hist-10-b02-003",
+      "reasons": [
+        "Gate #4 (exact_stem): hist-10-form-002"
+      ]
+    },
+    {
+      "index": 4,
+      "id": "hist-10-b02-005",
+      "reasons": [
+        "Gate #4 (exact_stem): hist-10-form-004"
+      ]
+    },
+    {
+      "index": 5,
+      "id": "hist-10-b02-006",
+      "reasons": [
+        "Gate #4 (exact_stem): hist-10-form-005"
+      ]
+    },
+    {
+      "index": 6,
+      "id": "hist-10-b02-007",
+      "reasons": [
+        "Gate #4 (exact_stem): hist-10-form-006"
+      ]
+    },
+    {
+      "index": 9,
+      "id": "hist-10-b02-010",
+      "reasons": [
+        "Gate #4 (exact_stem): hist-10-form-008"
+      ]
+    },
+    {
+      "index": 10,
+      "id": "hist-10-b02-011",
+      "reasons": [
+        "Gate #4 (exact_stem): hist-10-form-009"
+      ]
+    },
+    {
+      "index": 12,
+      "id": "hist-10-b02-013",
+      "reasons": [
+        "Gate #4 (exact_stem): hist-10-form-010"
+      ]
+    },
+    {
+      "index": 13,
+      "id": "hist-10-b02-014",
+      "reasons": [
+        "Gate #4 (exact_stem): hist-10-form-011"
+      ]
+    },
+    {
+      "index": 15,
+      "id": "hist-10-b02-016",
+      "reasons": [
+        "Gate #4 (exact_stem): hist-10-form-012"
+      ]
+    },
+    {
+      "index": 18,
+      "id": "hist-10-b02-019",
+      "reasons": [
+        "Gate #4 (exact_stem): hist-10-form-013"
+      ]
+    },
+    {
+      "index": 19,
+      "id": "hist-10-b02-020",
+      "reasons": [
+        "Gate #4 (exact_stem): hist-10-form-014"
+      ]
+    }
+  ]
+}
