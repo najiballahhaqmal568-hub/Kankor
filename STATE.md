@@ -32,6 +32,11 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 - [x] Step 2. Added adaptive final-month cycles, calm final-day review, the first-mock milestone, history-preserving activation, and release documentation (ADR-027).
 - [x] Sprint D complete.
 
+## Sprint E — Offline Dari and Pashto localization
+
+- [x] Step 1. Added the offline locale store, 320 matching Dari and Pashto translation keys, canonical display-label maps, locale-aware formatters, and parity tests.
+- [ ] Step 2. UI i18n Wiring & Language Switcher.
+
 ## Current Ground Truth Snapshot
 
 | Marker | Observed value |
@@ -42,8 +47,8 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Distinct bank topics | 44, down from 75 before remapping |
 | Ingest Gate #3 | Active |
 | Wayfinder Ticket 004 | Closed |
-| `npm run test` | 203 passed across 13 files, 0 failures |
+| `npm run test` | 213 passed across 14 files, 0 failures |
 | `npm run build` | 1 successful production PWA build, 0 errors |
 | Chromium planner smoke check | Dark and light Dari RTL, activation, completed rounds, offline reload and update, calm final day, and task history verified |
 
-**Next Recommended Action** — Grow the verified bank to 300+ questions, starting with Dari, Pashto, English, Islamic studies, history, and geography. Android APK packaging with Capacitor is optional.
+**Next Recommended Action** — Implement Sprint E Step 2 (UI i18n Wiring & Language Switcher).

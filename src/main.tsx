@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { HashRouter } from 'react-router-dom';
 import App from './App';
+import { initLang } from './lib/i18n';
 import { applyTheme, getTheme } from './lib/theme';
 import { applyFontSize, getFontSize } from './lib/settings';
 import { seedIfNeeded } from './db/seed';
@@ -11,8 +12,7 @@ import './styles/base.css';
 import './styles/components.css';
 
 // تضمین RTL حتی وقتی سند میزبان dir نداشته باشد (مثلاً در پیش‌نمایش جاسازی‌شده)
-document.documentElement.setAttribute('dir', 'rtl');
-document.documentElement.setAttribute('lang', 'fa-AF');
+initLang();
 
 applyTheme(getTheme());
 applyFontSize(getFontSize());
