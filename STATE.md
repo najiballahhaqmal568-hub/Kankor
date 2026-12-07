@@ -16,7 +16,7 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 
 - [x] Step 1. Added `src/data/curriculum.json` with 155 nodes across 10 subjects and grades 10–12, including canonical `علوم دینی`. Added `src/data/curriculum.ts` and `src/data/curriculum.test.ts`.
 - [x] Step 2. Mapped all 116 questions to canonical curriculum nodes and titles. Upgraded the bank to schema 0.5.0 and enabled Ingest Gate #3.
-- [ ] Step 3. Sort topics in pedagogical order in `subjects.ts`, add a subtle grade badge to `QuestionView`, close Wayfinder Ticket 004, align Ticket 007, and append ADR-022 and ADR-023.
+- [x] Step 3. Added curriculum-order topic sorting and grade labels. Closed Wayfinder Ticket 004, recorded Ticket 007 as deferred, and added ADR-022 and ADR-023.
 
 ## Sprint C — Offline Planner (v0.2) & 1405 Cutoff Goal Card
 
@@ -30,7 +30,9 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Question bank | 116 total, 115 verified |
 | Curriculum | 155 nodes |
 | Distinct bank topics | 44, down from 75 before remapping |
-| `npm run test` | 81 passed across 6 files, 0 failures |
+| Ingest Gate #3 | Active |
+| Wayfinder Ticket 004 | Closed |
+| `npm run test` | 84 passed across 7 files, 0 failures |
 | `npm run build` | 1 successful production PWA build, 0 errors |
 
-**Next Recommended Action** — Run Sprint B Step 3 for pedagogical topic sorting, the grade badge, Wayfinder updates, and ADR-022 and ADR-023.
+**Next Recommended Action** — Start Sprint C with the 1405 Cutoff Goal Card and Offline Planner v0.2.

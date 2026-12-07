@@ -1,7 +1,9 @@
+import { getCurriculumNode } from '../data/curriculum';
 import type { Question } from '../data/schema';
 import { getCorrectIndex } from '../data/schema';
 import { getSubject } from '../data/subjects';
 import { faNum } from '../lib/format';
+import GradeLabel from './GradeLabel';
 
 const OPTION_LABELS = ['الف', 'ب', 'ج', 'د', 'ه', 'و'];
 
@@ -25,6 +27,7 @@ export default function QuestionView({
   onSelect,
 }: Props) {
   const subject = getSubject(question.subject);
+  const node = getCurriculumNode(question.curriculum_node_id);
   const correctIndex = getCorrectIndex(question);
   const wasWrong = revealed && selected != null && selected !== correctIndex;
 
@@ -32,7 +35,8 @@ export default function QuestionView({
     <div className="question-view">
       <div className="row spread small muted">
         <span>
-          {subject.icon} {subject.name} · {question.topic}
+          {subject.icon} {subject.name} · {question.topic}{' '}
+          <GradeLabel grade={node?.grade} />
         </span>
         <span>
           {index != null && total != null && `سؤال ${faNum(index + 1)} از ${faNum(total)} · `}

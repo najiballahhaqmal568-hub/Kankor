@@ -3,6 +3,7 @@ import { ALL_QUESTIONS } from '../data/bank';
 import { getBankFacets, SUBJECTS } from '../data/subjects';
 import type { Question, SubjectId } from '../data/schema';
 import { getCorrectIndex } from '../data/schema';
+import GradeLabel from '../components/GradeLabel';
 import QuestionView from '../components/QuestionView';
 import { enqueueOrResetWrong } from '../db/reviewQueue';
 import { shuffle } from '../logic/examEngine';
@@ -24,7 +25,7 @@ export default function Bank() {
     () => subject === 'all' ? ALL_QUESTIONS : ALL_QUESTIONS.filter((q) => q.subject === subject),
     [subject],
   );
-  const { topics, difficulties } = useMemo(() => getBankFacets(subjectQuestions), [subjectQuestions]);
+  const { topics, difficulties, topicNodes } = useMemo(() => getBankFacets(subjectQuestions), [subjectQuestions]);
 
   const filtered = useMemo(
     () =>
@@ -153,7 +154,7 @@ export default function Bank() {
                 className={`chip chip-btn ${topic === t ? 'active' : ''}`}
                 onClick={() => setTopic(t)}
               >
-                {t}
+                {t} <GradeLabel grade={topicNodes.get(t)?.grade} />
               </button>
             ))}
           </div>

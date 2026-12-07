@@ -12,6 +12,7 @@ import {
   topicBreakdown,
   weakestTopics,
 } from '../logic/analytics';
+import GradeLabel from '../components/GradeLabel';
 import QuestionView from '../components/QuestionView';
 import { faDate, faDuration, faNum, faPercent } from '../lib/format';
 
@@ -129,7 +130,7 @@ export default function Report() {
                   className="chip"
                   style={{ borderColor: BAND_COLOR[perfBand(t.ratio)] }}
                 >
-                  {subj.icon} {t.topic} · {faPercent(t.ratio)}
+                  {subj.icon} {t.topic} <GradeLabel grade={t.grade} /> · {faPercent(t.ratio)}
                 </span>
               );
             })}
@@ -155,7 +156,7 @@ export default function Report() {
                       className="chip"
                       style={{ borderColor: BAND_COLOR[perfBand(t.ratio)] }}
                     >
-                      {t.topic} · {faNum(t.correct)}/{faNum(t.total)} · {faPercent(t.ratio)}
+                      {t.topic} <GradeLabel grade={t.grade} /> · {faNum(t.correct)}/{faNum(t.total)} · {faPercent(t.ratio)}
                     </span>
                   ))}
                 </div>

@@ -1,8 +1,10 @@
-import type { AnswerRecord, Attempt, Question, SubjectId } from '../data/schema';
+import { getCurriculumNode } from '../data/curriculum';
+import type { AnswerRecord, Attempt, GradeLevel, Question, SubjectId } from '../data/schema';
 
 export interface TopicStat {
   subject: SubjectId;
   topic: string;
+  grade?: GradeLevel;
   total: number;
   correct: number;
   ratio: number;
@@ -32,10 +34,13 @@ export function topicBreakdown(
     const q = lookup(a.questionId);
     if (!q) continue;
     const key = `${q.subject}::${q.topic}`;
+    const grade = getCurriculumNode(q.curriculum_node_id)?.grade;
     let stat = map.get(key);
     if (!stat) {
-      stat = { subject: q.subject, topic: q.topic, total: 0, correct: 0, ratio: 0 };
+      stat = { subject: q.subject, topic: q.topic, grade, total: 0, correct: 0, ratio: 0 };
       map.set(key, stat);
+    } else if (stat.grade !== grade) {
+      delete stat.grade;
     }
     stat.total++;
     if (a.correct) stat.correct++;

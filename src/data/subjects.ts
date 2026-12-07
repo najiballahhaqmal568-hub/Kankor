@@ -1,5 +1,6 @@
-import type { ExamBlueprint, Question, Subject, SubjectId } from './schema';
+import type { CurriculumNode, ExamBlueprint, Question, Subject, SubjectId } from './schema';
 import { ALL_QUESTIONS } from './bank';
+import { getCurriculumNode } from './curriculum';
 
 /**
  * نگاشت اسم مضمون → آیکون. صرفاً تزئینی است (نه محتوای سؤال)، پس نقض
@@ -32,13 +33,30 @@ export function countQuestionsBySubject(questions: readonly Question[]): Map<Sub
 }
 
 export function getBankFacets(questions: readonly Question[]) {
-  const topics = new Set<string>();
+  const topicNodes = new Map<string, CurriculumNode | undefined>();
   const difficulties = new Set<string>();
-  for (const { topic, difficulty } of questions) {
-    topics.add(topic);
+  const singleSubject = questions.every(({ subject }) => subject === questions[0]?.subject);
+
+  for (const { topic, difficulty, subject, curriculum_node_id } of questions) {
+    const node = getCurriculumNode(curriculum_node_id);
+    const matchingNode = node?.subject === subject && node.title === topic ? node : undefined;
+    if (!topicNodes.has(topic)) topicNodes.set(topic, matchingNode);
+    else if (topicNodes.get(topic) !== matchingNode) topicNodes.set(topic, undefined);
     difficulties.add(difficulty);
   }
-  return { topics: [...topics], difficulties: [...difficulties] };
+
+  const topics = [...topicNodes.keys()].sort((a, b) => {
+    if (singleSubject) {
+      const first = topicNodes.get(a);
+      const second = topicNodes.get(b);
+      if (first && second) return first.grade - second.grade || first.order - second.order || a.localeCompare(b, 'fa');
+      if (first) return -1;
+      if (second) return 1;
+    }
+    return a.localeCompare(b, 'fa');
+  });
+
+  return { topics, difficulties: [...difficulties], topicNodes };
 }
 
 /**

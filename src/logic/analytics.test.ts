@@ -65,7 +65,7 @@ describe('topicBreakdown', () => {
     const answers = [ans('m1', true), ans('m2', false), ans('m3', true), ans('p1', false)];
     const topics = topicBreakdown(answers, lookup);
     const algebra = topics.find((t) => t.topic === equations.title)!;
-    expect(algebra).toMatchObject({ total: 2, correct: 1 });
+    expect(algebra).toMatchObject({ total: 2, correct: 1, grade: equations.grade });
     expect(algebra.ratio).toBeCloseTo(0.5);
   });
 });

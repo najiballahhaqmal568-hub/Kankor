@@ -145,6 +145,15 @@
   color: #fff;
 }
 
+.grade-label {
+  display: inline-block;
+  padding-inline: var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+
 .muted {
   color: var(--text-2);
 }
