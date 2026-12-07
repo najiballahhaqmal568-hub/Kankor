@@ -5,20 +5,25 @@ import {
   topicBreakdown,
   weakestTopics,
 } from './analytics';
+import { getCurriculumNode } from '../data/curriculum';
 import type { AnswerRecord, Question } from '../data/schema';
 
+const equations = getCurriculumNode('math-10-quadratic-equations')!;
+const geometry = getCurriculumNode('math-11-analytic-geometry')!;
+const motion = getCurriculumNode('phys-11-kinematics')!;
 const questions: Record<string, Question> = {
-  m1: mk('m1', 'ریاضیات', 'الجبر', 'کتاب الجبر'),
-  m2: mk('m2', 'ریاضیات', 'الجبر', 'کتاب الجبر'),
-  m3: mk('m3', 'ریاضیات', 'هندسه', 'کتاب هندسه'),
-  p1: mk('p1', 'فزیک', 'حرکت', 'کتاب فزیک'),
+  m1: mk('m1', equations, 'کتاب الجبر'),
+  m2: mk('m2', equations, 'کتاب الجبر'),
+  m3: mk('m3', geometry, 'کتاب هندسه'),
+  p1: mk('p1', motion, 'کتاب فزیک'),
 };
 
-function mk(id: string, subject: string, topic: string, chapterRef: string): Question {
+function mk(id: string, node: typeof equations, chapterRef: string): Question {
   return {
     id,
-    subject,
-    topic,
+    subject: node.subject,
+    topic: node.title,
+    curriculum_node_id: node.id,
     difficulty: 'آسان',
     question: '',
     options: [
@@ -59,7 +64,7 @@ describe('topicBreakdown', () => {
   it('بر اساس مبحث تجمیع و نسبت را حساب می‌کند', () => {
     const answers = [ans('m1', true), ans('m2', false), ans('m3', true), ans('p1', false)];
     const topics = topicBreakdown(answers, lookup);
-    const algebra = topics.find((t) => t.topic === 'الجبر')!;
+    const algebra = topics.find((t) => t.topic === equations.title)!;
     expect(algebra).toMatchObject({ total: 2, correct: 1 });
     expect(algebra.ratio).toBeCloseTo(0.5);
   });
@@ -70,9 +75,9 @@ describe('weakestTopics', () => {
     const answers = [ans('m1', true), ans('m2', false), ans('m3', true), ans('p1', false)];
     const weak = weakestTopics(topicBreakdown(answers, lookup));
     // هندسه کامل درست است پس نباید بیاید
-    expect(weak.map((t) => t.topic)).not.toContain('هندسه');
+    expect(weak.map((t) => t.topic)).not.toContain(geometry.title);
     // حرکت (۰٪) باید قبل از الجبر (۵۰٪) باشد
-    expect(weak[0].topic).toBe('حرکت');
+    expect(weak[0].topic).toBe(motion.title);
   });
 });
 

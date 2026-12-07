@@ -15,7 +15,7 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 ## Sprint B — Curriculum Backbone & Ticket 004 Closure
 
 - [x] Step 1. Added `src/data/curriculum.json` with 155 nodes across 10 subjects and grades 10–12, including canonical `علوم دینی`. Added `src/data/curriculum.ts` and `src/data/curriculum.test.ts`.
-- [ ] Step 2. Add `curriculum_node_id` to `Question`, remap all 116 questions in `src/data/bank/questions.json`, bump `BANK_VERSION`, and add Ingest Gate #3 to `scripts/merge-batch.mjs`.
+- [x] Step 2. Mapped all 116 questions to canonical curriculum nodes and titles. Upgraded the bank to schema 0.5.0 and enabled Ingest Gate #3.
 - [ ] Step 3. Sort topics in pedagogical order in `subjects.ts`, add a subtle grade badge to `QuestionView`, close Wayfinder Ticket 004, align Ticket 007, and append ADR-022 and ADR-023.
 
 ## Sprint C — Offline Planner (v0.2) & 1405 Cutoff Goal Card
@@ -26,10 +26,11 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 
 | Marker | Observed value |
 |---|---|
-| `BANK_VERSION` | 8 |
+| `BANK_VERSION` | 9 |
 | Question bank | 116 total, 115 verified |
 | Curriculum | 155 nodes |
-| `npm run test` | 57 passed across 6 files, 0 failures |
+| Distinct bank topics | 44, down from 75 before remapping |
+| `npm run test` | 81 passed across 6 files, 0 failures |
 | `npm run build` | 1 successful production PWA build, 0 errors |
 
-**Next Recommended Action** — Run Sprint B Step 2 to remap the bank to the curriculum and add Ingest Gate #3.
+**Next Recommended Action** — Run Sprint B Step 3 for pedagogical topic sorting, the grade badge, Wayfinder updates, and ADR-022 and ADR-023.

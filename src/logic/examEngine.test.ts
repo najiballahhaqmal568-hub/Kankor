@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { buildExam, gradeExam, pickRandom, shuffle } from './examEngine';
+import { getCurriculumNode } from '../data/curriculum';
 import type { ExamBlueprint, Question } from '../data/schema';
 
-function q(id: string, subject: string, correctIndex: 0 | 1 | 2 | 3): Question {
+function q(id: string, nodeId: string, correctIndex: 0 | 1 | 2 | 3): Question {
+  const node = getCurriculumNode(nodeId)!;
   const options = ['a', 'b', 'c', 'd'].map((text, i) => ({
     text,
     correct: i === correctIndex,
@@ -11,8 +13,9 @@ function q(id: string, subject: string, correctIndex: 0 | 1 | 2 | 3): Question {
   }));
   return {
     id,
-    subject,
-    topic: 't',
+    subject: node.subject,
+    topic: node.title,
+    curriculum_node_id: node.id,
     difficulty: 'آسان',
     question: 's',
     options,
@@ -64,11 +67,11 @@ describe('pickRandom', () => {
 
 describe('buildExam', () => {
   const bank = [
-    q('m1', 'ریاضیات', 0),
-    q('m2', 'ریاضیات', 1),
-    q('m3', 'ریاضیات', 2),
-    q('p1', 'فزیک', 0),
-    q('p2', 'فزیک', 1),
+    q('m1', 'math-10-quadratic-equations', 0),
+    q('m2', 'math-10-quadratic-equations', 1),
+    q('m3', 'math-11-analytic-geometry', 2),
+    q('p1', 'phys-11-kinematics', 0),
+    q('p2', 'phys-11-kinematics', 1),
   ];
 
   it('از هر مضمون به تعداد خواسته‌شده انتخاب می‌کند', () => {
@@ -91,7 +94,7 @@ describe('buildExam', () => {
 });
 
 describe('gradeExam', () => {
-  const questions = [q('m1', 'ریاضیات', 0), q('m2', 'ریاضیات', 1), q('p1', 'فزیک', 2)];
+  const questions = [q('m1', 'math-10-quadratic-equations', 0), q('m2', 'math-10-quadratic-equations', 1), q('p1', 'phys-11-kinematics', 2)];
   const bp: ExamBlueprint = { mode: 'custom', counts: { ریاضیات: 2, فزیک: 1 }, durationSec: 60 };
 
   it('نمره و تفکیک مضمون را درست محاسبه می‌کند', () => {

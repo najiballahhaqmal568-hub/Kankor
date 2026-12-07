@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.4.0",
+  "schema_version": "0.5.0",
   "source_form": {
     "id": "rahnamoon-1405-form1-day1",
     "title": "فورم روز اول دوره اول کانکور ۱۴۰۵",
@@ -17,7 +17,8 @@
     {
       "id": "rahnamoon-1405-q1",
       "subject": "ریاضیات",
-      "topic": "گراف توابع — انتقال",
+      "topic": "توابع و گراف آن‌ها",
+      "curriculum_node_id": "math-11-functions",
       "difficulty": "آسان",
       "question": "کدام تابع به طرف راست گراف تابع y=x²+2 واقع است؟",
       "options": [
@@ -51,7 +52,8 @@
     {
       "id": "rahnamoon-1405-q7",
       "subject": "ریاضیات",
-      "topic": "متریکس",
+      "topic": "ماتریکس و دیترمینانت",
+      "curriculum_node_id": "math-11-matrices",
       "difficulty": "آسان",
       "question": "تعداد سطر و ستون هر متریکس به‌نام یکی از نام‌های ذیل یاد می‌شود:",
       "options": [
@@ -85,7 +87,8 @@
     {
       "id": "rahnamoon-1405-q8",
       "subject": "ریاضیات",
-      "topic": "گراف توابع — انتقال",
+      "topic": "توابع و گراف آن‌ها",
+      "curriculum_node_id": "math-11-functions",
       "difficulty": "آسان",
       "question": "گراف تابع y=(x+2)² به کدام طرف گراف تابع y=x² موقعیت دارد:",
       "options": [
@@ -119,7 +122,8 @@
     {
       "id": "rahnamoon-1405-q9",
       "subject": "ریاضیات",
-      "topic": "اتحادهای مثلثاتی",
+      "topic": "مثلثات",
+      "curriculum_node_id": "math-10-trigonometry",
       "difficulty": "متوسط",
       "question": "حاصل عبارت a + a/tan²x مساوی به کدام یک از گزینه‌های ذیل است:",
       "options": [
@@ -153,7 +157,8 @@
     {
       "id": "rahnamoon-1405-q10",
       "subject": "ریاضیات",
-      "topic": "مبانی منطق",
+      "topic": "منطق و استدلال ریاضی",
+      "curriculum_node_id": "math-10-logic",
       "difficulty": "آسان",
       "question": "فهمی که به‌وسیلهٔ آن صحت یک مفهوم را بدون استدلال قبول می‌کنیم عبارت است از:",
       "options": [
@@ -187,7 +192,8 @@
     {
       "id": "rahnamoon-1405-q14",
       "subject": "ریاضیات",
-      "topic": "مشتق",
+      "topic": "مشتق و کاربردهای آن",
+      "curriculum_node_id": "math-12-derivatives",
       "difficulty": "آسان",
       "question": "مشتق تابع f(x)=2x+1 مساوی است به:",
       "options": [
@@ -221,7 +227,8 @@
     {
       "id": "rahnamoon-1405-q19",
       "subject": "ریاضیات",
-      "topic": "انتگرال معین",
+      "topic": "انتیگرال و کاربردهای آن",
+      "curriculum_node_id": "math-12-integrals",
       "difficulty": "متوسط",
       "question": "∫₁² 3x dx مساوی است به:",
       "options": [
@@ -255,7 +262,8 @@
     {
       "id": "rahnamoon-1405-q21",
       "subject": "ریاضیات",
-      "topic": "گراف توابع — انتقال",
+      "topic": "توابع و گراف آن‌ها",
+      "curriculum_node_id": "math-11-functions",
       "difficulty": "آسان",
       "question": "گراف تابع y=x²+2 به کدام طرف گراف تابع y=x² قرار دارد:",
       "options": [
@@ -289,7 +297,8 @@
     {
       "id": "rahnamoon-1405-q22",
       "subject": "ریاضیات",
-      "topic": "مشتق",
+      "topic": "مشتق و کاربردهای آن",
+      "curriculum_node_id": "math-12-derivatives",
       "difficulty": "آسان",
       "question": "مشتق تابع y=4x²−3x+5 مساوی است به:",
       "options": [
@@ -323,7 +332,8 @@
     {
       "id": "rahnamoon-1405-q23",
       "subject": "ریاضیات",
-      "topic": "کاربرد مشتق",
+      "topic": "مشتق و کاربردهای آن",
+      "curriculum_node_id": "math-12-derivatives",
       "difficulty": "متوسط",
       "question": "هرگاه مشتق اول یک تابع در یک انترول مشخص بزرگتر از صفر باشد، در این صورت:",
       "options": [
@@ -357,7 +367,8 @@
     {
       "id": "rahnamoon-1405-q24",
       "subject": "ریاضیات",
-      "topic": "ترادف حسابی",
+      "topic": "ترادف‌های حسابی و هندسی",
+      "curriculum_node_id": "math-11-sequences",
       "difficulty": "متوسط",
       "question": "اگر حد دوم یک ترادف حسابی ۳۰ و فرق مشترک آن ۸ باشد، پس حد n اُم آن عبارت است از:",
       "options": [
@@ -391,7 +402,8 @@
     {
       "id": "rahnamoon-1405-q25",
       "subject": "ریاضیات",
-      "topic": "ترکیبات",
+      "topic": "ترکیبات و احتمالات",
+      "curriculum_node_id": "math-12-probability",
       "difficulty": "متوسط",
       "question": "از یک ست هفت عنصره چند ست فرعی دو عنصره ساخته می‌توانیم:",
       "options": [
@@ -425,7 +437,8 @@
     {
       "id": "rahnamoon-1405-q26",
       "subject": "ریاضیات",
-      "topic": "زاویه — واحدها",
+      "topic": "مثلثات",
+      "curriculum_node_id": "math-10-trigonometry",
       "difficulty": "آسان",
       "question": "۱۰۰ گراد مساوی به چند درجه است:",
       "options": [
@@ -459,7 +472,8 @@
     {
       "id": "rahnamoon-1405-q28",
       "subject": "ریاضیات",
-      "topic": "انتگرال",
+      "topic": "انتیگرال و کاربردهای آن",
+      "curriculum_node_id": "math-12-integrals",
       "difficulty": "آسان",
       "question": "انتگرال ∫ (1/x) dx عبارت است از:",
       "options": [
@@ -493,7 +507,8 @@
     {
       "id": "rahnamoon-1405-q30",
       "subject": "ریاضیات",
-      "topic": "زاویه — رادیان",
+      "topic": "مثلثات",
+      "curriculum_node_id": "math-10-trigonometry",
       "difficulty": "آسان",
       "question": "3π/4 رادیان مساوی به چند درجه است:",
       "options": [
@@ -528,6 +543,7 @@
       "id": "rahnamoon-1405-q33",
       "subject": "ریاضیات",
       "topic": "وکتورها",
+      "curriculum_node_id": "math-11-vectors",
       "difficulty": "آسان",
       "question": "هرگاه P(2,6) آغاز و Q(5,7) انجام یک وکتور باشد، پس وکتور PQ مساوی است به:",
       "options": [
@@ -561,7 +577,8 @@
     {
       "id": "rahnamoon-1405-q34",
       "subject": "ریاضیات",
-      "topic": "انحراف معیاری",
+      "topic": "احصائیه",
+      "curriculum_node_id": "math-10-statistics",
       "difficulty": "دشوار",
       "question": "انحراف معیاری داتاهای 1, 2, 3 عبارت است از:",
       "options": [
@@ -595,7 +612,8 @@
     {
       "id": "rahnamoon-1405-q37",
       "subject": "ریاضیات",
-      "topic": "لیمیت",
+      "topic": "لیمیت و استمرار توابع",
+      "curriculum_node_id": "math-12-limits",
       "difficulty": "آسان",
       "question": "lim(x→0) (2x+1)/(x+6) مساوی است به:",
       "options": [
@@ -629,7 +647,8 @@
     {
       "id": "rahnamoon-1405-q38",
       "subject": "ریاضیات",
-      "topic": "احتمال — فضای نمونه",
+      "topic": "ترکیبات و احتمالات",
+      "curriculum_node_id": "math-12-probability",
       "difficulty": "آسان",
       "question": "هرگاه s={e₁,e₂,…,eₙ} فضای نمونه باشد، مجموع Σ P(eᵢ) مساوی است به:",
       "options": [
@@ -664,6 +683,7 @@
       "id": "rahnamoon-1405-q39",
       "subject": "ریاضیات",
       "topic": "اعداد مختلط",
+      "curriculum_node_id": "math-11-complex-numbers",
       "difficulty": "دشوار",
       "question": "معکوس ضربی عدد مختلط (2+5i) عبارت است از:",
       "options": [
@@ -697,7 +717,8 @@
     {
       "id": "rahnamoon-1405-q40",
       "subject": "ریاضیات",
-      "topic": "معادلهٔ درجه دوم — ممیز",
+      "topic": "معادلات درجه دوم",
+      "curriculum_node_id": "math-10-quadratic-equations",
       "difficulty": "متوسط",
       "question": "در کدام یک از حالات ذیل معادلهٔ ax²+bx+c=0 در ساحهٔ اعداد حقیقی حل ندارد:",
       "options": [
@@ -731,7 +752,8 @@
     {
       "id": "rahnamoon-1405-q41",
       "subject": "ریاضیات",
-      "topic": "مشتق — میل منحنی",
+      "topic": "مشتق و کاربردهای آن",
+      "curriculum_node_id": "math-12-derivatives",
       "difficulty": "آسان",
       "question": "میل منحنی f(x)=x+1 در نقطهٔ (1,2) عبارت است از:",
       "options": [
@@ -765,7 +787,8 @@
     {
       "id": "rahnamoon-1405-q45",
       "subject": "کیمیا",
-      "topic": "جدول تناوبی — اکتینایدها",
+      "topic": "جدول تناوبی عناصر",
+      "curriculum_node_id": "chem-10-periodic-table",
       "difficulty": "متوسط",
       "question": "در سلسلهٔ اکتینایدها (Actinides) کدام سویهٔ فرعی‌شان توسط الکترون‌ها در حال پر شدن است:",
       "options": [
@@ -799,7 +822,8 @@
     {
       "id": "rahnamoon-1405-q46",
       "subject": "کیمیا",
-      "topic": "کیمیای عضوی — الکان‌ها",
+      "topic": "کیمیای عضوی: هایدروکاربن‌ها",
+      "curriculum_node_id": "chem-12-organic-hydrocarbons",
       "difficulty": "متوسط",
       "question": "مرکب دیکان (decane) دارای کدام یک از فورمول‌های ساختمانی زیر است:",
       "options": [
@@ -833,7 +857,8 @@
     {
       "id": "rahnamoon-1405-q47",
       "subject": "کیمیا",
-      "topic": "ریداکشن-اکسیدیشن",
+      "topic": "تعاملات اکسیدیشن و ریداکشن",
+      "curriculum_node_id": "chem-11-redox",
       "difficulty": "دشوار",
       "question": "در نیمه تعامل Cr₂O₇²⁻ + 14H⁺ + 6e⁻ → 2Cr³⁺ + 7H₂O کدام عنصر ریداکشن گردیده است:",
       "options": [
@@ -867,7 +892,8 @@
     {
       "id": "rahnamoon-1405-q48",
       "subject": "کیمیا",
-      "topic": "ساختمان اتوم — نیوترون",
+      "topic": "ساختمان اتوم",
+      "curriculum_node_id": "chem-10-atomic-structure",
       "difficulty": "آسان",
       "question": "ایزوتوپ اتم آهن به صورت ⁵⁶₂₆Fe داده شده است. تعداد نیوترون‌های آن چند است:",
       "options": [
@@ -901,7 +927,8 @@
     {
       "id": "rahnamoon-1405-q49",
       "subject": "کیمیا",
-      "topic": "ریداکشن-اکسیدیشن",
+      "topic": "تعاملات اکسیدیشن و ریداکشن",
+      "curriculum_node_id": "chem-11-redox",
       "difficulty": "دشوار",
       "question": "در تعامل کیمیاوی FeS₂ + HCl → FeCl₂ + S + H₂S کدام عنصر ریداکشن گردیده است:",
       "options": [
@@ -935,7 +962,8 @@
     {
       "id": "rahnamoon-1405-q50",
       "subject": "کیمیا",
-      "topic": "امینو اسیدها",
+      "topic": "امینو اسیدها و پروتین‌ها",
+      "curriculum_node_id": "chem-12-amino-acids-proteins",
       "difficulty": "آسان",
       "question": "امینو اسیدها بر اساس ضرورت بدن (غذا) به چند دسته تقسیم شده‌اند:",
       "options": [
@@ -969,7 +997,8 @@
     {
       "id": "rahnamoon-1405-q51",
       "subject": "کیمیا",
-      "topic": "الکان‌ها — حالت فیزیکی",
+      "topic": "کیمیای عضوی: هایدروکاربن‌ها",
+      "curriculum_node_id": "chem-12-organic-hydrocarbons",
       "difficulty": "آسان",
       "question": "مرکبات سلسلهٔ الکان دارندهٔ تعداد اتوم‌های کاربن بیشتر از ۱۶ به کدام حالت فیزیکی پیدا می‌شوند:",
       "options": [
@@ -1004,6 +1033,7 @@
       "id": "rahnamoon-1405-q53",
       "subject": "کیمیا",
       "topic": "کاربوهایدرات‌ها",
+      "curriculum_node_id": "chem-12-carbohydrates",
       "difficulty": "متوسط",
       "question": "مونوسکراید‌های که در مواد غذایی موجود اند، به کدام نام یاد می‌گردند:",
       "options": [
@@ -1037,7 +1067,8 @@
     {
       "id": "rahnamoon-1405-q54",
       "subject": "کیمیا",
-      "topic": "اکسیدیشن-ریداکشن",
+      "topic": "تعاملات اکسیدیشن و ریداکشن",
+      "curriculum_node_id": "chem-11-redox",
       "difficulty": "متوسط",
       "question": "نیمه تعامل Li⁺ + 1e⁻ → Li به کدام نام یاد می‌گردد:",
       "options": [
@@ -1071,7 +1102,11 @@
     {
       "id": "rahnamoon-1405-q55",
       "subject": "کیمیا",
-      "topic": "گروپ کاربونیل",
+      "topic": "مرکبات اکسیجن‌دار و گروپ کاربونیل",
+      "curriculum_node_id": "chem-12-oxygenated-compounds",
+      "secondary_node_ids": [
+        "chem-10-bonding"
+      ],
       "difficulty": "دشوار",
       "question": "رابطهٔ دوگانهٔ اکسیجن و کاربن در گروپ کاربونیل متشکل از کدام روابط ذیل است:",
       "options": [
@@ -1105,7 +1140,8 @@
     {
       "id": "rahnamoon-1405-q56",
       "subject": "کیمیا",
-      "topic": "عیارسازی",
+      "topic": "محلول‌ها، تیزاب‌ها و القلی‌ها",
+      "curriculum_node_id": "chem-11-solutions",
       "difficulty": "متوسط",
       "question": "عملیهٔ افزودن تیزاب بالای القلی یا برعکس آن به‌شکل قطره‌قطره غرض دریافت حجم و غلظت به کدام نام یاد می‌شود:",
       "options": [
@@ -1139,7 +1175,8 @@
     {
       "id": "rahnamoon-1405-q57",
       "subject": "فزیک",
-      "topic": "مومنتم خطی",
+      "topic": "مومنتم و تصادم اجسام",
+      "curriculum_node_id": "phys-11-momentum",
       "difficulty": "آسان",
       "question": "جسمی به کتله ۱۰۰gr به سرعت ۱۰ m/s در حرکت مومنتم جسم عبارت است از:",
       "options": [
@@ -1173,7 +1210,8 @@
     {
       "id": "rahnamoon-1405-q58",
       "subject": "فزیک",
-      "topic": "آینه‌ها — تصویر",
+      "topic": "نوریات، آینه‌ها و عدسیه‌ها",
+      "curriculum_node_id": "phys-10-optics",
       "difficulty": "متوسط",
       "question": "جسمی به فاصلهٔ ۱۸cm از آینهٔ کروی مقعر واقع است؛ تصویر به فاصلهٔ ۳۶cm از آینه تشکیل می‌شود. اگر طول جسم ۴cm باشد، طول تصویر چقدر است:",
       "options": [
@@ -1207,7 +1245,8 @@
     {
       "id": "rahnamoon-1405-q61",
       "subject": "فزیک",
-      "topic": "عدسیه‌ها",
+      "topic": "نوریات، آینه‌ها و عدسیه‌ها",
+      "curriculum_node_id": "phys-10-optics",
       "difficulty": "متوسط",
       "question": "هرگاه فاصلهٔ جسم از محراق یک عدسیه x و فاصلهٔ محراقی عدسیه را f نشان دهیم، فاصلهٔ جسم از عدسیه عبارت است از:",
       "options": [
@@ -1241,7 +1280,8 @@
     {
       "id": "rahnamoon-1405-q62",
       "subject": "کیمیا",
-      "topic": "ساختمان اتوم — پروتون",
+      "topic": "ساختمان اتوم",
+      "curriculum_node_id": "chem-10-atomic-structure",
       "difficulty": "آسان",
       "question": "ایزوتوپ اتم آهن به صورت ⁵⁶₂₆Fe داده شده است. تعداد پروتون‌های آن چند است:",
       "options": [
@@ -1275,7 +1315,8 @@
     {
       "id": "rahnamoon-1405-q63",
       "subject": "فزیک",
-      "topic": "رقاصهٔ فنری",
+      "topic": "حرکت اهتزازی",
+      "curriculum_node_id": "phys-11-oscillations",
       "difficulty": "متوسط",
       "question": "یک سیستم کتله-فنر (رقاصهٔ ساده) دارای فریکونسی زاویوی ۸ rad/s می‌باشد و ثابت فنر ۳۲ N/m است؛ کتلهٔ رقاصه چقدر است:",
       "options": [
@@ -1309,7 +1350,8 @@
     {
       "id": "rahnamoon-1405-q64",
       "subject": "فزیک",
-      "topic": "مقناطیس",
+      "topic": "برق و مقناطیس",
+      "curriculum_node_id": "phys-12-magnetism",
       "difficulty": "آسان",
       "question": "آن انجام مقناطیس که به طرف شمال جغرافیایی زمین واقع است به کدام نام یاد می‌شود:",
       "options": [
@@ -1343,7 +1385,8 @@
     {
       "id": "rahnamoon-1405-q65",
       "subject": "فزیک",
-      "topic": "مومنت قوه",
+      "topic": "مومنت قوه و توازن اجسام",
+      "curriculum_node_id": "phys-10-forces-equilibrium",
       "difficulty": "متوسط",
       "question": "مومنت تولیدشده در اثر قوهٔ ۶ N·m می‌باشد؛ هرگاه فاصلهٔ نقطهٔ تأثیر از نقطهٔ اتکا یک متر و زاویه ۳۰° بر میله عمل کند، مقدار قوه چقدر است:",
       "options": [
@@ -1377,7 +1420,8 @@
     {
       "id": "rahnamoon-1405-q66",
       "subject": "فزیک",
-      "topic": "سقوط آزاد",
+      "topic": "میخانیک: حرکت اجسام",
+      "curriculum_node_id": "phys-11-kinematics",
       "difficulty": "آسان",
       "question": "یک گلوله از ارتفاع ۲۰m رها می‌شود (g=10 m/s²). سرعت گلوله هنگام برخورد با سطح زمین چقدر است:",
       "options": [
@@ -1411,7 +1455,8 @@
     {
       "id": "rahnamoon-1405-q67",
       "subject": "فزیک",
-      "topic": "کار",
+      "topic": "کار، انرژی و طاقت",
+      "curriculum_node_id": "phys-11-work-energy",
       "difficulty": "متوسط",
       "question": "به جسمی قوهٔ ۳۲N تحت زاویهٔ ۶۰° نسبت به افق وارد شده و آن را در جهت افقی به اندازهٔ ۳۰m تغییرمکان می‌دهد. کار انجام‌شده عبارت است از:",
       "options": [
@@ -1445,7 +1490,8 @@
     {
       "id": "rahnamoon-1405-q68",
       "subject": "فزیک",
-      "topic": "قوهٔ ارشمیدس",
+      "topic": "کثافت، فشار و سیالات",
+      "curriculum_node_id": "phys-10-fluids",
       "difficulty": "آسان",
       "question": "قوهٔ ارشمیدس توسط کدام یک از روابط ذیل افاده می‌شود:",
       "options": [
@@ -1479,7 +1525,8 @@
     {
       "id": "rahnamoon-1405-q69",
       "subject": "فزیک",
-      "topic": "رقاصهٔ فنری",
+      "topic": "حرکت اهتزازی",
+      "curriculum_node_id": "phys-11-oscillations",
       "difficulty": "آسان",
       "question": "رابطهٔ T=2π√(m/k) فورمول کدام کمیت فیزیکی است:",
       "options": [
@@ -1513,7 +1560,8 @@
     {
       "id": "rahnamoon-1405-q70",
       "subject": "فزیک",
-      "topic": "کثافت",
+      "topic": "کثافت، فشار و سیالات",
+      "curriculum_node_id": "phys-10-fluids",
       "difficulty": "متوسط",
       "question": "یک جسم جامد به وزن ۵۰N و ۲m³ حجم دارد. اگر g=10 m/s² فرض شود، کثافت جسم عبارت است از:",
       "options": [
@@ -1547,7 +1595,8 @@
     {
       "id": "rahnamoon-1405-q71",
       "subject": "بیولوژی",
-      "topic": "میتابولیزم قندها",
+      "topic": "میتابولیزم حجروی و تنفس حجروی",
+      "curriculum_node_id": "bio-10-metabolism",
       "difficulty": "آسان",
       "question": "قندها در داخل حجرات، ابتدا به کدام مواد ذیل تبدیل می‌گردد:",
       "options": [
@@ -1581,7 +1630,8 @@
     {
       "id": "rahnamoon-1405-q72",
       "subject": "بیولوژی",
-      "topic": "جذب منرال‌ها",
+      "topic": "تغذیه و سیستم هضمی",
+      "curriculum_node_id": "bio-12-nutrition",
       "difficulty": "آسان",
       "question": "کلسیم در موجودیت کدام ویتامین ذیل در امعا یا روده‌ها جذب می‌شود:",
       "options": [
@@ -1615,7 +1665,8 @@
     {
       "id": "rahnamoon-1405-q73",
       "subject": "بیولوژی",
-      "topic": "تاریخ علم — وراثت",
+      "topic": "وراثت و قوانین مندل",
+      "curriculum_node_id": "bio-11-genetics",
       "difficulty": "آسان",
       "question": "قوانین مندل در کدام سال دوباره کشف گردیده است:",
       "options": [
@@ -1649,7 +1700,8 @@
     {
       "id": "rahnamoon-1405-q74",
       "subject": "بیولوژی",
-      "topic": "روابط اکولوژیک",
+      "topic": "ایکولوژی و روابط موجودات زنده",
+      "curriculum_node_id": "bio-11-ecology",
       "difficulty": "متوسط",
       "question": "اصطلاح بیولوژیکی Neutralism چه معنا دارد:",
       "options": [
@@ -1683,7 +1735,8 @@
     {
       "id": "rahnamoon-1405-q75",
       "subject": "بیولوژی",
-      "topic": "تنظیم حرارت",
+      "topic": "تنوع حیوانات و سازگاری آن‌ها",
+      "curriculum_node_id": "bio-11-animal-diversity",
       "difficulty": "آسان",
       "question": "Poikilothermous چه نوع حیواناتی است؟",
       "options": [
@@ -1717,7 +1770,8 @@
     {
       "id": "rahnamoon-1405-q76",
       "subject": "بیولوژی",
-      "topic": "گلایکولیز",
+      "topic": "میتابولیزم حجروی و تنفس حجروی",
+      "curriculum_node_id": "bio-10-metabolism",
       "difficulty": "متوسط",
       "question": "قندها بعد از تعاملات کیمیاوی گلایکولیز، به کدام مادهٔ ذیل تبدیل می‌شوند؟",
       "options": [
@@ -1751,7 +1805,8 @@
     {
       "id": "rahnamoon-1405-q78",
       "subject": "بیولوژی",
-      "topic": "دستگاه تنفسی پرندگان",
+      "topic": "تنوع حیوانات و سازگاری آن‌ها",
+      "curriculum_node_id": "bio-11-animal-diversity",
       "difficulty": "متوسط",
       "question": "Syrinx در پرنده چه نوع عضو است؟",
       "options": [
@@ -1786,6 +1841,7 @@
       "id": "rahnamoon-1405-q79",
       "subject": "بیولوژی",
       "topic": "دستگاه اطراح",
+      "curriculum_node_id": "bio-12-excretion",
       "difficulty": "متوسط",
       "question": "نفرون عبارت است از:",
       "options": [
@@ -1819,7 +1875,8 @@
     {
       "id": "rahnamoon-1405-q80",
       "subject": "بیولوژی",
-      "topic": "روابط اکولوژیک",
+      "topic": "ایکولوژی و روابط موجودات زنده",
+      "curriculum_node_id": "bio-11-ecology",
       "difficulty": "متوسط",
       "question": "از نظر عمل متقابل ایکولوژیکی، ضرر رساندن یک نوع موجود زنده به موجود زندهٔ دیگر توسط زهر به کدام نام یاد می‌شود؟",
       "options": [
@@ -1853,7 +1910,8 @@
     {
       "id": "rahnamoon-1405-q81",
       "subject": "بیولوژی",
-      "topic": "دستگاه عصبی",
+      "topic": "دستگاه عصبی و اعضای حسی",
+      "curriculum_node_id": "bio-12-nervous-system",
       "difficulty": "آسان",
       "question": "ساینپس عبارت است از:",
       "options": [
@@ -1887,7 +1945,8 @@
     {
       "id": "rahnamoon-1405-q83",
       "subject": "بیولوژی",
-      "topic": "هورمون‌ها",
+      "topic": "غده‌های داخلی و هورمون‌ها",
+      "curriculum_node_id": "bio-12-endocrine-system",
       "difficulty": "متوسط",
       "question": "هورمون اکسی‌توسین توسط کدام غده ترشح می‌گردد؟",
       "options": [
@@ -1921,7 +1980,8 @@
     {
       "id": "rahnamoon-1405-q84",
       "subject": "بیولوژی",
-      "topic": "انتقال مواد در حجره",
+      "topic": "میتابولیزم حجروی و تنفس حجروی",
+      "curriculum_node_id": "bio-10-metabolism",
       "difficulty": "متوسط",
       "question": "مواد غذایی که از محیط خارج به داخل حجره داخل می‌شوند، توسط کدام عملیه به مواد حجروی تبدیل می‌گردد؟",
       "options": [
@@ -1955,7 +2015,8 @@
     {
       "id": "rahnamoon-1405-r1-q1",
       "subject": "ریاضیات",
-      "topic": "توابع",
+      "topic": "توابع و گراف آن‌ها",
+      "curriculum_node_id": "math-11-functions",
       "difficulty": "متوسط",
       "question": "کدام تابع ذیل به طرف راست گراف تابع y = x² + 2 واقع است؟",
       "options": [
@@ -1989,7 +2050,8 @@
     {
       "id": "rahnamoon-1405-r1-q2",
       "subject": "ریاضیات",
-      "topic": "انتیگرال",
+      "topic": "انتیگرال و کاربردهای آن",
+      "curriculum_node_id": "math-12-integrals",
       "difficulty": "متوسط",
       "question": "انتیگرال ∫₀¹ (x³ + ½x⁴) dx مساوی است به:",
       "options": [
@@ -2024,6 +2086,7 @@
       "id": "rahnamoon-1405-r1-q3",
       "subject": "ریاضیات",
       "topic": "احصائیه",
+      "curriculum_node_id": "math-10-statistics",
       "difficulty": "آسان",
       "question": "زمان افتیدن سیب پخته از درخت، چگونه نمونه فضایی می‌باشد؟",
       "options": [
@@ -2057,7 +2120,8 @@
     {
       "id": "rahnamoon-1405-r1-q4",
       "subject": "ریاضیات",
-      "topic": "انتیگرال",
+      "topic": "انتیگرال و کاربردهای آن",
+      "curriculum_node_id": "math-12-integrals",
       "difficulty": "دشوار",
       "question": "حجم جسم دورانی که در انتروال [0,2] از دوران مساحت محصور بین منحنی‌های y₁=(x−1)²+1 و y₂=(x−1)² حول محور x به‌وجود می‌آید، عبارت است از:",
       "options": [
@@ -2092,6 +2156,7 @@
       "id": "rahnamoon-1405-r1-q5",
       "subject": "ریاضیات",
       "topic": "احصائیه",
+      "curriculum_node_id": "math-10-statistics",
       "difficulty": "آسان",
       "question": "در گراف چند ضلعی، کثرت نسبی هر دسته روی:",
       "options": [
@@ -2125,7 +2190,8 @@
     {
       "id": "rahnamoon-1405-r1-q6",
       "subject": "ریاضیات",
-      "topic": "مشتق",
+      "topic": "مشتق و کاربردهای آن",
+      "curriculum_node_id": "math-12-derivatives",
       "difficulty": "آسان",
       "question": "مشتق حاصل تفریق توابع u و v مساوی است به:",
       "options": [
@@ -2159,7 +2225,8 @@
     {
       "id": "rahnamoon-1405-r1-q7",
       "subject": "ریاضیات",
-      "topic": "متریکس",
+      "topic": "ماتریکس و دیترمینانت",
+      "curriculum_node_id": "math-11-matrices",
       "difficulty": "آسان",
       "question": "تعداد سطر و ستون هر متریکس به‌نام یکی از نام‌های ذیل یاد می‌شود:",
       "options": [
@@ -2193,7 +2260,8 @@
     {
       "id": "rahnamoon-1405-r1-q8",
       "subject": "ریاضیات",
-      "topic": "توابع",
+      "topic": "توابع و گراف آن‌ها",
+      "curriculum_node_id": "math-11-functions",
       "difficulty": "متوسط",
       "question": "گراف تابع y = x² به کدام طرف گراف تابع y = (x+2)² موقعیت دارد؟",
       "options": [
@@ -2228,6 +2296,7 @@
       "id": "rahnamoon-1405-r1-q9",
       "subject": "ریاضیات",
       "topic": "مثلثات",
+      "curriculum_node_id": "math-10-trigonometry",
       "difficulty": "متوسط",
       "question": "حاصل عبارت a + a/tan²x با کدام یک از گزینه‌های ذیل معادل است؟",
       "options": [
@@ -2262,6 +2331,7 @@
       "id": "rahnamoon-1405-r1-q10",
       "subject": "ریاضیات",
       "topic": "منطق و استدلال ریاضی",
+      "curriculum_node_id": "math-10-logic",
       "difficulty": "آسان",
       "question": "فهم غریزی که به‌وسیله آن مفهوم یک صحت را بدون استدلال قبول می‌کنیم، عبارت است از:",
       "options": [
@@ -2296,6 +2366,7 @@
       "id": "rahnamoon-1405-r1-q11",
       "subject": "ریاضیات",
       "topic": "مثلثات",
+      "curriculum_node_id": "math-10-trigonometry",
       "difficulty": "متوسط",
       "question": "فرمول b² − a² − c² + 2ac·cosB = 0 را می‌توان به صورت ذیل نیز نوشت:",
       "options": [
@@ -2330,6 +2401,7 @@
       "id": "rahnamoon-1405-r1-q12",
       "subject": "ریاضیات",
       "topic": "هندسه فضایی",
+      "curriculum_node_id": "math-11-space-geometry",
       "difficulty": "آسان",
       "question": "فضای که در آن زندگی می‌کنیم چند بعدی است؟",
       "options": [
@@ -2363,7 +2435,8 @@
     {
       "id": "rahnamoon-1405-r1-q13",
       "subject": "ریاضیات",
-      "topic": "هندسه تحلیلی",
+      "topic": "هندسه تحلیلی و مقاطع مخروطی",
+      "curriculum_node_id": "math-11-analytic-geometry",
       "difficulty": "متوسط",
       "question": "هایپربولای x²/4 − y²/25 = −1 با یکی از محورهای ذیل نقطه تقاطع دارد:",
       "options": [
@@ -2397,7 +2470,8 @@
     {
       "id": "rahnamoon-1405-r1-q14",
       "subject": "ریاضیات",
-      "topic": "مشتق",
+      "topic": "مشتق و کاربردهای آن",
+      "curriculum_node_id": "math-12-derivatives",
       "difficulty": "آسان",
       "question": "مشتق تابع f(x) = 2x + 1 مساوی است به:",
       "options": [
@@ -2431,7 +2505,8 @@
     {
       "id": "rahnamoon-1405-r1-q15",
       "subject": "ریاضیات",
-      "topic": "معادلات",
+      "topic": "معادلات درجه دوم",
+      "curriculum_node_id": "math-10-quadratic-equations",
       "difficulty": "متوسط",
       "question": "اگر x=1 یک جذر معادله 5px² − px − 64 = 0 باشد، پس قیمت p عبارت است از:",
       "options": [
@@ -2465,7 +2540,8 @@
     {
       "id": "rahnamoon-1405-r1-q16",
       "subject": "ریاضیات",
-      "topic": "ردیف‌ها",
+      "topic": "ترادف‌های حسابی و هندسی",
+      "curriculum_node_id": "math-11-sequences",
       "difficulty": "متوسط",
       "question": "حد n-ام تردف 2m+1، 3m+1، 4m+1، ... عبارت است از:",
       "options": [
@@ -2499,7 +2575,8 @@
     {
       "id": "rahnamoon-1405-r1-q17",
       "subject": "ریاضیات",
-      "topic": "هندسه تحلیلی",
+      "topic": "هندسه تحلیلی و مقاطع مخروطی",
+      "curriculum_node_id": "math-11-analytic-geometry",
       "difficulty": "آسان",
       "question": "جوره مرتب (√2, 0) در کدام ناحیه وضعیه قایم واقع است؟",
       "options": [
@@ -2533,7 +2610,8 @@
     {
       "id": "rahnamoon-1405-r1-q18",
       "subject": "ریاضیات",
-      "topic": "لوگاریتم",
+      "topic": "توابع نمایی و لوگاریتم",
+      "curriculum_node_id": "math-10-logarithms",
       "difficulty": "متوسط",
       "question": "لوگاریتم عدد 10 به یکی از قاعده‌های ذیل مساوی 1/3 است:",
       "options": [
@@ -2567,7 +2645,8 @@
     {
       "id": "rahnamoon-1405-r1-q19",
       "subject": "ریاضیات",
-      "topic": "انتیگرال",
+      "topic": "انتیگرال و کاربردهای آن",
+      "curriculum_node_id": "math-12-integrals",
       "difficulty": "متوسط",
       "question": "∫₁² 3x dx مساوی است به:",
       "options": [
@@ -2601,7 +2680,8 @@
     {
       "id": "rahnamoon-1405-r1-q20",
       "subject": "ریاضیات",
-      "topic": "لوگاریتم",
+      "topic": "توابع نمایی و لوگاریتم",
+      "curriculum_node_id": "math-10-logarithms",
       "difficulty": "متوسط",
       "question": "لوگاریتم عدد 5 به یکی از قاعده‌های ذیل مساوی 2⁻¹ می‌شود:",
       "options": [
@@ -2635,7 +2715,8 @@
     {
       "id": "rahnamoon-1405-r1-q21",
       "subject": "ریاضیات",
-      "topic": "توابع",
+      "topic": "توابع و گراف آن‌ها",
+      "curriculum_node_id": "math-11-functions",
       "difficulty": "متوسط",
       "question": "گراف تابع y=x² به کدام طرف گراف تابع y=x²+2 قرار دارد؟",
       "options": [
@@ -2669,7 +2750,8 @@
     {
       "id": "rahnamoon-1405-r1-q22",
       "subject": "ریاضیات",
-      "topic": "مشتق",
+      "topic": "مشتق و کاربردهای آن",
+      "curriculum_node_id": "math-12-derivatives",
       "difficulty": "آسان",
       "question": "مشتق تابع y=4x²−3x+5 مساوی است به:",
       "options": [
@@ -2703,7 +2785,8 @@
     {
       "id": "rahnamoon-1405-r1-q23",
       "subject": "ریاضیات",
-      "topic": "مشتق",
+      "topic": "مشتق و کاربردهای آن",
+      "curriculum_node_id": "math-12-derivatives",
       "difficulty": "متوسط",
       "question": "هرگاه مشتق اول یک تابع در یک انتروال از یک نقطه مشخص بزرگتر از صفر باشد، در این صورت:",
       "options": [
@@ -2737,7 +2820,8 @@
     {
       "id": "rahnamoon-1405-r1-q24",
       "subject": "ریاضیات",
-      "topic": "ردیف‌ها",
+      "topic": "ترادف‌های حسابی و هندسی",
+      "curriculum_node_id": "math-11-sequences",
       "difficulty": "متوسط",
       "question": "اگر حد دوم یک تردف حسابی 30 و فرق مشترک آن 8 باشد، پس حد n-ام آن عبارت است از:",
       "options": [
@@ -2771,7 +2855,8 @@
     {
       "id": "rahnamoon-1405-r1-q25",
       "subject": "ریاضیات",
-      "topic": "احتمالات و ترکیب",
+      "topic": "ترکیبات و احتمالات",
+      "curriculum_node_id": "math-12-probability",
       "difficulty": "متوسط",
       "question": "از یک ست هفت عنصره چند زیرمجموعه دو عنصره ساخته می‌توانیم:",
       "options": [
@@ -2806,6 +2891,7 @@
       "id": "rahnamoon-1405-r1-q26",
       "subject": "ریاضیات",
       "topic": "مثلثات",
+      "curriculum_node_id": "math-10-trigonometry",
       "difficulty": "آسان",
       "question": "100 گراد به چند درجه مساوی می‌شود؟",
       "options": [
@@ -2839,7 +2925,8 @@
     {
       "id": "rahnamoon-1405-r1-q27",
       "subject": "ریاضیات",
-      "topic": "هندسه تحلیلی",
+      "topic": "هندسه تحلیلی و مقاطع مخروطی",
+      "curriculum_node_id": "math-11-analytic-geometry",
       "difficulty": "دشوار",
       "question": "عن‌المرکزیت هایپربولای x²/4 − y²/25 = 1 عبارت است از:",
       "options": [
@@ -2873,7 +2960,8 @@
     {
       "id": "rahnamoon-1405-r1-q28",
       "subject": "ریاضیات",
-      "topic": "انتیگرال",
+      "topic": "انتیگرال و کاربردهای آن",
+      "curriculum_node_id": "math-12-integrals",
       "difficulty": "آسان",
       "question": "انتیگرال ∫(1/x)dx عبارت است از:",
       "options": [
@@ -2907,7 +2995,8 @@
     {
       "id": "rahnamoon-1405-r1-q29",
       "subject": "ریاضیات",
-      "topic": "متریکس",
+      "topic": "ماتریکس و دیترمینانت",
+      "curriculum_node_id": "math-11-matrices",
       "difficulty": "متوسط",
       "question": "یکی از متریکس‌های ذیل دارای دیترمینانت نمی‌باشد، اگر:",
       "options": [
@@ -2942,6 +3031,7 @@
       "id": "rahnamoon-1405-r1-q30",
       "subject": "ریاضیات",
       "topic": "مثلثات",
+      "curriculum_node_id": "math-10-trigonometry",
       "difficulty": "آسان",
       "question": "3π/4 رادیان به چند درجه مساوی است؟",
       "options": [
@@ -2975,7 +3065,8 @@
     {
       "id": "rahnamoon-1405-r1-q31",
       "subject": "ریاضیات",
-      "topic": "هندسه تحلیلی",
+      "topic": "هندسه تحلیلی و مقاطع مخروطی",
+      "curriculum_node_id": "math-11-analytic-geometry",
       "difficulty": "آسان",
       "question": "تمام نقاط که بالای محور عمودی اند، مختصه محور افقی آن‌ها عبارت است از:",
       "options": [
@@ -3010,6 +3101,7 @@
       "id": "rahnamoon-1405-r1-q32",
       "subject": "ریاضیات",
       "topic": "وکتورها",
+      "curriculum_node_id": "math-11-vectors",
       "difficulty": "آسان",
       "question": "دو وکتور به یکدیگر مخالف نامیده می‌شوند، اگر:",
       "options": [
@@ -3044,6 +3136,7 @@
       "id": "rahnamoon-1405-r1-q33",
       "subject": "ریاضیات",
       "topic": "وکتورها",
+      "curriculum_node_id": "math-11-vectors",
       "difficulty": "متوسط",
       "question": "هرگاه P(2,6) آغاز و Q(5,7) انجام یک وکتور باشد، پس وکتور PQ مساوی می‌شود به:",
       "options": [
@@ -3078,6 +3171,7 @@
       "id": "rahnamoon-1405-r1-q34",
       "subject": "ریاضیات",
       "topic": "احصائیه",
+      "curriculum_node_id": "math-10-statistics",
       "difficulty": "متوسط",
       "question": "انحراف معیاری داتاهای 1، 2، 3 عبارت است از:",
       "options": [
@@ -3111,7 +3205,8 @@
     {
       "id": "rahnamoon-1405-r1-q35",
       "subject": "ریاضیات",
-      "topic": "لیمیت",
+      "topic": "لیمیت و استمرار توابع",
+      "curriculum_node_id": "math-12-limits",
       "difficulty": "متوسط",
       "question": "هرگاه f(x)=1−x² و g(x)=3x²−1 باشند، در این صورت عبارت lim(x→3)[f(x)+g(x)] است به:",
       "options": [
@@ -3145,7 +3240,8 @@
     {
       "id": "rahnamoon-1405-r1-q36",
       "subject": "ریاضیات",
-      "topic": "روابط و مجموعه‌ها",
+      "topic": "ست‌ها و رابطه‌ها",
+      "curriculum_node_id": "math-10-sets-relations",
       "difficulty": "متوسط",
       "question": "اگر A={1,2} و B={x,y} باشد، رابطه A به B عبارت است از:",
       "options": [
@@ -3179,7 +3275,8 @@
     {
       "id": "rahnamoon-1405-r1-q37",
       "subject": "ریاضیات",
-      "topic": "لیمیت",
+      "topic": "لیمیت و استمرار توابع",
+      "curriculum_node_id": "math-12-limits",
       "difficulty": "آسان",
       "question": "لیمیت lim(x→0) (2x+1)/(x+6) مساوی است به:",
       "options": [
@@ -3213,7 +3310,8 @@
     {
       "id": "rahnamoon-1405-r1-q38",
       "subject": "ریاضیات",
-      "topic": "احتمالات",
+      "topic": "ترکیبات و احتمالات",
+      "curriculum_node_id": "math-12-probability",
       "difficulty": "آسان",
       "question": "هرگاه S={e₁,e₂,e₃,...,eₙ} فضای نمونه باشد، در این صورت مجموع Σ(i=1 to n) P(eᵢ) مساوی است به:",
       "options": [
@@ -3248,6 +3346,7 @@
       "id": "rahnamoon-1405-r1-q39",
       "subject": "ریاضیات",
       "topic": "اعداد مختلط",
+      "curriculum_node_id": "math-11-complex-numbers",
       "difficulty": "متوسط",
       "question": "معکوس ضربی عدد مختلط (2+5i) عبارت است از:",
       "options": [
@@ -3281,7 +3380,8 @@
     {
       "id": "rahnamoon-1405-r1-q40",
       "subject": "ریاضیات",
-      "topic": "معادلات",
+      "topic": "معادلات درجه دوم",
+      "curriculum_node_id": "math-10-quadratic-equations",
       "difficulty": "متوسط",
       "question": "در کدام یکی از حالات ذیل معادله ax²+bx+c=0 در ساحه اعداد حقیقی حل ندارد؟",
       "options": [
@@ -3315,7 +3415,8 @@
     {
       "id": "rahnamoon-1405-r1-q41",
       "subject": "ریاضیات",
-      "topic": "مشتق",
+      "topic": "مشتق و کاربردهای آن",
+      "curriculum_node_id": "math-12-derivatives",
       "difficulty": "آسان",
       "question": "میل منحنی f(x)=x+1 در نقطه (1,2) عبارت است از:",
       "options": [
@@ -3349,7 +3450,8 @@
     {
       "id": "rahnamoon-1405-r1-q42",
       "subject": "ریاضیات",
-      "topic": "لیمیت",
+      "topic": "لیمیت و استمرار توابع",
+      "curriculum_node_id": "math-12-limits",
       "difficulty": "آسان",
       "question": "لیمیت lim(x→0) (sinx+cosx)^(1/2) عبارت است از:",
       "options": [
@@ -3383,7 +3485,11 @@
     {
       "id": "rahnamoon-1405-r1-q43",
       "subject": "ریاضیات",
-      "topic": "انتیگرال",
+      "topic": "انتیگرال و کاربردهای آن",
+      "curriculum_node_id": "math-12-integrals",
+      "secondary_node_ids": [
+        "math-12-derivatives"
+      ],
       "difficulty": "دشوار",
       "question": "در انتروال 0≤x≤4 طول قوس منحنی y=(1/4)x³ عبارت است از:",
       "options": [
@@ -3418,6 +3524,7 @@
       "id": "rahnamoon-1405-r1-q44",
       "subject": "کیمیا",
       "topic": "روابط کیمیاوی",
+      "curriculum_node_id": "chem-10-bonding",
       "difficulty": "متوسط",
       "question": "در جامدات مالیکولی رابطه کیمیاوی ذیل موجود است:",
       "options": [
@@ -3451,7 +3558,8 @@
     {
       "id": "rahnamoon-1405-r1-q45",
       "subject": "کیمیا",
-      "topic": "جدول تناوبی",
+      "topic": "جدول تناوبی عناصر",
+      "curriculum_node_id": "chem-10-periodic-table",
       "difficulty": "دشوار",
       "question": "در سلسله اکتینایدها (Actinoides) کدام سویه فرعی توسط الکترون‌ها در حال پُر شدن است؟",
       "options": [
@@ -3485,7 +3593,8 @@
     {
       "id": "rahnamoon-1405-r1-q46",
       "subject": "کیمیا",
-      "topic": "هایدروکاربن‌ها",
+      "topic": "کیمیای عضوی: هایدروکاربن‌ها",
+      "curriculum_node_id": "chem-12-organic-hydrocarbons",
       "difficulty": "متوسط",
       "question": "مرکب دیکان (decane) دارای کدام یک از فورمول‌های ساختمانی ذیل است؟",
       "options": [
@@ -3519,7 +3628,8 @@
     {
       "id": "rahnamoon-1405-r1-q47",
       "subject": "کیمیا",
-      "topic": "تعاملات ریدوکس",
+      "topic": "تعاملات اکسیدیشن و ریداکشن",
+      "curriculum_node_id": "chem-11-redox",
       "difficulty": "متوسط",
       "question": "در نیمه تعامل Cr₂O₇²⁻ + 14H⁺ + 6e⁻ → 2Cr³⁺ + 7H₂O، کدام عنصر ذیل ارجاع (Reduction) گردیده است؟",
       "options": [
@@ -3554,6 +3664,7 @@
       "id": "rahnamoon-1405-r1-q48",
       "subject": "کیمیا",
       "topic": "ساختمان اتوم",
+      "curriculum_node_id": "chem-10-atomic-structure",
       "difficulty": "آسان",
       "question": "ایزوتوپ اتوم آهن به‌صورت ⁵⁶₂₆Fe داده شده؛ تعداد نیوترون‌های آن چند است؟",
       "options": [
@@ -3587,7 +3698,8 @@
     {
       "id": "rahnamoon-1405-r1-q49",
       "subject": "کیمیا",
-      "topic": "تعاملات ریدوکس",
+      "topic": "تعاملات اکسیدیشن و ریداکشن",
+      "curriculum_node_id": "chem-11-redox",
       "difficulty": "متوسط",
       "question": "در تعامل کیمیاوی FeS₂ + HCl → FeCl₂ + S + H₂S، کدام عنصر ذیل ارجاع گردیده است؟",
       "options": [
@@ -3621,7 +3733,8 @@
     {
       "id": "rahnamoon-1405-r1-q50",
       "subject": "بیولوژی",
-      "topic": "پروتین و امینو اسیدها",
+      "topic": "ترکیبات عضوی حجره",
+      "curriculum_node_id": "bio-10-biomolecules",
       "difficulty": "متوسط",
       "question": "امینو اسیدها بر اساس ضرورت بدن (غذا) به چند دسته تقسیم شده‌اند؟",
       "options": [
@@ -3655,7 +3768,8 @@
     {
       "id": "rahnamoon-1405-r1-q51",
       "subject": "کیمیا",
-      "topic": "هایدروکاربن‌ها",
+      "topic": "کیمیای عضوی: هایدروکاربن‌ها",
+      "curriculum_node_id": "chem-12-organic-hydrocarbons",
       "difficulty": "متوسط",
       "question": "مرکبات سلسله الکان که تعداد اتم‌های کاربن آن‌ها بیشتر از ۱۶ باشد، به کدام حالت فزیکی ذیل پیدا می‌شوند؟",
       "options": [
@@ -3689,7 +3803,8 @@
     {
       "id": "rahnamoon-1405-r1-q52",
       "subject": "کیمیا",
-      "topic": "محلول‌ها",
+      "topic": "محلول‌ها، تیزاب‌ها و القلی‌ها",
+      "curriculum_node_id": "chem-11-solutions",
       "difficulty": "متوسط",
       "question": "در اثر سرد ساختن محلولی که مقدار اضافی ماده منحله در اثر ازدیاد حرارت در آن حل گردیده، ماده منحله اضافی چگونه ظاهر می‌شود؟",
       "options": [
@@ -3723,7 +3838,8 @@
     {
       "id": "rahnamoon-1405-r1-q54",
       "subject": "کیمیا",
-      "topic": "تعاملات ریدوکس",
+      "topic": "تعاملات اکسیدیشن و ریداکشن",
+      "curriculum_node_id": "chem-11-redox",
       "difficulty": "آسان",
       "question": "نیمه تعامل Li⁺ + 1e⁻ → Li به کدام یک از نام‌های ذیل یاد می‌گردد؟",
       "options": [
@@ -3757,7 +3873,11 @@
     {
       "id": "rahnamoon-1405-r1-q55",
       "subject": "کیمیا",
-      "topic": "کیمیای ارگانیک",
+      "topic": "مرکبات اکسیجن‌دار و گروپ کاربونیل",
+      "curriculum_node_id": "chem-12-oxygenated-compounds",
+      "secondary_node_ids": [
+        "chem-10-bonding"
+      ],
       "difficulty": "دشوار",
       "question": "رابطه دوگانه اکسیجن و کاربن در گروپ کاربونیل متشکل از کدام روابط ذیل می‌باشد؟",
       "options": [
@@ -3791,7 +3911,8 @@
     {
       "id": "rahnamoon-1405-r1-q56",
       "subject": "کیمیا",
-      "topic": "محلول‌ها",
+      "topic": "محلول‌ها، تیزاب‌ها و القلی‌ها",
+      "curriculum_node_id": "chem-11-solutions",
       "difficulty": "آسان",
       "question": "عملیه علاوه‌نمودن تیزاب بالای القلی یا برعکس آن به‌شکل قطره قطره، غرض دریافت حجم یا غلظت القلی‌ها یا تیزاب‌ها، به یکی از نام‌های ذیل یاد می‌شود:",
       "options": [
@@ -3825,7 +3946,8 @@
     {
       "id": "rahnamoon-1405-r1-q57",
       "subject": "فزیک",
-      "topic": "مومنتم",
+      "topic": "مومنتم و تصادم اجسام",
+      "curriculum_node_id": "phys-11-momentum",
       "difficulty": "آسان",
       "question": "جسمی به کتله 100gr به سرعت 10 m/s در حرکت است. مومنتم جسم عبارت است از:",
       "options": [
@@ -3859,7 +3981,8 @@
     {
       "id": "rahnamoon-1405-r1-q58",
       "subject": "فزیک",
-      "topic": "نوریات",
+      "topic": "نوریات، آینه‌ها و عدسیه‌ها",
+      "curriculum_node_id": "phys-10-optics",
       "difficulty": "متوسط",
       "question": "یک جسم به فاصله 18cm از آئینه کروی مقعر واقع است. تصویر آن به فاصله 36cm از آئینه تشکیل می‌شود. هرگاه طول جسم 4cm باشد، طول تصویر چقدر است؟",
       "options": [
@@ -3893,7 +4016,8 @@
     {
       "id": "rahnamoon-1405-r1-q59",
       "subject": "فزیک",
-      "topic": "مقناطیس",
+      "topic": "برق و مقناطیس",
+      "curriculum_node_id": "phys-12-magnetism",
       "difficulty": "متوسط",
       "question": "در یک میله مقناطیسی، ساحه مقناطیسی در کدام قسمت قوی‌ترین است؟",
       "options": [
@@ -3928,6 +4052,7 @@
       "id": "rahnamoon-1405-r1-q60",
       "subject": "فزیک",
       "topic": "فزیک جدید",
+      "curriculum_node_id": "phys-12-modern-physics",
       "difficulty": "متوسط",
       "question": "یکی از نتایج نظریه نسبیت خاص عبارت است از:",
       "options": [

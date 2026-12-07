@@ -57,6 +57,10 @@ export interface Question {
   id: string;
   subject: SubjectId;
   topic: string;
+  /** شناسهٔ گرهٔ اصلی نصاب برای این سؤال (ADR-022) */
+  curriculum_node_id: string;
+  /** گره‌های فرعی در صورت پیوند واقعی با فصل‌های دیگر */
+  secondary_node_ids?: string[];
   difficulty: Difficulty;
   question: string;
   /** دقیقاً ۴ گزینه؛ دقیقاً یکی correct=true */

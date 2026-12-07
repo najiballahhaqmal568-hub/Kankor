@@ -1,3 +1,4 @@
+import { getCurriculumNode } from '../curriculum';
 import type { Question } from '../schema';
 import raw from './questions.json';
 
@@ -5,7 +6,7 @@ import raw from './questions.json';
  * نسخه بانک سؤالات. هر بار که محتوای questions.json تغییر کند این عدد بالا برود
  * تا seed دوباره در IndexedDB اجرا شود (ADR-002).
  */
-export const BANK_VERSION = 8;
+export const BANK_VERSION = 9;
 
 interface QuestionsFile {
   schema_version: string;
@@ -44,7 +45,24 @@ export function validateBank(questions: Question[]): string[] {
     }
     const correctCount = q.options.filter((o) => o.correct).length;
     if (correctCount !== 1) errors.push(`${q.id}: باید دقیقاً یک گزینه correct=true داشته باشد`);
-    if (!q.topic) errors.push(`${q.id}: topic خالی است`);
+    const node = getCurriculumNode(q.curriculum_node_id);
+    if (!node) errors.push(`${q.id}: curriculum_node_id در نصاب موجود نیست`);
+    else {
+      if (node.subject !== q.subject) errors.push(`${q.id}: مضمون گرهٔ نصاب با سؤال هم‌خوان نیست`);
+      if (q.topic !== node.title) errors.push(`${q.id}: topic با عنوان گرهٔ نصاب هم‌خوان نیست`);
+    }
+    const secondary = q.secondary_node_ids;
+    if (secondary !== undefined) {
+      if (!Array.isArray(secondary)) errors.push(`${q.id}: secondary_node_ids باید آرایه باشد`);
+      else {
+        const ids = new Set([q.curriculum_node_id]);
+        for (const id of secondary) {
+          if (!getCurriculumNode(id)) errors.push(`${q.id}: شناسهٔ فرعی در نصاب موجود نیست`);
+          if (ids.has(id)) errors.push(`${q.id}: شناسهٔ فرعی تکراری است`);
+          ids.add(id);
+        }
+      }
+    }
     if (!q.explanation) errors.push(`${q.id}: explanation خالی است`);
     if (!q.chapter_ref) errors.push(`${q.id}: chapter_ref خالی است`);
     for (const [i, o] of q.options.entries()) {

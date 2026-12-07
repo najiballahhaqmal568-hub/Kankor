@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import Dexie from 'dexie';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { ALL_QUESTIONS } from '../data/bank';
+import { ALL_QUESTIONS, BANK_VERSION } from '../data/bank';
 import type { ActiveExam, AnswerRecord, Attempt, ExamBlueprint, SrsCard } from '../data/schema';
 import { exportProgressBackup, importProgressBackup } from './backup';
 import { db } from './db';
@@ -104,14 +104,14 @@ describe('Dexie schema and seeding', () => {
   it('serializes competing seeds and skips a second write for the same version and environment', async () => {
     await db.open();
     const results = await Promise.all([
-      seedBankIfNeeded(db, [question], 8, 'prod'),
-      seedBankIfNeeded(db, [otherQuestion], 8, 'prod'),
+      seedBankIfNeeded(db, [question], BANK_VERSION, 'prod'),
+      seedBankIfNeeded(db, [otherQuestion], BANK_VERSION, 'prod'),
     ]);
     expect(results).toHaveLength(2);
     expect(await db.questions.toArray()).toEqual([question]);
     expect(await db.meta.toArray()).toEqual([
       { key: 'bankEnv', value: 'prod' },
-      { key: 'bankVersion', value: 8 },
+      { key: 'bankVersion', value: BANK_VERSION },
     ]);
   });
 
@@ -119,16 +119,16 @@ describe('Dexie schema and seeding', () => {
     await db.open();
     await db.activeExam.add(progress.exam);
     const unverified = ALL_QUESTIONS.find((item) => item.verified === false)!;
-    await seedBankIfNeeded(db, [question, unverified], 8, 'dev');
+    await seedBankIfNeeded(db, [question, unverified], BANK_VERSION, 'dev');
     expect(await db.questions.count()).toBe(2);
-    await seedBankIfNeeded(db, [question], 8, 'prod');
+    await seedBankIfNeeded(db, [question], BANK_VERSION, 'prod');
     expect(await db.questions.get(unverified.id)).toBeUndefined();
     expect(await db.meta.get('bankEnv')).toEqual({ key: 'bankEnv', value: 'prod' });
-    await seedBankIfNeeded(db, [question, unverified], 8, 'dev');
+    await seedBankIfNeeded(db, [question, unverified], BANK_VERSION, 'dev');
     expect(await db.questions.get(unverified.id)).toEqual(unverified);
-    await seedBankIfNeeded(db, [otherQuestion], 9, 'dev');
+    await seedBankIfNeeded(db, [otherQuestion], BANK_VERSION + 1, 'dev');
     expect(await db.questions.toArray()).toEqual([otherQuestion]);
-    expect(await db.meta.get('bankVersion')).toEqual({ key: 'bankVersion', value: 9 });
+    expect(await db.meta.get('bankVersion')).toEqual({ key: 'bankVersion', value: BANK_VERSION + 1 });
     expect(await db.activeExam.toArray()).toEqual([progress.exam]);
   });
 });

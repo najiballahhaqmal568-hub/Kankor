@@ -23,6 +23,7 @@
  *   - دقیقاً ۴ گزینه
  *   - verified === true (سؤال تأییدنشده اصلاً وارد بانک نمی‌شود)
  *   - فیلدهای id / subject / topic / question / explanation / chapter_ref خالی نباشند
+ *   - گرهٔ اصلی نصاب معتبر و هم‌مضمون، با عنوان canonical در topic
  *   - هر گزینه غلط why_wrong و گزینه درست why_correct داشته باشد
  *   - در شکل B طول why_wrong با تعداد گزینه‌ها برابر باشد (وگرنه توضیح‌ها یک خانه جابه‌جا می‌چسبند)
  *
@@ -46,7 +47,20 @@ const PENDING_PATH = path.join(CONTENT_DIR, '.merge-pending.local');
 const BANK_VERSION_PATTERN = /(export const BANK_VERSION = )(\d+)/;
 
 const DIFFICULTY_ALIASES = new Map([['سخت', 'دشوار']]);
-const SUBJECT_ALIASES = new Map([['ریاضی', 'ریاضیات']]);
+const SUBJECT_ALIASES = new Map([
+  ['ریاضی', 'ریاضیات'],
+  ['تعلیمات اسلامی', 'علوم دینی'],
+  ['دینیات', 'علوم دینی'],
+  ['معارف اسلامی', 'علوم دینی'],
+  ['ادبیات دری', 'دری'],
+  ['لسان دری', 'دری'],
+  ['ادبیات پشتو', 'پشتو'],
+  ['لسان پشتو', 'پشتو'],
+  ['لسان انگلیسی', 'انگلیسی'],
+  ['زبان انگلیسی', 'انگلیسی'],
+  ['تاریخ افغانستان', 'تاریخ'],
+  ['جغرافیا', 'جغرافیه'],
+]);
 const REQUIRED_OPTION_COUNT = 4;
 const REQUIRED_TEXT_FIELDS = [
   'id', 'subject', 'topic', 'difficulty', 'question', 'explanation', 'chapter_ref', 'language', 'source',
@@ -54,6 +68,73 @@ const REQUIRED_TEXT_FIELDS = [
 
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const hasText = (value) => typeof value === 'string' && value.trim().length > 0;
+
+const { nodes: curriculumNodes } = JSON.parse(
+  readFileSync(new URL('../src/data/curriculum.json', import.meta.url), 'utf8'),
+);
+const nodesById = new Map(curriculumNodes.map((node) => [node.id, node]));
+const nodesByTitle = new Map();
+const nodesByAlias = new Map();
+
+// با resolveCurriculumNodeId در src/data/curriculum.ts هم‌خوان بماند.
+function normalizeTopic(topic) {
+  return topic
+    .normalize('NFKC')
+    .replace(/[يى]/g, 'ی')
+    .replace(/ك/g, 'ک')
+    .replace(/[ـ\u064B-\u065F\u0670]/g, '')
+    .replace(/[\u200C\u200D\s]+/g, ' ')
+    .trim();
+}
+
+function lookupKey(subject, topic) {
+  return JSON.stringify([subject, normalizeTopic(topic)]);
+}
+
+function indexTopic(index, node, topic) {
+  const key = lookupKey(node.subject, topic);
+  if (!index.has(key)) index.set(key, new Set());
+  index.get(key).add(node);
+}
+
+for (const node of curriculumNodes) {
+  indexTopic(nodesByTitle, node, node.title);
+  for (const alias of node.aliases ?? []) indexTopic(nodesByAlias, node, alias);
+}
+
+function resolveNodeByTopic(subject, topic) {
+  if (typeof subject !== 'string' || !hasText(topic)) return undefined;
+  const key = lookupKey(subject, topic);
+  const titles = nodesByTitle.get(key) ?? [];
+  const exact = [...titles].filter((node) => node.title === topic.trim());
+  if (exact.length) return exact.length === 1 ? exact[0] : undefined;
+
+  const matches = new Set([...titles, ...(nodesByAlias.get(key) ?? [])]);
+  if (matches.size === 1) return matches.values().next().value;
+}
+
+function validateCurriculumReferences(question) {
+  const errors = [];
+  if (!hasText(question.curriculum_node_id)) {
+    errors.push('curriculum_node_id لازم است؛ عنوان یا نام هم‌معنی یکتای فصل را هم می‌توان وارد کرد');
+  } else {
+    const node = nodesById.get(question.curriculum_node_id);
+    if (!node) errors.push('curriculum_node_id در نصاب موجود نیست');
+    else if (node.subject !== question.subject) errors.push('مضمون گرهٔ نصاب با سؤال هم‌خوان نیست');
+    else if (node.title !== question.topic) errors.push('topic باید برابر عنوان گرهٔ اصلی نصاب باشد');
+  }
+
+  const secondary = question.secondary_node_ids;
+  if (secondary === undefined) return errors;
+  if (!Array.isArray(secondary)) return [...errors, 'secondary_node_ids باید آرایه باشد'];
+  const seen = new Set([question.curriculum_node_id]);
+  for (const id of secondary) {
+    if (!nodesById.has(id)) errors.push('secondary_node_ids دارای شناسه‌ای است که در نصاب موجود نیست');
+    if (seen.has(id)) errors.push('secondary_node_ids دارای شناسهٔ تکراری یا شناسهٔ گرهٔ اصلی است');
+    seen.add(id);
+  }
+  return errors;
+}
 
 function projectOption(option) {
   if (!isObject(option)) return option;
@@ -85,7 +166,7 @@ function normalizeFlatShape(row, errors) {
     ...row,
     // topic برای گروه‌بندی است و chapter زیرمبحث ریز را نگه می‌دارد.
     topic: row.topic || row.chapter,
-    chapter_ref: row.chapter || row.chapter_ref || row.topic,
+    chapter_ref: row.chapter_ref ?? (row.chapter || row.topic),
     language: row.language ?? 'dari',
     source: row.source_form || row.source,
     explanation: why,
@@ -109,10 +190,20 @@ export function normalizeQuestion(raw) {
   const flat = !raw.options.some(isObject) &&
     (Object.hasOwn(raw, 'correct_index') || raw.options.some((option) => typeof option === 'string'));
   const row = flat ? normalizeFlatShape(raw, errors) : raw;
+  const rawSubject = typeof row.subject === 'string' ? normalizeTopic(row.subject) : row.subject;
+  const subject = SUBJECT_ALIASES.get(rawSubject) ?? rawSubject;
+  const hasPrimary = Object.hasOwn(row, 'curriculum_node_id');
+  const node = hasPrimary
+    ? nodesById.get(row.curriculum_node_id)
+    : resolveNodeByTopic(subject, row.topic);
+  if (row.topic !== undefined && typeof row.topic !== 'string') errors.push('topic باید متن باشد');
+
   const question = {
     id: row.id,
-    subject: SUBJECT_ALIASES.get(row.subject) ?? row.subject,
-    topic: row.topic,
+    subject,
+    topic: node && node.subject === subject ? node.title : row.topic,
+    curriculum_node_id: hasPrimary ? row.curriculum_node_id : node?.id,
+    ...(Object.hasOwn(row, 'secondary_node_ids') ? { secondary_node_ids: row.secondary_node_ids } : {}),
     difficulty: DIFFICULTY_ALIASES.get(row.difficulty) ?? row.difficulty,
     question: row.question,
     options: Array.from(row.options, projectOption),
@@ -123,14 +214,20 @@ export function normalizeQuestion(raw) {
     verified: row.verified,
   };
   errors.push(...validateCanonicalQuestion(question));
-  return { question: errors.length ? null : question, errors };
+  if (errors.length) return { question: null, errors };
+  if (question.secondary_node_ids?.length) {
+    question.secondary_node_ids = [...question.secondary_node_ids];
+  } else {
+    delete question.secondary_node_ids;
+  }
+  return { question, errors };
 }
 
 /** دلایل رد سؤال را بدون تغییر ورودی، یا تغییر فهرست شناسه‌ها، برمی‌گرداند. */
 export function validateCanonicalQuestion(question, existingIds) {
   if (!isObject(question)) return ['ردیف سؤال باید یک آبجکت باشد'];
 
-  const errors = [];
+  const errors = validateCurriculumReferences(question);
   for (const field of REQUIRED_TEXT_FIELDS) {
     if (!hasText(question[field])) errors.push(`${field} باید متن غیرخالی باشد`);
   }
