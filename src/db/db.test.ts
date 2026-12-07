@@ -12,7 +12,7 @@ import {
   activateFinalMonthPlan, appendCourseRevisionTasks, applyReplan, clearPlannerData, getActiveCommitment,
   getPlanTasks, getTasksForDate, ReplanPreviewChangedError, saveCommitmentAndPlan, togglePlanTaskDone,
 } from './planner';
-import { enqueueOrResetWrong, getDueCards, getDueCount } from './reviewQueue';
+import { enqueueManualReview, enqueueOrResetWrong, getDueCards, getDueCount, getSrsQuestionIds } from './reviewQueue';
 import { seedBankIfNeeded } from './seed';
 import { replanTasks } from '../logic/planner';
 
@@ -232,6 +232,48 @@ describe('exam transactions', () => {
     expect(await getActiveExam()).toBeUndefined();
     expect(await getDueCards(finishedAt)).toEqual([reset]);
     expect(await getDueCount(finishedAt)).toBe(1);
+  });
+});
+
+describe('manual review queue', () => {
+  beforeEach(async () => { await db.open(); });
+
+  it('adds a new card that is immediately due with the initial SM-2 values', async () => {
+    expect(await enqueueManualReview(question.id, question.subject, now)).toBe('added');
+    expect(await getDueCards(now)).toEqual([{
+      questionId: question.id,
+      subject: question.subject,
+      easiness: 2.5,
+      intervalDays: 0,
+      repetitions: 0,
+      dueDate: now,
+      lastQuality: 0,
+      addedAt: now,
+    }]);
+  });
+
+  it('preserves the full record and schedule when a card already exists', async () => {
+    await db.srsCards.add(progress.card);
+    expect(await enqueueManualReview(question.id, 'کیمیا', now + 1000)).toBe('exists');
+    expect(await db.srsCards.get(question.id)).toEqual(progress.card);
+    expect(await getDueCards(now + 1000)).toEqual([]);
+  });
+
+  it('inserts only once across concurrent manual adds', async () => {
+    const results = await Promise.all([
+      enqueueManualReview(question.id, question.subject, now),
+      enqueueManualReview(question.id, question.subject, now + 1000),
+    ]);
+    expect(results.sort()).toEqual(['added', 'exists']);
+    expect(await db.srsCards.count()).toBe(1);
+  });
+
+  it('returns stored IDs even when a card is scheduled later or absent from the bank', async () => {
+    expect(await getSrsQuestionIds()).toEqual(new Set());
+    await db.srsCards.add(progress.card);
+    await enqueueManualReview('retired', question.subject, now);
+    expect(await getSrsQuestionIds()).toEqual(new Set([question.id, 'retired']));
+    expect(await getDueCards(now)).toEqual([]);
   });
 });
 

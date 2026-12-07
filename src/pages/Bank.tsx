@@ -7,7 +7,7 @@ import type { Question, SubjectId } from '../data/schema';
 import { getCorrectIndex } from '../data/schema';
 import GradeLabel from '../components/GradeLabel';
 import QuestionView from '../components/QuestionView';
-import { enqueueOrResetWrong } from '../db/reviewQueue';
+import { useReviewQueueActions } from '../lib/useReviewQueueActions';
 import { shuffle } from '../logic/examEngine';
 import { faNum } from '../lib/format';
 import { readBankFilters } from '../lib/bankFilters';
@@ -30,7 +30,7 @@ function BankPractice({ initialFilters }: { initialFilters: ReturnType<typeof re
   const [pSelected, setPSelected] = useState<number | null>(null);
   const [pCorrect, setPCorrect] = useState(0);
 
-  const [practiceError, setPracticeError] = useState(false);
+  const { ids, pending, errors, addToReview, addWrongToReview } = useReviewQueueActions();
   const subjectQuestions = useMemo(
     () => subject === 'all' ? ALL_QUESTIONS : ALL_QUESTIONS.filter((q) => q.subject === subject),
     [subject],
@@ -52,7 +52,6 @@ function BankPractice({ initialFilters }: { initialFilters: ReturnType<typeof re
   );
 
   const startPractice = () => {
-    setPracticeError(false);
     setPractice(shuffle(filtered));
     setPIndex(0);
     setPSelected(null);
@@ -66,11 +65,7 @@ function BankPractice({ initialFilters }: { initialFilters: ReturnType<typeof re
     if (i === getCorrectIndex(q)) {
       setPCorrect((c) => c + 1);
     } else {
-      try {
-        await enqueueOrResetWrong(q.id, q.subject);
-      } catch {
-        setPracticeError(true);
-      }
+      await addWrongToReview(q);
     }
   };
 
@@ -87,10 +82,10 @@ function BankPractice({ initialFilters }: { initialFilters: ReturnType<typeof re
   // ---------- نمای تمرین ----------
   if (practice) {
     const q = practice[pIndex];
+    const reviewError = errors.get(q.id);
     const finished = pIndex + 1 >= practice.length && pSelected != null;
     return (
       <div className="stack">
-        {practiceError && <p className="card" role="alert">{t('bank.saveError')}</p>}
         <div className="row spread">
           <button className="btn" onClick={() => setPractice(null)}>
             {t('bank.endPractice')}
@@ -107,7 +102,11 @@ function BankPractice({ initialFilters }: { initialFilters: ReturnType<typeof re
             selected={pSelected}
             revealed={pSelected != null}
             onSelect={answer}
+            inReviewQueue={ids.has(q.id)}
+            addingToReview={pending.has(q.id)}
+            onAddToReview={() => addToReview(q)}
           />
+          {reviewError && <p className="small muted" role="alert">{t(reviewError)}</p>}
         </div>
         {pSelected != null && (
           <button className="btn btn-primary btn-lg" onClick={next}>

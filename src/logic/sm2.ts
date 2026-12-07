@@ -1,4 +1,4 @@
-import type { SrsCard } from '../data/schema';
+import type { SrsCard, SubjectId } from '../data/schema';
 
 export const MIN_EASINESS = 1.3;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -49,4 +49,14 @@ export function reviewCard(
     dueDate: now + intervalDays * DAY_MS,
     lastQuality: q,
   };
+}
+
+export function countDueBySubject(cards: readonly SrsCard[]): Record<SubjectId, number> {
+  const counts: Record<SubjectId, number> = Object.create(null);
+  for (const { subject } of cards) counts[subject] = (counts[subject] ?? 0) + 1;
+  return counts;
+}
+
+export function filterDueCardsBySubject(cards: readonly SrsCard[], subject: SubjectId | 'all'): SrsCard[] {
+  return subject === 'all' ? cards.slice() : cards.filter((card) => card.subject === subject);
 }

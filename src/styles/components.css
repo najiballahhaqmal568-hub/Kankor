@@ -324,6 +324,10 @@
   font-weight: 500;
 }
 
+.question-review-action {
+  margin-block-start: var(--space-2);
+}
+
 /* ---------- فیلترها ---------- */
 
 .filter-bar {

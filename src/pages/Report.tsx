@@ -16,6 +16,7 @@ import {
 import GradeLabel from '../components/GradeLabel';
 import QuestionView from '../components/QuestionView';
 import MathText from '../components/MathText';
+import { useReviewQueueActions } from '../lib/useReviewQueueActions';
 import { faDate, faDuration, faNum, faPercent } from '../lib/format';
 import { matchesPlanDiagnostic, readPlanDraft } from '../lib/planDraft';
 
@@ -28,6 +29,7 @@ const BAND_COLOR: Record<string, string> = {
 export default function Report() {
   const { lang, t, subjectLabel } = useI18n();
   const { attemptId } = useParams();
+  const { ids, pending, errors, addToReview } = useReviewQueueActions();
   const [attempt, setAttempt] = useState<Attempt | null>(null);
   const [answers, setAnswers] = useState<AnswerRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -211,6 +213,7 @@ export default function Report() {
             const q = getQuestion(qid);
             if (!q) return null;
             const rec = answerMap.get(qid);
+            const reviewError = errors.get(qid);
             return (
               <div key={qid} className="card">
                 <QuestionView
@@ -219,7 +222,11 @@ export default function Report() {
                   total={attempt.questionIds.length}
                   selected={rec?.selectedIndex ?? null}
                   revealed
+                  inReviewQueue={ids.has(qid)}
+                  addingToReview={pending.has(qid)}
+                  onAddToReview={() => addToReview(q)}
                 />
+                {reviewError && <p className="small muted" role="alert">{t(reviewError)}</p>}
                 {rec?.selectedIndex == null && (
                   <p className="small" style={{ color: 'var(--unanswered)', margin: 0 }}>
                     {t('report.unanswered')}

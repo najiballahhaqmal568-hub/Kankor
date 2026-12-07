@@ -81,6 +81,9 @@ export const psAF = {
   'question.optionD': 'د',
   'question.optionE': 'ه',
   'question.optionF': 'و',
+  'question.inReviewQueue': 'د واټنونو د بیاکتنې په کتار کې ده',
+  'question.addToReview': 'د واټنونو بیاکتنې ته ورزیاتول',
+  'question.addToReviewError': 'پوښتنه د بیاکتنې کتار ته ورزیاته نه شوه. بیا هڅه وکړئ.',
 
   'exam.title': 'تمریني ازموینه',
   'exam.checkIncompleteError': 'نیمګړې ازموینه ونه کتل شوه.',
@@ -153,6 +156,11 @@ export const psAF = {
   'review.easy': 'اسانه',
   'review.tryAgainLater': 'پروا نه کوي؛ تشریح بیا ولولئ. دا کارت به ژر بیا راشي.',
   'review.nextCard': 'پوه شوم، بل کارت ←',
+  'review.filterBySubject': 'بیاکتنه د مضمون له مخې چاڼ کړئ',
+  'review.allSubjects': 'ټول مضمونونه ({count})',
+  'review.subjectCount': '{subject} ({count})',
+  'review.subjectDone': 'د دې مضمون بیاکتنه بشپړه شوه!',
+  'review.continueOtherSubjects': 'د نورو مضمونونو بیاکتنې ته دوام ورکړئ ({count} کارتونه پاتې دي)',
 
   'settings.appearance': 'بڼه',
   'settings.appLanguage': 'د اپلیکېشن ژبه',

@@ -19,6 +19,9 @@ interface Props {
   /** آیا نتیجه/توضیح‌ها نمایش داده شود (حالت تمرین یا مرور کارنامه) */
   revealed: boolean;
   onSelect?: (index: number) => void;
+  inReviewQueue?: boolean;
+  onAddToReview?: () => void | Promise<void>;
+  addingToReview?: boolean;
 }
 
 export default function QuestionView({
@@ -28,6 +31,9 @@ export default function QuestionView({
   selected,
   revealed,
   onSelect,
+  inReviewQueue,
+  onAddToReview,
+  addingToReview,
 }: Props) {
   const { lang, t, subjectLabel, difficultyLabel } = useI18n();
   const subject = getSubject(question.subject);
@@ -111,6 +117,17 @@ export default function QuestionView({
           })}
 
           <p className="study-hint"><MathText text={t('question.studyHint', { chapter: question.chapter_ref })} /></p>
+          {onAddToReview && (
+            <div className="row question-review-action">
+              {inReviewQueue ? (
+                <span className="chip" role="status">{t('question.inReviewQueue')}</span>
+              ) : (
+                <button type="button" className="btn small" disabled={addingToReview} onClick={onAddToReview}>
+                  {t('question.addToReview')}
+                </button>
+              )}
+            </div>
+          )}
         </div>
       )}
     </div>

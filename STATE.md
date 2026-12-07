@@ -39,6 +39,11 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 - [x] Step 3. Added bilingual “Our Stars” with official 1405 aggregates, an empty consent-gated story catalog, and offline-safe PWA chunks (ADR-028 and ADR-029).
 - [x] Sprint E complete.
 
+## SRS usability mini-sprint
+
+- [x] Added manual review saves from practice feedback and exam reports. Existing cards keep their SM-2 schedule, and new cards are due immediately.
+- [x] Added bilingual due counts and subject filters, with a prompt to continue reviewing other subjects and a session count that persists when switching filters. Dexie remains at schema v3.
+
 ## Current Ground Truth Snapshot
 
 | Marker | Observed value |
@@ -49,8 +54,9 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Distinct bank topics | 44, down from 75 before remapping |
 | Ingest Gate #3 | Active |
 | Wayfinder Ticket 004 | Closed |
-| `npm run test` | 253 passed across 15 files, 0 failures |
+| `npm run test` | 261 passed across 15 files, 0 failures |
 | `npm run build` | 1 successful production PWA build, 0 errors, 0 chunk-size warnings |
+| Chromium SRS smoke check | Manual and automatic queueing, subject filters in both languages and themes, distinct answer explanations, cumulative completion, and offline queueing from Report verified at 320 px |
 | Chromium Our Stars smoke check | 320 px Dari/Pashto, both themes, official figures, empty consent state, and first offline visit and reload with all nine split JS chunks verified |
 | Chromium localization smoke check | 320 px Dari/Pashto RTL, both themes, synchronized controls, local Vazirmatn, dual explanations, planner and exam flows, and offline reload verified |
 | Chromium planner smoke check | Dark and light Dari RTL, activation, completed rounds, offline reload and update, calm final day, and task history verified |

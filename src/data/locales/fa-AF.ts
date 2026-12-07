@@ -80,6 +80,9 @@ export const faAF = {
   'question.optionD': 'د',
   'question.optionE': 'ه',
   'question.optionF': 'و',
+  'question.inReviewQueue': 'در صف مرور فاصله‌دار است',
+  'question.addToReview': 'افزودن به مرور فاصله‌دار',
+  'question.addToReviewError': 'افزودن سؤال به صف مرور ممکن نشد. دوباره تلاش کنید.',
 
   'exam.title': 'شبیه‌ساز آزمون',
   'exam.checkIncompleteError': 'بررسی آزمون نیمه‌کاره ممکن نشد.',
@@ -152,6 +155,11 @@ export const faAF = {
   'review.easy': 'آسان',
   'review.tryAgainLater': 'اشکالی ندارد؛ توضیح را مرور کنید. این کارت به‌زودی دوباره می‌آید.',
   'review.nextCard': 'متوجه شدم، کارت بعدی ←',
+  'review.filterBySubject': 'فیلتر مرور بر اساس مضمون',
+  'review.allSubjects': 'همه مضامین ({count})',
+  'review.subjectCount': '{subject} ({count})',
+  'review.subjectDone': 'مرور این مضمون تمام شد!',
+  'review.continueOtherSubjects': 'ادامه مرور سایر مضامین ({count} کارت باقی‌مانده)',
 
   'settings.appearance': 'ظاهر',
   'settings.appLanguage': 'زبان برنامه',

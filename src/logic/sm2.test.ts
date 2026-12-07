@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { MIN_EASINESS, reviewCard } from './sm2';
+import type { SrsCard } from '../data/schema';
+import { countDueBySubject, filterDueCardsBySubject, MIN_EASINESS, reviewCard } from './sm2';
 
 const DAY = 24 * 60 * 60 * 1000;
 const base = { easiness: 2.5, intervalDays: 0, repetitions: 0 };
@@ -50,5 +51,31 @@ describe('reviewCard — ضریب آسانی', () => {
       card = { easiness: r.easiness, intervalDays: r.intervalDays, repetitions: r.repetitions };
     }
     expect(card.easiness).toBeGreaterThanOrEqual(MIN_EASINESS);
+  });
+});
+
+describe('due cards by subject', () => {
+  const first = { ...base, questionId: 'a', subject: 'ریاضیات', dueDate: 0, lastQuality: 0, addedAt: 0 };
+  const second = { ...first, questionId: 'b', subject: 'کیمیا' };
+  const third = { ...first, questionId: 'c' };
+  const cards: readonly SrsCard[] = Object.freeze([first, second, third]);
+
+  it('counts cards with their canonical subject keys', () => {
+    expect(countDueBySubject(cards)).toEqual({ ریاضیات: 2, کیمیا: 1 });
+    expect(Object.keys(countDueBySubject([]))).toEqual([]);
+  });
+
+  it('returns all due cards in order as a new array', () => {
+    const filtered = filterDueCardsBySubject(cards, 'all');
+    expect(filtered).toEqual(cards);
+    expect(filtered).not.toBe(cards);
+  });
+
+  it('preserves due order when selecting only one subject', () => {
+    expect(filterDueCardsBySubject(cards, 'ریاضیات')).toEqual([first, third]);
+  });
+
+  it('returns an empty array for subjects without due cards', () => {
+    expect(filterDueCardsBySubject(cards, 'علوم دینی')).toEqual([]);
   });
 });
