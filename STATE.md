@@ -50,6 +50,11 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 - [x] Step 2. Paginated Bank, bilingual Offline Pack Manager, and DB-backed Exam, Report, Review, and Planner.
 - [x] Sprint F complete (ADR-030 and ADR-031).
 
+## Sprint G — Automated question verification
+
+- [x] Step 1. Added Dari prompts for two independent Gemini chats, the blind stripper, a local consensus judge, automatic quarantine, and canonical pack publication through Gates #1–#4. The owner does not need to approve individual answers.
+- [ ] Step 2. Dev-only Automated Factory Console (`#/dev-factory`).
+
 ## Current Ground Truth Snapshot
 
 | Marker | Observed value |
@@ -61,9 +66,10 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Ingest Gates #3 and #4 | Curriculum validation and normalized/near-duplicate stem checks active |
 | Dexie and external pack manifest | Schema v4, empty downloadable catalog, pack files excluded from precache |
 | Wayfinder Ticket 004 | Closed |
-| `npm run test` | 284 passed across 15 files, 0 failures |
+| `npm run test` | 317 passed across 16 files, 0 failures |
 | `npm run build` | 1 successful production PWA build, 0 errors, 0 chunk-size warnings |
 | Sprint F verification | v3 migration preserved all six progress tables, pack collision rolled back, Gate #4 CLI and override verified, and a temporary 2.3 MB shard stayed out of precache |
+| Sprint G verification | 33 factory tests and an isolated CLI dry run, quarantine, canonical publication, and shard regeneration check with synthetic inputs. Live Gemini/PDF runs were outside this check. |
 | Chromium Sprint F smoke check | Verified 20-row pagination and filters, Pack Manager in Dari/Pashto and both themes at 320 px, offline reload, fixture-pack download/update/removal, offline exams and planner diagnostics, report explanations, manual SRS, and recovery for an active exam after pack removal |
 | Chromium SRS smoke check | Manual and automatic queueing, subject filters in both languages and themes, distinct answer explanations, cumulative completion, and offline queueing from Report verified at 320 px |
 | Chromium Our Stars smoke check | 320 px Dari/Pashto, both themes, official figures, empty consent state, and first offline visit and reload with all nine split JS chunks verified |
@@ -72,5 +78,6 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 
 **Next Recommended Action**
 
-1. Build the textbook-grounded Question Verification Factory: map textbook PDFs to curriculum chapters, OCR exam forms, triage verification as green/yellow/red, and publish verified subject packs.
-2. Package the Android APK with Capacitor.
+1. Implement Sprint G Step 2, the dev-only Automated Factory Console at `#/dev-factory`.
+2. Run the two-chat pipeline against actual textbook PDFs and publish verified subject packs.
+3. Package the Android APK with Capacitor.

@@ -23,6 +23,10 @@ const packNames = new Map([
 const subjectForSlug = new Map([...packNames].map(([subject, [slug]]) => [slug, subject]));
 const serialize = (questions) => JSON.stringify(questions) + '\n';
 
+export function getPackSubjectSlug(subject) {
+  return packNames.get(subject)?.[0];
+}
+
 export function shardQuestionsIntoPacks(subject, questions, { maxPerShard = 1000, version = 1 } = {}) {
   const name = packNames.get(subject);
   if (!name) throw new Error(`Unknown pack subject: ${subject}`);

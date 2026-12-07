@@ -347,7 +347,7 @@ export function findDuplicateQuestion(candidate, existing, threshold = 0.88) {
   return createDuplicateIndex(existing).find(candidate, threshold);
 }
 
-function readPublishedQuestions() {
+export function readPublishedQuestions() {
   if (!existsSync(PACK_MANIFEST_PATH)) return [];
   const { packs } = JSON.parse(readFileSync(PACK_MANIFEST_PATH, 'utf8'));
   return packs.flatMap(({ url, bundled }) => {

@@ -19,3 +19,5 @@ export function findDuplicateQuestion(
   existing: readonly Question[],
   threshold?: number,
 ): DuplicateQuestion | null;
+
+export function readPublishedQuestions(): Question[];

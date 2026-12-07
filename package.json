@@ -9,7 +9,10 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "factory:blind": "node scripts/factory-pipeline.mjs blind",
+    "factory:verify": "node scripts/factory-pipeline.mjs verify",
+    "packs:shard": "node scripts/shard-packs.mjs"
   },
   "dependencies": {
     "dexie": "^4.0.8",
