@@ -346,6 +346,21 @@ export const faAF = {
   'backup.multipleActivePlans': 'فایل پشتیبان بیش از یک تعهد فعال دارد.',
   'backup.missingTaskCommitment': 'تعهد یکی از وظیفه‌ها در فایل پشتیبان موجود نیست.',
   'backup.invalidJson': 'فایل پشتیبان JSON معتبر نیست.',
+
+  'stars.title': 'ستاره‌های ما',
+  'stars.homeLink': 'آمار قبولی و داستان‌ها',
+  'stars.backHome': 'بازگشت به خانه',
+  'stars.results': 'نتایج رسمی کانکور عمومی {year}',
+  'stars.totalTakers': 'شرکت‌کنندگان کانکور عمومی',
+  'stars.admitted': 'پذیرفته‌شدگان پوهنتون‌های دولتی',
+  'stars.passRate': 'درصد قبولی عمومی',
+  'stars.lowerBand': 'در بازهٔ {min} تا {max}، {count} نفر بودند و {percent} پذیرفته شدند.',
+  'stars.upperBand': 'در بازهٔ بالاتر از {score}، {percent} پذیرفته شدند.',
+  'stars.takeaway': 'بازهٔ پایین‌تر پرجمعیت‌ترین گروه بود. تمرین منظم و مرور پاسخ‌های غلط کمک می‌کند قدم‌به‌قدم نمره‌ات را بالا ببری و به بازه‌هایی نزدیک شوی که در آن سال قبولی بیشتری داشتند.',
+  'stars.learnerStories': 'داستان‌های شاگردان',
+  'stars.empty': 'پس از اعلام نتایج، داستان‌های واقعی شاگردانی که با این برنامه برای کانکور آماده شده‌اند، این‌جا نشر می‌شود.',
+  'stars.privacy': 'هر داستان تنها با رضایت صریح شاگرد نشر می‌شود. هیچ معلومات تماس نشر نمی‌شود و شاگرد هر زمان می‌تواند درخواست حذف کند.',
+  'stars.score': 'نمرهٔ کانکور: {score}',
 } as const;
 
 export type TranslationKey = keyof typeof faAF;

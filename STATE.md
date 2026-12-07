@@ -36,7 +36,8 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 
 - [x] Step 1. Added the offline locale store, 320 matching Dari and Pashto translation keys, canonical display-label maps, locale-aware formatters, and parity tests.
 - [x] Step 2. Wired Dari and Pashto across the app, synchronized the header and Settings language controls, and localized planner history, final-month feedback, and backup validation.
-- [ ] Step 3. "Our Stars" Success Stories + ADR-028/029.
+- [x] Step 3. Added bilingual “Our Stars” with official 1405 aggregates, an empty consent-gated story catalog, and offline-safe PWA chunks (ADR-028 and ADR-029).
+- [x] Sprint E complete.
 
 ## Current Ground Truth Snapshot
 
@@ -48,9 +49,10 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Distinct bank topics | 44, down from 75 before remapping |
 | Ingest Gate #3 | Active |
 | Wayfinder Ticket 004 | Closed |
-| `npm run test` | 215 passed across 14 files, 0 failures |
-| `npm run build` | 1 successful production PWA build, 0 errors |
+| `npm run test` | 253 passed across 15 files, 0 failures |
+| `npm run build` | 1 successful production PWA build, 0 errors, 0 chunk-size warnings |
+| Chromium Our Stars smoke check | 320 px Dari/Pashto, both themes, official figures, empty consent state, and first offline visit and reload with all nine split JS chunks verified |
 | Chromium localization smoke check | 320 px Dari/Pashto RTL, both themes, synchronized controls, local Vazirmatn, dual explanations, planner and exam flows, and offline reload verified |
 | Chromium planner smoke check | Dark and light Dari RTL, activation, completed rounds, offline reload and update, calm final day, and task history verified |
 
-**Next Recommended Action** — Implement Sprint E Step 3 ("Our Stars" Success Stories + ADR-028/029).
+**Next Recommended Action** — Grow the verified question bank from 115 to 300+ via Ingest Gate #3, starting with دری, پشتو, انگلیسی, علوم دینی, تاریخ, and جغرافیه. Then package the Android APK with Capacitor.

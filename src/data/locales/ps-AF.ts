@@ -347,6 +347,21 @@ export const psAF = {
   'backup.multipleActivePlans': 'د شاتړ دوتنه تر یوې ډېرې فعالې ژمنې لري.',
   'backup.missingTaskCommitment': 'د یوې دندې ژمنه په شاتړ دوتنه کې نشته.',
   'backup.invalidJson': 'د شاتړ JSON دوتنه سمه نه ده.',
+
+  'stars.title': 'زموږ ستوري',
+  'stars.homeLink': 'د بریا شمېرې او کیسې',
+  'stars.backHome': 'کور ته ستنېدل',
+  'stars.results': 'د {year} کال د عمومي کانکور رسمي پایلې',
+  'stars.totalTakers': 'د عمومي کانکور ګډونوال',
+  'stars.admitted': 'د دولتي پوهنتونونو بریالي زده‌کوونکي',
+  'stars.passRate': 'د عمومي بریا سلنه',
+  'stars.lowerBand': 'له {min} تر {max} نمرو پورې {count} کسان وو، چې {percent} یې بریالي شول.',
+  'stars.upperBand': 'له {score} نمرو پورته {percent} کسان بریالي شول.',
+  'stars.takeaway': 'د ټیټو نمرو په دې ډلې کې تر ټولو ډېر کسان وو. منظم تمرین او د ناسمو ځوابونو بیاکتنه درسره مرسته کوي چې ورو ورو خپلې نمرې لوړې کړې او هغو کچو ته ورنږدې شې چې په هغه کال پکې ډېر کسان بریالي شوي وو.',
+  'stars.learnerStories': 'د زده‌کوونکو کیسې',
+  'stars.empty': 'د پایلو تر اعلان وروسته به دلته د هغو زده‌کوونکو رښتینې کیسې خپرې شي چې له دې اپ سره یې کانکور ته چمتووالی نیولی وي.',
+  'stars.privacy': 'هره کیسه یوازې د زده‌کوونکي په څرګنده رضا خپرېږي. د اړیکې هېڅ معلومات نه خپرېږي او زده‌کوونکی هر وخت د خپلې کیسې د لرې کولو غوښتنه کولای شي.',
+  'stars.score': 'د کانکور نمره: {score}',
 } as const satisfies Record<TranslationKey, string>;
 
 export const subjectLabels = {

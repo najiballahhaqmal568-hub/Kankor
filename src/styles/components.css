@@ -861,3 +861,46 @@
     line-height: 1.25;
   }
 }
+
+/* Our Stars */
+.stars-title,
+.stars-entry h2,
+.stars-story h3 {
+  margin-block: 0;
+}
+
+.stars-entry {
+  gap: var(--space-2);
+}
+
+.stars-bands {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.stars-bands p,
+.stars-story p,
+.stars-story blockquote {
+  margin: 0;
+}
+
+.stars-story {
+  overflow-wrap: anywhere;
+}
+
+.stars-story blockquote {
+  padding-inline-start: var(--space-3);
+  border-inline-start: var(--space-1) solid var(--saffron);
+}
+
+.stars-photo {
+  flex: none;
+  border-radius: var(--radius);
+  object-fit: cover;
+}
+
+@media (min-width: 480px) {
+  .stars-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

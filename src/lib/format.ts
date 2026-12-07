@@ -9,8 +9,10 @@ export function faNum(value: number | string, _lang?: AppLang): string {
 }
 
 /** درصد با ارقام دری، مثلاً «۷۵٪» */
-export function faPercent(ratio: number, lang?: AppLang): string {
-  return `${faNum(Math.round(ratio * 100), lang)}٪`;
+export function faPercent(ratio: number, lang?: AppLang, fractionDigits = 0): string {
+  const percent = ratio * 100;
+  const display = fractionDigits ? percent.toFixed(fractionDigits).replace('.', '٫') : Math.round(percent);
+  return `${faNum(display, lang)}٪`;
 }
 
 type DurationStyle = 'clock' | 'words';

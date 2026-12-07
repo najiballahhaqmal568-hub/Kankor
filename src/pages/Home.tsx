@@ -106,6 +106,11 @@ export default function Home() {
           </div>
         </div>
       )}
+
+      <Link to="/stars" className="card select-card row spread stars-entry">
+        <h2>{t('stars.title')}</h2>
+        <span className="small muted">{t('stars.homeLink')} <span aria-hidden="true">←</span></span>
+      </Link>
     </div>
   );
 }

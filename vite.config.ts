@@ -1,11 +1,59 @@
+import { existsSync, realpathSync, statSync } from 'node:fs';
+import { isAbsolute, relative, resolve } from 'node:path';
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import type { Plugin } from 'vite';
+import stories from './src/data/success_stories.json';
+import { getPublishableStories, validateSuccessStory } from './src/data/successStories';
+
+function storyPrivacyGate(): Plugin {
+  let publicDir: string;
+  return {
+    name: 'kankor-story-privacy',
+    apply: 'build',
+    configResolved(config) {
+      publicDir = config.publicDir;
+    },
+    buildStart() {
+      // A display filter alone cannot keep rejected records out of a static bundle.
+      const issues = stories.stories.flatMap((story: unknown, index) =>
+        validateSuccessStory(story).map((error) => `Story ${index + 1}: ${error}`),
+      );
+      if (issues.length) this.error(issues.join('\n'));
+
+      for (const { photoAsset } of getPublishableStories()) {
+        if (!photoAsset) continue;
+        const path = resolve(publicDir, photoAsset);
+        if (!publicDir || !existsSync(path) || !statSync(path).isFile()) {
+          this.error('A published story photo is missing from the public directory.');
+        }
+        const location = relative(realpathSync(publicDir), realpathSync(path));
+        if (isAbsolute(location) || location.startsWith('..')) {
+          this.error('A published story photo resolves outside the public directory.');
+        }
+      }
+    },
+  };
+}
+
+function manualChunks(id: string) {
+  if (/\/node_modules\/(?:react|react-dom|react-router|react-router-dom|scheduler|@remix-run\/router)\//.test(id)) {
+    return 'vendor-react';
+  }
+  if (/\/node_modules\/(?:dexie|dexie-react-hooks)\//.test(id)) return 'vendor-dexie';
+  if (id.endsWith('/src/data/bank/questions.json')) return 'data-bank';
+  if (id.endsWith('/kankor_1405_cutoffs.json') || /\/src\/data\/(?:curriculum|field_weights)\.json$/.test(id)) {
+    return 'data-reference';
+  }
+  if (id.includes('/src/data/locales/')) return 'locales';
+}
 
 export default defineConfig({
   base: './',
   plugins: [
     react(),
+    storyPrivacyGate(),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icons/*.png'],
@@ -28,12 +76,15 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,woff2,png,svg,json}'],
+        globPatterns: ['**/*.{js,css,html,woff2,png,svg,json,jpg,jpeg,webp,avif,gif}'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
       },
     }),
   ],
+  build: {
+    rollupOptions: { output: { manualChunks } },
+  },
   test: {
     environment: 'node',
   },

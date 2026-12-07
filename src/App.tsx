@@ -12,6 +12,7 @@ import { applyTheme, getTheme, subscribeTheme, type Theme } from './lib/theme';
 
 const Plan = lazy(() => import('./pages/Plan'));
 const PlanSetup = lazy(() => import('./pages/PlanSetup'));
+const Stars = lazy(() => import('./pages/Stars'));
 
 const NAV_ITEMS = [
   { to: '/', icon: '🏠', label: 'app.home' },
@@ -67,7 +68,7 @@ export default function App() {
       </header>
 
       <main className="app-main">
-        <Suspense fallback={<p className="muted" role="status">{t('common.planLoading')}</p>}>
+        <Suspense fallback={<p className="muted" role="status">{t('common.loading')}</p>}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/plan" element={<Plan />} />
@@ -78,6 +79,7 @@ export default function App() {
             <Route path="/report/:attemptId" element={<Report />} />
             <Route path="/review" element={<Review />} />
             <Route path="/settings" element={<Settings />} />
+            <Route path="/stars" element={<Stars />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>
