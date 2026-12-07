@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - claude/afghan-concourse-prep-app-66vlst
+      - main
   workflow_dispatch:
 
 # دسترسی لازم برای انتشار در Pages

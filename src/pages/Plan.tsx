@@ -1,14 +1,18 @@
+import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import CourseRevisionPanel from '../components/CourseRevisionPanel';
 import GoalCard from '../components/GoalCard';
 import PlanStatus from '../components/PlanStatus';
 import PlanTaskCard from '../components/PlanTaskCard';
+import { ALL_CURRICULUM_NODES } from '../data/curriculum';
 import type { PlanTask, ReplanSummary } from '../data/plannerSchema';
-import { applyReplan, ReplanPreviewChangedError, togglePlanTaskDone } from '../db/planner';
+import { db } from '../db/db';
+import { activateFinalMonthPlan, applyReplan, ReplanPreviewChangedError, togglePlanTaskDone } from '../db/planner';
 import { faDate, faNum, faPercent } from '../lib/format';
 import { useActivePlan } from '../lib/useActivePlan';
-import { replanTasks } from '../logic/planner';
+import { generateFinalMonthTasks, getFinalMonthProgress, isFirstCurriculumPassComplete } from '../logic/finalMonth';
+import { getTimeBand, replanTasks, shiftDate } from '../logic/planner';
 
 type ActivePlan = Extract<ReturnType<typeof useActivePlan>, { state: 'ready' }>;
 const tabs = [
@@ -17,10 +21,6 @@ const tabs = [
   { id: 'calendar', label: 'تقویم و تاریخچه' },
 ] as const;
 const daysPerPage = 7;
-
-function shiftDate(dateIso: string, days: number) {
-  return new Date(Date.parse(dateIso) + days * 86_400_000).toISOString().slice(0, 10);
-}
 
 function displayDate(dateIso: string) {
   return faDate(Date.parse(dateIso), { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
@@ -66,9 +66,20 @@ function PlanDashboard({ planner, todayIso }: { planner: ActivePlan; todayIso: s
   const [pendingIds, setPendingIds] = useState<ReadonlySet<string>>(new Set());
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [finalMonthFeedback, setFinalMonthFeedback] = useState<{ message: string; error?: boolean }>();
   const locks = useRef(new Set<string>());
-  const replanLock = useRef(false);
+  const planUpdateLock = useRef(false);
 
+  const attempts = useLiveQuery(() => db.attempts.where('mode').equals('full').toArray().catch(() => null), []);
+  const time = getTimeBand(todayIso, commitment.examDateIso);
+  const inFinalMonth = time.band === 'final_month' && time.daysRemaining > 0;
+  const finalMonth = getFinalMonthProgress(tasks, commitment.examDateIso, todayIso);
+  const recommendation = useMemo(() => inFinalMonth && attempts
+    ? generateFinalMonthTasks(commitment, attempts, ALL_CURRICULUM_NODES, todayIso, tasks)
+    : undefined, [attempts, commitment, inFinalMonth, tasks, todayIso]);
+  const firstMockReady = time.band !== 'final_month' && attempts?.length === 0 &&
+    isFirstCurriculumPassComplete(tasks) &&
+    !tasks.some(({ activity, status }) => activity === 'simulation' && status === 'done');
   const scheduled = tasks.filter(({ status }) => status === 'pending' || status === 'done');
   const weekStart = shiftDate(todayIso, -((new Date(todayIso).getUTCDay() + 1) % 7));
   const weekEnd = shiftDate(weekStart, 7);
@@ -85,7 +96,7 @@ function PlanDashboard({ planner, todayIso }: { planner: ActivePlan; todayIso: s
   );
 
   async function toggle(id: string) {
-    if (replanLock.current || locks.current.has(id)) return;
+    if (planUpdateLock.current || locks.current.has(id)) return;
     locks.current.add(id);
     setPendingIds(new Set(locks.current));
     setError('');
@@ -100,8 +111,8 @@ function PlanDashboard({ planner, todayIso }: { planner: ActivePlan; todayIso: s
   }
 
   async function confirmReplan() {
-    if (!preview || replanLock.current || locks.current.size) return;
-    replanLock.current = true;
+    if (!preview || planUpdateLock.current || locks.current.size) return;
+    planUpdateLock.current = true;
     setApplying(true);
     setError('');
     setSuccess('');
@@ -112,7 +123,27 @@ function PlanDashboard({ planner, todayIso }: { planner: ActivePlan; todayIso: s
     } catch (issue) {
       setError(issue instanceof ReplanPreviewChangedError ? issue.message : 'تنظیم مجدد برنامه ممکن نشد. دوباره تلاش کن.');
     } finally {
-      replanLock.current = false;
+      planUpdateLock.current = false;
+      setApplying(false);
+    }
+  }
+
+  async function activateFinalMonth() {
+    if (!attempts || planUpdateLock.current || locks.current.size) return;
+    const wasActive = finalMonth.active;
+    planUpdateLock.current = true;
+    setApplying(true);
+    setFinalMonthFeedback(undefined);
+    try {
+      const { addedCount } = await activateFinalMonthPlan(commitment.id, attempts, ALL_CURRICULUM_NODES, todayIso);
+      setPreviewOpen(false);
+      setFinalMonthFeedback({
+        message: `${wasActive ? 'چرخه‌ها به‌روز شدند.' : 'چرخه‌های دورهٔ نهایی فعال شدند.'} ${faNum(addedCount)} وظیفه افزوده شد. تغییرات در تاریخچهٔ برنامه دیده می‌شوند.`,
+      });
+    } catch {
+      setFinalMonthFeedback({ message: 'ذخیرهٔ چرخه‌های دورهٔ نهایی ممکن نشد. دوباره تلاش کن.', error: true });
+    } finally {
+      planUpdateLock.current = false;
       setApplying(false);
     }
   }
@@ -120,6 +151,41 @@ function PlanDashboard({ planner, todayIso }: { planner: ActivePlan; todayIso: s
   return (
     <>
       <GoalCard compact programId={commitment.targetProgramId} onChangeGoal={() => navigate('/plan/setup')} />
+      {inFinalMonth && (
+        <section className="card stack plan-final-month" aria-labelledby="final-month-heading">
+          <h2 id="final-month-heading">حالت {faNum(30)} روز آخر</h2>
+          {recommendation && (
+            <>
+              <p><strong>پیشنهاد امروز · {faNum(recommendation.targetRounds)} دور شبیه‌ساز</strong></p>
+              <p>{recommendation.reasonDari}</p>
+              <p>
+                {faNum(finalMonth.completedRounds)} از {faNum(finalMonth.active ? finalMonth.scheduledRounds : recommendation.targetRounds)} دور انجام شده
+                {finalMonth.active && ' در برنامهٔ فعلی'}
+              </p>
+            </>
+          )}
+          {attempts === undefined && <p className="muted" role="status">کارنامه‌ها در حال بارگذاری‌اند…</p>}
+          {attempts === null && <p className="plan-error" role="alert">خواندن کارنامه‌ها ممکن نشد.</p>}
+          <p className="small muted">روز پیش از کانکور فقط برای مرور آرام فرمول‌ها، نکات کلیدی و فلش‌کارت‌هاست.</p>
+          <div className="row">
+            <button type="button" className="btn btn-primary" disabled={!recommendation || applying || pendingIds.size > 0}
+              onClick={activateFinalMonth}>
+              {finalMonth.active ? 'به‌روزرسانی چرخه‌ها بر اساس آخرین کارنامه‌ها' : `فعال‌سازی چرخه‌های ${faNum(30)} روز آخر`}
+            </button>
+          </div>
+          {finalMonthFeedback && (
+            <p role={finalMonthFeedback.error ? 'alert' : 'status'} className={finalMonthFeedback.error ? 'plan-error' : undefined}>
+              {finalMonthFeedback.message}
+            </p>
+          )}
+        </section>
+      )}
+      {firstMockReady && (
+        <section className="card stack">
+          <p>بیشتر کارهای دور اول نصاب را انجام داده‌ای. اگر آماده‌ای، یک آزمون کامل بده تا بدانی کدام مضمون‌ها ارزش مرور بیشتر دارند.</p>
+          <div className="row"><Link className="btn" to="/exam">رفتن به اولین آزمون کامل</Link></div>
+        </section>
+      )}
       <section className="card stack" aria-label="پیشرفت و وضعیت برنامه">
         <h2>پیشرفت برنامه</h2>
         <div className="plan-progress-bars">
@@ -198,7 +264,7 @@ function PlanDashboard({ planner, todayIso }: { planner: ActivePlan; todayIso: s
         )}
       </section>
 
-      {commitment.studyMode === 'course' && (
+      {commitment.studyMode === 'course' && !(inFinalMonth && finalMonth.active) && (
         <CourseRevisionPanel commitmentId={commitment.id} todayIso={todayIso} disabled={applying} />
       )}
     </>

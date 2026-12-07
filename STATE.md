@@ -29,7 +29,8 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 ## Sprint D — Offline STEM rendering & public release polish
 
 - [x] Step 1. Added offline BiDi isolation for math, chemistry, and physics in questions, answers, explanations, and study hints (ADR-026).
-- [ ] Step 2. Final-Month Mode + Public Release Polish.
+- [x] Step 2. Added adaptive final-month cycles, calm final-day review, the first-mock milestone, history-preserving activation, and release documentation (ADR-027).
+- [x] Sprint D complete.
 
 ## Current Ground Truth Snapshot
 
@@ -41,7 +42,8 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Distinct bank topics | 44, down from 75 before remapping |
 | Ingest Gate #3 | Active |
 | Wayfinder Ticket 004 | Closed |
-| `npm run test` | 186 passed across 12 files, 0 failures |
+| `npm run test` | 203 passed across 13 files, 0 failures |
 | `npm run build` | 1 successful production PWA build, 0 errors |
+| Chromium planner smoke check | Dark and light Dari RTL, activation, completed rounds, offline reload and update, calm final day, and task history verified |
 
-**Next Recommended Action** — Implement Sprint D Step 2 (Final-Month Mode + Public Release Polish).
+**Next Recommended Action** — Grow the verified bank to 300+ questions, starting with Dari, Pashto, English, Islamic studies, history, and geography. Android APK packaging with Capacitor is optional.

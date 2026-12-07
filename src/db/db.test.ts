@@ -9,7 +9,7 @@ import { clearAllProgress, exportProgressBackup, importProgressBackup, validateB
 import { db } from './db';
 import { finishExam, getActiveExam, saveActiveExam, startExam } from './examSession';
 import {
-  appendCourseRevisionTasks, applyReplan, clearPlannerData, getActiveCommitment,
+  activateFinalMonthPlan, appendCourseRevisionTasks, applyReplan, clearPlannerData, getActiveCommitment,
   getPlanTasks, getTasksForDate, ReplanPreviewChangedError, saveCommitmentAndPlan, togglePlanTaskDone,
 } from './planner';
 import { enqueueOrResetWrong, getDueCards, getDueCount } from './reviewQueue';
@@ -358,6 +358,77 @@ describe('planner persistence', () => {
     expect(await getActiveCommitment()).toEqual(commitment);
   });
 
+  it('activates the final month without deleting or overwriting history and round-trips the v2 backup', async () => {
+    const today = '2026-03-05';
+    const prior = plannerTask('prior', { dateIso: '2026-03-04' });
+    const replaced = plannerTask('replaced', { dateIso: today });
+    const lastDayRevision = plannerTask('last-day-revision', { dateIso: '2026-04-01', activity: 'course_revision_test' });
+    const done = plannerTask('done', { dateIso: today, status: 'done', completedAt: now });
+    const history = plannerTask('history', { dateIso: today, status: 'dropped', reason: 'زمان کافی نیست.' });
+    const examDay = plannerTask('exam-day', { dateIso: commitment.examDateIso });
+    const original = [prior, replaced, lastDayRevision, done, history, examDay];
+    await saveCommitmentAndPlan(commitment, original);
+
+    const node = getCurriculumNode('math-10-logic')!;
+    const result = await activateFinalMonthPlan(commitment.id, [], [node], today);
+    expect(result).toMatchObject({ addedCount: 41, targetRounds: 4, weakSubjects: [] });
+    expect(await db.planTasks.count()).toBe(original.length + result.addedCount);
+    expect(await db.planTasks.bulkGet([prior.id, done.id, history.id, examDay.id])).toEqual([prior, done, history, examDay]);
+    expect(await db.planTasks.bulkGet([replaced.id, lastDayRevision.id])).toEqual(
+      [replaced, lastDayRevision].map((task) => ({ ...task, status: 'rescheduled', reason: 'تبدیل به برنامه فشرده ۳۰ روز آخر' })),
+    );
+    expect((await getActiveCommitment())!.updatedAt).toBeGreaterThan(now);
+    expect(await appendCourseRevisionTasks(commitment.id, [node], '2026-03-31')).toEqual([]);
+    expect((await getTasksForDate(commitment.id, '2026-04-01')).filter(({ status }) => status === 'pending')
+      .map(({ activity }) => activity)).toEqual(['formula_review', 'srs_review']);
+
+    const backup = await exportProgressBackup();
+    expect(backup.schemaVersion).toBe(2);
+    expect(backup.data.planTasks.map(({ activity }) => activity))
+      .toEqual(expect.arrayContaining(['rapid_review', 'remediation', 'formula_review']));
+    await clearPlannerData();
+    await importProgressBackup(JSON.stringify(backup));
+    expect((await exportProgressBackup()).data).toEqual(backup.data);
+  });
+
+  it('updates future cycles without repeating a completed round or erasing an earlier schedule', async () => {
+    const today = '2026-03-05';
+    await saveCommitmentAndPlan(commitment, []);
+    await activateFinalMonthPlan(commitment.id, [], [], today);
+    const firstPlan = await getPlanTasks(commitment.id);
+    const [first, second] = firstPlan.filter(({ activity }) => activity === 'simulation');
+    const completed = await togglePlanTaskDone(first.id, now);
+
+    const results = await Promise.all([
+      activateFinalMonthPlan(commitment.id, [], [], first.dateIso),
+      activateFinalMonthPlan(commitment.id, [], [], first.dateIso),
+    ]);
+    expect(results.map(({ targetRounds }) => targetRounds)).toEqual([4, 4]);
+    const updated = await getPlanTasks(commitment.id);
+    expect(updated).toHaveLength(firstPlan.length + results[0].addedCount + results[1].addedCount);
+    expect(await db.planTasks.get(first.id)).toEqual(completed);
+    expect(await db.planTasks.get(second.id)).toMatchObject({ status: 'rescheduled' });
+    const pending = updated.filter(({ activity, status }) => activity === 'simulation' && status === 'pending');
+    expect(pending).toHaveLength(3);
+    expect(pending[0]).toMatchObject({ title: expect.stringContaining('دور ۲ از ۴') });
+    expect(pending.every(({ dateIso }) => dateIso > first.dateIso)).toBe(true);
+  });
+
+  it('rolls back final-month activation when a replacement cannot be inserted', async () => {
+    const pending = plannerTask('pending', { dateIso: '2026-03-05' });
+    await saveCommitmentAndPlan(commitment, [pending]);
+    const rejectInsert = () => { throw new Error('test final month insertion failure'); };
+    db.planTasks.hook('creating', rejectInsert);
+    try {
+      await expect(activateFinalMonthPlan(commitment.id, [], [], pending.dateIso))
+        .rejects.toThrow('test final month insertion failure');
+    } finally {
+      db.planTasks.hook('creating').unsubscribe(rejectInsert);
+    }
+    expect(await getPlanTasks(commitment.id)).toEqual([pending]);
+    expect(await getActiveCommitment()).toEqual(commitment);
+  });
+
   it('clears only the planner tables', async () => {
     await saveCommitmentAndPlan(commitment, [plannerTask('one')]);
     await db.attempts.add(progress.attempt);
@@ -440,6 +511,7 @@ describe('offline backup', () => {
     { table: 'commitments', patch: { active: 1 }, message: 'تعهدهای' },
     { table: 'commitments', patch: { diagnosticScores: { ریاضیات: 1.1 } }, message: 'تعهدهای' },
     { table: 'planTasks', patch: { status: 'unknown' }, message: 'وظیفه‌های' },
+    { table: 'planTasks', patch: { activity: 'unknown' }, message: 'وظیفه‌های' },
     { table: 'planTasks', patch: { estMinutes: 0 }, message: 'وظیفه‌های' },
     { table: 'planTasks', patch: { unknown: 'unexpected' }, message: 'وظیفه‌های' },
     { table: 'planTasks', patch: { commitmentId: 'missing' }, message: 'تعهد یکی از وظیفه‌ها' },

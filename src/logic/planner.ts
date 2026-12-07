@@ -22,6 +22,10 @@ function utcDay(dateIso: string): number {
   return day;
 }
 
+export function shiftDate(dateIso: string, days: number): string {
+  return isoDate(utcDay(dateIso) + days);
+}
+
 function wholeMinutes(value: number): number {
   return Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0;
 }
@@ -122,12 +126,12 @@ const ACTIVITY_LABEL = {
   course_revision_test: 'تست مرور درس کورس',
   srs_review: 'مرور فاصله‌دار',
   simulation: 'آزمون شبیه‌سازی',
-} satisfies Record<TaskActivity, string>;
+} satisfies Partial<Record<TaskActivity, string>>;
 
 function makeTask(
   commitmentId: string,
   dateIso: string,
-  activity: TaskActivity,
+  activity: keyof typeof ACTIVITY_LABEL,
   estMinutes: number,
   order: number,
   node?: CurriculumNode,
@@ -150,7 +154,7 @@ function makeTask(
 function addTask(
   day: StudyDay,
   commitmentId: string,
-  activity: TaskActivity,
+  activity: keyof typeof ACTIVITY_LABEL,
   minutes: number,
   node?: CurriculumNode,
 ) {

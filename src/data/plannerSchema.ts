@@ -10,7 +10,10 @@ export type TaskActivity =
   | 'next_day_recall'
   | 'course_revision_test'
   | 'srs_review'
-  | 'simulation';
+  | 'simulation'
+  | 'rapid_review'
+  | 'remediation'
+  | 'formula_review';
 export type TaskStatus = 'pending' | 'done' | 'rescheduled' | 'dropped';
 
 export interface PlanCommitment {

@@ -7,9 +7,9 @@ import ExamRunner from './pages/ExamRunner';
 import Report from './pages/Report';
 import Review from './pages/Review';
 import Settings from './pages/Settings';
-import Plan from './pages/Plan';
 import { applyTheme, getTheme, subscribeTheme, type Theme } from './lib/theme';
 
+const Plan = lazy(() => import('./pages/Plan'));
 const PlanSetup = lazy(() => import('./pages/PlanSetup'));
 
 const NAV_ITEMS = [
@@ -52,22 +52,20 @@ export default function App() {
       </header>
 
       <main className="app-main">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/plan" element={<Plan />} />
-          <Route path="/plan/setup" element={
-            <Suspense fallback={<p className="muted" role="status">برنامه در حال بارگذاری است…</p>}>
-              <PlanSetup />
-            </Suspense>
-          } />
-          <Route path="/bank" element={<Bank />} />
-          <Route path="/exam" element={<ExamSetup />} />
-          <Route path="/exam/run" element={<ExamRunner />} />
-          <Route path="/report/:attemptId" element={<Report />} />
-          <Route path="/review" element={<Review />} />
-          <Route path="/settings" element={<Settings />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <Suspense fallback={<p className="muted" role="status">برنامه در حال بارگذاری است…</p>}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/plan" element={<Plan />} />
+            <Route path="/plan/setup" element={<PlanSetup />} />
+            <Route path="/bank" element={<Bank />} />
+            <Route path="/exam" element={<ExamSetup />} />
+            <Route path="/exam/run" element={<ExamRunner />} />
+            <Route path="/report/:attemptId" element={<Report />} />
+            <Route path="/review" element={<Review />} />
+            <Route path="/settings" element={<Settings />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
       </main>
 
       <nav className="bottom-nav" aria-label="ناوبری اصلی">

@@ -697,6 +697,7 @@
 }
 
 .plan-status p,
+.plan-final-month :is(h2, p),
 .home-plan-summary p,
 .home-plan-title,
 .plan-day h3,

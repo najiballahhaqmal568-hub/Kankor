@@ -153,7 +153,7 @@ const plannerTables: Record<'commitments' | 'planTasks', TableShape> = {
     fields: {
       id: text, commitmentId: text, dateIso, subject: text,
       activity: oneOf('study_practice', 'next_day_test', 'memorize_read', 'next_day_recall',
-        'course_revision_test', 'srs_review', 'simulation'),
+        'course_revision_test', 'srs_review', 'simulation', 'rapid_review', 'remediation', 'formula_review'),
       title: text, estMinutes: positiveInteger, status: oneOf('pending', 'done', 'rescheduled', 'dropped'),
       order: integer,
     },

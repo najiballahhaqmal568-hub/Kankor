@@ -1,6 +1,7 @@
 import type { PlanCommitment, PlanTask, ReplanSummary } from '../data/plannerSchema';
-import type { CurriculumNode } from '../data/schema';
-import { createCourseRevisionTasks, replanTasks } from '../logic/planner';
+import type { Attempt, CurriculumNode, SubjectId } from '../data/schema';
+import { generateFinalMonthTasks, getFinalMonthProgress } from '../logic/finalMonth';
+import { createCourseRevisionTasks, getTimeBand, replanTasks, shiftDate } from '../logic/planner';
 import { db } from './db';
 
 export function getActiveCommitment(): Promise<PlanCommitment | undefined> {
@@ -63,8 +64,14 @@ export async function appendCourseRevisionTasks(
   if (!suggested.length) return [];
 
   return db.transaction('rw', db.commitments, db.planTasks, async () => {
-    if (!(await db.commitments.get(commitmentId))) throw new Error('تعهد برنامه یافت نشد.');
-    const existing = await getTasksForDate(commitmentId, suggested[0].dateIso);
+    const commitment = await db.commitments.get(commitmentId);
+    if (!commitment) throw new Error('تعهد برنامه یافت نشد.');
+    const { dateIso: revisionDate } = suggested[0];
+    if (revisionDate < commitment.examDateIso && getTimeBand(revisionDate, commitment.examDateIso).band === 'final_month') {
+      const finalDay = await getTasksForDate(commitmentId, shiftDate(commitment.examDateIso, -1));
+      if (getFinalMonthProgress(finalDay, commitment.examDateIso).active) return [];
+    }
+    const existing = await getTasksForDate(commitmentId, revisionDate);
     const pendingNodes = new Set(existing.filter((task) =>
       task.activity === 'course_revision_test' && task.status === 'pending',
     ).map(({ nodeId }) => nodeId));
@@ -81,6 +88,43 @@ export async function appendCourseRevisionTasks(
     }
     await db.planTasks.bulkPut(added);
     return added;
+  });
+}
+
+export async function activateFinalMonthPlan(
+  commitmentId: string,
+  attempts: readonly Attempt[],
+  curriculum: readonly CurriculumNode[],
+  todayIso: string,
+): Promise<{ addedCount: number; targetRounds: number; reasonDari: string; weakSubjects: SubjectId[] }> {
+  return db.transaction('rw', db.commitments, db.planTasks, async () => {
+    const commitment = await db.commitments.get(commitmentId);
+    if (!commitment?.active) throw new Error('تعهد فعال برنامه یافت نشد.');
+
+    const existing = await getPlanTasks(commitmentId);
+    const { tasks, targetRounds, reasonDari, weakSubjects } = generateFinalMonthTasks(
+      commitment, attempts, curriculum, todayIso, existing,
+    );
+    const { finalMonthStartIso: start } = getTimeBand(todayIso, commitment.examDateIso);
+    const replaced = existing.filter(({ dateIso, status }) =>
+      status === 'pending' && dateIso >= start && dateIso < commitment.examDateIso);
+
+    const added: PlanTask[] = [];
+    for (const task of tasks) {
+      let id = task.id;
+      let revision = 1;
+      // Earlier activations may have used this slot. Keep each version as its own record.
+      while (await db.planTasks.get(id)) id = JSON.stringify([task.id, revision++]);
+      added.push({ ...task, id });
+    }
+    await db.planTasks.bulkPut([
+      ...replaced.map((task): PlanTask => ({
+        ...task, status: 'rescheduled', reason: 'تبدیل به برنامه فشرده ۳۰ روز آخر',
+      })),
+      ...added,
+    ]);
+    await db.commitments.update(commitmentId, { updatedAt: Date.now() });
+    return { addedCount: added.length, targetRounds, reasonDari, weakSubjects };
   });
 }
 
