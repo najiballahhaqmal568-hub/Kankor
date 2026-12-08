@@ -328,7 +328,18 @@ describe('focused study surfaces', () => {
     await key('m', host.querySelector('dialog')!);
     expect(host.querySelector('dialog')).toBeNull();
     await key('m');
-    await key('Escape', host.querySelector('dialog')!);
+    const closingSheet = host.querySelector('dialog')!;
+    let endSlide!: () => void;
+    const finished = new Promise<void>((resolve) => { endSlide = resolve; });
+    Object.defineProperty(closingSheet, 'getAnimations', {
+      value: () => [{ transitionProperty: 'transform', finished }],
+    });
+    await key('Escape', closingSheet);
+    expect(closingSheet.open).toBe(true);
+    expect(closingSheet.hasAttribute('data-closing')).toBe(true);
+    await key('Escape', closingSheet);
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    await act(async () => endSlide());
     expect(host.querySelector('dialog')).toBeNull();
     expect(document.activeElement).toBe(trigger);
   });

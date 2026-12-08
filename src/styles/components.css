@@ -8,12 +8,6 @@
   --page-gutter: max(var(--space-4), var(--safe-area-inline));
 }
 
-.scroll-start {
-  flex: none;
-  block-size: 1px;
-  margin-block-end: -1px;
-}
-
 .app-header {
   position: sticky;
   inset-block-start: 0;
@@ -25,19 +19,37 @@
   gap: var(--space-2);
   padding-block-start: var(--safe-area-top);
   padding-inline: var(--page-gutter);
-  background-color: transparent;
-  border-block-end: 1px solid transparent;
-  transition: background-color var(--duration-fast), border-color var(--duration-fast);
 }
 
-.app-header[data-scrolled='true'], .bottom-nav, .study-bar, .study-dock {
+.app-header::before,
+.bottom-nav,
+.study-bar,
+.study-dock {
   background-color: var(--glass-bg);
   backdrop-filter: var(--glass-filter);
 }
 
-.app-header[data-scrolled='true'] {
-  border-block-end-color: var(--glass-outline);
+.app-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-block-end: 1px solid var(--glass-outline);
   box-shadow: inset 0 -1px var(--glass-edge);
+  opacity: 0;
+  transition: opacity var(--duration-normal) var(--ease-apple);
+}
+
+.app-header[data-scrolled='true']::before {
+  opacity: 1;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .app-header::before {
+    opacity: 1;
+    transition: none;
+  }
 }
 
 .brand {
@@ -222,17 +234,17 @@
 }
 
 :is(.btn, .chip-btn, .option, .select-card, .quiet-link, .disclosure-button, .segmented-control button,
-    .bank-advanced summary, .top-nav a, .bottom-nav a, .option-label, .q-grid-cell) {
-  transition: transform var(--duration-press) var(--ease-enter),
-    background-color var(--duration-fast) var(--ease-enter),
-    border-color var(--duration-fast) var(--ease-enter),
-    color var(--duration-fast) var(--ease-enter);
+    :is(a, button).inset-row, .bank-advanced summary, .top-nav a, .bottom-nav a, .option-label, .q-grid-cell) {
+  transition: transform var(--duration-press) var(--ease-apple),
+    background-color var(--duration-fast) var(--ease-apple),
+    border-color var(--duration-fast) var(--ease-apple),
+    color var(--duration-fast) var(--ease-apple);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   :is(.btn, .chip-btn, .option, .select-card, .quiet-link, .disclosure-button, .segmented-control button,
-      .bank-advanced summary, .top-nav a, .bottom-nav a, .q-grid-cell):active:not(:disabled) {
-    transform: scale(0.985);
+      :is(a, button).inset-row, .bank-advanced summary, .top-nav a, .bottom-nav a, .q-grid-cell):active:not(:disabled) {
+    transform: scale(0.98);
   }
 }
 
@@ -1431,10 +1443,11 @@
 }
 
 .scale-progress-fill {
+  inline-size: 100%;
   block-size: 100%;
   background: var(--accent);
   transform-origin: left center;
-  transition: transform var(--duration-sheet) var(--ease-enter);
+  transition: transform var(--duration-sheet) var(--ease-apple);
 }
 
 [dir='rtl'] .scale-progress-fill {
@@ -1611,7 +1624,7 @@
   flex: none;
   inline-size: 12px;
   block-size: 12px;
-  transition: transform var(--duration-normal) var(--ease-enter);
+  transition: transform var(--duration-normal) var(--ease-apple);
 }
 
 .disclosure-chevron::before {
@@ -1632,7 +1645,7 @@
 .disclosure-panel {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows var(--duration-normal) var(--ease-enter);
+  transition: grid-template-rows var(--duration-normal) var(--ease-apple);
 }
 
 .disclosure-panel[aria-hidden='false'] {
@@ -1675,12 +1688,12 @@
 @media (prefers-reduced-motion: no-preference) {
   .question-map[open] {
     transform: translateY(0);
-    transition: transform var(--duration-sheet) var(--ease-enter);
+    transition: transform var(--duration-sheet) var(--ease-apple);
   }
 
   .question-map[open]::backdrop {
     opacity: 1;
-    transition: opacity var(--duration-sheet) var(--ease-enter);
+    transition: opacity var(--duration-sheet) var(--ease-apple);
   }
 
   @starting-style {
@@ -1700,12 +1713,21 @@
 
   @supports not (transition-behavior: allow-discrete) {
     .question-map[open]:not([data-closing]) {
-      animation: sheet-enter var(--duration-sheet) var(--ease-enter);
+      animation: sheet-enter var(--duration-sheet) var(--ease-apple);
     }
 
     .question-map[open]:not([data-closing])::backdrop {
-      animation: route-enter var(--duration-sheet) var(--ease-enter);
+      animation: route-enter var(--duration-sheet) var(--ease-apple);
     }
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .question-map[open]::backdrop,
+  .question-map[open][data-closing]::backdrop {
+    opacity: 1;
+    transition: none;
+    animation: none;
   }
 }
 
@@ -1750,6 +1772,8 @@
   min-inline-size: 0;
   border-radius: 10px;
   background: var(--surface);
+  user-select: none;
+  touch-action: manipulation;
 }
 
 .study-map-grid .q-grid-cell.answered {
@@ -1758,14 +1782,32 @@
   color: var(--text);
 }
 
-.study-map-grid .q-grid-cell.current {
-  outline: 2px solid var(--text);
-  outline-offset: -2px;
+.study-map-grid .q-grid-cell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 2px solid var(--text);
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-apple);
+}
+
+.study-map-grid .q-grid-cell[aria-current='step'] {
+  outline: none;
+}
+
+.study-map-grid .q-grid-cell[aria-current='step']::before {
+  opacity: 1;
 }
 
 .study-map-grid .q-grid-cell:focus-visible {
   outline: 2px solid var(--accent-ink);
   outline-offset: -4px;
+}
+
+@starting-style {
+  .study-map-grid .q-grid-cell[aria-current='step']::before { opacity: 0; }
 }
 
 .study-map-grid .q-grid-cell.flagged::after {
@@ -1782,11 +1824,11 @@
 /* Short entrances leave layout and hit targets in place. */
 @media (prefers-reduced-motion: no-preference) {
   .route-surface {
-    animation: route-enter var(--duration-route) var(--ease-enter);
+    animation: route-enter var(--duration-route) var(--ease-apple);
   }
 
   .study-question[data-turn] {
-    animation: question-enter var(--duration-question) var(--ease-enter);
+    animation: question-enter var(--duration-question) var(--ease-apple);
   }
 
   .study-question[data-turn='previous'],
@@ -1800,11 +1842,11 @@
   }
 
   .option-mark:not(:empty) {
-    animation: grade-enter var(--duration-fast) var(--ease-enter);
+    animation: grade-enter var(--duration-fast) var(--ease-apple);
   }
 
   .explanations {
-    animation: explanation-enter var(--duration-normal) var(--ease-enter);
+    animation: explanation-enter var(--duration-normal) var(--ease-apple);
   }
 }
 

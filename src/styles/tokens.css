@@ -102,12 +102,12 @@
   --dock-target: 48px;
   --duration-press: 100ms;
   --duration-fast: 150ms;
-  --duration-normal: 180ms;
-  --duration-sheet: 240ms;
-  --duration-sheet-exit: 180ms;
-  --duration-question: 160ms;
+  --duration-normal: 190ms;
+  --duration-sheet: 260ms;
+  --duration-sheet-exit: 190ms;
+  --duration-question: 170ms;
   --duration-route: 140ms;
-  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
   --modal-backdrop: rgb(0 0 0 / 44%);
   --line-height-reading: 1.85;
@@ -140,6 +140,9 @@
   }
 
   *, *::before, *::after {
+    animation: none !important;
+    transition-duration: 0ms !important;
+    transition-delay: 0ms !important;
     scroll-behavior: auto !important;
   }
 }
@@ -155,5 +158,6 @@
   :root, :root[data-theme] {
     --glass-bg: var(--surface);
     --glass-filter: none;
+    --modal-backdrop: var(--bg);
   }
 }

@@ -564,7 +564,7 @@ APK آزمایشی را می‌سازد. اجرای دستی با چهار را�
 
 ## ADR-035 — Apple-Premium Forest Green Paper & Glass Design System
 
-**Status.** Accepted and implemented in both UX/UI Redesign passes and the motion polish.
+**Status.** Accepted and implemented through Apple-Premium Redesign Pass 3.
 
 **Design.** The shared CSS tokens use a warm paper canvas and deep forest green in
 light mode, with matte charcoal and sage in dark mode. Neutral ink marks an
@@ -599,15 +599,6 @@ and a separate explanation for the selected wrong option. Other available
 wrong reasons open behind a disclosure button. The report opens each question
 individually and uses the same explanation component and review actions.
 
-**Motion.** Shared CSS tokens set 100 ms presses, 150 ms state feedback, 180 ms
-disclosures, 160 ms RTL question turns, and 140 ms opacity-only route entrances.
-Progress fills and the question map enter over 240 ms, and the map exits over
-180 ms. The two easing curves decelerate on entry and accelerate on exit.
-Motion uses transform and opacity, with color and border transitions for state
-feedback and grid rows for explanation disclosures. Reduced motion applies state
-changes immediately. The native map stays modal through dismissal and restores
-focus to its trigger.
-
 **Study surfaces.** Reading material sits on solid paper or graphite. The
 navigation capsule, scrolled header, focused study bar and floating thumb dock
 use translucent controls with an opaque accessibility fallback. Only the active
@@ -615,3 +606,16 @@ shell is visible. Grouped lists use 16 px corners and inset dividers, answer
 rows use 12 px corners around 8 px markers, and the dock and RTL question sheet
 use 24 px corners. Home prioritizes the current session, due review and new
 practice in that order. The report shares the practice explanation disclosure.
+
+**Pass 3 motion architecture.** CSS tokens set 100 ms presses, 150 ms state
+feedback, 170 ms RTL question turns, 190 ms disclosures and explanation entrances,
+and 140 ms opacity-only route entrances. Study and pack progress fills use
+right-anchored `scaleX`. The map enters in 260 ms and exits in 190 ms while the
+native dialog retains focus. Its trigger regains focus on close, and timer ticks
+skip rendering the map. A title intersection observer triggers the sticky
+header’s opacity crossfade without changing its dimensions. Study turns preserve
+the current scroll position while the question is visible and return to the
+reading start after scrolling past it. Motion uses transform and opacity, with
+brief color and border feedback and grid rows for the explanation disclosure.
+Reduced motion applies state changes immediately. Reduced transparency gives
+floating surfaces and the modal backdrop solid theme colors.

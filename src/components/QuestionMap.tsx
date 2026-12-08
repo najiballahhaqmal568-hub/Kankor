@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { memo, useId, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import type { ActiveExam } from '../data/schema';
 import { faNum } from '../lib/format';
 import { useI18n } from '../lib/i18n';
@@ -6,7 +6,7 @@ import { useI18n } from '../lib/i18n';
 const filters = ['all', 'unanswered', 'flagged'] as const;
 type Filter = typeof filters[number];
 
-export default function QuestionMap({ exam, index, busy, onClose, onSelect, trigger }: {
+export default memo(function QuestionMap({ exam, index, busy, onClose, onSelect, trigger }: {
   exam: ActiveExam;
   index: number;
   busy: boolean;
@@ -37,11 +37,11 @@ export default function QuestionMap({ exam, index, busy, onClose, onSelect, trig
     const returnFocus = trigger.current;
     if (typeof dialog.showModal === 'function') dialog.showModal();
     else dialog.setAttribute('open', '');
-    firstFilter.current?.focus();
+    firstFilter.current?.focus({ preventScroll: true });
     return () => {
       if (dialog.open && typeof dialog.close === 'function') dialog.close();
       else dialog.removeAttribute('open');
-      returnFocus?.focus();
+      returnFocus?.focus({ preventScroll: true });
     };
   }, [trigger]);
 
@@ -125,4 +125,4 @@ export default function QuestionMap({ exam, index, busy, onClose, onSelect, trig
       </div>
     </dialog>
   );
-}
+});

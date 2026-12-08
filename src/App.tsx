@@ -1,5 +1,5 @@
 import { t as translate, useI18n, type TranslationKey } from './lib/i18n';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import Home from './pages/Home';
 import Bank from './pages/Bank';
@@ -69,17 +69,38 @@ export default function App() {
   const [focusedStudy, setFocusedStudy] = useState(false);
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const scrollStart = useRef<HTMLDivElement>(null);
+  const header = useRef<HTMLElement>(null);
+  const [routeSurface, setRouteSurface] = useState<HTMLDivElement | null>(null);
   const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    if (!scrollStart.current || typeof IntersectionObserver === 'undefined') {
+  const studySurface = focusedStudy && (pathname === '/bank' || pathname === '/exam/run');
+  useLayoutEffect(() => {
+    const headerElement = header.current;
+    if (!headerElement) return;
+    if (!routeSurface || typeof IntersectionObserver === 'undefined') {
       setScrolled(true);
       return;
     }
-    const observer = new IntersectionObserver(([entry]) => setScrolled(!entry.isIntersecting));
-    observer.observe(scrollStart.current);
-    return () => observer.disconnect();
-  }, []);
+    const height = headerElement.offsetHeight;
+    const observer = new IntersectionObserver(([entry]) => {
+      setScrolled(!entry.isIntersecting && entry.boundingClientRect.bottom <= height);
+    }, { rootMargin: `-${height}px 0px 0px` });
+    function observeTitle() {
+      const title = routeSurface?.querySelector('h1');
+      setScrolled(!title || title.getBoundingClientRect().bottom < height);
+      if (title) observer.observe(title);
+      return !!title;
+    }
+
+    // Data-driven pages can insert the title after their loading state.
+    const pendingTitle = new MutationObserver(() => {
+      if (observeTitle()) pendingTitle.disconnect();
+    });
+    if (!observeTitle()) pendingTitle.observe(routeSurface, { childList: true, subtree: true });
+    return () => {
+      pendingTitle.disconnect();
+      observer.disconnect();
+    };
+  }, [routeSurface, studySurface]);
   const backRouter = useRef({ pathname, navigate });
 
   useEffect(() => subscribeTheme(setTheme), []);
@@ -98,11 +119,9 @@ export default function App() {
     applyTheme(next);
   };
 
-  const studySurface = focusedStudy && (pathname === '/bank' || pathname === '/exam/run');
   return (
     <div className={`app-shell${focusedStudy ? ' app-shell-focused' : ''}${studySurface ? ' app-shell-study' : ''}`}>
-      <div ref={scrollStart} className="scroll-start" aria-hidden="true" />
-      {!studySurface && <header className="app-header" data-scrolled={scrolled}>
+      {!studySurface && <header ref={header} className="app-header" data-scrolled={scrolled}>
         <NavLink to="/" end className="brand">{t('app.brand')}</NavLink>
         {!focusedStudy && <Navigation />}
         <div className="header-actions">
@@ -135,7 +154,7 @@ export default function App() {
         )}
         <FocusedStudyContext.Provider value={setFocusedStudy}>
           <Suspense fallback={<p className="muted" role="status">{t('common.loading')}</p>}>
-            <div className="route-surface" key={pathname}>
+            <div className="route-surface" key={pathname} ref={setRouteSurface}>
               <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/plan" element={<Plan />} />

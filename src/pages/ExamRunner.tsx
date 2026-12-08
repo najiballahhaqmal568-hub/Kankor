@@ -138,7 +138,7 @@ export default function ExamRunner() {
     return () => clearInterval(timer);
   }, [deadline, questionId, submit]);
 
-  const update = (patch: (current: ActiveExam) => Partial<ActiveExam>) => {
+  const update = useCallback((patch: (current: ActiveExam) => Partial<ActiveExam>) => {
     const current = latest.current;
     if (!current || submittingRef.current) return;
     const next = { ...current, ...patch(current) };
@@ -146,7 +146,7 @@ export default function ExamRunner() {
     setExam(next);
     if (!automaticSubmitFailed.current) setError(undefined);
     persist(next);
-  };
+  }, [persist]);
 
   const cancel = async () => {
     const current = latest.current;
@@ -168,7 +168,7 @@ export default function ExamRunner() {
 
   const q = questions[index];
   useFocusedStudy(!loading && !!exam && !!q && !questionsMissing);
-  const study = useStudyStart(q?.id);
+  const { ref: studyRef, questionRef, direction, turn } = useStudyStart(q?.id);
 
   const selected = q ? exam?.answers[q.id] ?? null : null;
   const answeredCount = exam ? questions.filter(({ id }) => exam.answers[id] != null).length : 0;
@@ -184,15 +184,14 @@ export default function ExamRunner() {
         : [...current.flagged, q.id],
     }));
   };
-  const go = (nextIndex: number) => {
-    if (nextIndex === index) {
-      setShowGrid(false);
-      return;
+  const closeMap = useCallback(() => setShowGrid(false), []);
+  const go = useCallback((nextIndex: number) => {
+    if (nextIndex !== index) {
+      turn(nextIndex - index);
+      update((current) => ({ ...stopClock(current), currentIndex: nextIndex }));
     }
-    study.turn(nextIndex - index);
-    update((current) => ({ ...stopClock(current), currentIndex: nextIndex }));
-    setShowGrid(false);
-  };
+    closeMap();
+  }, [closeMap, index, stopClock, turn, update]);
 
   const last = index >= questions.length - 1;
   const previous = () => { if (index > 0) go(index - 1); };
@@ -225,7 +224,7 @@ export default function ExamRunner() {
   const destination = exam.blueprint.form ? '/forms' : '/exam';
 
   return (
-    <div className="study-session" ref={study.ref}>
+    <div className="study-session" ref={studyRef}>
       <StudyBar index={index} total={questions.length} completed={answeredCount}
         exit={<button type="button" className="btn small" disabled={busy} onClick={() => navigate(destination)}>
           {t('study.pause')}
@@ -241,7 +240,7 @@ export default function ExamRunner() {
             {submitFailed && <button className="btn" onClick={submit} disabled={busy}>{t('common.retry')}</button>}
           </div>
         )}
-        <div key={q.id} ref={study.questionRef} className="study-question" data-turn={study.direction} tabIndex={-1}>
+        <div key={q.id} ref={questionRef} className="study-question" data-turn={direction} tabIndex={-1}>
           <QuestionView question={q} selected={selected} revealed={false} onSelect={busy ? undefined : selectAnswer} />
         </div>
         <div className="row study-secondary">
@@ -265,7 +264,7 @@ export default function ExamRunner() {
         </button>
       </StudyDock>
       {showGrid && <QuestionMap exam={exam} index={index} busy={busy} trigger={mapTrigger}
-        onClose={() => setShowGrid(false)} onSelect={go} />}
+        onClose={closeMap} onSelect={go} />}
     </div>
   );
 }

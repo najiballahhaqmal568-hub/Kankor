@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { faNum } from '../lib/format';
 import { useI18n } from '../lib/i18n';
 import ScaleProgress from './ScaleProgress';
@@ -6,26 +6,39 @@ import ScaleProgress from './ScaleProgress';
 export function useStudyStart(questionId: string | undefined) {
   const ref = useRef<HTMLDivElement>(null);
   const questionRef = useRef<HTMLDivElement>(null);
-  const hadStudyFocus = useRef(false);
+  const hasOpenedQuestion = useRef(false);
+  const returnToReadingStart = useRef(false);
+  const focusedControl = useRef<HTMLElement | null>(null);
   const [direction, setDirection] = useState<'next' | 'previous'>();
 
-  function turn(delta: number) {
-    hadStudyFocus.current = !!ref.current?.contains(document.activeElement)
-      && !document.activeElement?.closest('dialog');
+  const turn = useCallback((delta: number) => {
+    const bar = ref.current?.querySelector('.study-bar');
+    const question = questionRef.current;
+    returnToReadingStart.current = !!bar && !!question
+      && question.getBoundingClientRect().top < bar.getBoundingClientRect().bottom;
+    const active = document.activeElement;
+    focusedControl.current = active instanceof HTMLElement && !!ref.current?.contains(active)
+      && !active.closest('dialog') ? active : null;
     setDirection(delta > 0 ? 'next' : 'previous');
-  }
+  }, []);
 
   useLayoutEffect(() => {
     if (!questionId) {
       setDirection(undefined);
-      hadStudyFocus.current = false;
+      hasOpenedQuestion.current = false;
       return;
     }
-    ref.current?.scrollIntoView?.({ block: 'start' });
-    if (hadStudyFocus.current && (document.activeElement === document.body || document.activeElement?.matches(':disabled'))) {
+    if (!hasOpenedQuestion.current || returnToReadingStart.current) {
+      ref.current?.scrollIntoView?.({ block: 'start' });
+    }
+    hasOpenedQuestion.current = true;
+    returnToReadingStart.current = false;
+    const previousFocus = focusedControl.current;
+    const active = document.activeElement;
+    if (previousFocus && (active === document.body || (active === previousFocus && previousFocus.matches(':disabled')))) {
       questionRef.current?.focus({ preventScroll: true });
     }
-    hadStudyFocus.current = false;
+    focusedControl.current = null;
   }, [questionId]);
   return { ref, questionRef, direction, turn };
 }
@@ -42,6 +55,7 @@ export function StudyBar({ index, total, completed, exit, end }: {
   const count = faNum(total);
   return (
     <div className="study-bar">
+      <ScaleProgress className="study-progress" value={completed} max={total} label={t('study.progress')} />
       <div className="study-bar-inner">
         <div>{exit}</div>
         <span className="study-counter" aria-label={t('common.position', { current, total: count })}>
@@ -49,7 +63,6 @@ export function StudyBar({ index, total, completed, exit, end }: {
         </span>
         <div>{end}</div>
       </div>
-      <ScaleProgress className="study-progress" value={completed} max={total} label={t('study.progress')} />
     </div>
   );
 }
