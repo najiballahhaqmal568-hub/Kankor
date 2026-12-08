@@ -3,7 +3,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { getCurriculumBySubject, getCurriculumNode } from '../data/curriculum';
-import { getBankFilterOptions, getQuestionCountsBySubject, queryQuestionsPage, samplePracticeQuestions } from '../db/questionQueries';
+import {
+  getBankFilterOptions, getQuestionCountsBySubject, queryQuestionsPage, samplePracticeQuestions, type QuestionSourceFilter,
+} from '../db/questionQueries';
 import { getSubject } from '../data/subjects';
 import type { Question, SubjectId } from '../data/schema';
 import { getCorrectIndex } from '../data/schema';
@@ -15,18 +17,24 @@ import { faNum } from '../lib/format';
 import { readBankFilters } from '../lib/bankFilters';
 
 const PAGE_SIZE = 20;
+const SOURCE_OPTIONS = [
+  ['all', 'common.all'], ['bank', 'bank.title'], ['kankor_form', 'forms.title'],
+] as const;
 
 export default function Bank() {
   const [params] = useSearchParams();
   const filters = readBankFilters(params);
-  return <BankPractice key={params.toString()} initialFilters={filters} />;
+  const formId = params.get('formId')?.trim() || undefined;
+  return <BankPractice key={params.toString()} initialFilters={filters} formId={formId} />;
 }
 
-function BankPractice({ initialFilters }: { initialFilters: ReturnType<typeof readBankFilters> }) {
+function BankPractice({ initialFilters, formId }: { initialFilters: ReturnType<typeof readBankFilters>; formId?: string }) {
   const { t, subjectLabel, difficultyLabel } = useI18n();
   const [subject, setSubject] = useState<SubjectId | 'all'>(initialFilters.subject);
   const [topic, setTopic] = useState(initialFilters.topic);
   const [difficulty, setDifficulty] = useState<string>('all');
+  const [selectedSource, setSelectedSource] = useState<QuestionSourceFilter>('all');
+  const sourceType = formId ? 'kankor_form' : selectedSource;
 
   const [search, setSearch] = useState('');
   const [settledSearch, setSettledSearch] = useState('');
@@ -51,11 +59,14 @@ function BankPractice({ initialFilters }: { initialFilters: ReturnType<typeof re
   const [pCorrect, setPCorrect] = useState(0);
 
   const { ids, pending, errors, addToReview, addWrongToReview } = useReviewQueueActions();
-  const counts = useLiveQuery(() => getQuestionCountsBySubject().catch(() => null), [queryVersion]);
+  const counted = useLiveQuery(async () => ({
+    sourceType, result: await getQuestionCountsBySubject(undefined, sourceType, formId).catch(() => null),
+  }), [sourceType, formId, queryVersion]);
+  const counts = counted?.sourceType === sourceType ? counted.result : undefined;
   const facets = useLiveQuery(async () => ({
-    subject, result: await getBankFilterOptions(subject).catch(() => null),
-  }), [subject, queryVersion]);
-  const filter = { subject, topic, difficulty, search: settledSearch };
+    subject, sourceType, result: await getBankFilterOptions(subject, undefined, sourceType, formId).catch(() => null),
+  }), [subject, sourceType, formId, queryVersion]);
+  const filter = { subject, topic, difficulty, sourceType, formId, search: settledSearch };
   const queryKey = JSON.stringify([filter, page, queryVersion]);
   const queried = useLiveQuery(async () => ({
     key: queryKey,
@@ -70,9 +81,10 @@ function BankPractice({ initialFilters }: { initialFilters: ReturnType<typeof re
   }, [result, page, totalPages]);
 
   const subjectOptions = Object.keys(counts ?? {}).sort((a, b) => a.localeCompare(b, 'fa'));
-  const activeFacets = facets?.subject === subject ? facets.result : undefined;
+  const activeFacets = facets?.subject === subject && facets.sourceType === sourceType ? facets.result : undefined;
   const { topics, difficulties } = activeFacets ?? { topics: [], difficulties: [] };
   const topicOptions = topic !== 'all' && !topics.includes(topic) ? [...topics, topic] : topics;
+  const difficultyOptions = difficulty !== 'all' && !difficulties.includes(difficulty) ? [...difficulties, difficulty] : difficulties;
   const topicNodes = new Map(getCurriculumBySubject(subject).map((node) => [node.title, node]));
 
   function startPractice(questions: Question[]) {
@@ -168,8 +180,28 @@ function BankPractice({ initialFilters }: { initialFilters: ReturnType<typeof re
   return (
     <div className="stack">
       <h1 className="page-title">{t('bank.title')}</h1>
+      {formId && (
+        <div className="row spread">
+          <span className="chip form-title" dir="auto">{result?.items[0]?.form_title ?? t('bank.formScope')}</span>
+          <Link className="btn" to="/forms">{t('forms.backToForms')}</Link>
+        </div>
+      )}
 
       <fieldset className="card stack bank-filters" disabled={starting}>
+        {!formId && (
+          <div>
+            <p className="small muted bank-source-label">{t('bank.sourceType')}</p>
+            <div className="filter-group bank-source-filter" role="group" aria-label={t('bank.sourceType')}>
+              {SOURCE_OPTIONS.map(([value, label]) => (
+                <button type="button" key={value} aria-pressed={sourceType === value}
+                  className={`chip chip-btn ${sourceType === value ? 'active' : ''}`}
+                  onClick={() => { setSelectedSource(value); setPage(1); }}>
+                  {t(label)}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <label className="stack">
           {t('bank.search')}
           <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
@@ -204,7 +236,7 @@ function BankPractice({ initialFilters }: { initialFilters: ReturnType<typeof re
         <div>
           <p className="small muted">{t('bank.difficulty')}</p>
           <div className="filter-group" role="group" aria-label={t('bank.difficulty')}>
-            {['all', ...difficulties].map((value) => (
+            {['all', ...difficultyOptions].map((value) => (
               <button type="button" key={value} aria-pressed={difficulty === value}
                 className={`chip chip-btn ${difficulty === value ? 'active' : ''}`}
                 onClick={() => { setDifficulty(value); setPage(1); }}>
@@ -254,6 +286,14 @@ function BankPractice({ initialFilters }: { initialFilters: ReturnType<typeof re
                   <div className="row small muted">
                     <span>{subjectLabel(question.subject)} · {question.topic}</span>
                     <GradeLabel grade={getCurriculumNode(question.curriculum_node_id)?.grade} />
+                    {question.source_type === 'kankor_form' && (
+                      <bdi className="chip form-badge">
+                        {question.form_title ?? (question.exam_year
+                          ? t('forms.yearBadge', { year: faNum(question.exam_year) })
+                          : t('forms.title'))}
+                        {!question.form_title && question.exam_province && ` · ${question.exam_province}`}
+                      </bdi>
+                    )}
                   </div>
                   <button type="button" className="btn bank-stem" disabled={starting}
                     onClick={() => startPractice([question])}>

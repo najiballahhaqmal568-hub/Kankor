@@ -9,7 +9,7 @@ import type { ActiveExam, AnswerRecord, Attempt, ExamBlueprint, Question, SrsCar
 import { BackupValidationError, clearAllProgress, exportProgressBackup, importProgressBackup, validateBackupPayload, type KankorBackupV1 } from './backup';
 import { db } from './db';
 import { getQuestions } from './questions';
-import { finishExam, getActiveExam, saveActiveExam, startExam } from './examSession';
+import { finishExam, getActiveExam, saveActiveExam, startExam, startFormExam } from './examSession';
 import {
   activateFinalMonthPlan, appendCourseRevisionTasks, applyReplan, clearPlannerData, getActiveCommitment,
   getPlanTasks, getTasksForDate, ReplanPreviewChangedError, saveCommitmentAndPlan, togglePlanTaskDone,
@@ -196,6 +196,24 @@ const formFields = {
   source_type: 'kankor_form', form_id: 'kankor-1403-kabul-r1', exam_year: 1403,
   form_title: 'فورم اول کابل', exam_province: 'کابل', exam_round: 'دور اول',
 } as const;
+
+it('caps form exams at 160 in booklet order and keeps the active exam if the form becomes unavailable', async () => {
+  await db.open();
+  const form = { id: formFields.form_id, title: formFields.form_title };
+  const rows = Array.from({ length: 160 }, (_, index) => ({
+    ...packQuestion, ...formFields, id: `form-item-${160 - index}`, form_question_number: index + 1,
+  }));
+  await installQuestionPack({ ...packMeta, questionCount: 161, verifiedCount: 161 }, [
+    { ...packQuestion, ...formFields, id: 'form-extra' }, ...rows.slice().reverse(),
+  ]);
+  const active = await startFormExam(form, null);
+  expect(active.questionIds).toEqual(rows.map(({ id }) => id));
+  expect(active.deadline - active.startedAt).toBe(180 * 60 * 1000);
+  await expect(startFormExam(form, null)).rejects.toThrow();
+  await removeQuestionPack(packMeta.id);
+  await expect(startFormExam(form, active.attemptId)).rejects.toThrow();
+  expect(await getActiveExam()).toEqual(active);
+});
 
 describe('Dexie pack ownership and upgrades', () => {
   it('upgrades a v3 database, tagging legacy rows and preserving all six progress tables', async () => {

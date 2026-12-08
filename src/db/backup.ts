@@ -78,7 +78,7 @@ function shape(value: unknown, required: Fields, optional: Fields = {}): boolean
 const text: Check = (value) => typeof value === 'string' && value.trim().length > 0;
 const integer: Check = (value) => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 const seconds: Check = (value) => typeof value === 'number' && Number.isFinite(value) && value >= 0;
-const mode: Check = (value) => value === 'full' || value === 'subject' || value === 'custom';
+const mode: Check = (value) => value === 'full' || value === 'subject' || value === 'custom' || value === 'form';
 const selection: Check = (value) => value === null || (typeof value === 'number' && integer(value) && value < 4);
 const arrayOf = (value: unknown, check: Check): boolean =>
   Array.isArray(value) && Array.from(value).every(check);
@@ -86,11 +86,12 @@ const mapOf = (value: unknown, check: Check): boolean =>
   isRecord(value) && Object.entries(value).every(([key, item]) => text(key) && check(item));
 const ids: Check = (value) => arrayOf(value, text);
 
-const blueprint: Check = (value) => shape(value, {
-  mode,
-  counts: (counts) => mapOf(counts, seconds),
-  durationSec: seconds,
-});
+const blueprint: Check = (value) => isRecord(value) &&
+  (value.mode === 'form') === Object.prototype.hasOwnProperty.call(value, 'form') && shape(value, {
+    mode,
+    counts: (counts) => mapOf(counts, seconds),
+    durationSec: seconds,
+  }, { form: (form) => shape(form, { id: text, title: text }) });
 
 const subjectResult: Check = (value) => shape(value, {
   subject: text,

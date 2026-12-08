@@ -96,15 +96,17 @@ export function getCorrectIndex(q: Question): number {
 }
 
 /** نوع آزمون */
-export type ExamMode = 'full' | 'subject' | 'custom';
+export type ExamMode = 'full' | 'subject' | 'custom' | 'form';
 
 /** نقشه ساخت یک آزمون */
-export interface ExamBlueprint {
-  mode: ExamMode;
+export type ExamBlueprint = {
   /** تعداد سؤال از هر مضمون */
   counts: Partial<Record<SubjectId, number>>;
   durationSec: number;
-}
+} & (
+  | { mode: Exclude<ExamMode, 'form'>; form?: never }
+  | { mode: 'form'; form: { id: string; title: string } }
+);
 
 /** پاسخ کاربر به یک سؤال در یک آزمون */
 export interface AnswerRecord {

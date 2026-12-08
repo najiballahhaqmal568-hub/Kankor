@@ -154,7 +154,7 @@ export default function ExamRunner() {
       await pendingWrite.current;
       await clearActiveExam(current.attemptId);
       clock.current = null;
-      navigate('/exam');
+      navigate(current.blueprint.form ? '/forms' : '/exam');
     } catch {
       submittingRef.current = false;
       setBusy(false);
@@ -172,9 +172,9 @@ export default function ExamRunner() {
           {t(error ?? (loadedQuestions === null ? 'runner.loadError' : exam ? 'runner.questionsUnavailable' : 'runner.noExam'))}
         </p>
         <div className="row">
-          <button className="btn btn-primary" onClick={() => navigate('/exam')}>
-            {t('runner.backToSetup')}
-          </button>
+          <Link className="btn btn-primary" to={exam?.blueprint.form ? '/forms' : '/exam'}>
+            {t(exam?.blueprint.form ? 'forms.backToForms' : 'runner.backToSetup')}
+          </Link>
           {exam && questionsMissing && loadedQuestions !== null && (
             <Link className="btn" to="/settings#packs">{t('packs.title')}</Link>
           )}
@@ -206,6 +206,7 @@ export default function ExamRunner() {
 
   return (
     <div className="stack">
+      {exam.blueprint.form && <h1 className="page-title form-title" dir="auto">{exam.blueprint.form.title}</h1>}
       {error && (
         <div className="card stack" role="alert">
           <span>{t(error)}</span>

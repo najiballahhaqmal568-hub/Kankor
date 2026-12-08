@@ -13,6 +13,7 @@ import { applyTheme, getTheme, subscribeTheme, type Theme } from './lib/theme';
 const Plan = lazy(() => import('./pages/Plan'));
 const PlanSetup = lazy(() => import('./pages/PlanSetup'));
 const Stars = lazy(() => import('./pages/Stars'));
+const Forms = lazy(() => import('./pages/Forms'));
 const DevFactory = import.meta.env.DEV ? lazy(() => import('./pages/DevFactory')) : null;
 
 const NAV_ITEMS = [
@@ -20,6 +21,7 @@ const NAV_ITEMS = [
   { to: '/plan', icon: '📅', label: 'app.plan' },
   { to: '/bank', icon: '📚', label: 'app.bank' },
   { to: '/exam', icon: '📝', label: 'app.exam' },
+  { to: '/forms', icon: '📄', label: 'forms.title' },
   { to: '/review', icon: '🔁', label: 'app.review' },
 ] as const;
 
@@ -85,6 +87,7 @@ export default function App() {
             <Route path="/plan" element={<Plan />} />
             <Route path="/plan/setup" element={<PlanSetup />} />
             <Route path="/bank" element={<Bank />} />
+            <Route path="/forms" element={<Forms />} />
             <Route path="/exam" element={<ExamSetup />} />
             <Route path="/exam/run" element={<ExamRunner />} />
             <Route path="/report/:attemptId" element={<Report />} />
@@ -106,7 +109,7 @@ export default function App() {
             className={({ isActive }) => (isActive ? 'active' : '')}
           >
             <span className="nav-icon" aria-hidden="true">{item.icon}</span>
-            {t(item.label)}
+            <span className="nav-label">{t(item.label)}</span>
           </NavLink>
         ))}
       </nav>

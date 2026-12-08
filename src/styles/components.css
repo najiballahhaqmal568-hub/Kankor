@@ -72,6 +72,13 @@
   color: var(--text-3);
 }
 
+.bottom-nav .nav-label {
+  max-inline-size: 100%;
+  text-align: center;
+  line-height: 1.16;
+  overflow-wrap: anywhere;
+}
+
 .bottom-nav a .nav-icon {
   font-size: 1.3rem;
   line-height: 1;
@@ -925,6 +932,96 @@
   text-align: start;
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+.bank-source-label {
+  margin-block: 0 var(--space-2);
+}
+
+.bank-source-filter .chip-btn {
+  min-block-size: 2.75rem;
+  padding-inline: var(--space-2);
+}
+
+.form-title,
+.form-badge {
+  overflow-wrap: anywhere;
+}
+
+.form-badge {
+  display: inline-block;
+  max-inline-size: 100%;
+}
+
+.forms-empty h2,
+.forms-empty p,
+.form-card h2,
+.form-report-title {
+  margin: 0;
+}
+
+.forms-empty h2,
+.form-card h2 {
+  font-size: var(--fs-lg);
+}
+
+.forms-discovery {
+  align-self: flex-start;
+}
+
+.form-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.form-filters > div {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+  font-size: var(--fs-sm);
+}
+
+.form-filters :is(input, select) {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.form-search {
+  grid-column: 1 / -1;
+}
+
+.form-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.form-card {
+  min-inline-size: 0;
+}
+
+.form-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-2);
+}
+
+.form-actions .btn {
+  min-block-size: 2.75rem;
+  text-align: center;
+}
+
+@media (min-width: 42rem) {
+  .form-filters {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr);
+  }
+
+  .form-search {
+    grid-column: auto;
+  }
 }
 
 #packs {

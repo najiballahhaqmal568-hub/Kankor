@@ -67,6 +67,7 @@ export default function Report() {
   return (
     <div className="stack">
       <h1 className="page-title">{t('report.title')}</h1>
+      {attempt.blueprint.form && <p className="muted form-report-title form-title" dir="auto">{attempt.blueprint.form.title}</p>}
       {attempt.mode === 'custom' && matchesPlanDiagnostic(readPlanDraft(), attempt.id) && (
         <div className="card plan-diagnostic-banner">
           <Link className="btn btn-primary" to={`/plan/setup?diagnosticAttemptId=${encodeURIComponent(attempt.id)}`}>

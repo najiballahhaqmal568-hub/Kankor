@@ -1,13 +1,39 @@
 import { db } from './db';
 import { getQuestions } from './questions';
 import { gradeExam } from '../logic/examEngine';
-import { buildExamFromDb } from './questionQueries';
+import { buildExamFromDb, FULL_EXAM_MAX_QUESTIONS, getQuestionsByFormId } from './questionQueries';
+import { FULL_EXAM_DURATION_SEC } from '../data/subjects';
 import { enqueueOrResetWrong } from './reviewQueue';
-import type { ActiveExam, Attempt, ExamBlueprint } from '../data/schema';
+import type { ActiveExam, Attempt, ExamBlueprint, Question } from '../data/schema';
 
 export async function startExam(
   blueprint: ExamBlueprint,
   expectedAttemptId?: string | null,
+): Promise<ActiveExam> {
+  if (blueprint.mode === 'form') throw new Error('برای آغاز آزمون، فورم را انتخاب کنید.');
+  return createActiveExam(async () => ({ blueprint, questions: await buildExamFromDb(blueprint) }), expectedAttemptId);
+}
+
+export function startFormExam(
+  form: { id: string; title: string },
+  expectedAttemptId?: string | null,
+): Promise<ActiveExam> {
+  return createActiveExam(async () => {
+    const questions = (await getQuestionsByFormId(form.id)).filter(({ verified }) => verified)
+      .slice(0, FULL_EXAM_MAX_QUESTIONS);
+    const counts = new Map<string, number>();
+    for (const { subject } of questions) counts.set(subject, (counts.get(subject) ?? 0) + 1);
+    const blueprint: ExamBlueprint = {
+      mode: 'form', form, counts: Object.fromEntries(counts),
+      durationSec: Math.round(questions.length * FULL_EXAM_DURATION_SEC / FULL_EXAM_MAX_QUESTIONS),
+    };
+    return { blueprint, questions };
+  }, expectedAttemptId);
+}
+
+async function createActiveExam(
+  load: () => Promise<{ blueprint: ExamBlueprint; questions: Question[] }>,
+  expectedAttemptId: string | null | undefined,
 ): Promise<ActiveExam> {
   return db.transaction('rw', db.activeExam, db.questions, async () => {
     if (expectedAttemptId !== undefined) {
@@ -16,7 +42,7 @@ export async function startExam(
         throw new Error('آزمون فعال تغییر کرده است.');
       }
     }
-    const questions = await buildExamFromDb(blueprint);
+    const { blueprint, questions } = await load();
     if (!questions.length) throw new Error('برای این آزمون سؤالی در بانک موجود نیست.');
     const now = Date.now();
     const nonce = crypto.getRandomValues(new Uint32Array(2)).join('-');

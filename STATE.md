@@ -86,7 +86,8 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 - [x] Step 1. Added canonical source metadata and Gate #1 form validation. Dexie v5 backfills legacy questions as bank content while preserving pack ownership and all progress. Indexed source filtering, installed-form summaries, and original booklet order are available to the app.
 - [x] Factory CLI and dev console accept batch defaults with Pass 1 row values taking precedence. An isolated CLI run preserved form metadata through consensus and sharding, and Gate #4 rejected a stem already present in the bank.
 - [x] `history-001` v3 contains the same 86 verified questions. Only `source_type` and the display `source` changed. The shard is 125,410 bytes and remains outside the Workbox precache.
-- [ ] Step 2. Add the dedicated `/forms` page and `/bank` source filter.
+- [x] Step 2. Added the bilingual `/forms` page, live year/province/round filters, direct ordered timed exams with titled reports, and form-scoped practice. Added the `/bank` source filter and form badge, and recorded ADR-033.
+- [x] Production Chromium at 320 px verified the honest empty state, isolated fixture-pack installation, form filtering, Bank source counts and badges, both practice explanations, and the timed exam through reload and report in Dari and Pashto with both themes. First Forms visit, reload, and timed launch also worked offline with an installed fixture pack.
 
 ## Current Ground Truth Snapshot
 
@@ -99,8 +100,9 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Ingest Gates #3 and #4 | Curriculum validation and normalized/near-duplicate stem checks active |
 | Dexie and external pack manifest | Schema v5, one downloadable History shard v3 (86 questions, 125,410 bytes), shard and manifest excluded from precache |
 | Wayfinder Ticket 004 | Closed |
-| `npm run test` | 351 passed across 16 files, 0 failures |
+| `npm run test` | 357 passed across 17 files, 0 failures |
 | `npm run build` | 1 successful production PWA build, 0 errors, 0 chunk-size warnings |
+| Forms verification | 5 page integration tests and 1 database regression for the 160-question cap and active-exam preservation. Workbox precaches the Forms chunk and excludes pack payloads. Production assets omit DevFactory and the temporary fixture pack. |
 | Sprint F verification | v3 migration preserved all six progress tables, pack collision rolled back, Gate #4 CLI and override verified, and a temporary 2.3 MB shard stayed out of precache |
 | Sprint G verification | 63 factory tests. Isolated Chromium verified the three-step workflow at 320 px with a synthetic unanimous item and a quarantined conflict, safe report paths, publication and duplicate retry, and Pack Manager installation. Production artifacts contain no factory route, bridge, badge, styles, or chunk. |
 | Chromium Sprint F smoke check | Verified 20-row pagination and filters, Pack Manager in Dari/Pashto and both themes at 320 px, offline reload, fixture-pack download/update/removal, offline exams and planner diagnostics, report explanations, manual SRS, and recovery for an active exam after pack removal |
@@ -111,6 +113,6 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 
 **Next Recommended Action**
 
-1. Add the dedicated `/forms` page and `/bank` source filter using the Dexie v5 queries.
-2. Run the next textbook-grounded batch through both factory passes with its own question ID prefix and publish the questions the factory accepts.
+1. Verify and publish a real past Kankor form with its booklet metadata through both factory passes.
+2. Run the next textbook-grounded topic-bank batch through both factory passes and publish the questions the factory accepts.
 3. Package the Android APK with Capacitor.

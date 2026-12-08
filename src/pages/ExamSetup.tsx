@@ -1,6 +1,6 @@
 import { useI18n, type TranslationKey } from '../lib/i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { getSubject } from '../data/subjects';
 import {
@@ -19,7 +19,7 @@ function sumCounts(counts: Partial<Record<SubjectId, number>>): number {
 export default function ExamSetup() {
   const { lang, t, subjectLabel } = useI18n();
   const navigate = useNavigate();
-  const [mode, setMode] = useState<ExamMode>('full');
+  const [mode, setMode] = useState<Exclude<ExamMode, 'form'>>('full');
   const [subject, setSubject] = useState<SubjectId>('');
   const [custom, setCustom] = useState<Partial<Record<SubjectId, number>>>({});
   const [hasActive, setHasActive] = useState(false);
@@ -76,6 +76,7 @@ export default function ExamSetup() {
   return (
     <div className="stack">
       <h1 className="page-title">{t('exam.title')}</h1>
+      <Link className="btn forms-discovery" to="/forms">{t('forms.title')}</Link>
 
       {error && <p className="card" role="alert">{t(error)}</p>}
       {counts === undefined && <p role="status">{t('common.loading')}</p>}
