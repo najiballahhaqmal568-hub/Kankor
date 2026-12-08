@@ -1,0 +1,177 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_release:
+        description: Also build a signed release APK when signing secrets are configured
+        type: boolean
+        default: false
+  push:
+    branches:
+      - claude/afghan-concourse-prep-app-66vlst
+      - main
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'android/**'
+      - package.json
+      - package-lock.json
+      - vite.config.ts
+      - capacitor.config.ts
+      - index.html
+      - .github/workflows/android-apk.yml
+
+permissions:
+  contents: read
+
+jobs:
+  build-debug-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;34.0.0'
+
+      - name: Set up Gradle caching
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm run test
+
+      - name: Build and sync Android web assets
+        run: npm run build:android && npx --no-install cap sync android
+
+      - name: Verify packaged Android assets
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { existsSync, readFileSync, readdirSync } from 'node:fs';
+          import { join } from 'node:path';
+
+          const root = 'android/app/src/main/assets/public';
+          const factory = /dev-?factory|__factory\/|کارخانه خودکار/i;
+          function check(dir) {
+            for (const entry of readdirSync(dir, { withFileTypes: true })) {
+              const path = join(dir, entry.name);
+              assert(!factory.test(path), `DevFactory asset: ${path}`);
+              if (entry.isDirectory()) check(path);
+              else if (/\.(?:html|js|css|json)$/i.test(entry.name)) {
+                assert(!factory.test(readFileSync(path, 'utf8')), `DevFactory code: ${path}`);
+              }
+            }
+          }
+          check(root);
+          assert.match(readFileSync(join(root, 'index.html'), 'utf8'), /src="\.\/assets\//);
+          assert(!existsSync(join(root, 'sw.js')), 'Web Service Worker in Android assets');
+          const manifest = readFileSync('public/packs/manifest.json');
+          assert.deepEqual(readFileSync(join(root, 'packs/manifest.json')), manifest);
+          for (const { url, bundled } of JSON.parse(manifest).packs) {
+            if (bundled) continue;
+            const path = url.replace(/^\/+/, '');
+            assert.deepEqual(readFileSync(join(root, path)), readFileSync(join('public', path)));
+          }
+          JS
+
+      - name: Build debug APK
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Prepare debug artifact and summary
+        id: debug
+        run: |
+          short_sha="${GITHUB_SHA:0:7}"
+          apk="artifacts/kankor-debug-${short_sha}.apk"
+          mkdir -p artifacts
+          cp android/app/build/outputs/apk/debug/app-debug.apk "$apk"
+          printf 'short_sha=%s\napk=%s\n' "$short_sha" "$apk" >> "$GITHUB_OUTPUT"
+          node --input-type=module - "$apk" >> "$GITHUB_STEP_SUMMARY" <<'JS'
+          import { readFileSync, statSync } from 'node:fs';
+          import { basename } from 'node:path';
+
+          const apk = process.argv[2];
+          const packs = JSON.parse(readFileSync('public/packs/manifest.json', 'utf8')).packs;
+          const verifiedPacks = packs.filter(({ verifiedCount }) => verifiedCount > 0);
+          const verifiedQuestions = verifiedPacks.reduce((total, pack) => total + pack.verifiedCount, 0);
+          console.log('### Android debug APK\n');
+          console.log(`- File: \`${basename(apk)}\``);
+          console.log(`- Size: ${(statSync(apk).size / 1_000_000).toFixed(2)} MB`);
+          console.log(`- Offline packs with verified questions: ${verifiedPacks.length} (${verifiedQuestions} verified questions)`);
+          console.log(`- Commit: \`${process.env.GITHUB_SHA}\``);
+          JS
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: kankor-debug-${{ steps.debug.outputs.short_sha }}
+          path: ${{ steps.debug.outputs.apk }}
+          retention-days: 30
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Build optional signed release APK
+        id: release
+        if: github.event_name == 'workflow_dispatch' && inputs.build_release
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [[ -z "$ANDROID_KEYSTORE_BASE64" || -z "$ANDROID_KEYSTORE_PASSWORD" ||
+                -z "$ANDROID_KEY_ALIAS" || -z "$ANDROID_KEY_PASSWORD" ]]; then
+            echo 'Signed release skipped. All four signing secrets are required.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          umask 077
+          ANDROID_KEYSTORE_FILE=$(mktemp "$RUNNER_TEMP/kankor-release.XXXXXX")
+          export ANDROID_KEYSTORE_FILE
+          trap 'rm -f -- "$ANDROID_KEYSTORE_FILE"' EXIT
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_FILE"
+          unset ANDROID_KEYSTORE_BASE64
+
+          (cd android && ./gradlew --no-daemon assembleRelease)
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify android/app/build/outputs/apk/release/app-release.apk
+          apk="artifacts/kankor-release-${GITHUB_SHA:0:7}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "$apk"
+          printf 'apk=%s\n' "$apk" >> "$GITHUB_OUTPUT"
+          printf '\nSigned release verified: `%s`.\n' "${apk##*/}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload signed release APK
+        if: steps.release.outputs.apk != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: kankor-release-${{ steps.debug.outputs.short_sha }}
+          path: ${{ steps.release.outputs.apk }}
+          retention-days: 30
+          if-no-files-found: error
+          compression-level: 0

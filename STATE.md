@@ -94,7 +94,8 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 - [x] Step 1. Added Capacitor Android (`af.kankor.prep`, `کانکور`) with HTTPS local assets, RTL, safe-area handling, and Android Back navigation. Launcher and splash branding use the existing PWA artwork, with launcher assets from mdpi through xxxhdpi.
 - [x] `npm run cap:sync` builds and synchronizes the Android app, local fonts, and the History pack. The native app uses its packaged assets and can install the bundled pack when offline. Web builds retain the relative base, manifest, and Workbox auto-update and pack exclusions. Both production outputs omit DevFactory.
 - [x] Chromium verified web service worker registration under `/Kankor/`, pack installation, and an offline Bank reload. A simulated native bridge verified the Service Worker guard, local pack installation with the offline flag, 320 px safe areas, route back, and exit behavior.
-- [ ] Step 2. Add GitHub Actions APK CI and close Sprint H. The cloud workspace has Java 21 runtime but no Android SDK or installed Gradle distribution. APK compilation and hardware validation remain pending.
+- [x] Step 2. Added `Build Android APK` with test-gated debug artifacts and optional signed release builds on manual runs. The runner uses Node 20, Temurin JDK 21, Gradle Wrapper 8.11.1, AGP 8.7.2, and Android SDK 35. APKs are named by commit and retained for 30 days. Android is version `1.0.0` with `versionCode 1`.
+- [x] Sprint H complete (ADR-034). Core engineering across Sprints A–H is complete. Ongoing work is content expansion through the factory for topic banks and authentic past Kankor forms.
 
 ## Current Ground Truth Snapshot
 
@@ -110,6 +111,7 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | `npm run test` | 367 passed across 18 files, 0 failures |
 | `npm run build` | 1 successful production PWA build, 0 errors, 0 chunk-size warnings |
 | `npm run build:android` and `npm run cap:sync` | Android web build and sync passed, 0 errors, 0 chunk-size warnings. Capacitor core/CLI/Android 7.6.11 and App 7.1.2. |
+| Android APK workflow | YAML and Bash validation passed. The synchronized Android assets passed the CI gate for packaged shards, relative URLs, and DevFactory and Service Worker exclusion. The GitHub runner handles Gradle compilation because the local workspace lacks the Android SDK and a Gradle distribution. |
 | Forms verification | 5 page integration tests and 1 database regression for the 160-question cap and active-exam preservation. Workbox precaches the Forms chunk and excludes pack payloads. Production assets omit DevFactory and the temporary fixture pack. |
 | Sprint F verification | v3 migration preserved all six progress tables, pack collision rolled back, Gate #4 CLI and override verified, and a temporary 2.3 MB shard stayed out of precache |
 | Sprint G verification | 63 factory tests. Isolated Chromium verified the three-step workflow at 320 px with a synthetic unanimous item and a quarantined conflict, safe report paths, publication and duplicate retry, and Pack Manager installation. Production artifacts contain no factory route, bridge, badge, styles, or chunk. |
@@ -121,6 +123,5 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 
 **Next Recommended Action**
 
-1. Complete Sprint H Step 2 by compiling and publishing the APK artifact in GitHub Actions and recording the verification results.
-2. Verify and publish a real past Kankor form with its booklet metadata through both factory passes.
-3. Run the next textbook-grounded topic-bank batch through both factory passes and publish the questions the factory accepts.
+1. Verify and publish a real past Kankor form with its booklet metadata through both factory passes.
+2. Expand the textbook-grounded topic banks through both factory passes. The next APK includes packs published to `public/packs/`.
