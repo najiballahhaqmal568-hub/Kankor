@@ -12,6 +12,7 @@ import {
   topicBreakdown,
   weakestTopics,
 } from '../logic/analytics';
+import SubjectAccuracy from '../components/SubjectAccuracy';
 import GradeLabel from '../components/GradeLabel';
 import QuestionView from '../components/QuestionView';
 import MathText from '../components/MathText';
@@ -68,7 +69,7 @@ export default function Report() {
       <h1 className="page-title">{t('report.title')}</h1>
       {attempt.blueprint.form && <p className="muted form-report-title form-title" dir="auto">{attempt.blueprint.form.title}</p>}
       {attempt.mode === 'custom' && matchesPlanDiagnostic(readPlanDraft(), attempt.id) && (
-        <div className="card plan-diagnostic-banner">
+        <div className="inset-group group-content plan-diagnostic-banner">
           <Link className="btn btn-primary" to={`/plan/setup?diagnosticAttemptId=${encodeURIComponent(attempt.id)}`}>
             {t('report.diagnosticDone')}
           </Link>
@@ -82,100 +83,55 @@ export default function Report() {
       </dl>
       <p className="quiet-meta">{faDate(attempt.finishedAt, lang)} · {overallMessage(attempt, lang)}</p>
 
-      {/* نمودار مضمون‌به‌مضمون */}
-      <div className="settings-section inset-group">
-        <h3>{t('report.subjectBreakdown')}</h3>
-        {attempt.perSubject.map((s) => {
-          const r = s.total ? s.correct / s.total : 0;
-          return (
-            <div key={s.subject} className="bar-row">
-              <span className="small">
-                {subjectLabel(s.subject)}
-              </span>
-              <div
-                className="bar-track"
-                role="img"
-                  aria-label={t('report.subjectPercent', { subject: subjectLabel(s.subject), percent: faPercent(r) })}
-              >
-                <div
-                  className="bar-fill"
-                  style={{ inlineSize: `${r * 100}%`, background: BAND_COLOR[perfBand(r)] }}
-                />
-              </div>
-              <span className="small" style={{ textAlign: 'start' }}>
-                {faNum(s.correct)}/{faNum(s.total)}
-              </span>
-            </div>
-          );
-        })}
-      </div>
+      <SubjectAccuracy rows={attempt.perSubject} showCount />
 
-      {/* ضعیف‌ترین مباحث */}
       {weakest.length > 0 && (
-        <div className="settings-section inset-group">
-          <h3>{t('report.weakestTopics')}</h3>
-          <div className="filter-group">
-            {weakest.map((t) => {
-              return (
-                <span
-                  key={`${t.subject}::${t.topic}`}
-                  className="chip"
-                >
-                  {subjectLabel(t.subject)} · {t.topic} <GradeLabel grade={t.grade} /> · {faPercent(t.ratio)}
-                </span>
-              );
-            })}
-          </div>
-        </div>
+        <section className="inset-group">
+          <h2 className="inset-row group-heading">{t('report.weakestTopics')}</h2>
+          <ul className="report-topics">
+            {weakest.map(({ subject, topic, grade, ratio }) => (
+              <li key={`${subject}::${topic}`} className="inset-row row spread">
+                <span>{subjectLabel(subject)} · {topic} <GradeLabel grade={grade} /></span>
+                <bdi className="muted">{faPercent(ratio)}</bdi>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
-      {/* تفکیک بر اساس مضمون و مبحث */}
       {bySubject.length > 0 && (
-        <div className="card stack">
-          <h3>{t('report.topicBreakdown')}</h3>
-          {bySubject.map((g) => {
-            return (
-              <div key={g.subject}>
-                <strong className="small">
-                  {subjectLabel(g.subject)}
-                </strong>
-                <div className="filter-group" style={{ marginBlockStart: 'var(--space-1)' }}>
-                  {g.topics.map((t) => (
-                    <span
-                      key={t.topic}
-                      className="chip"
-                    >
-                      {t.topic} <GradeLabel grade={t.grade} /> · {faNum(t.correct)}/{faNum(t.total)} · {faPercent(t.ratio)}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        <section className="inset-group">
+          <h2 className="inset-row group-heading">{t('report.topicBreakdown')}</h2>
+          {bySubject.map(({ subject, topics }) => (
+            <div key={subject} className="inset-row group-content stack">
+              <strong>{subjectLabel(subject)}</strong>
+              <ul className="report-topics">
+                {topics.map(({ topic, grade, correct, total, ratio }) => (
+                  <li key={topic} className="row spread">
+                    <span>{topic} <GradeLabel grade={grade} /></span>
+                    <bdi className="muted">{faNum(correct)} / {faNum(total)} · {faPercent(ratio)}</bdi>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </section>
       )}
 
-      {/* پیشنهاد مطالعه */}
       {study.length > 0 && (
-        <div className="settings-section inset-group">
-          <h3>{t('report.studySuggestions')}</h3>
-          {study.map((g) => {
-            return (
-              <div key={g.subject} style={{ marginBlockEnd: 'var(--space-3)' }}>
-                <strong className="small">
-                  {subjectLabel(g.subject)}
-                </strong>
-                <ul style={{ margin: 'var(--space-1) 0', paddingInlineStart: '1.2rem' }}>
-                  {g.items.map((it) => (
-                    <li key={it.questionId} className="small muted">
-                      <MathText text={it.hint} />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            );
-          })}
-        </div>
+        <section className="inset-group">
+          <h2 className="inset-row group-heading">{t('report.studySuggestions')}</h2>
+          {study.map(({ subject, items }) => (
+            <div key={subject} className="inset-row group-content stack">
+              <strong>{subjectLabel(subject)}</strong>
+              <ul className="report-topics">
+                {items.map(({ questionId, hint }) => (
+                  <li key={questionId} className="muted"><MathText text={hint} /></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </section>
       )}
 
       {/* مرور سؤال‌به‌سؤال */}

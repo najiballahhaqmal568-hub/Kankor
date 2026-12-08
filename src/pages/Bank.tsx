@@ -16,6 +16,7 @@ import MathText from '../components/MathText';
 import { faNum } from '../lib/format';
 import { readBankFilters } from '../lib/bankFilters';
 import { useFocusedStudy } from '../lib/focusedStudy';
+import { triggerHaptic } from '../platform/native';
 
 const PAGE_SIZE = 20;
 const SOURCE_OPTIONS = [
@@ -142,6 +143,7 @@ function BankPractice({ initialFilters, formId, autoPractice }: {
   };
   const toggleFlag = () => {
     if (!q) return;
+    void triggerHaptic('selection');
     const id = q.id;
     setFlagged((current) => {
       const updated = new Set(current);

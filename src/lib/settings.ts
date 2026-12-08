@@ -1,26 +1,39 @@
-export type FontSize = 'small' | 'normal' | 'large';
+import { useSyncExternalStore } from 'react';
+
+export const FONT_SIZES = ['sm', 'md', 'lg'] as const;
+export type FontSize = typeof FONT_SIZES[number];
 
 const FONT_KEY = 'kankor-fontsize';
-const FONT_PX: Record<FontSize, string> = {
-  small: '15px',
-  normal: '17px',
-  large: '19px',
-};
+const listeners = new Set<() => void>();
+let currentFontSize: FontSize | undefined;
 
 export function getFontSize(): FontSize {
   try {
     const stored = localStorage.getItem(FONT_KEY);
-    return stored === 'small' || stored === 'large' ? stored : 'normal';
+    if (stored === 'sm' || stored === 'small') return 'sm';
+    if (stored === 'lg' || stored === 'large') return 'lg';
+    return 'md';
   } catch {
-    return 'normal';
+    return currentFontSize ?? 'md';
   }
 }
 
 export function applyFontSize(size: FontSize) {
-  document.documentElement.style.fontSize = FONT_PX[size];
+  currentFontSize = size;
+  document.documentElement.dataset.fontScale = size;
   try {
     localStorage.setItem(FONT_KEY, size);
   } catch {
-    // اندازه در این جلسه همچنان اعمال می‌شود.
+    // The preference still applies for this session when storage is unavailable.
   }
+  for (const listener of listeners) listener();
+}
+
+function subscribeFontSize(listener: () => void) {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+
+export function useFontSize() {
+  return useSyncExternalStore(subscribeFontSize, () => currentFontSize ?? getFontSize(), (): FontSize => 'md');
 }

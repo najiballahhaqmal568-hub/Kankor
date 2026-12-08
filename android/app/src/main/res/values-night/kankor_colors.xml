@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="kankor_canvas">#111214</color>
+    <bool name="kankor_light_canvas">false</bool>
+</resources>

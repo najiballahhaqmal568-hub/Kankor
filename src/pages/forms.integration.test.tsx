@@ -15,6 +15,7 @@ import { installQuestionPack } from '../db/packs';
 import { enqueueManualReview } from '../db/reviewQueue';
 import { seedBankIfNeeded } from '../db/seed';
 import { setLang, t } from '../lib/i18n';
+import { applyFontSize, getFontSize } from '../lib/settings';
 
 const base = ALL_QUESTIONS.find((question) => question.verified)!;
 const kabulForm = {
@@ -66,6 +67,10 @@ async function ready(check: () => void) {
       if (Date.now() >= deadline) throw error;
     }
   }
+}
+
+async function key(value: string, target: EventTarget = window) {
+  await act(async () => target.dispatchEvent(new KeyboardEvent('keydown', { key: value, bubbles: true, cancelable: true })));
 }
 
 function button(label: string, scope: ParentNode = host): HTMLButtonElement {
@@ -135,6 +140,11 @@ describe('installed form routes', () => {
     await act(async () => button(t('runner.next')).click());
     expect(host.querySelector('.question-stem')?.textContent).toBe(second.question);
     await act(async () => button(t('runner.submit')).click());
+    const sheet = host.querySelector('dialog[open][role="alertdialog"]')!;
+    expect(sheet.textContent).toContain(t('runner.submitUnanswered', { count: '۲' }));
+    await key('1', sheet);
+    expect(host.querySelector('.option-selected')).toBeNull();
+    await act(async () => button(t('runner.confirmSubmit'), sheet).click());
     await ready(() => expect(host.querySelector('.form-report-title')?.textContent).toBe(kabulForm.form_title));
     expect(validateBackupPayload(await exportProgressBackup()).data.attempts[0].blueprint).toEqual(exam?.blueprint);
   });
@@ -183,10 +193,6 @@ describe('Bank sources', () => {
 describe('focused study surfaces', () => {
   function primary() {
     return host.querySelector<HTMLAnchorElement>('.home-study-primary');
-  }
-
-  async function key(value: string, target: EventTarget = window) {
-    await act(async () => target.dispatchEvent(new KeyboardEvent('keydown', { key: value, bubbles: true, cancelable: true })));
   }
 
   it('groups the one-tap action, three stats and five described shortcuts on Home', async () => {
@@ -286,6 +292,7 @@ describe('focused study surfaces', () => {
     expect(host.querySelector('.study-counter')?.textContent).toBe('۱ / ۲');
     expect(button(t('study.flag')).getAttribute('aria-pressed')).toBe('true');
     await act(async () => button(t('study.pause')).click());
+    await act(async () => button(t('runner.leaveExam')).click());
     await ready(() => expect(host.querySelector('.bottom-nav')).not.toBeNull());
     await act(async () => { expect(await getActiveExam()).toBeDefined(); });
     input.remove();
@@ -342,5 +349,68 @@ describe('focused study surfaces', () => {
     await act(async () => endSlide());
     expect(host.querySelector('dialog')).toBeNull();
     expect(document.activeElement).toBe(trigger);
+  });
+});
+
+describe('confirmation and first-run preferences', () => {
+  it.each(['fa-AF', 'ps-AF'] as const)('cancels the destructive sheet without touching progress in %s', async (lang) => {
+    setLang(lang);
+    await seedBankIfNeeded(db, [base], BANK_VERSION, 'prod');
+    const active = await startExam({ mode: 'subject', counts: { [base.subject]: 1 }, durationSec: 180 });
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('No packs')));
+    await show('/settings');
+    const trigger = button(t('settings.clearProgress'));
+    trigger.focus();
+    await act(async () => trigger.click());
+    const sheet = host.querySelector('dialog[open][role="alertdialog"]')!;
+    expect(sheet.getAttribute('aria-modal')).toBe('true');
+    expect(sheet.textContent).toContain(t('settings.resetConfirm'));
+    expect(button(t('settings.clearProgress'), sheet).classList.contains('btn-destructive')).toBe(true);
+    expect(document.activeElement).toBe(button(t('common.cancel'), sheet));
+    await key('Escape', sheet);
+    expect(host.querySelector('dialog')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+    expect((await getActiveExam())?.attemptId).toBe(active.attemptId);
+    await act(async () => trigger.click());
+    await act(async () => button(t('common.cancel'), host.querySelector('dialog')!).click());
+    expect(host.querySelector('dialog')).toBeNull();
+    await act(async () => trigger.click());
+    await act(async () => button(t('settings.clearProgress'), host.querySelector('dialog')!).click());
+    await ready(() => expect(host.textContent).toContain(t('settings.resetDone')));
+    expect(await getActiveExam()).toBeUndefined();
+  });
+
+  it('restores a saved reading scale at startup and keeps navigation text unchanged', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('No packs')));
+    localStorage.setItem('kankor-fontsize', 'small');
+    applyFontSize(getFontSize());
+    try {
+      await show('/settings');
+      expect(document.documentElement.dataset.fontScale).toBe('sm');
+      expect(button(t('settings.small')).getAttribute('aria-pressed')).toBe('true');
+      const rootFont = document.documentElement.style.fontSize;
+      await act(async () => button(t('settings.large')).click());
+      expect(document.documentElement.dataset.fontScale).toBe('lg');
+      expect(localStorage.getItem('kankor-fontsize')).toBe('lg');
+      document.documentElement.removeAttribute('data-font-scale');
+      await act(async () => applyFontSize(getFontSize()));
+      expect(document.documentElement.dataset.fontScale).toBe('lg');
+      expect(document.documentElement.style.fontSize).toBe(rootFont);
+    } finally {
+      await act(async () => applyFontSize('md'));
+    }
+  });
+
+  it.each(['fa-AF', 'ps-AF'] as const)('shows a dash on a fresh Home and a study action on Stats in %s', async (lang) => {
+    setLang(lang);
+    await show('/');
+    await ready(() => expect(host.querySelector('.home-study-primary')).not.toBeNull());
+    expect(host.querySelector('.home-study .plain-stats div:last-child dd')?.textContent).toBe('—');
+    const stats = host.querySelector<HTMLAnchorElement>('.home-study nav a[href="/stats"]')!;
+    await act(async () => stats.click());
+    await ready(() => expect(host.textContent).toContain(t('stats.startFirst')));
+    expect(host.querySelector('main .plain-stats div:last-child dd')?.textContent).toBe('—');
+    expect(host.querySelector('main a[href="/exam"]')?.textContent).toBe(t('common.startExam'));
+    expect(host.querySelector('.subject-progress')).toBeNull();
   });
 });

@@ -1,8 +1,34 @@
 import { App as CapacitorApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
+import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
+import { StatusBar, Style } from '@capacitor/status-bar';
 
 export function isNativePlatform(): boolean {
   return typeof window !== 'undefined' && Capacitor.isNativePlatform();
+}
+
+// Keep rapid theme switches ordered even if the native bridge replies late.
+let statusBarUpdate = Promise.resolve();
+
+export function syncStatusBar(theme: 'dark' | 'light', color: string): Promise<void> {
+  if (!isNativePlatform() || Capacitor.getPlatform() !== 'android') return Promise.resolve();
+  statusBarUpdate = statusBarUpdate.then(async () => {
+    await Promise.allSettled([
+      StatusBar.setStyle({ style: theme === 'light' ? Style.Light : Style.Dark }),
+      StatusBar.setBackgroundColor({ color }),
+    ]);
+  }).catch(() => undefined);
+  return statusBarUpdate;
+}
+
+export async function triggerHaptic(kind: 'selection' | 'success' | 'warning'): Promise<void> {
+  if (!isNativePlatform()) return;
+  try {
+    if (kind === 'warning') await Haptics.notification({ type: NotificationType.Warning });
+    else await Haptics.impact({ style: ImpactStyle.Light });
+  } catch {
+    // Haptics are optional on devices without vibration support.
+  }
 }
 
 export function resolvePackUrl(path: string, baseUrl = import.meta.env.BASE_URL): string {
@@ -23,14 +49,18 @@ export function registerWebServiceWorker(baseUrl: string): void {
   else window.addEventListener('load', register, { once: true });
 }
 
+export const EXAM_BACK_EVENT = 'kankor:exam-back';
+
 export function listenForAndroidBack(getPathname: () => string, goBack: () => void): () => void {
   if (!isNativePlatform() || Capacitor.getPlatform() !== 'android') return () => {};
 
   let listening = true;
   const registration = CapacitorApp.addListener('backButton', ({ canGoBack }) => {
     if (!listening) return;
-    const dialog = globalThis.document?.querySelector('dialog[open][data-android-back-dialog]');
+    const dialogs = globalThis.document?.querySelectorAll('dialog[open][data-android-back-dialog]');
+    const dialog = dialogs?.[dialogs.length - 1];
     if (dialog && !dialog.dispatchEvent(new Event('cancel', { cancelable: true }))) return;
+    if (getPathname() === '/exam/run' && !window.dispatchEvent(new Event(EXAM_BACK_EVENT, { cancelable: true }))) return;
     if (getPathname() === '/' || !canGoBack) {
       void CapacitorApp.exitApp().catch((error: unknown) => {
         console.warn('Kankor could not exit Android.', error);

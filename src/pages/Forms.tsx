@@ -1,3 +1,4 @@
+import { useConfirmSheet } from '../components/ConfirmSheet';
 import { useId, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -9,6 +10,7 @@ import { useI18n } from '../lib/i18n';
 export default function Forms() {
   const { lang, t } = useI18n();
   const navigate = useNavigate();
+  const confirm = useConfirmSheet();
   const filterId = useId();
   const [year, setYear] = useState('');
   const [province, setProvince] = useState('');
@@ -31,11 +33,14 @@ export default function Forms() {
   async function begin(form: InstalledKankorForm) {
     if (startLock.current) return;
     startLock.current = true;
-    setStarting(true);
     setStartError(false);
     try {
       const current = await getActiveExam();
-      if (current && !window.confirm(t('exam.replaceIncomplete'))) return;
+      if (current && !await confirm({
+        title: t('exam.replaceTitle'), description: t('exam.replaceIncomplete'),
+        confirmLabel: t('forms.startTimed'), variant: 'destructive',
+      })) return;
+      setStarting(true);
       await startFormExam({ id: form.formId, title: form.formTitle }, current?.attemptId ?? null);
       navigate('/exam/run');
     } catch {

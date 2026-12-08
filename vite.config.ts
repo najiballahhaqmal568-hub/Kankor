@@ -75,7 +75,7 @@ export default defineConfig(async ({ command, isPreview, mode }) => ({
         scope: './',
         display: 'standalone',
         orientation: 'portrait',
-        theme_color: '#111214',
+        theme_color: '#1B4D3E',
         background_color: '#111214',
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

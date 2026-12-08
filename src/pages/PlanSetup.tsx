@@ -1,3 +1,4 @@
+import { useConfirmSheet } from '../components/ConfirmSheet';
 import { useI18n, type AppLang, type TranslationKey } from '../lib/i18n';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -84,6 +85,7 @@ function Choice({
 export default function PlanSetup() {
   const { lang, t, fieldLabel, subjectLabel } = useI18n();
   const navigate = useNavigate();
+  const confirm = useConfirmSheet();
   const [params] = useSearchParams();
   const questionCounts = useLiveQuery(() => getQuestionCountsBySubject().catch(() => null), []);
   const diagnostic = useMemo(() => buildDiagnosticBlueprintFromCounts(questionCounts ?? {}, 40), [questionCounts]);
@@ -195,7 +197,6 @@ export default function PlanSetup() {
   async function beginDiagnostic() {
     if (busyRef.current || !program || !validDate || !diagnosticCount) return;
     busyRef.current = true;
-    setBusy(true);
     setError(undefined);
     const previousDraft = readPlanDraft();
     let draftWritten = false;
@@ -206,7 +207,11 @@ export default function PlanSetup() {
         navigate('/exam/run');
         return;
       }
-      if (current && !confirm(t('planSetup.replaceIncomplete'))) return;
+      if (current && !await confirm({
+        title: t('exam.replaceTitle'), description: t('planSetup.replaceIncomplete'),
+        confirmLabel: t('planSetup.startDiagnostic'), variant: 'destructive',
+      })) return;
+      setBusy(true);
       const draft: PlanDraft = {
         programId: values.programId, examDateIso: values.examDateIso, dailyMinutes: values.dailyMinutes,
         learnerStage: values.learnerStage, studyMode: values.studyMode, pendingDiagnostic: true,

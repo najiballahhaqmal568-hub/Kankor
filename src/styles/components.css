@@ -591,25 +591,6 @@
 
 /* ---------- نمودار میله‌ای مضمون ---------- */
 
-.bar-row {
-  display: grid;
-  grid-template-columns: 5.5rem 1fr 3rem;
-  align-items: center;
-  gap: var(--space-3);
-  margin-block-end: var(--space-2);
-}
-
-.bar-track {
-  block-size: var(--space-3);
-  border-radius: var(--radius-tag);
-  background: var(--surface-2);
-  overflow: hidden;
-}
-
-.bar-fill {
-  block-size: 100%;
-}
-
 .stat-tiles {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 88px), 1fr));
@@ -670,7 +651,6 @@
   display: grid;
   align-content: start;
   gap: var(--space-3);
-  border-inline-start: var(--space-1) solid var(--accent-ink);
 }
 
 .goal-card-compact {
@@ -840,11 +820,6 @@
   border-inline-start: var(--space-1) solid var(--wrong);
 }
 
-.plan-diagnostic-banner {
-  background: var(--surface-2);
-  border-color: var(--accent-ink);
-}
-
 .plan-diagnostic-banner .btn {
   text-align: center;
 }
@@ -884,14 +859,14 @@
   margin-block: 0;
 }
 
-.plan-status-badge {
-  justify-self: start;
-  border-inline-start: var(--space-1) solid var(--correct);
+.plan-status-label {
+  color: var(--correct);
+  font-weight: 600;
 }
 
-.plan-status-badge.slightly_behind,
-.plan-status-badge.needs_replan {
-  border-inline-start-color: var(--accent-ink);
+.plan-status-label.slightly_behind,
+.plan-status-label.needs_replan {
+  color: var(--text-2);
 }
 
 .home-plan-summary .btn {
@@ -913,8 +888,7 @@
 }
 
 .plan-task-card {
-  border-block-start: 1px solid var(--border);
-  padding-block-start: var(--space-3);
+  padding-block: var(--space-3);
 }
 
 .plan-task-historical {
@@ -1484,6 +1458,18 @@
   font-weight: 700;
 }
 
+.study-position {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.study-bar .study-font-button {
+  inline-size: var(--tap-target);
+  font-weight: 700;
+  color: var(--text-2);
+}
+
 .study-bar .exam-timer {
   font-size: var(--fs-base);
   background: transparent;
@@ -1664,7 +1650,7 @@
   margin-block-start: var(--space-1);
 }
 
-.question-map {
+.modal-sheet {
   inset-block: auto 0;
   inset-inline: 0;
   inline-size: min(100%, 28rem);
@@ -1681,54 +1667,90 @@
   background: var(--surface);
 }
 
-.question-map::backdrop {
+.modal-sheet::backdrop {
   background: var(--modal-backdrop);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .question-map[open] {
+  .modal-sheet[open] {
     transform: translateY(0);
     transition: transform var(--duration-sheet) var(--ease-apple);
   }
 
-  .question-map[open]::backdrop {
+  .modal-sheet[open]::backdrop {
     opacity: 1;
     transition: opacity var(--duration-sheet) var(--ease-apple);
   }
 
   @starting-style {
-    .question-map[open] { transform: translateY(100%); }
-    .question-map[open]::backdrop { opacity: 0; }
+    .modal-sheet[open] { transform: translateY(100%); }
+    .modal-sheet[open]::backdrop { opacity: 0; }
   }
 
-  .question-map[open][data-closing] {
+  .modal-sheet[open][data-closing] {
     transform: translateY(100%);
     transition: transform var(--duration-sheet-exit) var(--ease-exit);
   }
 
-  .question-map[open][data-closing]::backdrop {
+  .modal-sheet[open][data-closing]::backdrop {
     opacity: 0;
     transition: opacity var(--duration-sheet-exit) var(--ease-exit);
   }
 
   @supports not (transition-behavior: allow-discrete) {
-    .question-map[open]:not([data-closing]) {
+    .modal-sheet[open]:not([data-closing]) {
       animation: sheet-enter var(--duration-sheet) var(--ease-apple);
     }
 
-    .question-map[open]:not([data-closing])::backdrop {
+    .modal-sheet[open]:not([data-closing])::backdrop {
       animation: route-enter var(--duration-sheet) var(--ease-apple);
     }
   }
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .question-map[open]::backdrop,
-  .question-map[open][data-closing]::backdrop {
+  .modal-sheet[open]::backdrop,
+  .modal-sheet[open][data-closing]::backdrop {
     opacity: 1;
     transition: none;
     animation: none;
   }
+}
+
+.confirm-sheet {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.confirm-sheet-content {
+  padding: var(--space-4);
+  padding-inline: max(var(--space-4), var(--safe-area-inline));
+  padding-block-end: calc(var(--space-4) + var(--safe-area-bottom));
+}
+
+.confirm-sheet-content :is(h2, p) {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.confirm-sheet-actions {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.confirm-sheet-actions .btn {
+  min-block-size: var(--dock-target);
+}
+
+.btn-destructive {
+  border-color: var(--wrong-border);
+  background: var(--wrong-bg);
+  color: var(--wrong);
+}
+
+.btn-destructive:is(:hover, :active):not(:disabled) {
+  border-color: var(--wrong);
+  background: var(--wrong-bg);
 }
 
 .question-map-sheet {
@@ -1740,7 +1762,7 @@
   padding-block: var(--space-2) calc(var(--space-2) + var(--safe-area-bottom));
 }
 
-.question-map-handle {
+.sheet-handle {
   flex: none;
   inline-size: var(--space-6);
   block-size: var(--space-1);
@@ -1883,7 +1905,8 @@
 }
 
 .inset-row + .inset-row::before,
-.inset-group > li + li > .inset-row::before {
+.inset-group > li + li > .inset-row::before,
+.group-heading + :is(.quiet-list, .subject-accuracy, .report-topics) > .inset-row:first-child::before {
   content: '';
   position: absolute;
   inset-block-start: 0;
@@ -1904,6 +1927,42 @@
 }
 
 .inset-group > li { border-radius: inherit; }
+.group-content { padding: var(--space-4); }
+.group-content > :last-child { margin-block-end: 0; }
+.group-heading {
+  margin: 0;
+  padding-block: var(--space-3);
+  font-size: var(--fs-lg);
+}
+.exam-modes .exam-mode {
+  display: block;
+  text-align: start;
+}
+.exam-mode[aria-pressed='true'] {
+  color: var(--accent-ink);
+  background: var(--accent-bg);
+}
+.exam-mode p { margin: 0; }
+.exam-count-row { padding-block: var(--space-2); }
+.subject-accuracy { margin: 0; padding: 0; list-style: none; }
+.subject-accuracy-row {
+  display: grid;
+  grid-template-columns: minmax(4.5rem, 1fr) minmax(2rem, 2fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+.subject-progress {
+  block-size: 5px;
+  border-radius: var(--radius-pill);
+}
+.subject-progress .scale-progress-fill { background: var(--accent-ink); }
+.report-topics { margin: 0; padding: 0; list-style: none; }
+.report-topics li { padding-block: var(--space-2); overflow-wrap: anywhere; }
+.report-topics li + li:not(.inset-row) { border-block-start: 1px solid var(--border); }
+
 .settings-list .settings-section { padding: var(--space-4); }
 .settings-list .segmented-control button {
   min-inline-size: var(--tap-target);
@@ -1923,7 +1982,16 @@
   color: var(--text-2);
   border-radius: var(--radius-badge);
 }
-.study-reading .question-stem { font-size: 1.125rem; }
+.question-view .question-stem {
+  font-size: calc(1.125rem * var(--study-font-scale));
+  overflow-wrap: anywhere;
+}
+
+.question-view .option-text { font-size: calc(var(--fs-base) * var(--study-font-scale)); }
+.question-view .option-label { font-size: calc(var(--fs-sm) * var(--study-font-scale)); }
+.question-view .explanations { font-size: calc(var(--fs-base) * var(--study-font-scale)); }
+.question-view .explanations :is(.explanation, .explanation-callout) { font-size: inherit; }
+.question-view :is(.question-stem, .option-text, .explanations) { line-height: var(--line-height-reading); }
 .study-bar .flag-button[aria-pressed='true'] { color: var(--warning); }
 .study-bar .flag-button::before { display: none; }
 .study-flag-icon {

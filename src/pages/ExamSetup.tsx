@@ -1,3 +1,4 @@
+import { useConfirmSheet } from '../components/ConfirmSheet';
 import { useI18n, type TranslationKey } from '../lib/i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -18,6 +19,7 @@ function sumCounts(counts: Partial<Record<SubjectId, number>>): number {
 export default function ExamSetup() {
   const { lang, t, subjectLabel } = useI18n();
   const navigate = useNavigate();
+  const confirm = useConfirmSheet();
   const [mode, setMode] = useState<Exclude<ExamMode, 'form'>>('full');
   const [subject, setSubject] = useState<SubjectId>('');
   const [custom, setCustom] = useState<Partial<Record<SubjectId, number>>>({});
@@ -57,11 +59,14 @@ export default function ExamSetup() {
   const begin = async () => {
     if (startingRef.current || totalQuestions === 0) return;
     startingRef.current = true;
-    setStarting(true);
     setError(undefined);
     try {
       const current = await getActiveExam();
-      if (current && !confirm(t('exam.replaceIncomplete'))) return;
+      if (current && !await confirm({
+        title: t('exam.replaceTitle'), description: t('exam.replaceIncomplete'),
+        confirmLabel: t('common.startExam'), variant: 'destructive',
+      })) return;
+      setStarting(true);
       await startExam(blueprint, current?.attemptId ?? null);
       navigate('/exam/run');
     } catch {
@@ -73,16 +78,20 @@ export default function ExamSetup() {
   };
 
   return (
-    <div className="stack">
+    <div className="reading-list stack">
       <h1 className="page-title">{t('exam.title')}</h1>
-      <Link className="btn forms-discovery" to="/forms">{t('forms.title')}</Link>
+      <div className="inset-group">
+        <Link className="quiet-link inset-row" to="/forms">
+          {t('forms.title')}<span className="row-chevron" aria-hidden="true" />
+        </Link>
+      </div>
 
       {error && <p className="card" role="alert">{t(error)}</p>}
       {counts === undefined && <p role="status">{t('common.loading')}</p>}
       {counts === null && <p className="card" role="alert">{t('bank.loadError')}</p>}
 
       {hasActive && (
-        <div className="card" style={{ borderColor: 'var(--accent-ink)' }}>
+        <div className="inset-group group-content">
           <p>{t('exam.incompleteNotice')}</p>
           <div className="row">
             <button className="btn btn-primary" onClick={() => navigate('/exam/run')}>
@@ -92,9 +101,10 @@ export default function ExamSetup() {
         </div>
       )}
 
-      <div className="row" style={{ gap: 'var(--space-3)' }}>
+      <div className="inset-group exam-modes">
         <button
-          className={`card select-card grow ${mode === 'full' ? 'selected' : ''}`}
+          className="quiet-link inset-row exam-mode"
+          aria-pressed={mode === 'full'}
           onClick={() => setMode('full')}
         >
           <strong>{t('exam.full')}</strong>
@@ -103,14 +113,16 @@ export default function ExamSetup() {
           </p>
         </button>
         <button
-          className={`card select-card grow ${mode === 'subject' ? 'selected' : ''}`}
+          className="quiet-link inset-row exam-mode"
+          aria-pressed={mode === 'subject'}
           onClick={() => setMode('subject')}
         >
           <strong>{t('exam.subject')}</strong>
           <p className="small muted">{t('exam.subjectDescription')}</p>
         </button>
         <button
-          className={`card select-card grow ${mode === 'custom' ? 'selected' : ''}`}
+          className="quiet-link inset-row exam-mode"
+          aria-pressed={mode === 'custom'}
           onClick={() => setMode('custom')}
         >
           <strong>{t('exam.custom')}</strong>
@@ -119,7 +131,7 @@ export default function ExamSetup() {
       </div>
 
       {mode === 'subject' && (
-        <div className="card">
+        <div className="inset-group group-content">
           <p className="small muted">{t('exam.chooseSubject')}</p>
           <div className="filter-group">
             {subjects.map((id) => (
@@ -137,14 +149,14 @@ export default function ExamSetup() {
       )}
 
       {mode === 'custom' && (
-        <div className="card stack">
+        <div className="inset-group group-content">
           <p className="small muted">{t('exam.chooseCounts')}</p>
           {subjects.map((id) => {
             const current = blueprint.counts[id] ?? 0;
             const available = counts?.[id] ?? 0;
             const max = Math.min(available, FULL_EXAM_MAX_QUESTIONS - totalQuestions + current);
             return (
-              <div key={id} className="row spread">
+              <div key={id} className="row spread inset-row exam-count-row">
                 <span>
                   {subjectLabel(id)}{' '}
                   <span className="muted small">{t('exam.maxCount', { count: faNum(max) })}</span>
@@ -168,7 +180,7 @@ export default function ExamSetup() {
         </div>
       )}
 
-      <div className="card row spread">
+      <div className="inset-group group-content row spread">
         <div>
           <div className="small muted">{t('common.questionCount')}</div>
           <strong>{faNum(totalQuestions)}</strong>

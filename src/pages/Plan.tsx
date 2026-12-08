@@ -156,7 +156,7 @@ function PlanDashboard({ planner, todayIso }: { planner: ActivePlan; todayIso: s
     <>
       <GoalCard compact programId={commitment.targetProgramId} onChangeGoal={() => navigate('/plan/setup')} />
       {inFinalMonth && (
-        <section className="card stack plan-final-month" aria-labelledby="final-month-heading">
+        <section className="inset-group group-content stack plan-final-month" aria-labelledby="final-month-heading">
           <h2 id="final-month-heading">{t('plan.finalMonthHeading', { days: faNum(30) })}</h2>
           {recommendation && (
             <>
@@ -192,12 +192,12 @@ function PlanDashboard({ planner, todayIso }: { planner: ActivePlan; todayIso: s
         </section>
       )}
       {firstMockReady && (
-        <section className="card stack">
+        <section className="inset-group group-content stack">
           <p>{t('plan.firstMock')}</p>
           <div className="row"><Link className="btn" to="/exam">{t('plan.goToFirstMock')}</Link></div>
         </section>
       )}
-      <section className="card stack" aria-label={t('plan.progressRegion')}>
+      <section className="inset-group group-content stack" aria-label={t('plan.progressRegion')}>
         <h2>{t('plan.progress')}</h2>
         <div className="plan-progress-bars">
           <label>
@@ -237,10 +237,10 @@ function PlanDashboard({ planner, todayIso }: { planner: ActivePlan; todayIso: s
         {error && <p role="alert" className="plan-error">{t(error)}</p>}
       </section>
 
-      <section className="card stack" aria-label={t('plan.tasks')}>
-        <div className="filter-group" role="group" aria-label={t('plan.range')}>
+      <section className="inset-group group-content stack" aria-label={t('plan.tasks')}>
+        <div className="segmented-control" role="group" aria-label={t('plan.range')}>
           {tabs.map(({ id, label }) => (
-            <button type="button" key={id} className={`chip chip-btn${tab === id ? ' active' : ''}`}
+            <button type="button" key={id}
               aria-pressed={tab === id} onClick={() => setTab(id)}>{t(label)}</button>
           ))}
         </div>
@@ -293,15 +293,18 @@ export default function Plan() {
   if (planner.state === 'error') return <p className="card" role="alert">{t('common.planReadError')}</p>;
 
   return (
-    <div className="stack">
+    <div className="reading-list stack">
       <h1 className="page-title">{t('plan.title')}</h1>
       {planner.state === 'ready' ? (
         <PlanDashboard key={planner.commitment.id} planner={planner} todayIso={todayIso} />
       ) : (
-        <section className="card stack">
+        <section className="inset-group group-content stack">
           <h2>{t('plan.personalPlan')}</h2>
-          <p>{t('plan.description')}</p>
-          <Link to="/plan/setup" className="btn btn-primary">{t('plan.startPersonalPlan')}</Link>
+          <p>{t('plan.firstStudy')}</p>
+          <div className="row">
+            <Link to="/bank?practice=1" className="btn btn-primary">{t('home.startStudying')}</Link>
+            <Link to="/plan/setup" className="btn">{t('plan.startPersonalPlan')}</Link>
+          </div>
         </section>
       )}
     </div>

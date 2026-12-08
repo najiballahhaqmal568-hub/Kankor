@@ -1,10 +1,21 @@
 // @vitest-environment jsdom
 import { App as CapacitorApp, type BackButtonListener } from '@capacitor/app';
 import { Capacitor, type PluginListenerHandle } from '@capacitor/core';
+import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
+import { StatusBar, Style } from '@capacitor/status-bar';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { isNativePlatform, listenForAndroidBack, registerWebServiceWorker, resolvePackUrl } from './native';
+import { applyTheme } from '../lib/theme';
+import { EXAM_BACK_EVENT, isNativePlatform, listenForAndroidBack, registerWebServiceWorker, resolvePackUrl, syncStatusBar, triggerHaptic } from './native';
 
 vi.mock('@capacitor/app', () => ({ App: { addListener: vi.fn(), exitApp: vi.fn() } }));
+vi.mock('@capacitor/status-bar', async (original) => ({
+  ...await original<typeof import('@capacitor/status-bar')>(),
+  StatusBar: { setStyle: vi.fn(), setBackgroundColor: vi.fn() },
+}));
+vi.mock('@capacitor/haptics', async (original) => ({
+  ...await original<typeof import('@capacitor/haptics')>(),
+  Haptics: { impact: vi.fn(), notification: vi.fn() },
+}));
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -129,5 +140,64 @@ describe('Android hardware Back', () => {
     dispose();
     complete({ remove });
     await vi.waitFor(() => expect(remove).toHaveBeenCalledTimes(1));
+  });
+
+  it('lets the active exam confirm before Android navigates back', () => {
+    vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+    vi.spyOn(Capacitor, 'getPlatform').mockReturnValue('android');
+    const goBack = vi.fn();
+    const pause = vi.fn((event: Event) => event.preventDefault());
+    const add = vi.mocked(CapacitorApp.addListener).mockResolvedValue({ remove: vi.fn().mockResolvedValue(undefined) });
+    const dispose = listenForAndroidBack(() => '/exam/run', goBack);
+    window.addEventListener(EXAM_BACK_EVENT, pause);
+    try {
+      (add.mock.calls[0][1] as BackButtonListener)({ canGoBack: true });
+      expect(pause).toHaveBeenCalledOnce();
+      expect(goBack).not.toHaveBeenCalled();
+    } finally {
+      window.removeEventListener(EXAM_BACK_EVENT, pause);
+      dispose();
+    }
+  });
+});
+
+describe('theme and touch feedback', () => {
+  it('updates browser theme metadata while native calls are skipped', async () => {
+    const meta = document.createElement('meta');
+    meta.name = 'theme-color';
+    document.head.append(meta);
+    try {
+      applyTheme('light');
+      expect(meta.content).toBe('#F5F5F2');
+      expect(document.documentElement.dataset.theme).toBe('light');
+      applyTheme('dark');
+      expect(meta.content).toBe('#111214');
+      expect(document.documentElement.dataset.theme).toBe('dark');
+      await syncStatusBar('dark', '#111214');
+      await triggerHaptic('selection');
+      await triggerHaptic('success');
+      await triggerHaptic('warning');
+      expect(StatusBar.setStyle).not.toHaveBeenCalled();
+      expect(StatusBar.setBackgroundColor).not.toHaveBeenCalled();
+      expect(Haptics.impact).not.toHaveBeenCalled();
+      expect(Haptics.notification).not.toHaveBeenCalled();
+    } finally {
+      meta.remove();
+    }
+  });
+
+  it('sets contrasting native style and canvas in order, even after a bridge rejection', async () => {
+    vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+    vi.spyOn(Capacitor, 'getPlatform').mockReturnValue('android');
+    vi.mocked(StatusBar.setStyle).mockRejectedValueOnce(new Error('Unavailable'));
+    await Promise.all([syncStatusBar('light', '#F5F5F2'), syncStatusBar('dark', '#111214')]);
+    expect(vi.mocked(StatusBar.setStyle).mock.calls).toEqual([[{ style: Style.Light }], [{ style: Style.Dark }]]);
+    expect(vi.mocked(StatusBar.setBackgroundColor).mock.calls).toEqual([[{ color: '#F5F5F2' }], [{ color: '#111214' }]]);
+    vi.mocked(Haptics.impact).mockRejectedValueOnce(new Error('No actuator'));
+    await triggerHaptic('selection');
+    await triggerHaptic('success');
+    await triggerHaptic('warning');
+    expect(vi.mocked(Haptics.impact).mock.calls).toEqual([[{ style: ImpactStyle.Light }], [{ style: ImpactStyle.Light }]]);
+    expect(Haptics.notification).toHaveBeenCalledWith({ type: NotificationType.Warning });
   });
 });

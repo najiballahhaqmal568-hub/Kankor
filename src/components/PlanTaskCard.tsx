@@ -30,9 +30,9 @@ export default function PlanTaskCard({ task, busy, onToggle, subjectQuestionCoun
   const subjectBankPath = task.subject === 'mixed' ? '/bank' : `/bank?${new URLSearchParams({ subject: task.subject })}`;
 
   return (
-    <li className={`plan-task-card${historical ? ' plan-task-historical' : ''}`}>
+    <li className={`inset-row plan-task-card${historical ? ' plan-task-historical' : ''}`}>
       <div className="row spread">
-        <span className="chip">{activity}</span>
+        <span className="small muted">{activity}</span>
         <span className="small muted">{t('task.minutes', { minutes: faNum(task.estMinutes) })}</span>
       </div>
       {historical ? (

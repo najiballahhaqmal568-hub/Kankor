@@ -5,7 +5,8 @@ const config: CapacitorConfig = {
   appName: 'کانکور',
   webDir: 'dist',
   server: { androidScheme: 'https' },
-  android: { allowMixedContent: false, adjustMarginsForEdgeToEdge: 'auto' },
+  android: { allowMixedContent: false, adjustMarginsForEdgeToEdge: 'auto', backgroundColor: '#00000000' },
+  plugins: { StatusBar: { overlaysWebView: false, backgroundColor: '#00000000' } },
 };
 
 export default config;

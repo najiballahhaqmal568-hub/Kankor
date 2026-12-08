@@ -10,7 +10,8 @@ import Review from './pages/Review';
 import Settings from './pages/Settings';
 import { applyTheme, getTheme, subscribeTheme, type Theme } from './lib/theme';
 import { FocusedStudyContext } from './lib/focusedStudy';
-import { listenForAndroidBack } from './platform/native';
+import { listenForAndroidBack, triggerHaptic } from './platform/native';
+import { ConfirmSheetProvider } from './components/ConfirmSheet';
 
 const Plan = lazy(() => import('./pages/Plan'));
 const PlanSetup = lazy(() => import('./pages/PlanSetup'));
@@ -49,10 +50,16 @@ const tabPaths: Record<string, string> = {
 
 function Navigation({ mobile }: { mobile?: boolean }) {
   const { t } = useI18n();
+  const { pathname } = useLocation();
   return (
     <nav className={mobile ? 'bottom-nav' : 'top-nav'} aria-label={t('app.mainNavigation')}>
       {(mobile ? MOBILE_NAV : DESKTOP_NAV).map(({ to, label, shortLabel }) => (
-        <NavLink key={to} to={to} end={to === '/'} aria-label={t(label)}>
+        <NavLink key={to} to={to} end={to === '/'} aria-label={t(label)}
+          onClick={(event) => {
+            if (pathname !== to && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+              void triggerHaptic('selection');
+            }
+          }}>
           {mobile && <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d={tabPaths[to]} />
           </svg>}
@@ -63,7 +70,7 @@ function Navigation({ mobile }: { mobile?: boolean }) {
   );
 }
 
-export default function App() {
+function AppShell() {
   const { lang, setLang, t } = useI18n();
   const [theme, setTheme] = useState<Theme>(getTheme);
   const [focusedStudy, setFocusedStudy] = useState(false);
@@ -180,4 +187,8 @@ export default function App() {
       {!focusedStudy && <Navigation mobile />}
     </div>
   );
+}
+
+export default function App() {
+  return <ConfirmSheetProvider><AppShell /></ConfirmSheetProvider>;
 }

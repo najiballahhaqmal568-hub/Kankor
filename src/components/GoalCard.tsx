@@ -20,7 +20,7 @@ export default function GoalCard({ programId, compact = false, onChangeGoal }: P
   const title = program ? titles[program.field] ?? titles.default : t('goal.title');
 
   return (
-    <section className={`card goal-card${compact ? ' goal-card-compact' : ''}`} aria-label={t('goal.title')}>
+    <section className={`inset-group group-content goal-card${compact ? ' goal-card-compact' : ''}`} aria-label={t('goal.title')}>
       <div className="row spread">
         <h2>{title}</h2>
         {onChangeGoal && <button type="button" className="btn" onClick={onChangeGoal}>{t('goal.change')}</button>}

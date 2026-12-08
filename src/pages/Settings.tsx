@@ -1,26 +1,21 @@
 import { Link } from 'react-router-dom';
 import { useI18n, t as translate, type AppLang, type TranslationKey } from '../lib/i18n';
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { applyFontSize, getFontSize, type FontSize } from '../lib/settings';
+import ReadingSize from '../components/ReadingSize';
 import { applyTheme, getTheme, subscribeTheme, type Theme } from '../lib/theme';
 import { BackupValidationError, clearAllProgress, exportProgressBackup, importProgressBackup } from '../db/backup';
 import { clearPlanDraft } from '../lib/planDraft';
+import { useConfirmSheet } from '../components/ConfirmSheet';
 import PackManager from '../components/PackManager';
 import { BANK_VERSION } from '../data/bank';
 import { faNum } from '../lib/format';
 
 const LANGUAGES = ['fa-AF', 'ps-AF'] as const satisfies readonly AppLang[];
 
-const FONT_OPTIONS: { value: FontSize; label: TranslationKey }[] = [
-  { value: 'small', label: 'settings.small' },
-  { value: 'normal', label: 'settings.normal' },
-  { value: 'large', label: 'settings.large' },
-];
-
 export default function Settings() {
   const { lang, setLang, t } = useI18n();
+  const confirm = useConfirmSheet();
   const [theme, setTheme] = useState<Theme>(getTheme);
-  const [font, setFont] = useState<FontSize>(getFontSize);
 
   const [feedback, setFeedback] = useState<{ ok: boolean; message: TranslationKey | BackupValidationError } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -28,11 +23,6 @@ export default function Settings() {
   const backupInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => subscribeTheme(setTheme), []);
-
-  const changeFont = (size: FontSize) => {
-    applyFontSize(size);
-    setFont(size);
-  };
 
   const runProgressAction = async (
     action: () => Promise<void>,
@@ -70,19 +60,25 @@ export default function Settings() {
     }
   }, 'settings.backupReady', 'settings.backupError');
 
-  const restoreBackup = (event: ChangeEvent<HTMLInputElement>) => {
+  const restoreBackup = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.currentTarget.files?.[0];
     event.currentTarget.value = '';
     if (!file || busyRef.current) return;
-    if (!confirm(t('settings.restoreConfirm'))) return;
+    if (!await confirm({
+      title: t('settings.restoreBackup'), description: t('settings.restoreConfirm'),
+      confirmLabel: t('settings.restoreBackup'), variant: 'destructive',
+    })) return;
     void runProgressAction(async () => {
       await importProgressBackup(await file.text());
       clearPlanDraft();
     }, 'settings.restoreDone', 'settings.restoreError');
   };
 
-  const clearProgress = () => {
-    if (busyRef.current || !confirm(t('settings.resetConfirm'))) return;
+  const clearProgress = async () => {
+    if (busyRef.current || !await confirm({
+      title: t('settings.resetTitle'), description: t('settings.resetConfirm'),
+      confirmLabel: t('settings.clearProgress'), variant: 'destructive',
+    })) return;
     void runProgressAction(async () => {
       await clearAllProgress();
       clearPlanDraft();
@@ -131,17 +127,7 @@ export default function Settings() {
         </div>
         <div className="row spread settings-row">
           <span>{t('settings.fontSize')}</span>
-          <div className="segmented-control">
-            {FONT_OPTIONS.map((f) => (
-              <button
-                key={f.value}
-                aria-pressed={font === f.value}
-                onClick={() => changeFont(f.value)}
-              >
-                {t(f.label)}
-              </button>
-            ))}
-          </div>
+          <ReadingSize />
         </div>
       </div>
 
@@ -164,7 +150,7 @@ export default function Settings() {
         <p className="small muted">
           {t('settings.localData')}
         </p>
-        <button className="btn" onClick={clearProgress} disabled={busy} style={{ borderColor: 'var(--wrong)' }}>
+        <button className="btn btn-destructive" onClick={clearProgress} disabled={busy}>
           {t('settings.clearProgress')}
         </button>
       </div>

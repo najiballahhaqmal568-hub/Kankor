@@ -7,13 +7,16 @@ import { getQuestions } from '../db/questions';
 import { clearActiveExam, finishExam, getActiveExam, saveActiveExam } from '../db/examSession';
 import QuestionView from '../components/QuestionView';
 import QuestionMap from '../components/QuestionMap';
+import { useConfirmSheet } from '../components/ConfirmSheet';
 import { StudyBar, StudyDock, useStudyShortcuts, useStudyStart } from '../components/StudyControls';
-import { faDuration } from '../lib/format';
+import { faDuration, faNum } from '../lib/format';
 import { useFocusedStudy } from '../lib/focusedStudy';
+import { EXAM_BACK_EVENT, triggerHaptic } from '../platform/native';
 
 export default function ExamRunner() {
   const { lang, t } = useI18n();
   const navigate = useNavigate();
+  const confirm = useConfirmSheet();
   const [exam, setExam] = useState<ActiveExam | null>(null);
   const [loading, setLoading] = useState(true);
   const [remaining, setRemaining] = useState(0);
@@ -112,6 +115,7 @@ export default function ExamRunner() {
     try {
       await pendingWrite.current;
       const attempt = await finishExam(snapshot, now);
+      void triggerHaptic('success');
       navigate(`/report/${attempt.id}`, { replace: true });
     } catch {
       automaticSubmitFailed.current = true;
@@ -122,6 +126,7 @@ export default function ExamRunner() {
       }
       setError('runner.submitError');
       setSubmitFailed(true);
+      void triggerHaptic('warning');
     }
   }, [navigate, questionId, stopClock]);
 
@@ -151,7 +156,10 @@ export default function ExamRunner() {
   const cancel = async () => {
     const current = latest.current;
     if (!current || submittingRef.current) return;
-    if (!confirm(t('runner.cancelConfirm'))) return;
+    if (!await confirm({
+      title: t('runner.discardTitle'), description: t('runner.cancelConfirm'),
+      confirmLabel: t('runner.cancelExam'), variant: 'destructive',
+    }) || submittingRef.current) return;
     submittingRef.current = true;
     setBusy(true);
     try {
@@ -172,12 +180,42 @@ export default function ExamRunner() {
 
   const selected = q ? exam?.answers[q.id] ?? null : null;
   const answeredCount = exam ? questions.filter(({ id }) => exam.answers[id] != null).length : 0;
+  const unanswered = questions.length - answeredCount;
+  const destination = exam?.blueprint.form ? '/forms' : '/exam';
+
+  async function requestSubmit() {
+    if (submittingRef.current) return;
+    if (await confirm({
+      title: t('runner.submit'),
+      description: unanswered ? t('runner.submitUnanswered', { count: faNum(unanswered) }) : t('runner.submitConfirm'),
+      confirmLabel: t('runner.confirmSubmit'),
+    })) void submit();
+  }
+
+  const requestPause = useCallback(async () => {
+    if (submittingRef.current) return;
+    if (await confirm({
+      title: t('study.pause'), description: t('runner.pauseConfirm'), confirmLabel: t('runner.leaveExam'),
+    }) && !submittingRef.current) navigate(destination);
+  }, [confirm, destination, navigate, t]);
+
+  useEffect(() => {
+    if (!questionId) return;
+    function pause(event: Event) {
+      event.preventDefault();
+      void requestPause();
+    }
+    window.addEventListener(EXAM_BACK_EVENT, pause);
+    return () => window.removeEventListener(EXAM_BACK_EVENT, pause);
+  }, [questionId, requestPause]);
+
   const isFlagged = !!q && !!exam?.flagged.includes(q.id);
   const selectAnswer = (i: number) => {
     if (q && i < q.options.length) update((current) => ({ answers: { ...current.answers, [q.id]: i } }));
   };
   const toggleFlag = () => {
     if (!q) return;
+    void triggerHaptic('selection');
     update((current) => ({
       flagged: current.flagged.includes(q.id)
         ? current.flagged.filter((id) => id !== q.id)
@@ -221,12 +259,10 @@ export default function ExamRunner() {
   }
 
   const timer = faDuration(remaining, lang, 'clock');
-  const destination = exam.blueprint.form ? '/forms' : '/exam';
-
   return (
     <div className="study-session" ref={studyRef}>
       <StudyBar index={index} total={questions.length} completed={answeredCount}
-        exit={<button type="button" className="btn small" disabled={busy} onClick={() => navigate(destination)}>
+        exit={<button type="button" className="btn small" disabled={busy} onClick={requestPause}>
           {t('study.pause')}
         </button>}
         end={<time className={`exam-timer${remaining <= 60 ? ' warning' : ''}`}
@@ -237,14 +273,14 @@ export default function ExamRunner() {
         {error && (
           <div className="stack" role="alert">
             <span>{t(error)}</span>
-            {submitFailed && <button className="btn" onClick={submit} disabled={busy}>{t('common.retry')}</button>}
+            {submitFailed && <button className="btn" onClick={requestSubmit} disabled={busy}>{t('common.retry')}</button>}
           </div>
         )}
         <div key={q.id} ref={questionRef} className="study-question" data-turn={direction} tabIndex={-1}>
           <QuestionView question={q} selected={selected} revealed={false} onSelect={busy ? undefined : selectAnswer} />
         </div>
         <div className="row study-secondary">
-          {!last && <button className="btn small" onClick={submit} disabled={busy}>{t('runner.submitEarly')}</button>}
+          {!last && <button className="btn small" onClick={requestSubmit} disabled={busy}>{t('runner.submitEarly')}</button>}
           <button className="btn small" onClick={cancel} disabled={busy}>{t('runner.cancelExam')}</button>
         </div>
       </div>
@@ -259,7 +295,7 @@ export default function ExamRunner() {
             {t('study.map')}
           </button>
         )}
-        <button className="btn btn-primary" onClick={last ? submit : next} disabled={busy}>
+        <button className="btn btn-primary" onClick={last ? requestSubmit : next} disabled={busy}>
           {t(last ? 'runner.submit' : 'runner.next')}
         </button>
       </StudyDock>

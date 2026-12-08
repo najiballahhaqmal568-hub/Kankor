@@ -111,6 +111,7 @@
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
   --modal-backdrop: rgb(0 0 0 / 44%);
   --line-height-reading: 1.85;
+  --study-font-scale: 1;
 
   --font-family: 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif;
   --fs-sm: 0.85rem;
@@ -127,6 +128,9 @@
   --header-height: calc(52px + var(--safe-area-top));
   --unanswered: var(--text-2);
 }
+
+:root[data-font-scale='sm'] { --study-font-scale: 0.92; }
+:root[data-font-scale='lg'] { --study-font-scale: 1.14; }
 
 @media (prefers-reduced-motion: reduce) {
   :root {

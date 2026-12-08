@@ -13,7 +13,7 @@ export default function PlanStatus({ progress }: { progress: Progress }) {
   const { t } = useI18n();
   return (
     <div className="plan-status">
-      <p className={`chip plan-status-badge ${progress.status}`}>{t(statusCopy[progress.status])}</p>
+      <p className={`plan-status-label ${progress.status}`}>{t(statusCopy[progress.status])}</p>
       {progress.inactiveDays >= 2 && (
         <p className="small muted">
           {t('plan.inactive', { days: faNum(progress.inactiveDays) })}

@@ -128,6 +128,7 @@ export const faAF = {
   'packs.kilobytes': '{size} کیلوبایت',
   'packs.megabytes': '{size} مگابایت',
   'packs.part': '{title} · بخش {part}',
+  'packs.removeTitle': 'حذف بستهٔ {name}',
 
   'question.position': 'سؤال {current} از {total}',
   'question.difficulty': 'سختی: {difficulty}',
@@ -161,6 +162,7 @@ export const faAF = {
   'exam.chooseCounts': 'تعداد سؤال هر مضمون را تعیین کنید',
   'exam.maxCount': '(حداکثر {count})',
   'exam.time': 'زمان',
+  'exam.replaceTitle': 'جایگزینی آزمون نیمه‌کاره',
 
   'runner.loadError': 'بارگذاری آزمون نیمه‌کاره ممکن نشد.',
   'runner.saveError': 'ذخیرهٔ پیشرفت آزمون ممکن نشد. دوباره تلاش کنید.',
@@ -182,6 +184,12 @@ export const faAF = {
   'runner.next': 'بعدی ←',
   'runner.submit': 'ثبت و پایان آزمون',
   'runner.submitEarly': 'ثبت زودهنگام آزمون',
+  'runner.discardTitle': 'لغو آزمون',
+  'runner.submitUnanswered': 'هنوز به {count} سؤال پاسخ نداده‌اید. با ثبت آزمون، کارنامه نشان داده می‌شود.',
+  'runner.submitConfirm': 'با ثبت آزمون، کارنامه نشان داده می‌شود.',
+  'runner.confirmSubmit': 'ثبت آزمون',
+  'runner.pauseConfirm': 'پاسخ‌های شما ذخیره می‌ماند و زمان آزمون ادامه می‌یابد.',
+  'runner.leaveExam': 'خروج از آزمون',
 
   'report.notFound': 'کارنامه یافت نشد.',
   'report.title': 'کارنامه هوشمند',
@@ -227,9 +235,9 @@ export const faAF = {
   'settings.theme': 'تم',
   'settings.dark': 'تاریک',
   'settings.light': 'روشن',
-  'settings.fontSize': 'اندازه فونت',
+  'settings.fontSize': 'اندازهٔ متن مطالعه',
   'settings.small': 'کوچک',
-  'settings.normal': 'عادی',
+  'settings.normal': 'متوسط',
   'settings.large': 'بزرگ',
   'settings.backupRestore': 'پشتیبان‌گیری و بازیابی',
   'settings.backupContents': 'فایل پشتیبان JSON شامل هدف کانکور، برنامهٔ مطالعه، سابقهٔ آزمون‌ها و کارت‌های مرور شماست.',
@@ -249,6 +257,7 @@ export const faAF = {
   'settings.about': 'درباره',
   'settings.description': 'اپ آمادگی کانکور افغانستان — فاز ۱ (MVP آفلاین).',
   'settings.bankVersion': 'نسخه بانک سؤالات: {version}',
+  'settings.resetTitle': 'پاک‌کردن پیشرفت مطالعه',
 
   'goal.title': 'هدف کانکور',
   'goal.change': 'تغییر هدف یا برنامه',
@@ -365,6 +374,7 @@ export const faAF = {
   'plan.taskOwnedByOtherPlan': 'شناسهٔ یکی از وظیفه‌ها به برنامهٔ دیگری تعلق دارد.',
   'plan.missingCommitment': 'تعهد برنامه یافت نشد.',
   'plan.missingActiveCommitment': 'تعهد فعال برنامه یافت نشد.',
+  'plan.firstStudy': 'می‌توانید با یک جلسهٔ تمرین آغاز کنید یا برنامهٔ مطالعهٔ خود را بسازید.',
 
   'task.minutes': '{minutes} دقیقه',
   'task.moved': 'منتقل شد',
@@ -442,6 +452,7 @@ export const faAF = {
   'stats.examScope': 'مجموع و دقت بر اساس پاسخ‌های ثبت‌شدهٔ آزمون‌ها است.',
   'stats.recent': 'کارنامه‌های اخیر',
   'stats.empty': 'هنوز کارنامه‌ای ثبت نشده است.',
+  'stats.startFirst': 'برای دیدن دقت پاسخ‌ها و نتیجهٔ هر مضمون، یک آزمون را شروع کنید.',
   'bank.moreFilters': 'فیلترهای مبحث و سختی',
   'question.textbookExplanation': 'توضیح کتاب درسی',
   'question.textbookPage': 'صفحه {page}',
@@ -462,6 +473,7 @@ export const faAF = {
   'study.mapCell': 'سؤال {number}، {answer}، {flag}',
   'study.answered': 'پاسخ‌داده‌شده',
   'study.unflagged': 'بدون نشان',
+  'study.readingSize': 'اندازهٔ متن مطالعه: {size}. برای تغییر فشار دهید.',
 } as const;
 
 export type TranslationKey = keyof typeof faAF;

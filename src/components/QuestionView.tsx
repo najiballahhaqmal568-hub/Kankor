@@ -6,6 +6,7 @@ import { getCorrectIndex } from '../data/schema';
 import { faNum } from '../lib/format';
 import GradeLabel from './GradeLabel';
 import MathText from './MathText';
+import { triggerHaptic } from '../platform/native';
 
 interface Props {
   question: Question;
@@ -84,7 +85,10 @@ export default function QuestionView({
             <button
               key={i}
               className={cls}
-              onClick={() => onSelect?.(i)}
+              onClick={() => {
+                void triggerHaptic('selection');
+                onSelect?.(i);
+              }}
               disabled={revealed || !onSelect}
               aria-pressed={isSelected}
             >

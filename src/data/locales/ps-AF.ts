@@ -129,6 +129,7 @@ export const psAF = {
   'packs.kilobytes': '{size} کیلوبایټ',
   'packs.megabytes': '{size} مېګابایټ',
   'packs.part': '{title} · {part} برخه',
+  'packs.removeTitle': 'د {name} بستې پاکول',
 
   'question.position': 'له {total} څخه {current}مه پوښتنه',
   'question.difficulty': 'ستونزمنتیا: {difficulty}',
@@ -162,6 +163,7 @@ export const psAF = {
   'exam.chooseCounts': 'د هر مضمون د پوښتنو شمېر وټاکئ',
   'exam.maxCount': '(تر {count} پورې)',
   'exam.time': 'وخت',
+  'exam.replaceTitle': 'د نیمګړې ازموینې بدلول',
 
   'runner.loadError': 'نیمګړې ازموینه بار نه شوه.',
   'runner.saveError': 'د ازموینې پرمختګ خوندي نه شو. بیا هڅه وکړئ.',
@@ -183,6 +185,12 @@ export const psAF = {
   'runner.next': 'بله ←',
   'runner.submit': 'ازموینه ثبت او پای ته ورسوئ',
   'runner.submitEarly': 'ازموینه تر وخت مخکې ثبت کړئ',
+  'runner.discardTitle': 'ازموینه لغوه کول',
+  'runner.submitUnanswered': 'لا مو {count} پوښتنو ته ځواب نه دی ورکړی. د ازموینې له ثبت وروسته به راپور ښکاره شي.',
+  'runner.submitConfirm': 'د ازموینې له ثبت وروسته به راپور ښکاره شي.',
+  'runner.confirmSubmit': 'ازموینه ثبت کړئ',
+  'runner.pauseConfirm': 'ځوابونه مو خوندي پاتې کېږي او د ازموینې وخت روان وي.',
+  'runner.leaveExam': 'له ازموینې وتل',
 
   'report.notFound': 'د ازموینې راپور پیدا نه شو.',
   'report.title': 'د ازموینې ځیرک راپور',
@@ -228,7 +236,7 @@ export const psAF = {
   'settings.theme': 'رنګیزه بڼه',
   'settings.dark': 'تیاره',
   'settings.light': 'روښانه',
-  'settings.fontSize': 'د لیک اندازه',
+  'settings.fontSize': 'د مطالعې د لیک اندازه',
   'settings.small': 'کوچنی',
   'settings.normal': 'منځنی',
   'settings.large': 'لوی',
@@ -250,6 +258,7 @@ export const psAF = {
   'settings.about': 'د اپ په اړه',
   'settings.description': 'د افغانستان کانکور د چمتووالي اپ — لومړی پړاو (له انټرنېټ پرته لومړنۍ بڼه).',
   'settings.bankVersion': 'د پوښتنو د بانک نسخه: {version}',
+  'settings.resetTitle': 'د مطالعې پرمختګ پاکول',
 
   'goal.title': 'د کانکور موخه',
   'goal.change': 'د موخې یا پلان بدلول',
@@ -366,6 +375,7 @@ export const psAF = {
   'plan.taskOwnedByOtherPlan': 'د یوې دندې پېژند په بل پلان پورې اړه لري.',
   'plan.missingCommitment': 'د پلان ژمنه پیدا نه شوه.',
   'plan.missingActiveCommitment': 'د پلان فعاله ژمنه پیدا نه شوه.',
+  'plan.firstStudy': 'له یوه تمرین څخه پیل کولای شئ یا د مطالعې خپل پلان جوړولای شئ.',
 
   'task.minutes': '{minutes} دقیقې',
   'task.moved': 'ولېږدول شوه',
@@ -443,6 +453,7 @@ export const psAF = {
   'stats.examScope': 'ټولیز شمېر او کره‌والی د ازموینو له ثبت شویو ځوابونو شمېرل کېږي.',
   'stats.recent': 'وروستي راپورونه',
   'stats.empty': 'تر اوسه کوم راپور نه دی ثبت شوی.',
+  'stats.startFirst': 'د ځوابونو د دقت او د هر مضمون د پایلې لیدلو لپاره یوه ازموینه پیل کړئ.',
   'bank.moreFilters': 'د موضوع او ستونزمنتیا چاڼ',
   'question.textbookExplanation': 'د درسي کتاب تشریح',
   'question.textbookPage': '{page} مخ',
@@ -463,6 +474,7 @@ export const psAF = {
   'study.mapCell': '{number}مه پوښتنه، {answer}، {flag}',
   'study.answered': 'ځواب شوې',
   'study.unflagged': 'بې نښې',
+  'study.readingSize': 'د مطالعې د لیک اندازه: {size}. د بدلولو لپاره یې کېکاږئ.',
 } as const satisfies Record<TranslationKey, string>;
 
 export const subjectLabels = {

@@ -7,6 +7,7 @@ import { faNum, faPercent } from '../lib/format';
 import { useI18n, type TranslationKey } from '../lib/i18n';
 import { isNativePlatform } from '../platform/native';
 import ScaleProgress from './ScaleProgress';
+import { useConfirmSheet } from './ConfirmSheet';
 
 interface PackAction {
   id: string;
@@ -17,6 +18,7 @@ interface PackAction {
 
 export default function PackManager() {
   const { lang, subjectLabel, t } = useI18n();
+  const confirm = useConfirmSheet();
   const { hash } = useLocation();
   const section = useRef<HTMLElement>(null);
   const locked = useRef(false);
@@ -79,8 +81,11 @@ export default function PackManager() {
     }), meta.questionCount);
   }
 
-  function remove(id: string) {
-    if (locked.current || !window.confirm(t('packs.removeConfirm'))) return;
+  async function remove(id: string, name: string) {
+    if (locked.current || !await confirm({
+      title: t('packs.removeTitle', { name }), description: t('packs.removeConfirm'),
+      confirmLabel: t('packs.remove'), variant: 'destructive',
+    })) return;
     void run(id, 'remove', () => removeQuestionPack(id));
   }
 
@@ -154,7 +159,7 @@ export default function PackManager() {
                   onClick={() => install(meta)}>{t(record ? 'packs.update' : installLabel)}</button>
               )}
               {record && (
-                <button type="button" className="btn" disabled={!!action} onClick={() => remove(id)}>{t('packs.remove')}</button>
+                <button type="button" className="btn" disabled={!!action} onClick={() => void remove(id, name)}>{t('packs.remove')}</button>
               )}
             </div>
             {active && (

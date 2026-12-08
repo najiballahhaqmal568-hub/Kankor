@@ -564,7 +564,7 @@ APK آزمایشی را می‌سازد. اجرای دستی با چهار را�
 
 ## ADR-035 — Apple-Premium Forest Green Paper & Glass Design System
 
-**Status.** Accepted and implemented through Apple-Premium Redesign Pass 3.
+**Status.** Accepted and implemented through Apple-Premium Redesign Pass 4.
 
 **Design.** The shared CSS tokens use a warm paper canvas and deep forest green in
 light mode, with matte charcoal and sage in dark mode. Neutral ink marks an
@@ -619,3 +619,18 @@ reading start after scrolling past it. Motion uses transform and opacity, with
 brief color and border feedback and grid rows for the explanation disclosure.
 Reduced motion applies state changes immediately. Reduced transparency gives
 floating surfaces and the modal backdrop solid theme colors.
+
+**Pass 4 native chrome and confirmation.** The theme controller updates the web
+theme-color and the Android status bar through the Capacitor 7 Status Bar plugin.
+Android resources give the forest-green graduation cap a paper or charcoal
+launch canvas, and the HTML applies the saved theme before the first app paint.
+Guarded Capacitor Haptics calls provide light feedback for selections and exam
+submission. Critical actions share the native dialog sheet and its motion,
+focus restoration, Escape, backdrop and Android Back behavior. Exam submission
+shows the unanswered count and still submits automatically at the deadline.
+
+**Pass 4 reading and first run.** The saved small, medium and large choices
+scale stems, answer text and explanation copy by 0.92, 1 and 1.14. A compact
+study-header control uses the same preference as Settings. Home and Stats show
+an accuracy dash until answers exist. Stats and Report use thin subject bars,
+and new learners can start a study session from Stats or Planner.
