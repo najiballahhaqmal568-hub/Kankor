@@ -42,7 +42,6 @@ export function StudyBar({ index, total, completed, exit, end }: {
   const count = faNum(total);
   return (
     <div className="study-bar">
-      <ScaleProgress className="study-progress" value={completed} max={total} label={t('study.progress')} />
       <div className="study-bar-inner">
         <div>{exit}</div>
         <span className="study-counter" aria-label={t('common.position', { current, total: count })}>
@@ -50,6 +49,7 @@ export function StudyBar({ index, total, completed, exit, end }: {
         </span>
         <div>{end}</div>
       </div>
+      <ScaleProgress className="study-progress" value={completed} max={total} label={t('study.progress')} />
     </div>
   );
 }

@@ -108,7 +108,8 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 ## Apple-Premium Redesign — Forest Green, Paper & Glass
 
 - [x] Pass 1. Added solid paper and graphite groups, inset row separators, segmented controls, and a safe-area-aware four-tab capsule. The capsule and scrolled header support frosted glass and opaque fallbacks.
-- [ ] Pass 2. Inset Grouped Study Surfaces, Floating Exam Dock & 160-Question Sheet.
+- [x] Pass 2. Home has three grouped study blocks. Practice and timed exams use a floating thumb dock, solid reading surfaces and progressive dual explanations. The RTL map fits eight 38–42 px cells per row at the audited widths. Report and Pack Manager use inset separators.
+- [ ] Pass 3 of the Apple-Premium redesign.
 
 ## Current Ground Truth Snapshot
 
@@ -121,7 +122,7 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Ingest Gates #3 and #4 | Curriculum validation and normalized/near-duplicate stem checks active |
 | Dexie and external pack manifest | Schema v5, one downloadable History shard v3 (86 questions, 125,410 bytes), shard and manifest excluded from precache |
 | Wayfinder Ticket 004 | Closed |
-| `npm run test` | 372 passed across 18 files, 0 failures |
+| `npm run test` | 374 passed across 18 files, 0 failures |
 | `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox precaches 25 entries and excludes `packs/**`. Production assets exclude DevFactory. |
 | `npm run build:android` | Android web build passed, 0 errors, 0 chunk-size warnings. The History pack is bundled. DevFactory and Workbox are absent. Capacitor core/CLI/Android 7.6.11 and App 7.1.2. |
 | Android APK workflow | YAML and Bash validation passed. The synchronized Android assets passed the CI gate for packaged shards, relative URLs, and DevFactory and Service Worker exclusion. The GitHub runner handles Gradle compilation because the local workspace lacks the Android SDK and a Gradle distribution. |
@@ -130,6 +131,7 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Sprint G verification | 63 factory tests. Isolated Chromium verified the three-step workflow at 320 px with a synthetic unanimous item and a quarantined conflict, safe report paths, publication and duplicate retry, and Pack Manager installation. Production artifacts contain no factory route, bridge, badge, styles, or chunk. |
 | Chromium Sprint F smoke check | Verified 20-row pagination and filters, Pack Manager in Dari/Pashto and both themes at 320 px, offline reload, fixture-pack download/update/removal, offline exams and planner diagnostics, report explanations, manual SRS, and recovery for an active exam after pack removal |
 | Chromium UX/UI Pass 2 | Eight combinations of 320 px/1280 px, Dari/Pashto and light/dark. Verified Home, Bank, Forms, exam dock, map filters and jumps with a synthetic 160-question form, explanations, Report, Settings, Stats and offline Bank practice. |
+| Chromium Apple-Premium Pass 2 | Passed at 320 px and 1280 px in Dari and Pashto with light and dark themes. Verified Home, Bank, Forms, focused practice and exam docks, dual explanations, 160-question map states and jumps, Report, Settings, Stats and offline practice reload. |
 | Chromium Apple-Premium Pass 1 | All 32 combinations of Home, Bank, Forms and Settings at 320 px/1280 px in Dari/Pashto and light/dark passed. Checked overflow, tab alignment and clearance, header scroll state, reduced transparency and focus-mode hiding. The lowest tested text contrast was 5.81:1. |
 | Chromium motion polish | All 16 combinations of 320 px/1280 px, Dari/Pashto, light/dark and both motion preferences passed. Verified unchanged option and navigation geometry during feedback, visible map focus rings, Escape/backdrop/native cancel, RTL progress and question turns, dual explanations and offline practice. Pack progress verified using a 2,200-question fixture. Physical Android frame rate was not measured. |
 | Chromium SRS smoke check | Manual and automatic queueing, subject filters in both languages and themes, distinct answer explanations, cumulative completion, and offline queueing from Report verified at 320 px |
@@ -139,6 +141,6 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 
 **Next Recommended Action**
 
-1. Implement Apple-Premium Redesign Pass 2 for inset grouped study surfaces, the floating exam dock and the 160-question sheet.
+1. Continue with Apple-Premium Redesign Pass 3.
 2. Verify and publish a real past Kankor form with its booklet metadata through both factory passes.
 3. Expand the textbook-grounded topic banks through both factory passes. The next APK includes packs published to `public/packs/`.

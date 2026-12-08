@@ -189,6 +189,32 @@ describe('focused study surfaces', () => {
     await act(async () => target.dispatchEvent(new KeyboardEvent('keydown', { key: value, bubbles: true, cancelable: true })));
   }
 
+  it('groups the one-tap action, three stats and five described shortcuts on Home', async () => {
+    await show('/');
+    await ready(() => expect(primary()?.textContent).toBe(t('home.startStudying')));
+    const home = host.querySelector('.home-study')!;
+    expect(home.children).toHaveLength(3);
+    expect(home.querySelector('section h1')?.textContent).toBe(t('app.brand'));
+    expect(home.querySelectorAll('dl.inset-group dd')).toHaveLength(3);
+    expect([...home.querySelectorAll('nav .inset-row')].map(link => link.getAttribute('href')))
+      .toEqual(['/bank', '/forms', '/exam', '/planner', '/stats']);
+    expect(home.querySelectorAll('nav .quiet-meta')).toHaveLength(5);
+  });
+
+  it('keeps the correct explanation and a chosen-answer fallback for legacy options', async () => {
+    const legacy = { ...base, options: base.options.map(({ why_wrong, ...option }) => option) };
+    await seedBankIfNeeded(db, [legacy], BANK_VERSION, 'prod');
+    await show('/');
+    await ready(() => expect(primary()).not.toBeNull());
+    await act(async () => primary()!.click());
+    await ready(() => expect(host.querySelectorAll('.option')).toHaveLength(4));
+    const wrong = (getCorrectIndex(base) + 1) % 4;
+    await act(async () => host.querySelectorAll<HTMLButtonElement>('.option')[wrong].click());
+    expect(host.querySelector('.explanation-callout')?.textContent).toContain(base.explanation);
+    expect(host.querySelector('.is-wrong-selected')?.textContent).toContain(t('question.noWrongReason'));
+    expect(host.querySelector('.disclosure-button')).toBeNull();
+  });
+
   it('starts the first question with one tap and keeps the chosen wrong reason separate from the disclosure', async () => {
     const correct = getCorrectIndex(base);
     const wrong = (correct + 1) % 4;
@@ -247,8 +273,10 @@ describe('focused study surfaces', () => {
     host.append(input);
     await key('2', input);
     expect(host.querySelector('.option-selected')).toBeNull();
-    await key('2');
-    expect(host.querySelector('.option:nth-child(2)')?.className).toContain('option-selected');
+    for (const digit of ['1', '2', '3', '4']) {
+      await key(digit);
+      expect(host.querySelector(`.option:nth-child(${digit})`)?.className).toContain('option-selected');
+    }
     expect(host.querySelector('.option-correct')).toBeNull();
     await key('f');
     expect(button(t('study.flag')).getAttribute('aria-pressed')).toBe('true');
@@ -289,13 +317,18 @@ describe('focused study surfaces', () => {
     expect(cells()).toHaveLength(1);
     await act(async () => filters()[1].click());
     expect(cells()).toHaveLength(159);
+    await act(async () => filters()[0].click());
+    expect(cells()).toHaveLength(160);
+    await act(async () => filters()[1].click());
     await act(async () => cells()[158].click());
     expect(host.querySelector('dialog')).toBeNull();
     expect(host.querySelector('.question-stem')?.textContent).toBe('Question 160');
     expect(document.activeElement).toBe(trigger);
     await key('m');
-    const opened = host.querySelector('dialog')!;
-    await key('Escape', opened);
+    await key('m', host.querySelector('dialog')!);
+    expect(host.querySelector('dialog')).toBeNull();
+    await key('m');
+    await key('Escape', host.querySelector('dialog')!);
     expect(host.querySelector('dialog')).toBeNull();
     expect(document.activeElement).toBe(trigger);
   });

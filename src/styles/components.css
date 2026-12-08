@@ -30,7 +30,7 @@
   transition: background-color var(--duration-fast), border-color var(--duration-fast);
 }
 
-.app-header[data-scrolled='true'], .bottom-nav {
+.app-header[data-scrolled='true'], .bottom-nav, .study-bar, .study-dock {
   background-color: var(--glass-bg);
   backdrop-filter: var(--glass-filter);
 }
@@ -1408,7 +1408,8 @@
 
 .app-shell-study .app-main {
   max-inline-size: none;
-  padding: 0 0 calc(var(--dock-target) + var(--safe-area-bottom) + var(--space-6));
+  padding: 0;
+  padding-block-end: var(--nav-height);
 }
 
 .study-bar {
@@ -1416,8 +1417,7 @@
   inset-block-start: 0;
   z-index: 20;
   padding-block-start: var(--safe-area-top);
-  background: var(--surface);
-  border-block-end: 1px solid var(--border);
+  border-block-end: 1px solid var(--glass-edge);
 }
 
 .study-progress {
@@ -1461,6 +1461,7 @@
 }
 
 .study-bar .btn {
+  min-inline-size: var(--tap-target);
   padding-inline: var(--space-2);
   background: transparent;
   border-color: transparent;
@@ -1525,15 +1526,19 @@
 
 .study-dock {
   position: fixed;
-  inset-block-end: 0;
-  inset-inline: 0;
+  inset-block-end: calc(var(--space-3) + var(--safe-area-bottom));
+  inset-inline: max(var(--space-2), var(--safe-area-inline));
+  max-inline-size: var(--measure-reading);
+  margin-inline: auto;
   z-index: 20;
-  padding-block: var(--space-1) calc(var(--space-1) + var(--safe-area-bottom));
-  border-block-start: 1px solid var(--border);
-  background: var(--surface);
+  padding: var(--space-1);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-sheet);
+  box-shadow: 0 0 0 1px var(--glass-outline), var(--glass-shadow);
 }
 
 .study-dock-inner {
+  padding-inline: 0;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
 }
@@ -1554,7 +1559,7 @@
 }
 
 .question-view .option {
-  min-block-size: 52px;
+  min-block-size: 56px;
   padding-block: var(--space-2);
   padding-inline: var(--space-3);
   background: var(--surface);
@@ -1567,8 +1572,8 @@
 .explanations {
   border: 1px solid var(--border);
   background: var(--surface);
-  border-radius: var(--radius-sm);
-  padding: var(--space-3);
+  border-radius: var(--radius-group);
+  padding: var(--space-4);
 }
 
 .explanation-heading h4,
@@ -1734,22 +1739,23 @@
 }
 
 .study-map-grid {
-  grid-template-columns: repeat(8, minmax(36px, 1fr));
+  grid-template-columns: repeat(8, minmax(0, 42px));
+  justify-content: center;
   gap: 1px;
 }
 
 .study-map-grid .q-grid-cell {
   position: relative;
-  min-block-size: 36px;
-  min-inline-size: 36px;
-  border-radius: var(--radius-tag);
+  min-block-size: 0;
+  min-inline-size: 0;
+  border-radius: 10px;
   background: var(--surface);
 }
 
 .study-map-grid .q-grid-cell.answered {
-  background: var(--accent-bg);
+  background: var(--surface-2);
   border-color: var(--border);
-  color: var(--accent-ink);
+  color: var(--text);
 }
 
 .study-map-grid .q-grid-cell.current {
@@ -1860,4 +1866,54 @@
 .settings-list .segmented-control button {
   min-inline-size: var(--tap-target);
   padding-inline: var(--space-2);
+}
+
+.home-study-primary, .home-study .inset-row { min-block-size: 52px; }
+.plain-stats.inset-group { padding-block: var(--space-3); }
+.home-study .quiet-meta, .bank-row .quiet-meta, .form-copy .quiet-meta {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bank-row .form-badge, .textbook-tag {
+  padding-inline: var(--space-2);
+  background: var(--surface-2);
+  color: var(--text-2);
+  border-radius: var(--radius-badge);
+}
+.study-reading .question-stem { font-size: 1.125rem; }
+.study-bar .flag-button[aria-pressed='true'] { color: var(--warning); }
+.study-bar .flag-button::before { display: none; }
+.study-flag-icon {
+  display: block;
+  inline-size: 18px;
+  block-size: 18px;
+  border-inline-start: 2px solid currentColor;
+}
+.study-flag-icon::before {
+  content: '';
+  display: block;
+  inline-size: 12px;
+  block-size: 9px;
+  background: currentColor;
+  border-end-end-radius: 3px;
+}
+.report-list .settings-section, .report-question-body { padding: var(--space-4); }
+.report-question-row > .inset-row::before,
+.settings-list .pack-row::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: var(--space-4) 0;
+  border-block-start: 1px solid var(--border);
+}
+.settings-list .pack-row {
+  position: relative;
+  border-block-start: 0;
+}
+@media (max-width: 24rem) {
+  .question-map-scroll {
+    margin-inline: calc(-1 * var(--space-2));
+    padding-inline: 2px;
+  }
 }

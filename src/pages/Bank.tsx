@@ -173,8 +173,8 @@ function BankPractice({ initialFilters, formId, autoPractice }: {
       <div className="study-session" ref={study.ref}>
         <StudyBar index={pIndex} total={practice.length} completed={answers.size}
           exit={<button type="button" className="btn small" onClick={() => setPractice(null)}>{t('bank.endPractice')}</button>}
-          end={<button type="button" className="btn small flag-button" aria-pressed={isFlagged} onClick={toggleFlag}>
-            {t('study.flag')}
+          end={<button type="button" className="btn small flag-button" aria-label={t('study.flag')} aria-pressed={isFlagged} onClick={toggleFlag}>
+            <span aria-hidden="true" className="study-flag-icon" />
           </button>}
         />
         <div className="study-reading stack">
@@ -307,7 +307,7 @@ function BankPractice({ initialFilters, formId, autoPractice }: {
                         <span className="bank-stem"><MathText text={question.question} /></span>
                         <span className="quiet-meta">
                           {grade && <>{t('common.gradeNumber', { grade: faNum(grade) })} · </>}
-                          {question.topic}
+                          {question.chapter_ref || question.topic}
                           {question.source_type === 'kankor_form' && (
                             <> · <bdi className="form-badge">{question.form_title ?? t('forms.title')}</bdi></>
                           )}

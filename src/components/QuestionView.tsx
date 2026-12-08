@@ -55,7 +55,7 @@ export default function QuestionView({
     <div className="question-view">
       <div className="question-metadata small muted">
         <span>
-          {subjectLabel(question.subject)} · {question.topic}{' '}
+          {subjectLabel(question.subject)} · {question.chapter_ref || question.topic}{' '}
           <GradeLabel grade={node?.grade} />
         </span>
         <span>
@@ -100,7 +100,7 @@ export default function QuestionView({
         <div className="explanations">
           <div className="row spread explanation-heading">
             <h4>{t('question.textbookExplanation')}</h4>
-            {textbook && <span className="muted small">{textbook}</span>}
+            {textbook && <span className="textbook-tag small">{textbook}</span>}
           </div>
           <div className="explanation-callout">
             <strong>{t('question.correctExplanation')}</strong>

@@ -562,7 +562,7 @@ APK آزمایشی را می‌سازد. اجرای دستی با چهار را�
 
 ---
 
-## ADR-035 — Exam Paper & Ink design system and navigation
+## ADR-035 — Apple-Premium Forest Green Paper & Glass Design System
 
 **Status.** Accepted and implemented in both UX/UI Redesign passes and the motion polish.
 
@@ -607,3 +607,11 @@ Motion uses transform and opacity, with color and border transitions for state
 feedback and grid rows for explanation disclosures. Reduced motion applies state
 changes immediately. The native map stays modal through dismissal and restores
 focus to its trigger.
+
+**Study surfaces.** Reading material sits on solid paper or graphite. The
+navigation capsule, scrolled header, focused study bar and floating thumb dock
+use translucent controls with an opaque accessibility fallback. Only the active
+shell is visible. Grouped lists use 16 px corners and inset dividers, answer
+rows use 12 px corners around 8 px markers, and the dock and RTL question sheet
+use 24 px corners. Home prioritizes the current session, due review and new
+practice in that order. The report shares the practice explanation disclosure.

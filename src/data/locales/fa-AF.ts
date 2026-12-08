@@ -40,6 +40,11 @@ export const faAF = {
   'app.dari': 'دری',
   'app.pashto': 'پشتو',
 
+  'home.shortcutBank': 'تمرین به تفکیک مضمون و فصل',
+  'home.shortcutForms': 'دفترچه‌های سال‌های گذشته',
+  'home.shortcutExam': 'سنجش آمادگی با زمان‌سنج',
+  'home.shortcutPlanner': 'درس‌ها و کارهای امروز',
+  'home.shortcutStats': 'نتایج آزمون‌ها و دقت پاسخ‌ها',
   'home.welcome': 'به آمادگی کانکور خوش آمدید',
   'home.summary': 'بانک سؤالات، شبیه‌ساز آزمون با تایمر، کارنامه هوشمند و مرور فاصله‌دار — همه کاملاً آفلاین.',
   'home.resumeExam': 'ادامه آزمون نیمه‌کاره',

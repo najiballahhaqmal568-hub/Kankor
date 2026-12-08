@@ -75,7 +75,7 @@ export default function Report() {
         </div>
       )}
 
-      <dl className="plain-stats">
+      <dl className="plain-stats inset-group">
         <div><dt>{t('report.totalPercent')}</dt><dd style={{ color: BAND_COLOR[perfBand(ratio)] }}>{faPercent(ratio)}</dd></div>
         <div><dt>{t('report.correctAnswers')}</dt><dd>{faNum(attempt.score)} / {faNum(attempt.total)}</dd></div>
         <div><dt>{t('report.elapsed')}</dt><dd>{faDuration(attempt.durationSec, lang)}</dd></div>
@@ -83,7 +83,7 @@ export default function Report() {
       <p className="quiet-meta">{faDate(attempt.finishedAt, lang)} · {overallMessage(attempt, lang)}</p>
 
       {/* نمودار مضمون‌به‌مضمون */}
-      <div className="settings-section">
+      <div className="settings-section inset-group">
         <h3>{t('report.subjectBreakdown')}</h3>
         {attempt.perSubject.map((s) => {
           const r = s.total ? s.correct / s.total : 0;
@@ -112,7 +112,7 @@ export default function Report() {
 
       {/* ضعیف‌ترین مباحث */}
       {weakest.length > 0 && (
-        <div className="settings-section">
+        <div className="settings-section inset-group">
           <h3>{t('report.weakestTopics')}</h3>
           <div className="filter-group">
             {weakest.map((t) => {
@@ -157,7 +157,7 @@ export default function Report() {
 
       {/* پیشنهاد مطالعه */}
       {study.length > 0 && (
-        <div className="settings-section">
+        <div className="settings-section inset-group">
           <h3>{t('report.studySuggestions')}</h3>
           {study.map((g) => {
             return (
@@ -179,8 +179,8 @@ export default function Report() {
       )}
 
       {/* مرور سؤال‌به‌سؤال */}
-      <section className="report-review quiet-list">
-        <button type="button" className="quiet-link" aria-expanded={showQuestions} aria-controls="report-questions"
+      <section className="report-review quiet-list inset-group">
+        <button type="button" className="quiet-link inset-row" aria-expanded={showQuestions} aria-controls="report-questions"
           onClick={() => setShowQuestions((current) => !current)}>
           {t(showQuestions ? 'report.closeQuestions' : 'report.reviewQuestions')}
           <span className="row-chevron" aria-hidden="true" />
@@ -197,7 +197,7 @@ export default function Report() {
             const open = expandedQuestion === qid;
             return (
               <div key={qid} className="report-question-row">
-                <button type="button" className="quiet-link" aria-expanded={open}
+                <button type="button" className="quiet-link inset-row" aria-expanded={open}
                   onClick={() => setExpandedQuestion(open ? undefined : qid)}>
                   <span>
                     <span className="bank-stem"><MathText text={q.question} /></span>
