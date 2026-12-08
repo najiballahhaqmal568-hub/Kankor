@@ -93,15 +93,14 @@ export default function Settings() {
     <div className="reading-list settings-list stack">
       <h1 className="page-title">{t('common.settings')}</h1>
 
-      <section className="settings-section row spread" aria-labelledby="app-language">
+      <section className="inset-group settings-section row spread" aria-labelledby="app-language">
         <h3 id="app-language">{t('settings.appLanguage')}</h3>
-        <div className="filter-group language-options" role="group" aria-labelledby="app-language">
+        <div className="segmented-control language-options" role="group" aria-labelledby="app-language">
           {LANGUAGES.map((option) => (
             <button
               key={option}
               type="button"
               lang={option}
-              className={`chip chip-btn${option === lang ? ' active' : ''}`}
               aria-pressed={option === lang}
               onClick={() => setLang(option)}
             >
@@ -111,20 +110,18 @@ export default function Settings() {
         </div>
       </section>
 
-      <div className="settings-section">
+      <div className="inset-group settings-section">
         <h3>{t('settings.appearance')}</h3>
         <div className="row spread">
           <span>{t('settings.theme')}</span>
-          <div className="filter-group">
+          <div className="segmented-control">
             <button
-              className={`chip chip-btn ${theme === 'dark' ? 'active' : ''}`}
               aria-pressed={theme === 'dark'}
               onClick={() => applyTheme('dark')}
             >
               {t('settings.dark')}
             </button>
             <button
-              className={`chip chip-btn ${theme === 'light' ? 'active' : ''}`}
               aria-pressed={theme === 'light'}
               onClick={() => applyTheme('light')}
             >
@@ -134,11 +131,10 @@ export default function Settings() {
         </div>
         <div className="row spread settings-row">
           <span>{t('settings.fontSize')}</span>
-          <div className="filter-group">
+          <div className="segmented-control">
             {FONT_OPTIONS.map((f) => (
               <button
                 key={f.value}
-                className={`chip chip-btn ${font === f.value ? 'active' : ''}`}
                 aria-pressed={font === f.value}
                 onClick={() => changeFont(f.value)}
               >
@@ -151,7 +147,7 @@ export default function Settings() {
 
       <PackManager />
 
-      <div className="settings-section stack">
+      <div className="inset-group settings-section stack">
         <h3>{t('settings.backupRestore')}</h3>
         <p className="small muted">{t('settings.backupContents')}</p>
         <button className="btn" onClick={downloadBackup} disabled={busy}>
@@ -163,7 +159,7 @@ export default function Settings() {
         <input ref={backupInput} type="file" accept=".json,application/json" onChange={restoreBackup} hidden />
       </div>
 
-      <div className="settings-section">
+      <div className="inset-group settings-section">
         <h3>{t('settings.data')}</h3>
         <p className="small muted">
           {t('settings.localData')}
@@ -174,12 +170,12 @@ export default function Settings() {
       </div>
 
       {feedback && (
-        <p className="settings-section" role={feedback.ok ? 'status' : 'alert'}>
+        <p className="inset-group settings-section" role={feedback.ok ? 'status' : 'alert'}>
           {feedback.message instanceof BackupValidationError ? feedback.message.localizedMessage(lang) : t(feedback.message)}
         </p>
       )}
 
-      <div className="settings-section">
+      <div className="inset-group settings-section">
         <h3>{t('settings.about')}</h3>
         <p className="small muted">
           {t('settings.description')}

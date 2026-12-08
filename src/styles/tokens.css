@@ -2,26 +2,32 @@
 :root,
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #121315;
-  --surface: #1a1c1f;
-  --surface-2: #22252a;
-  --border: #2b2e35;
-  --border-strong: #3b3f49;
+  --glass-bg: rgb(28 28 30 / 76%);
+  --glass-filter: blur(22px) saturate(180%);
+  --glass-edge: rgb(255 255 255 / 14%);
+  --glass-outline: rgb(0 0 0 / 24%);
+  --glass-shadow: 0 12px 32px rgb(0 0 0 / 42%);
+  --segment-active: #3a3a3f;
+  --bg: #111214;
+  --surface: #1c1c1e;
+  --surface-2: #27272a;
+  --border: #ffffff17;
+  --border-strong: #ffffff24;
 
-  --text: #e8e6e1;
+  --text: #f2f1ed;
   --text-2: #a1a1aa;
-  --text-3: #787882;
+  --text-3: #76767e;
 
   --accent: #1f5a48;
   --accent-hover: #266d57;
   --accent-pressed: #19493b;
-  --accent-ink: #6fb89d;
-  --accent-bg: #182923;
+  --accent-ink: #5ec29e;
+  --accent-bg: #5ec29e24;
   --on-accent: #f8fafc;
 
-  --selected-bg: #262930;
-  --selected-border: #d4d2cc;
-  --selected-ink: #e8e6e1;
+  --selected-bg: #2a2c32;
+  --selected-border: #e8e6e1;
+  --selected-ink: #f2f1ed;
 
   --correct: #9bd0ad;
   --correct-bg: #1c2b23;
@@ -36,36 +42,42 @@
 
 :root[data-theme='light'] {
   color-scheme: light;
-  --bg: #f7f6f2;
+  --glass-bg: rgb(255 255 255 / 78%);
+  --glass-filter: blur(20px) saturate(180%);
+  --glass-edge: rgb(255 255 255 / 72%);
+  --glass-outline: rgb(20 20 22 / 8%);
+  --glass-shadow: 0 8px 28px rgb(20 20 22 / 8%);
+  --segment-active: #fff;
+  --bg: #f5f5f2;
   --surface: #ffffff;
-  --surface-2: #f0efea;
-  --border: #e4e2da;
-  --border-strong: #cfcbc0;
+  --surface-2: #ecece7;
+  --border: #14141617;
+  --border-strong: #14141624;
 
-  --text: #18181b;
-  --text-2: #52525b;
-  --text-3: #71717a;
+  --text: #141416;
+  --text-2: #525258;
+  --text-3: #7a7a82;
 
   --accent: #1b4d3e;
   --accent-hover: #143b2f;
   --accent-pressed: #0f2e24;
   --accent-ink: #1b4d3e;
-  --accent-bg: #edf4f1;
+  --accent-bg: #1b4d3e1a;
   --on-accent: #ffffff;
 
-  --selected-bg: #eceae4;
-  --selected-border: #18181b;
-  --selected-ink: #18181b;
+  --selected-bg: #ecece7;
+  --selected-border: #141416;
+  --selected-ink: #141416;
 
-  --correct: #166534;
-  --correct-bg: #f0f7f2;
-  --correct-border: #bbdfc8;
-  --wrong: #991b1b;
-  --wrong-bg: #fdf2f2;
-  --wrong-border: #f1c2c2;
-  --warning: #854d0e;
-  --warning-bg: #fefce8;
-  --flag: #b45309;
+  --correct: #156334;
+  --correct-bg: #eef7f1;
+  --correct-border: #b8dfc5;
+  --wrong: #9e1f1f;
+  --wrong-bg: #fdf1f1;
+  --wrong-border: #f0c0c0;
+  --warning: #8a500a;
+  --warning-bg: #fef9ec;
+  --flag: #c27803;
 }
 
 :root {
@@ -73,11 +85,17 @@
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
-  --space-5: 24px;
-  --space-6: 32px;
-  --radius-tag: 4px;
-  --radius-sm: 6px;
-  --radius: 8px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-pill: 9999px;
+  --radius-sheet: 24px;
+  --radius-group: 16px;
+  --radius-control: 12px;
+  --radius-badge: 8px;
+  --radius-tag: var(--radius-badge);
+  --radius-sm: var(--radius-control);
+  --radius: var(--radius-group);
   --measure-reading: 680px;
   --measure-page: 920px;
   --tap-target: 44px;
@@ -99,12 +117,13 @@
   --fs-base: 1rem;
   --fs-lg: 1.15rem;
   --fs-xl: 1.4rem;
+  --text-large-title: clamp(1.625rem, 4vw, 2rem);
   --fs-2xl: 1.8rem;
 
   --safe-area-top: env(safe-area-inset-top, 0px);
   --safe-area-bottom: env(safe-area-inset-bottom, 0px);
   --safe-area-inline: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
-  --nav-height: calc(var(--dock-target) + 1px + var(--safe-area-bottom));
+  --nav-height: calc(92px + var(--safe-area-bottom));
   --header-height: calc(52px + var(--safe-area-top));
   --unanswered: var(--text-2);
 }
@@ -122,5 +141,19 @@
 
   *, *::before, *::after {
     scroll-behavior: auto !important;
+  }
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  :root, :root[data-theme] {
+    --glass-bg: var(--surface);
+    --glass-filter: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root, :root[data-theme] {
+    --glass-bg: var(--surface);
+    --glass-filter: none;
   }
 }

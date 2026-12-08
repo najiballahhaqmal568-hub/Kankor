@@ -24,6 +24,6 @@ export function applyTheme(theme: Theme) {
     // تغییر تم در این جلسه همچنان اعمال می‌شود.
   }
   const meta = document.querySelector('meta[name="theme-color"]');
-  meta?.setAttribute('content', theme === 'dark' ? '#121315' : '#f7f6f2');
+  meta?.setAttribute('content', theme === 'dark' ? '#111214' : '#f5f5f2');
   for (const listener of listeners) listener(theme);
 }

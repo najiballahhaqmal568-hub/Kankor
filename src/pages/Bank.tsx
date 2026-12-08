@@ -216,7 +216,7 @@ function BankPractice({ initialFilters, formId, autoPractice }: {
         {!formId && (
           <div>
             <p className="small muted bank-source-label">{t('bank.sourceType')}</p>
-            <div className="study-segments bank-source-filter" role="group" aria-label={t('bank.sourceType')}>
+            <div className="segmented-control study-segments bank-source-filter" role="group" aria-label={t('bank.sourceType')}>
               {SOURCE_OPTIONS.map(([value, label]) => (
                 <button type="button" key={value} aria-pressed={sourceType === value}
                   onClick={() => { setSelectedSource(value); setPage(1); }}>
@@ -296,12 +296,12 @@ function BankPractice({ initialFilters, formId, autoPractice }: {
           )}
 
           {result.items.length > 0 && (
-            <ul className="bank-results quiet-list">
+            <ul className="bank-results quiet-list inset-group">
               {result.items.map((question) => {
                 const grade = getCurriculumNode(question.curriculum_node_id)?.grade;
                 return (
                   <li key={question.id}>
-                    <button type="button" className="bank-row quiet-link" disabled={starting}
+                    <button type="button" className="bank-row quiet-link inset-row" disabled={starting}
                       onClick={() => startPractice([question])}>
                       <span>
                         <span className="bank-stem"><MathText text={question.question} /></span>

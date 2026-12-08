@@ -40,12 +40,22 @@ const DESKTOP_NAV: readonly NavItem[] = [
   SETTINGS_TAB,
 ];
 
+const tabPaths: Record<string, string> = {
+  '/': 'M3 10 12 3l9 7v10h-6v-7H9v7H3z',
+  '/bank': 'M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1zm0 0v14',
+  '/forms': 'M5 3h10l4 4v14H5z M9 11h6m-6 4h6',
+  '/settings': 'M3 7h6m5 0h7M3 17h11m5 0h2 M9 4h5v6H9z M14 14h5v6h-5z',
+};
+
 function Navigation({ mobile }: { mobile?: boolean }) {
   const { t } = useI18n();
   return (
     <nav className={mobile ? 'bottom-nav' : 'top-nav'} aria-label={t('app.mainNavigation')}>
       {(mobile ? MOBILE_NAV : DESKTOP_NAV).map(({ to, label, shortLabel }) => (
         <NavLink key={to} to={to} end={to === '/'} aria-label={t(label)}>
+          {mobile && <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d={tabPaths[to]} />
+          </svg>}
           {t(mobile && shortLabel ? shortLabel : label)}
         </NavLink>
       ))}
@@ -59,6 +69,17 @@ export default function App() {
   const [focusedStudy, setFocusedStudy] = useState(false);
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const scrollStart = useRef<HTMLDivElement>(null);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    if (!scrollStart.current || typeof IntersectionObserver === 'undefined') {
+      setScrolled(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => setScrolled(!entry.isIntersecting));
+    observer.observe(scrollStart.current);
+    return () => observer.disconnect();
+  }, []);
   const backRouter = useRef({ pathname, navigate });
 
   useEffect(() => subscribeTheme(setTheme), []);
@@ -80,7 +101,8 @@ export default function App() {
   const studySurface = focusedStudy && (pathname === '/bank' || pathname === '/exam/run');
   return (
     <div className={`app-shell${focusedStudy ? ' app-shell-focused' : ''}${studySurface ? ' app-shell-study' : ''}`}>
-      {!studySurface && <header className="app-header">
+      <div ref={scrollStart} className="scroll-start" aria-hidden="true" />
+      {!studySurface && <header className="app-header" data-scrolled={scrolled}>
         <NavLink to="/" end className="brand">{t('app.brand')}</NavLink>
         {!focusedStudy && <Navigation />}
         <div className="header-actions">

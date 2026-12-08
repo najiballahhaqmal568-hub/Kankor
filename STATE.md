@@ -105,6 +105,11 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 - [x] Pass 2. Added one-tap Home actions, compact Bank/Forms/Settings/Report rows, Planner and Stats shortcuts, focused exam and practice docks, progressive explanations, and the 160-question RTL map with keyboard, focus, and Android Back handling (ADR-035).
 - [x] Motion polish. Added reduced-motion-aware CSS tokens, tactile controls, RTL question turns and progress, grading and disclosure feedback, animated map dismissal with focus restoration, and opacity-only route transitions (ADR-035). No npm dependencies added.
 
+## Apple-Premium Redesign — Forest Green, Paper & Glass
+
+- [x] Pass 1. Added solid paper and graphite groups, inset row separators, segmented controls, and a safe-area-aware four-tab capsule. The capsule and scrolled header support frosted glass and opaque fallbacks.
+- [ ] Pass 2. Inset Grouped Study Surfaces, Floating Exam Dock & 160-Question Sheet.
+
 ## Current Ground Truth Snapshot
 
 | Marker | Observed value |
@@ -125,6 +130,7 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Sprint G verification | 63 factory tests. Isolated Chromium verified the three-step workflow at 320 px with a synthetic unanimous item and a quarantined conflict, safe report paths, publication and duplicate retry, and Pack Manager installation. Production artifacts contain no factory route, bridge, badge, styles, or chunk. |
 | Chromium Sprint F smoke check | Verified 20-row pagination and filters, Pack Manager in Dari/Pashto and both themes at 320 px, offline reload, fixture-pack download/update/removal, offline exams and planner diagnostics, report explanations, manual SRS, and recovery for an active exam after pack removal |
 | Chromium UX/UI Pass 2 | Eight combinations of 320 px/1280 px, Dari/Pashto and light/dark. Verified Home, Bank, Forms, exam dock, map filters and jumps with a synthetic 160-question form, explanations, Report, Settings, Stats and offline Bank practice. |
+| Chromium Apple-Premium Pass 1 | All 32 combinations of Home, Bank, Forms and Settings at 320 px/1280 px in Dari/Pashto and light/dark passed. Checked overflow, tab alignment and clearance, header scroll state, reduced transparency and focus-mode hiding. The lowest tested text contrast was 5.81:1. |
 | Chromium motion polish | All 16 combinations of 320 px/1280 px, Dari/Pashto, light/dark and both motion preferences passed. Verified unchanged option and navigation geometry during feedback, visible map focus rings, Escape/backdrop/native cancel, RTL progress and question turns, dual explanations and offline practice. Pack progress verified using a 2,200-question fixture. Physical Android frame rate was not measured. |
 | Chromium SRS smoke check | Manual and automatic queueing, subject filters in both languages and themes, distinct answer explanations, cumulative completion, and offline queueing from Report verified at 320 px |
 | Chromium Our Stars smoke check | 320 px Dari/Pashto, both themes, official figures, empty consent state, and first offline visit and reload with all nine split JS chunks verified |
@@ -133,5 +139,6 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 
 **Next Recommended Action**
 
-1. Verify and publish a real past Kankor form with its booklet metadata through both factory passes.
-2. Expand the textbook-grounded topic banks through both factory passes. The next APK includes packs published to `public/packs/`.
+1. Implement Apple-Premium Redesign Pass 2 for inset grouped study surfaces, the floating exam dock and the 160-question sheet.
+2. Verify and publish a real past Kankor form with its booklet metadata through both factory passes.
+3. Expand the textbook-grounded topic banks through both factory passes. The next APK includes packs published to `public/packs/`.

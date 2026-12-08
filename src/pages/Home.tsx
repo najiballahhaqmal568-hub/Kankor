@@ -43,9 +43,9 @@ export default function Home() {
         <div><dt>{t('home.accuracy')}</dt><dd>{stats?.accuracy === undefined ? '—' : faPercent(stats.accuracy)}</dd></div>
       </dl>
 
-      <nav className="quiet-list" aria-label={t('home.shortcuts')}>
+      <nav className="quiet-list inset-group" aria-label={t('home.shortcuts')}>
         {shortcuts.map(([to, label]) => (
-          <Link className="quiet-link" key={to} to={to}>
+          <Link className="quiet-link inset-row" key={to} to={to}>
             <span>{t(label)}</span><span className="row-chevron" aria-hidden="true" />
           </Link>
         ))}

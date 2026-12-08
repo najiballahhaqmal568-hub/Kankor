@@ -90,7 +90,7 @@ export default function QuestionMap({ exam, index, busy, onClose, onSelect, trig
           <h2 id={titleId}>{t('study.map')}</h2>
           <button type="button" className="btn small" onClick={() => dismiss()}>{t('study.closeMap')}</button>
         </div>
-        <div className="study-segments map-filters" role="group" aria-label={t('study.mapFilters')}>
+        <div className="segmented-control study-segments map-filters" role="group" aria-label={t('study.mapFilters')}>
           {filters.map((value) => (
             <button type="button" key={value} ref={value === 'all' ? firstFilter : undefined}
               aria-pressed={filter === value} onClick={() => setFilter(value)}>

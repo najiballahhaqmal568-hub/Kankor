@@ -97,7 +97,7 @@ export default function PackManager() {
   };
 
   return (
-    <section ref={section} id="packs" className="settings-section stack" aria-labelledby="packs-title">
+    <section ref={section} id="packs" className="inset-group settings-section stack" aria-labelledby="packs-title">
       <h2 id="packs-title">{t('packs.title')}</h2>
       {installed === undefined && <p role="status">{t('common.loading')}</p>}
       {installed === null && (

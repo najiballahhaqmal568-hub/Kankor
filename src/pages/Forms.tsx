@@ -89,9 +89,9 @@ export default function Forms() {
           </div>
           {startError && <p className="card" role="alert">{t('exam.startError')}</p>}
           {matches.length === 0 ? <p className="card muted" role="status">{t('forms.noMatches')}</p> : (
-            <ul className="form-list quiet-list">
+            <ul className="form-list quiet-list inset-group">
               {matches.map((form) => (
-                <li className="form-card" key={form.formId}>
+                <li className="form-card inset-row" key={form.formId}>
                   <div className="form-copy">
                     <h2 className="form-title" dir="auto">{form.formTitle}</h2>
                     <p className="quiet-meta">
