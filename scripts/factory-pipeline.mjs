@@ -242,11 +242,11 @@ function validPage(page) {
   return hasText(page) && !isPlaceholder(page);
 }
 
-function normalizePass1(raw) {
+function normalizePass1(raw, sourceDefaults) {
   if (!isRecord(raw) || !isQuestionId(raw.id)) {
     return { question: null, errors: ['شناسهٔ سؤال معتبر نیست.'] };
   }
-  const input = { ...raw, verified: true };
+  const input = { ...sourceDefaults, ...raw, verified: true };
   if (raw.chapter_ref == null || (typeof raw.chapter_ref === 'string' && !raw.chapter_ref.trim())) {
     const grade = grades.has(raw.textbook_grade) ? `صنف ${raw.textbook_grade}، ` : '';
     input.chapter_ref = validPage(raw.textbook_page)
@@ -314,13 +314,18 @@ function judge(question, first, second, createdAt, allowDoubleBlind) {
 
 export function evaluateConsensus(pass1Raw, pass2Raw, existingQuestions, {
   batchId = 'batch', sourceLabel = '', allowDoubleBlind = true,
+  sourceType, formId, formTitle, examYear, examProvince, examRound,
 } = {}) {
   const createdAt = new Date().toISOString();
   const firstById = indexRows(pass1Raw);
   const secondById = indexRows(pass2Raw);
   const ids = new Set(existingQuestions.map(({ id }) => id));
   const duplicates = createDuplicateIndex(existingQuestions);
-  const prepared = Array.from(pass1Raw, normalizePass1);
+  const sourceDefaults = {
+    source_type: sourceType, form_id: formId, form_title: formTitle,
+    exam_year: examYear, exam_province: examProvince, exam_round: examRound,
+  };
+  const prepared = Array.from(pass1Raw, (row) => normalizePass1(row, sourceDefaults));
   const subjects = new Set(prepared.flatMap(({ question }) => question ? [question.subject] : []));
   const subject = subjects.size === 1 ? subjects.values().next().value : '';
   const report = {
@@ -446,7 +451,7 @@ export function verifyFactoryBatch({ pass1RawText, pass2RawText, ...options }) {
 }
 
 function verifyFactoryItems(first, second, {
-  batchId = `batch-${randomUUID()}`, sourceLabel = '', allowDoubleBlind = true,
+  batchId = `batch-${randomUUID()}`, sourceLabel = '', allowDoubleBlind = true, ...sourceDefaults
 }) {
   if (typeof batchId !== 'string' || !isSafeReportFilename(`${batchId}.json`)) {
     throw new Error('شناسهٔ بچ برای نام فایل معتبر نیست.');
@@ -456,7 +461,7 @@ function verifyFactoryItems(first, second, {
   }
   const { core, existingPacks } = loadQuestionCatalog();
   const report = evaluateConsensus(first, second, [...core, ...existingPacks], {
-    batchId, sourceLabel, allowDoubleBlind,
+    batchId, sourceLabel, allowDoubleBlind, ...sourceDefaults,
   });
   const filename = `${batchId}.json`;
   writeJson(path.join(reportsDir, filename), report);
@@ -575,13 +580,22 @@ function runCli([command, pass1Input, ...args]) {
   }
   const [pass2Input, ...flags] = args;
   if (command !== 'verify' || !pass2Input || pass2Input.startsWith('--')) {
-    throw new Error('Usage: factory-pipeline.mjs verify <pass1-file-or-dir> <pass2-file-or-dir> [--batch <id>] [--source <label>] [--publish] [--shard]');
+    throw new Error('Usage: factory-pipeline.mjs verify <pass1-file-or-dir> <pass2-file-or-dir> [--batch <id>] [--source <label>] [--source-type bank|kankor_form] [--form-id <slug>] [--form-title <title>] [--exam-year <year>] [--exam-province <province>] [--exam-round <round>] [--publish] [--shard]');
   }
-  const options = parseOptions(flags, ['--batch', '--source'], ['--publish', '--shard']);
+  const options = parseOptions(flags, [
+    '--batch', '--source', '--source-type', '--form-id', '--form-title', '--exam-year', '--exam-province', '--exam-round',
+  ], ['--publish', '--shard']);
+  const examYear = options.get('--exam-year');
   if (options.has('--shard') && !options.has('--publish')) throw new Error('--shard به --publish نیاز دارد.');
   const report = verifyFactoryItems(loadFactoryItems(pass1Input), loadFactoryItems(pass2Input), {
     batchId: options.get('--batch'),
     sourceLabel: options.get('--source') ?? path.basename(pass1Input),
+    sourceType: options.get('--source-type'),
+    formId: options.get('--form-id'),
+    formTitle: options.get('--form-title'),
+    examYear: examYear === undefined ? undefined : Number(examYear),
+    examProvince: options.get('--exam-province'),
+    examRound: options.get('--exam-round'),
   });
   console.log(JSON.stringify(report.summary));
   if (options.has('--publish')) console.log(JSON.stringify(publishFactoryRun(report, options.has('--shard'))));

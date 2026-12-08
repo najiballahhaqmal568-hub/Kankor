@@ -20,7 +20,9 @@ export async function seedBankIfNeeded(
 
     await database.questions.where('packId').equals('core').delete();
     await database.questions.filter((question) => !question.packId).delete();
-    await writePackQuestions(database, questions.map((question) => ({ ...question, packId: 'core' })));
+    await writePackQuestions(database, questions.map((question) => ({
+      ...question, source_type: question.source_type ?? 'bank', packId: 'core',
+    })));
     await database.installedPacks.put({
       packId: 'core',
       subject: 'core',

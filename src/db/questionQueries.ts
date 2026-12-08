@@ -1,6 +1,6 @@
 import Dexie from 'dexie';
 import { ALL_CURRICULUM_NODES, getCurriculumNode } from '../data/curriculum';
-import type { Difficulty, ExamBlueprint, Question, SubjectId } from '../data/schema';
+import type { Difficulty, ExamBlueprint, Question, QuestionSourceType, SubjectId } from '../data/schema';
 import { FULL_EXAM_DURATION_SEC } from '../data/subjects';
 import { buildDiagnosticBlueprintFromCounts } from '../logic/planner';
 import { shuffle } from '../logic/examEngine';
@@ -18,10 +18,13 @@ export function buildFullExamBlueprintFromCounts(counts: Readonly<Record<Subject
   };
 }
 
+export type QuestionSourceFilter = 'all' | QuestionSourceType;
+
 interface QuestionPageFilter {
   subject?: SubjectId | 'all';
   topic?: string | 'all';
   difficulty?: Difficulty | 'all';
+  sourceType?: QuestionSourceFilter;
   search?: string;
   page?: number;
   pageSize?: number;
@@ -49,15 +52,19 @@ function matchingQuestions(filter: QuestionFilters, database: typeof db) {
   const subject = filter.subject === 'all' ? undefined : filter.subject;
   const topic = filter.topic === 'all' ? undefined : filter.topic;
   const difficulty = filter.difficulty === 'all' ? undefined : filter.difficulty;
+  const sourceType = filter.sourceType === 'all' ? undefined : filter.sourceType;
   const search = searchText(filter.search ?? '');
   const questions = database.questions;
-  const results = subject && difficulty ? questions.where('[subject+difficulty]').equals([subject, difficulty])
-    : subject ? questions.where('subject').equals(subject)
-      : difficulty ? questions.where('difficulty').equals(difficulty)
-        : topic ? questions.where('topic').equals(topic)
-          : questions.toCollection();
+  const results = sourceType
+    ? (subject ? questions.where('[subject+source_type]').equals([subject, sourceType]) : questions.where('source_type').equals(sourceType))
+    : subject && difficulty ? questions.where('[subject+difficulty]').equals([subject, difficulty])
+      : subject ? questions.where('subject').equals(subject)
+        : difficulty ? questions.where('difficulty').equals(difficulty)
+          : topic ? questions.where('topic').equals(topic)
+            : questions.toCollection();
 
-  if (topic && (subject || difficulty)) results.and((question) => question.topic === topic);
+  if (difficulty && sourceType) results.and((question) => question.difficulty === difficulty);
+  if (topic && (subject || difficulty || sourceType)) results.and((question) => question.topic === topic);
   if (search) results.and((question) => [question.question, question.topic].some(
     (text) => searchText(text).includes(search),
   ));
@@ -123,15 +130,55 @@ export function getBankFilterOptions(subject: SubjectId | 'all', database = db):
   });
 }
 
-export function getQuestionCountsBySubject(database = db): Promise<Record<SubjectId, number>> {
+export function getQuestionCountsBySubject(database = db, sourceType: QuestionSourceFilter = 'all'): Promise<Record<SubjectId, number>> {
   const questions = database.questions;
   return database.transaction('r', questions, async () => Object.fromEntries(await Promise.all(
-    subjects.map(async (subject) => [subject, await questions.where('subject').equals(subject).count()]),
+    subjects.map(async (subject) => [subject, await matchingQuestions({ subject, sourceType }, database).count()]),
   )));
 }
 
-export function getTotalQuestionCount(database = db): Promise<number> {
-  return database.questions.count();
+export function getTotalQuestionCount(database = db, sourceType: QuestionSourceFilter = 'all'): Promise<number> {
+  return matchingQuestions({ sourceType }, database).count();
+}
+
+export interface InstalledKankorForm {
+  formId: string;
+  formTitle: string;
+  examYear: number;
+  examProvince?: string;
+  examRound?: string;
+  questionCount: number;
+  subjects: SubjectId[];
+}
+
+export async function listInstalledKankorForms(database = db): Promise<InstalledKankorForm[]> {
+  const groups = new Map<string, Omit<InstalledKankorForm, 'formTitle' | 'subjects'> & {
+    formTitle?: string;
+    subjects: Set<SubjectId>;
+  }>();
+  await database.questions.where('source_type').equals('kankor_form').each((question) => {
+    const { form_id: formId, form_title, exam_year: examYear, exam_province, exam_round, subject } = question;
+    if (!formId || examYear === undefined) return;
+    let group = groups.get(formId);
+    if (!group) {
+      group = { formId, examYear, questionCount: 0, subjects: new Set() };
+      groups.set(formId, group);
+    }
+    group.formTitle ??= form_title;
+    group.examProvince ??= exam_province;
+    group.examRound ??= exam_round;
+    group.questionCount++;
+    group.subjects.add(subject);
+  });
+  return Array.from(groups.values(), ({ formId, formTitle, subjects, ...form }) => ({
+    ...form, formId, formTitle: formTitle ?? formId, subjects: [...subjects].sort((a, b) => a.localeCompare(b, 'fa')),
+  })).sort((a, b) => b.examYear - a.examYear || a.formTitle.localeCompare(b.formTitle, 'fa') || a.formId.localeCompare(b.formId));
+}
+
+export async function getQuestionsByFormId(formId: string, database = db): Promise<Question[]> {
+  const questions = await database.questions.where('form_id').equals(formId)
+    .and((question) => question.source_type === 'kankor_form').toArray();
+  return questions.sort((a, b) => (a.form_question_number ?? Infinity) - (b.form_question_number ?? Infinity) || a.id.localeCompare(b.id));
 }
 
 export async function getDistinctTopicsForSubject(subject: SubjectId, database = db): Promise<string[]> {

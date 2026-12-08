@@ -60,8 +60,7 @@ const endpoints = {
   },
   '/__factory/verify': {
     method: 'POST',
-    run: ({ pass1RawText, pass2RawText, batchId, sourceLabel, allowDoubleBlind }) =>
-      verifyFactoryBatch({ pass1RawText, pass2RawText, batchId, sourceLabel, allowDoubleBlind }),
+    run: verifyFactoryBatch,
   },
   '/__factory/publish': {
     method: 'POST',

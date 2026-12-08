@@ -20,7 +20,7 @@ import { fetchAndInstallPack, fetchPackManifest, getInstalledPacks, installQuest
 import {
   buildDiagnosticBlueprintFromCounts, buildExamFromDb, buildFullExamBlueprintFromCounts, getBankFilterOptions,
   getDistinctTopicsForSubject, getQuestionCountsBySubject,
-  getTotalQuestionCount, queryQuestionsPage, samplePracticeQuestions,
+  getQuestionsByFormId, getTotalQuestionCount, listInstalledKankorForms, queryQuestionsPage, samplePracticeQuestions,
 } from './questionQueries';
 import { replanTasks } from '../logic/planner';
 
@@ -118,7 +118,7 @@ afterAll(async () => {
 });
 
 describe('Dexie schema and seeding', () => {
-  it.each([1, 2])('upgrades v%s to v4 and preserves all progress and meta records', async (version) => {
+  it.each([1, 2])('upgrades v%s to v5 and preserves all progress and meta records', async (version) => {
     const legacy = new Dexie(db.name);
     legacy.version(version).stores({
       questions: 'id, subject, topic, difficulty',
@@ -140,14 +140,14 @@ describe('Dexie schema and seeding', () => {
     }
 
     await db.open();
-    expect(db.verno).toBe(4);
+    expect(db.verno).toBe(5);
     expect(db.answers.schema.indexes.map(({ name }) => name)).toEqual(['attemptId', 'questionId', 'subject']);
     expect(await db.attempts.toArray()).toEqual([progress.attempt]);
     expect(await db.answers.toArray()).toEqual([progress.answer]);
     expect(await db.srsCards.toArray()).toEqual([progress.card]);
     expect(await db.activeExam.toArray()).toEqual([progress.exam]);
     expect(await db.meta.toArray()).toEqual([progress.meta]);
-    expect(await db.questions.toArray()).toEqual([{ ...question, packId: 'core' }]);
+    expect(await db.questions.toArray()).toEqual([{ ...question, packId: 'core', source_type: 'bank' }]);
     expect(await db.commitments.toArray()).toEqual([]);
     expect(await db.planTasks.toArray()).toEqual([]);
   });
@@ -159,7 +159,7 @@ describe('Dexie schema and seeding', () => {
       seedBankIfNeeded(db, [otherQuestion], BANK_VERSION, 'prod'),
     ]);
     expect(results).toHaveLength(2);
-    expect(await db.questions.toArray()).toEqual([{ ...question, packId: 'core' }]);
+    expect(await db.questions.toArray()).toEqual([{ ...question, packId: 'core', source_type: 'bank' }]);
     expect(await db.meta.toArray()).toEqual([
       { key: 'bankEnv', value: 'prod' },
       { key: 'bankVersion', value: BANK_VERSION },
@@ -176,9 +176,9 @@ describe('Dexie schema and seeding', () => {
     expect(await db.questions.get(unverified.id)).toBeUndefined();
     expect(await db.meta.get('bankEnv')).toEqual({ key: 'bankEnv', value: 'prod' });
     await seedBankIfNeeded(db, [question, unverified], BANK_VERSION, 'dev');
-    expect(await db.questions.get(unverified.id)).toEqual({ ...unverified, packId: 'core' });
+    expect(await db.questions.get(unverified.id)).toEqual({ ...unverified, packId: 'core', source_type: 'bank' });
     await seedBankIfNeeded(db, [otherQuestion], BANK_VERSION + 1, 'dev');
-    expect(await db.questions.toArray()).toEqual([{ ...otherQuestion, packId: 'core' }]);
+    expect(await db.questions.toArray()).toEqual([{ ...otherQuestion, packId: 'core', source_type: 'bank' }]);
     expect(await db.meta.get('bankVersion')).toEqual({ key: 'bankVersion', value: BANK_VERSION + 1 });
     expect(await db.activeExam.toArray()).toEqual([progress.exam]);
   });
@@ -192,7 +192,12 @@ const packMeta: QuestionPackMeta = {
   bundled: false, shardIndex: 1, url: 'packs/physics-001.json',
 };
 
-describe('Dexie v4 and subject packs', () => {
+const formFields = {
+  source_type: 'kankor_form', form_id: 'kankor-1403-kabul-r1', exam_year: 1403,
+  form_title: 'فورم اول کابل', exam_province: 'کابل', exam_round: 'دور اول',
+} as const;
+
+describe('Dexie pack ownership and upgrades', () => {
   it('upgrades a v3 database, tagging legacy rows and preserving all six progress tables', async () => {
     const legacy = new Dexie(db.name);
     legacy.version(3).stores({
@@ -219,9 +224,9 @@ describe('Dexie v4 and subject packs', () => {
     }
 
     await db.open();
-    expect(db.verno).toBe(4);
-    expect(await db.questions.get(question.id)).toEqual({ ...question, packId: 'core' });
-    expect(await db.questions.get(packQuestion.id)).toEqual({ ...packQuestion, packId: packMeta.id });
+    expect(db.verno).toBe(5);
+    expect(await db.questions.get(question.id)).toEqual({ ...question, packId: 'core', source_type: 'bank' });
+    expect(await db.questions.get(packQuestion.id)).toEqual({ ...packQuestion, packId: packMeta.id, source_type: 'bank' });
     expect(await db.questions.where('[subject+difficulty]').equals([question.subject, question.difficulty]).count()).toBe(1);
     expect(await db.questions.where('[subject+curriculum_node_id]').equals([question.subject, question.curriculum_node_id]).count()).toBe(1);
     const { data } = await exportProgressBackup();
@@ -231,6 +236,49 @@ describe('Dexie v4 and subject packs', () => {
     expect(data.activeExam).toEqual([progress.exam]);
     expect(data.commitments).toEqual([commitment]);
     expect(data.planTasks).toEqual([task]);
+  });
+
+  it('backfills v4 questions without changing existing form metadata, pack ownership or progress', async () => {
+    const legacy = new Dexie(db.name);
+    legacy.version(4).stores({
+      questions: 'id, subject, topic, difficulty, curriculum_node_id, packId, [subject+difficulty], [subject+curriculum_node_id]',
+      attempts: 'id, mode, finishedAt', answers: '++id, attemptId, questionId, subject',
+      srsCards: 'questionId, subject, dueDate', activeExam: 'attemptId', meta: 'key',
+      commitments: 'id, active, updatedAt',
+      planTasks: 'id, commitmentId, dateIso, status, [commitmentId+dateIso], [commitmentId+status]',
+      installedPacks: 'packId, subject, version',
+    });
+    const oldPack = { ...packQuestion, packId: packMeta.id };
+    const oldForm = { ...physics, ...formFields, id: 'imported-form', packId: packMeta.id, form_question_number: 37 };
+    const task = plannerTask('v4-task');
+    const installed = { packId: packMeta.id, subject: 'فزیک', version: 1, questionCount: 2, installedAt: now, bundled: false };
+    try {
+      await legacy.table('questions').bulkAdd([{ ...question, packId: 'core' }, oldPack, oldForm]);
+      await legacy.table('installedPacks').add(installed);
+      await legacy.table('attempts').add(progress.attempt);
+      await legacy.table('answers').add(progress.answer);
+      await legacy.table('srsCards').add(progress.card);
+      await legacy.table('activeExam').add(progress.exam);
+      await legacy.table('meta').add(progress.meta);
+      await legacy.table('commitments').add(commitment);
+      await legacy.table('planTasks').add(task);
+    } finally {
+      legacy.close();
+    }
+
+    await db.open();
+    expect(db.verno).toBe(5);
+    expect(await db.questions.get(question.id)).toEqual({ ...question, packId: 'core', source_type: 'bank' });
+    expect(await db.questions.get(oldPack.id)).toEqual({ ...oldPack, source_type: 'bank' });
+    expect(await db.questions.where('exam_year').equals(1403).toArray()).toEqual([oldForm]);
+    expect(await db.installedPacks.get(packMeta.id)).toEqual(installed);
+    expect(await db.attempts.toArray()).toEqual([progress.attempt]);
+    expect(await db.answers.toArray()).toEqual([progress.answer]);
+    expect(await db.srsCards.toArray()).toEqual([progress.card]);
+    expect(await db.activeExam.toArray()).toEqual([progress.exam]);
+    expect(await db.meta.toArray()).toEqual([progress.meta]);
+    expect(await db.commitments.toArray()).toEqual([commitment]);
+    expect(await db.planTasks.toArray()).toEqual([task]);
   });
 
   it('reseeds the core in 500-row writes and preserves the downloaded pack', async () => {
@@ -248,7 +296,7 @@ describe('Dexie v4 and subject packs', () => {
     }
     expect(await db.questions.get(question.id)).toBeUndefined();
     expect(await db.questions.get('untagged-legacy')).toBeUndefined();
-    expect(await db.questions.get(packQuestion.id)).toEqual({ ...packQuestion, packId: packMeta.id });
+    expect(await db.questions.get(packQuestion.id)).toEqual({ ...packQuestion, packId: packMeta.id, source_type: 'bank' });
     expect(await getInstalledPacks()).toEqual([
       expect.objectContaining({ packId: 'core', version: BANK_VERSION + 1, questionCount: 1001 }),
       installed,
@@ -317,6 +365,16 @@ describe('Dexie v4 and subject packs', () => {
     expect(await db.questions.count()).toBe(0);
   });
 
+  it('rejects a downloaded form missing required metadata before replacing its installed pack', async () => {
+    await db.open();
+    const installed = await installQuestionPack(packMeta, [packQuestion]);
+    await expect(installQuestionPack({ ...packMeta, version: 2 }, [
+      { ...packQuestion, source_type: 'kankor_form', exam_year: 1403 },
+    ])).rejects.toThrow(/form_id/);
+    expect(await db.installedPacks.get(packMeta.id)).toEqual(installed);
+    expect(await db.questions.get(packQuestion.id)).toMatchObject({ source_type: 'bank' });
+  });
+
   it('fetches a fresh manifest and rejects unsafe paths or inconsistent metadata', async () => {
     const fetch = vi.fn();
     vi.stubGlobal('fetch', fetch);
@@ -383,6 +441,48 @@ describe('indexed question queries', () => {
     expect(await queryQuestionsPage({ topic: physicsRows[1].topic })).toMatchObject({ totalCount: 1, pageSize: 20 });
     expect(await queryQuestionsPage({ ...filter, topic: physicsRows[1].topic })).toMatchObject({ totalCount: 1 });
     expect(await queryQuestionsPage({ ...filter, search: 'غایب' })).toMatchObject({ totalCount: 0, items: [] });
+  });
+
+  it('filters bank and form rows before pagination, counts, search and sampling', async () => {
+    const form = { ...physicsRows[0], ...formFields, id: 'physics-form' };
+    await installQuestionPack({ ...packMeta, questionCount: 2, verifiedCount: 2 }, [physicsRows[0], form]);
+    const filter = { subject: 'فزیک', difficulty: form.difficulty, topic: form.topic, search: 'کاربرد', pageSize: 1 };
+    expect(await queryQuestionsPage({ ...filter, sourceType: 'all' })).toMatchObject({ totalCount: 2, hasMore: true });
+    expect(await queryQuestionsPage({ ...filter, sourceType: 'bank' })).toMatchObject({
+      totalCount: 1, items: [{ id: physicsRows[0].id, source_type: 'bank' }], hasMore: false,
+    });
+    expect(await queryQuestionsPage({ ...filter, sourceType: 'kankor_form' })).toMatchObject({
+      totalCount: 1, items: [{ id: form.id, source_type: 'kankor_form' }], hasMore: false,
+    });
+    expect(await getQuestionCountsBySubject(db, 'bank')).toMatchObject({ ریاضیات: 1, فزیک: 2 });
+    expect(await getQuestionCountsBySubject(db, 'kankor_form')).toMatchObject({ ریاضیات: 0, فزیک: 1 });
+    expect(await getTotalQuestionCount(db, 'bank')).toBe(3);
+    expect(await getTotalQuestionCount(db, 'kankor_form')).toBe(1);
+    expect(await getTotalQuestionCount()).toBe(4);
+    expect(await samplePracticeQuestions({ sourceType: 'kankor_form' }, 20)).toMatchObject([{ id: form.id }]);
+  });
+
+  it('lists forms across subject packs by year and title and restores booklet order', async () => {
+    const early = { ...physicsRows[0], ...formFields, id: 'z-early', form_question_number: 2 };
+    const late = { ...physicsRows[1], ...formFields, id: 'a-late', form_question_number: 16 };
+    const unnumbered = { ...question, ...formFields, id: 'a-unnumbered' };
+    const otherUnnumbered = { ...physicsRows[0], ...formFields, id: 'b-unnumbered' };
+    const newer = { ...early, id: 'newer-row', form_id: 'latest-form', exam_year: 1404, form_title: undefined };
+    const sameYear = { ...early, id: 'same-year-row', form_id: 'same-year', form_title: 'الف' };
+    const bankCitation = { ...physicsRows[1], ...formFields, id: 'bank-citation', source_type: 'bank' } as const;
+    const physicsForms = [early, late, otherUnnumbered, newer, sameYear, bankCitation];
+    await installQuestionPack({ ...packMeta, questionCount: physicsForms.length, verifiedCount: physicsForms.length }, physicsForms);
+    await installQuestionPack({ ...packMeta, id: 'math-001', subject: question.subject }, [unnumbered]);
+
+    expect(await listInstalledKankorForms()).toMatchObject([
+      { formId: newer.form_id, formTitle: newer.form_id, examYear: 1404, questionCount: 1 },
+      { formId: sameYear.form_id, formTitle: sameYear.form_title, examYear: 1403, questionCount: 1 },
+      { formId: formFields.form_id, formTitle: formFields.form_title, examYear: 1403,
+        examProvince: 'کابل', examRound: 'دور اول', questionCount: 4, subjects: [question.subject, physics.subject] },
+    ]);
+    expect((await getQuestionsByFormId(formFields.form_id)).map(({ id }) => id))
+      .toEqual([early.id, late.id, unnumbered.id, otherUnnumbered.id]);
+    expect(await getQuestionsByFormId('missing-form')).toEqual([]);
   });
 
   it('counts canonical subjects and returns only the present topics in curriculum order', async () => {
@@ -457,7 +557,7 @@ describe('exam transactions', () => {
     exam.answers[packQuestion.id] = packQuestion.options.findIndex(({ correct }) => correct);
     const result = await finishExam(exam);
     expect(result).toMatchObject({ score: 1, total: 1 });
-    expect(await getQuestions(result.questionIds)).toEqual([{ ...packQuestion, packId: packMeta.id }]);
+    expect(await getQuestions(result.questionIds)).toEqual([{ ...packQuestion, packId: packMeta.id, source_type: 'bank' }]);
     await removeQuestionPack(packMeta.id);
     expect(await db.attempts.get(result.id)).toEqual(result);
     expect(await getQuestions(result.questionIds)).toEqual([]);

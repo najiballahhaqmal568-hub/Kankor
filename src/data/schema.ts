@@ -52,8 +52,21 @@ export interface QuestionOption {
   why_wrong?: string;
 }
 
+export type QuestionSourceType = 'bank' | 'kankor_form';
+
+/** Older question files omit source_type and are treated as topic-bank content. */
+export interface QuestionSourceMetadata {
+  source_type?: QuestionSourceType;
+  form_id?: string;
+  form_title?: string;
+  exam_year?: number;
+  exam_province?: string;
+  exam_round?: string;
+  form_question_number?: number;
+}
+
 /** ساختار سؤال، با شناسهٔ بسته برای رکوردهای IndexedDB */
-export interface Question {
+export interface Question extends QuestionSourceMetadata {
   id: string;
   /** شناسهٔ بسته فقط برای مالکیت در IndexedDB ثبت می‌شود. */
   packId?: string;

@@ -7,9 +7,10 @@ import {
   extractAllJsonItems, extractJsonFromGeminiText, isSafeReportFilename, loadFactoryItems,
   publishAutoVerifiedToPack, runSanityChecks,
 } from '../../scripts/factory-pipeline.mjs';
+import { normalizeQuestion } from '../../scripts/merge-batch.mjs';
 import { getCurriculumNode } from './curriculum';
 import type { Pass1Record, Pass2BlindRecord } from './factorySchema';
-import type { Question } from './schema';
+import type { Question, QuestionSourceMetadata } from './schema';
 
 const node = getCurriculumNode('math-10-logic')!;
 const quote = 'در گزارهٔ شرطی، مقدم شرط و تالی نتیجهٔ آن است.';
@@ -50,8 +51,65 @@ const pass2: Pass2BlindRecord = {
 };
 
 const canonical: Question = { ...pass1, chapter_ref: 'صنف ۱۰، صفحهٔ ۲۸', verified: true };
+const formMetadata = {
+  source_type: 'kankor_form', form_id: 'kankor-1403-kabul-r1', form_title: 'فورم اول کابل ۱۴۰۳',
+  exam_year: 1403, exam_province: 'کابل', exam_round: 'دور اول', form_question_number: 16,
+} satisfies QuestionSourceMetadata;
 const decide = (first: unknown = pass1, second: unknown = pass2) =>
   evaluateConsensus([first], [second], [], { batchId: 'math-a', sourceLabel: 'fixture' });
+
+describe('question source metadata', () => {
+  it('defaults legacy rows to bank, strips empty form metadata, and keeps supplied provenance', () => {
+    const { question, errors } = normalizeQuestion({
+      ...canonical, form_id: ' ', form_title: '', exam_year: null,
+      exam_province: '  کابل  ', exam_round: '', form_question_number: '',
+    });
+    expect(errors).toEqual([]);
+    expect(question).toEqual(expect.objectContaining({ source_type: 'bank', exam_province: 'کابل' }));
+    for (const field of ['form_id', 'form_title', 'exam_year', 'exam_round', 'form_question_number']) {
+      expect(question).not.toHaveProperty(field);
+    }
+  });
+
+  it('accepts all canonical form metadata and keeps it out of the blind prompt', () => {
+    expect(normalizeQuestion({ ...canonical, ...formMetadata }).question).toMatchObject(formMetadata);
+    expect(buildBlindAuditPayload([{ ...pass1, ...formMetadata }]).promptText)
+      .toBe(buildBlindAuditPayload([pass1]).promptText);
+  });
+
+  it.each([
+    ['form_id', undefined], ['form_id', 'Bad Slug'], ['exam_year', undefined], ['exam_year', 1379],
+    ['form_question_number', 0], ['form_question_number', 161], ['source_type', 'other'],
+  ])('rejects invalid form metadata at Gate #1 (%s = %s)', (field, value) => {
+    const row = { ...formMetadata, [field]: value };
+    const report = decide({ ...pass1, ...row });
+    expect(report.summary).toMatchObject({ autoVerified: 0, quarantined: 0, gateRejected: 1 });
+    expect(report.gateRejected[0].reasons).toEqual([expect.stringContaining(field)]);
+  });
+
+  it('preserves form metadata through defaults, per-item overrides, and publication', () => {
+    const first = {
+      ...pass1, form_id: formMetadata.form_id, exam_year: formMetadata.exam_year,
+      form_question_number: formMetadata.form_question_number,
+    };
+    const report = evaluateConsensus([first], [pass2], [], {
+      sourceType: 'kankor_form', formId: 'default-form-id', formTitle: formMetadata.form_title,
+      examYear: 1402, examProvince: formMetadata.exam_province, examRound: formMetadata.exam_round,
+    });
+    expect(report.summary.tripleConsensus).toBe(1);
+    expect(report.autoVerifiedItems[0]).toMatchObject(formMetadata);
+    expect(publishAutoVerifiedToPack(report, [], [])[0]).toMatchObject(formMetadata);
+    expect(evaluateConsensus([{ ...pass1, source_type: 'bank' }], [pass2], [], { sourceType: 'kankor_form' })
+      .autoVerifiedItems[0]?.source_type).toBe('bank');
+  });
+
+  it('blocks duplicate stems across bank and exam forms at both ingest and publication', () => {
+    const bank = { ...canonical, id: 'existing-bank-question', source_type: 'bank' } as const;
+    const first = { ...pass1, ...formMetadata };
+    expect(evaluateConsensus([first], [pass2], [bank]).gateRejected[0].reasons[0]).toContain('Gate #4');
+    expect(publishAutoVerifiedToPack(decide(first), [bank], [])).toEqual([]);
+  });
+});
 
 describe('Gemini text and blind auditing', () => {
   it('extracts an array from a Markdown JSON fence', () => {

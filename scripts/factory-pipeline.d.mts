@@ -1,4 +1,4 @@
-import type { ConsensusRunReport } from '../src/data/factorySchema';
+import type { ConsensusRunReport, FactorySourceDefaults } from '../src/data/factorySchema';
 import type { Question, SubjectId } from '../src/data/schema';
 
 export function extractJsonFromGeminiText(rawText: string): unknown;
@@ -21,7 +21,7 @@ export function evaluateConsensus(
   pass1Raw: readonly unknown[],
   pass2Raw: readonly unknown[],
   existingQuestions: readonly Question[],
-  options?: {
+  options?: FactorySourceDefaults & {
     batchId?: string;
     sourceLabel?: string;
     /** A printed key must always agree with both passes. */

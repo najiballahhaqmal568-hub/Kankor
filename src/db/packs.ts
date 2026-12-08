@@ -1,5 +1,6 @@
 import { ALL_CURRICULUM_NODES, getCurriculumNode } from '../data/curriculum';
 import type { InstalledPackRecord, PackManifest, QuestionPackMeta } from '../data/packSchema';
+import { normalizeQuestionSource } from '../data/questionSource.mjs';
 import type { Question } from '../data/schema';
 import { db, type KankorDB } from './db';
 
@@ -76,9 +77,14 @@ function validateQuestions(meta: QuestionPackMeta, questions: readonly Question[
         new Set(secondary).size !== secondary.length)) {
       throw new Error(`Invalid secondary curriculum links at row ${index + 1} in pack ${meta.id}.`);
     }
+    const { source_type, form_id, form_title, exam_year, exam_province, exam_round, form_question_number, ...content } = question;
+    const { metadata, errors } = normalizeQuestionSource({
+      source_type, form_id, form_title, exam_year, exam_province, exam_round, form_question_number,
+    });
+    if (errors.length) throw new Error(`Invalid question source at row ${index + 1} in pack ${meta.id}: ${errors.join('، ')}`);
     ids.add(question.id);
     if (env !== 'prod' || question.verified !== false) {
-      result.push({ ...question, verified: question.verified ?? true, packId: meta.id });
+      result.push({ ...content, ...metadata, verified: question.verified ?? true, packId: meta.id });
     }
   }
   return result;

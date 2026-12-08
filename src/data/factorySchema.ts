@@ -1,4 +1,13 @@
-import type { GradeLevel, Question, SubjectId } from './schema';
+import type { GradeLevel, Question, QuestionSourceType, SubjectId } from './schema';
+
+export interface FactorySourceDefaults {
+  sourceType?: QuestionSourceType;
+  formId?: string;
+  formTitle?: string;
+  examYear?: number;
+  examProvince?: string;
+  examRound?: string;
+}
 
 export type ConfidenceLevel = 'high' | 'medium' | 'low';
 export type VerificationTier = 'triple_consensus' | 'double_blind';

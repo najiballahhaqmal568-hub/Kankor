@@ -38,6 +38,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
+import { normalizeQuestionSource } from '../src/data/questionSource.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const BANK_PATH = path.join(__dirname, '../src/data/bank/questions.json');
@@ -200,6 +201,7 @@ export function normalizeQuestion(raw) {
     ? nodesById.get(row.curriculum_node_id)
     : resolveNodeByTopic(subject, row.topic);
   if (row.topic !== undefined && typeof row.topic !== 'string') errors.push('topic باید متن باشد');
+  const source = normalizeQuestionSource(row);
 
   const question = {
     id: row.id,
@@ -214,9 +216,10 @@ export function normalizeQuestion(raw) {
     chapter_ref: row.chapter_ref,
     language: row.language,
     source: row.source,
+    ...source.metadata,
     verified: row.verified,
   };
-  errors.push(...validateCanonicalQuestion(question));
+  errors.push(...source.errors, ...validateQuestionFields(question));
   if (errors.length) return { question: null, errors };
   if (question.secondary_node_ids?.length) {
     question.secondary_node_ids = [...question.secondary_node_ids];
@@ -229,7 +232,10 @@ export function normalizeQuestion(raw) {
 /** دلایل رد سؤال را بدون تغییر ورودی، یا تغییر فهرست شناسه‌ها، برمی‌گرداند. */
 export function validateCanonicalQuestion(question, existingIds) {
   if (!isObject(question)) return ['ردیف سؤال باید یک آبجکت باشد'];
+  return [...normalizeQuestionSource(question).errors, ...validateQuestionFields(question, existingIds)];
+}
 
+function validateQuestionFields(question, existingIds) {
   const errors = validateCurriculumReferences(question);
   for (const field of REQUIRED_TEXT_FIELDS) {
     if (!hasText(question[field])) errors.push(`${field} باید متن غیرخالی باشد`);

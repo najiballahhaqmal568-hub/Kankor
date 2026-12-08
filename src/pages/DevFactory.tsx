@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import { Link } from 'react-router-dom';
 import QuestionView from '../components/QuestionView';
-import type { ConsensusRunReport } from '../data/factorySchema';
+import type { ConsensusRunReport, FactorySourceDefaults } from '../data/factorySchema';
 import { faNum } from '../lib/format';
 import './devFactory.css';
 
@@ -17,6 +17,13 @@ interface Publication {
   totalPackCount: number;
   shardCount: number;
 }
+
+const formTextFields = [
+  ['formId', 'شناسهٔ فورم'],
+  ['formTitle', 'عنوان فورم'],
+  ['examProvince', 'ولایت آزمون'],
+  ['examRound', 'دور آزمون'],
+] as const;
 
 const reasonLabels: Readonly<Record<string, string>> = {
   blind_answer_disagreement: 'اختلاف بین چت اول و داور کور',
@@ -130,6 +137,7 @@ export default function DevFactory() {
   const [pass1, setPass1] = useState('');
   const [pass2, setPass2] = useState('');
   const [sourceLabel, setSourceLabel] = useState('');
+  const [sourceDefaults, setSourceDefaults] = useState<FactorySourceDefaults>({});
   const [allowDoubleBlind, setAllowDoubleBlind] = useState(true);
   const [blind, setBlind] = useState<BlindPrompt>();
   const [report, setReport] = useState<ConsensusRunReport>();
@@ -145,6 +153,11 @@ export default function DevFactory() {
     setPublication(undefined);
     setError('');
     setMessage('');
+  }
+
+  function updateSourceDefaults(patch: FactorySourceDefaults) {
+    setSourceDefaults((previous) => ({ ...previous, ...patch }));
+    resetResult();
   }
 
   async function run(work: () => Promise<void>) {
@@ -188,6 +201,7 @@ export default function DevFactory() {
     void run(async () => {
       const result = await postFactory<ConsensusRunReport>('verify', {
         pass1RawText: pass1, pass2RawText: pass2, sourceLabel: sourceLabel.trim(), allowDoubleBlind,
+        ...sourceDefaults,
       });
       setReport(result);
       setMessage('داوری انجام شد و گزارش ذخیره شد.');
@@ -213,6 +227,39 @@ export default function DevFactory() {
           <input value={sourceLabel} placeholder="رهنمون ۱۴۰۴ — تاریخ" disabled={pending}
             onChange={(event) => { setSourceLabel(event.target.value); resetResult(); }} />
         </label>
+        <details className="factory-details">
+          <summary>پیش‌فرض‌های منبع برای این بچ</summary>
+          <div className="stack">
+            <label className="stack">
+              نوع منبع
+              <select value={sourceDefaults.sourceType ?? ''} disabled={pending} onChange={(event) => {
+                const value = event.currentTarget.value;
+                updateSourceDefaults({ sourceType: value === 'bank' || value === 'kankor_form' ? value : undefined });
+              }}>
+                <option value="">از رکوردهای پاس اول</option>
+                <option value="bank">بانک سؤالات</option>
+                <option value="kankor_form">فورم اصلی کانکور</option>
+              </select>
+            </label>
+            {formTextFields.map(([field, label]) => (
+              <label className="stack" key={field}>
+                {label}
+                <input dir={field === 'formId' ? 'ltr' : undefined} disabled={pending}
+                  value={sourceDefaults[field] ?? ''} onChange={(event) => {
+                    const value = event.currentTarget.value;
+                    updateSourceDefaults({ [field]: value.trim() ? value : undefined });
+                  }} />
+              </label>
+            ))}
+            <label className="stack">
+              سال هجری خورشیدی آزمون
+              <input type="number" min={1380} max={1450} dir="ltr" disabled={pending}
+                value={sourceDefaults.examYear ?? ''} onChange={(event) => updateSourceDefaults({
+                  examYear: event.currentTarget.value === '' ? undefined : event.currentTarget.valueAsNumber,
+                })} />
+            </label>
+          </div>
+        </details>
         <GeminiInput label="خروجی چت اول (پاس ۱)" value={pass1} disabled={pending}
           onChange={(value) => {
             setPass1(value);

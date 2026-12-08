@@ -97,7 +97,7 @@ describe('merge-batch normalization', () => {
       correct_index: 0,
       options: canonical.options.map((option) => ({ ...option, hint: 'extra' })),
     };
-    expect(normalizeQuestion(raw)).toEqual({ question: canonical, errors: [] });
+    expect(normalizeQuestion(raw)).toEqual({ question: { ...canonical, source_type: 'bank' }, errors: [] });
     expect(raw.note).toBe('extra');
     expect(raw.options.every(({ hint }) => hint === 'extra')).toBe(true);
   });
@@ -137,6 +137,7 @@ describe('merge-batch normalization', () => {
         chapter_ref: flat.chapter,
         language: 'dari',
         source: flat.source_form,
+        source_type: 'bank',
         verified: true,
       },
     });

@@ -47,11 +47,19 @@ id باید یکتا، پایدار و بدون فاصله باشد (مانند 
 فایل نصاب است. topic عنوان آن گره است. difficulty یکی از آسان، متوسط، دشوار،
 language مطابق زبان متن سؤال و source مرجع فورم است.
 
+برای سؤال از کتاب یا بانک سؤالات، source_type را "bank" بگذارید. برای سؤال
+فورم واقعی کانکور گذشته، source_type را "kankor_form" بگذارید و برای همهٔ
+سؤال‌های همان دفترچه یک form_id ثابت مانند "kankor-1403-kabul-r1" و exam_year
+به‌شکل عدد صحیح هجری خورشیدی (۱۳۸۰ تا ۱۴۵۰) ثبت کنید. form_title، exam_province
+و exam_round را در صورت معلوم بودن بنویسید. form_question_number شمارهٔ چاپی
+سؤال در دفترچه است (عدد ۱ تا ۱۶۰). مشخصات فورم را حدس نزنید.
+
 فقط یک آرایهٔ JSON معتبر بدهید. خروجی باید فقط JSON باشد. هر شیء این
 فیلدها را دارد: id، subject، curriculum_node_id، topic، difficulty، question،
 options (دقیقاً چهار شیء با text و correct بولی. why_correct فقط برای گزینهٔ
 درست و why_wrong فقط برای هر گزینهٔ غلط)، explanation، chapter_ref (در صورت
-نامشخص بودن رشتهٔ خالی)، language، source، form_key_index، pass1_confidence
+نامشخص بودن رشتهٔ خالی)، language، source، source_type، مشخصات فورم طبق بالا،
+form_key_index، pass1_confidence
 (high/medium/low)، textbook_quote، textbook_page و در صورت معلوم بودن
 textbook_grade (عدد 10/11/12) و math_check_steps. تنها یک گزینه correct:true
 باشد. در صورت عدم اطمینان confidence را پایین بگذارید. verified اضافه نکنید.
@@ -79,12 +87,13 @@ textbook_page شمارهٔ چاپی همان صفحه به‌شکل رشته ا�
 id یکتا و پایدار (شامل شناسهٔ فصل و شمارۀ سؤال)، subject شناسهٔ معیار، و
 curriculum_node_id شناسهٔ اصلی همان فصل از فایل نصاب باشد. topic عنوان دقیق
 گره، difficulty یکی از آسان، متوسط، دشوار، language مطابق زبان سؤال و source
-نام کتاب/چاپ باشد. form_key_index برای همه null است.
+نام کتاب/چاپ باشد. source_type برای همه "bank" و form_key_index برای همه null
+است. فیلدهای مشخصات فورم را خالی نگذارید؛ آن‌ها را حذف کنید.
 
 فقط یک آرایهٔ JSON معتبر بدهید. فیلدهای هر شیء: id، subject، curriculum_node_id،
 topic، difficulty، question، options (چهار شیء با text و correct بولی.
 why_correct فقط روی پاسخ درست و why_wrong فقط روی سه گزینۀ غلط)، explanation،
-chapter_ref (رشته یا رشتهٔ خالی)، language، source، form_key_index،
+chapter_ref (رشته یا رشتهٔ خالی)، language، source، source_type، form_key_index،
 pass1_confidence (high/medium/low)، textbook_quote، textbook_page،
 textbook_grade (اگر معلوم است: 10/11/12) و math_check_steps (اختیاری).
 verified اضافه نکنید.
@@ -120,6 +129,14 @@ npm run factory:blind -- content/factory/inbox/pass1.json --out /tmp/kankor-blin
 npm run factory:verify -- content/factory/inbox/pass1.json content/factory/inbox/pass2.json --batch sample-1405 --source "فورم رهنمون ۱۴۰۵"
 npm run factory:verify -- content/factory/inbox/pass1.json content/factory/inbox/pass2.json --batch sample-1405 --source "فورم رهنمون ۱۴۰۵" --publish --shard
 npm run packs:shard
+```
+
+برای فورم اصلی می‌توانید پیش‌فرض‌های بچ را از CLI یا کنسول توسعه وارد کنید.
+مقدار هر سؤال در پاس اول بر پیش‌فرض بچ اولویت دارد. شمارهٔ چاپی سؤال را برای
+هر سؤال جداگانه در `form_question_number` ثبت کنید.
+
+```sh
+npm run factory:verify -- pass1.json pass2.json --batch kabul-1403-r1 --source-type kankor_form --form-id kankor-1403-kabul-r1 --form-title "فورم اول کابل ۱۴۰۳" --exam-year 1403 --exam-province "کابل" --exam-round "دور اول"
 ```
 
 هر بار داوری گزارش بچ و فایل قرنطین می‌سازد. یکسان بودن کلید چاپی و دو پاسخ

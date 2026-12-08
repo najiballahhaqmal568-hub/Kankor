@@ -78,8 +78,15 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 
 - [x] Validated one-to-one alignment of all 100 original question IDs across both passes. Remapped only the ID prefix to `hist-10-b02-` and saved both inputs under `content/factory/inbox/`.
 - [x] Published 74 questions accepted by triple consensus and zero by double-blind consensus. The factory quarantined 14, rejected 12 pilot duplicates at Gate #4, and recorded zero other gate rejections.
-- [x] Verified that the canonical source and public shard contain all 12 pilot rows and exactly the 74 accepted additions. Zero quarantined or gate-rejected rows appear in pack files. `history-001` v2 contains 86 verified questions and is 121,626 bytes.
+- [x] Verified that the canonical source and public shard contain all 12 pilot rows and exactly the 74 accepted additions. Zero quarantined or gate-rejected rows appeared in pack files. `history-001` v2 contained 86 verified questions and was 121,626 bytes.
 - [x] Confirmed the history shard and pack manifest are present in the production build and excluded from Workbox precache.
+
+## Question sources and past Kankor forms
+
+- [x] Step 1. Added canonical source metadata and Gate #1 form validation. Dexie v5 backfills legacy questions as bank content while preserving pack ownership and all progress. Indexed source filtering, installed-form summaries, and original booklet order are available to the app.
+- [x] Factory CLI and dev console accept batch defaults with Pass 1 row values taking precedence. An isolated CLI run preserved form metadata through consensus and sharding, and Gate #4 rejected a stem already present in the bank.
+- [x] `history-001` v3 contains the same 86 verified questions. Only `source_type` and the display `source` changed. The shard is 125,410 bytes and remains outside the Workbox precache.
+- [ ] Step 2. Add the dedicated `/forms` page and `/bank` source filter.
 
 ## Current Ground Truth Snapshot
 
@@ -90,12 +97,12 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Curriculum | 155 nodes |
 | Distinct bank topics | 44, down from 75 before remapping |
 | Ingest Gates #3 and #4 | Curriculum validation and normalized/near-duplicate stem checks active |
-| Dexie and external pack manifest | Schema v4, one downloadable History shard v2 (86 questions, 121,626 bytes), shard and manifest excluded from precache |
+| Dexie and external pack manifest | Schema v5, one downloadable History shard v3 (86 questions, 125,410 bytes), shard and manifest excluded from precache |
 | Wayfinder Ticket 004 | Closed |
-| `npm run test` | 336 passed across 16 files, 0 failures |
+| `npm run test` | 351 passed across 16 files, 0 failures |
 | `npm run build` | 1 successful production PWA build, 0 errors, 0 chunk-size warnings |
 | Sprint F verification | v3 migration preserved all six progress tables, pack collision rolled back, Gate #4 CLI and override verified, and a temporary 2.3 MB shard stayed out of precache |
-| Sprint G verification | 52 factory tests. Isolated Chromium verified the three-step workflow at 320 px with a synthetic unanimous item and a quarantined conflict, safe report paths, publication and duplicate retry, and Pack Manager installation. Production artifacts contain no factory route, bridge, badge, styles, or chunk. |
+| Sprint G verification | 63 factory tests. Isolated Chromium verified the three-step workflow at 320 px with a synthetic unanimous item and a quarantined conflict, safe report paths, publication and duplicate retry, and Pack Manager installation. Production artifacts contain no factory route, bridge, badge, styles, or chunk. |
 | Chromium Sprint F smoke check | Verified 20-row pagination and filters, Pack Manager in Dari/Pashto and both themes at 320 px, offline reload, fixture-pack download/update/removal, offline exams and planner diagnostics, report explanations, manual SRS, and recovery for an active exam after pack removal |
 | Chromium SRS smoke check | Manual and automatic queueing, subject filters in both languages and themes, distinct answer explanations, cumulative completion, and offline queueing from Report verified at 320 px |
 | Chromium Our Stars smoke check | 320 px Dari/Pashto, both themes, official figures, empty consent state, and first offline visit and reload with all nine split JS chunks verified |
@@ -104,5 +111,6 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 
 **Next Recommended Action**
 
-1. Run the next textbook-grounded batch through both factory passes with its own question ID prefix and publish the questions the factory accepts.
-2. Package the Android APK with Capacitor.
+1. Add the dedicated `/forms` page and `/bank` source filter using the Dexie v5 queries.
+2. Run the next textbook-grounded batch through both factory passes with its own question ID prefix and publish the questions the factory accepts.
+3. Package the Android APK with Capacitor.

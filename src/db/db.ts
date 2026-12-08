@@ -73,6 +73,13 @@ export class KankorDB extends Dexie {
         if (!question.packId) question.packId = 'core';
       });
     });
+    this.version(5).stores({
+      questions: 'id, subject, topic, difficulty, curriculum_node_id, packId, [subject+difficulty], [subject+curriculum_node_id], source_type, form_id, exam_year, [subject+source_type]',
+    }).upgrade(async (tx) => {
+      await tx.table<Question, string>('questions').toCollection().modify((question) => {
+        if (question.source_type === undefined) question.source_type = 'bank';
+      });
+    });
   }
 }
 
