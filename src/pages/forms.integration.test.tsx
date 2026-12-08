@@ -10,8 +10,9 @@ import type { QuestionPackMeta } from '../data/packSchema';
 import { getCorrectIndex, type Question } from '../data/schema';
 import { exportProgressBackup, validateBackupPayload } from '../db/backup';
 import { db } from '../db/db';
-import { getActiveExam } from '../db/examSession';
+import { getActiveExam, startExam } from '../db/examSession';
 import { installQuestionPack } from '../db/packs';
+import { enqueueManualReview } from '../db/reviewQueue';
 import { seedBankIfNeeded } from '../db/seed';
 import { setLang, t } from '../lib/i18n';
 
@@ -113,7 +114,7 @@ describe('installed form routes', () => {
     expect(firstCard.textContent).toContain('۱۴۰۳');
     expect(firstCard.textContent).toContain('کابل');
     expect(firstCard.textContent).toContain(t('forms.verifiedCount', { count: '۲' }));
-    expect(firstCard.querySelector('[role="group"]')?.textContent).toContain('· ۲');
+    expect(firstCard.querySelector('.quiet-meta')?.textContent).toContain('۲ دقیقه، ۱۵ ثانیه');
     await choose(0, '1402');
     expect(cards()).toEqual([herat.form_title]);
     await choose(1, 'کابل');
@@ -144,10 +145,8 @@ describe('installed form routes', () => {
     await show('/forms');
     await ready(() => expect(host.querySelectorAll('.form-card')).toHaveLength(2));
     await act(async () => host.querySelector<HTMLAnchorElement>('.form-card a')!.click());
-    await ready(() => expect(host.querySelectorAll('.bank-results li')).toHaveLength(1));
-    expect(host.querySelector('.bank-stem')?.textContent).toBe(first.question);
-    await act(async () => button(t('bank.startPractice')).click());
     await ready(() => expect(host.querySelector('.question-stem')?.textContent).toBe(first.question));
+    expect(host.querySelector('.study-counter')?.textContent).toBe('۱ / ۱');
     const wrong = (getCorrectIndex(first) + 1) % 4;
     await act(async () => host.querySelectorAll<HTMLButtonElement>('button.option')[wrong].click());
     expect(host.querySelector('.explanation-callout')?.textContent).toContain(first.explanation);
@@ -178,5 +177,126 @@ describe('Bank sources', () => {
     await act(async () => button(t('common.all'), group).click());
     await ready(() => expect(host.textContent).toContain(t('bank.matchCount', { count: '۲۴' })));
     expect(button(t('common.all'), group).getAttribute('aria-pressed')).toBe('true');
+  });
+});
+
+describe('focused study surfaces', () => {
+  function primary() {
+    return host.querySelector<HTMLAnchorElement>('.home-study-primary');
+  }
+
+  async function key(value: string, target: EventTarget = window) {
+    await act(async () => target.dispatchEvent(new KeyboardEvent('keydown', { key: value, bubbles: true, cancelable: true })));
+  }
+
+  it('starts the first question with one tap and keeps the chosen wrong reason separate from the disclosure', async () => {
+    const correct = getCorrectIndex(base);
+    const wrong = (correct + 1) % 4;
+    const other = (correct + 2) % 4;
+    const question = {
+      ...base,
+      options: base.options.map((option, i) => ({ ...option,
+        ...(i === wrong ? { why_wrong: 'دلیل گزینهٔ انتخاب‌شده' } : {}),
+        ...(i === other ? { why_wrong: 'دلیل گزینهٔ دیگر' } : {}),
+      })),
+    };
+    await seedBankIfNeeded(db, [question], BANK_VERSION, 'prod');
+    await show('/');
+    await ready(() => expect(primary()?.textContent).toBe(t('home.startStudying')));
+    expect(host.querySelector('.home-study')?.children).toHaveLength(3);
+    await act(async () => primary()!.click());
+    await ready(() => expect(host.querySelector('.question-stem')).not.toBeNull());
+    expect(host.querySelector('.bottom-nav')).toBeNull();
+    await act(async () => host.querySelectorAll<HTMLButtonElement>('.option')[wrong].click());
+    expect(host.querySelector('.explanation-callout')?.textContent).toContain(question.explanation);
+    expect(host.querySelector('.is-wrong-selected')?.textContent).toContain('دلیل گزینهٔ انتخاب‌شده');
+    const toggle = button(t('question.showOtherReasons'));
+    const details = document.getElementById(toggle.getAttribute('aria-controls')!) as HTMLElement;
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(details.hidden).toBe(true);
+    await act(async () => toggle.click());
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(details.hidden).toBe(false);
+    expect(details.textContent).toContain('دلیل گزینهٔ دیگر');
+    expect(details.textContent).not.toContain('دلیل گزینهٔ انتخاب‌شده');
+    await act(async () => toggle.click());
+    expect(details.hidden).toBe(true);
+  });
+
+  it('starts due review with one tap when there is no timed exam', async () => {
+    await seedBankIfNeeded(db, [base], BANK_VERSION, 'prod');
+    await enqueueManualReview(base.id, base.subject);
+    await show('/');
+    await ready(() => expect(primary()?.textContent).toBe(t('home.startDueReviews', { count: '۱' })));
+    await act(async () => primary()!.click());
+    await ready(() => expect(host.querySelector('.question-view')).not.toBeNull());
+    expect(host.querySelector('.bottom-nav')).toBeNull();
+  });
+
+  it('resumes the timed exam before due review, and handles RTL keys and neutral choices', async () => {
+    await seedBankIfNeeded(db, [base, { ...base, id: 'key-second' }], BANK_VERSION, 'prod');
+    await enqueueManualReview(base.id, base.subject);
+    await startExam({ mode: 'subject', counts: { [base.subject]: 2 }, durationSec: 180 });
+    await show('/');
+    await ready(() => expect(primary()?.textContent).toBe(t('home.resumeExam')));
+    await act(async () => primary()!.click());
+    await ready(() => expect(host.querySelector('.study-dock')).not.toBeNull());
+    expect(host.querySelector('.bottom-nav')).toBeNull();
+    expect(host.querySelector('.app-header')).toBeNull();
+    const input = document.createElement('input');
+    host.append(input);
+    await key('2', input);
+    expect(host.querySelector('.option-selected')).toBeNull();
+    await key('2');
+    expect(host.querySelector('.option:nth-child(2)')?.className).toContain('option-selected');
+    expect(host.querySelector('.option-correct')).toBeNull();
+    await key('f');
+    expect(button(t('study.flag')).getAttribute('aria-pressed')).toBe('true');
+    await key('ArrowLeft');
+    expect(host.querySelector('.study-counter')?.textContent).toBe('۲ / ۲');
+    await key('ArrowRight');
+    expect(host.querySelector('.study-counter')?.textContent).toBe('۱ / ۲');
+    expect(button(t('study.flag')).getAttribute('aria-pressed')).toBe('true');
+    await act(async () => button(t('study.pause')).click());
+    await ready(() => expect(host.querySelector('.bottom-nav')).not.toBeNull());
+    await act(async () => { expect(await getActiveExam()).toBeDefined(); });
+    input.remove();
+  });
+
+  it('filters a 160-question map, jumps directly, and restores trigger focus on close', async () => {
+    const rows = Array.from({ length: 160 }, (_, i) => ({
+      ...first, id: `map-${i}`, form_question_number: i + 1, question: `Question ${i + 1}`,
+    }));
+    await installForms(rows);
+    await show('/forms');
+    await ready(() => expect(host.querySelector('.form-card')).not.toBeNull());
+    await act(async () => button(t('forms.startTimed')).click());
+    await ready(() => expect(host.querySelector('.study-counter')?.textContent).toBe('۱ / ۱۶۰'));
+    await key('1');
+    await key('f');
+    const trigger = button(t('study.map'));
+    await act(async () => trigger.click());
+    const sheet = host.querySelector('dialog[open]')!;
+    const cells = () => sheet.querySelectorAll<HTMLButtonElement>('.q-grid-cell');
+    const filters = () => sheet.querySelectorAll<HTMLButtonElement>('.map-filters button');
+    expect(cells()).toHaveLength(160);
+    expect(cells()[0].getAttribute('aria-label')).toContain(t('study.answered'));
+    expect(cells()[0].getAttribute('aria-label')).toContain(t('study.map.flagged'));
+    expect(filters()[0].textContent).toContain('۱۶۰');
+    expect(filters()[1].textContent).toContain('۱۵۹');
+    expect(filters()[2].textContent).toContain('۱');
+    await act(async () => filters()[2].click());
+    expect(cells()).toHaveLength(1);
+    await act(async () => filters()[1].click());
+    expect(cells()).toHaveLength(159);
+    await act(async () => cells()[158].click());
+    expect(host.querySelector('dialog')).toBeNull();
+    expect(host.querySelector('.question-stem')?.textContent).toBe('Question 160');
+    expect(document.activeElement).toBe(trigger);
+    await key('m');
+    const opened = host.querySelector('dialog')!;
+    await key('Escape', opened);
+    expect(host.querySelector('dialog')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
   });
 });

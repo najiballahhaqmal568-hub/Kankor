@@ -15,6 +15,7 @@ import { listenForAndroidBack } from './platform/native';
 const Plan = lazy(() => import('./pages/Plan'));
 const PlanSetup = lazy(() => import('./pages/PlanSetup'));
 const Stars = lazy(() => import('./pages/Stars'));
+const Stats = lazy(() => import('./pages/Stats'));
 const Forms = lazy(() => import('./pages/Forms'));
 const DevFactory = import.meta.env.DEV ? lazy(() => import('./pages/DevFactory')) : null;
 
@@ -76,9 +77,10 @@ export default function App() {
     applyTheme(next);
   };
 
+  const studySurface = focusedStudy && (pathname === '/bank' || pathname === '/exam/run');
   return (
-    <div className={`app-shell${focusedStudy ? ' app-shell-focused' : ''}`}>
-      <header className="app-header">
+    <div className={`app-shell${focusedStudy ? ' app-shell-focused' : ''}${studySurface ? ' app-shell-study' : ''}`}>
+      {!studySurface && <header className="app-header">
         <NavLink to="/" end className="brand">{t('app.brand')}</NavLink>
         {!focusedStudy && <Navigation />}
         <div className="header-actions">
@@ -101,7 +103,7 @@ export default function App() {
             <span className="theme-icon" aria-hidden="true" />
           </button>
         </div>
-      </header>
+      </header>}
 
       <main className="app-main">
         {import.meta.env.DEV && !focusedStudy && (
@@ -114,6 +116,8 @@ export default function App() {
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/plan" element={<Plan />} />
+              <Route path="/planner" element={<Plan />} />
+              <Route path="/stats" element={<Stats />} />
               <Route path="/plan/setup" element={<PlanSetup />} />
               <Route path="/bank" element={<Bank />} />
               <Route path="/forms" element={<Forms />} />

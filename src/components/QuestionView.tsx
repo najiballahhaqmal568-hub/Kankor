@@ -1,3 +1,4 @@
+import { useId, useState } from 'react';
 import { useI18n } from '../lib/i18n';
 import { getCurriculumNode } from '../data/curriculum';
 import type { Question } from '../data/schema';
@@ -5,9 +6,6 @@ import { getCorrectIndex } from '../data/schema';
 import { faNum } from '../lib/format';
 import GradeLabel from './GradeLabel';
 import MathText from './MathText';
-
-const OPTION_LABELS = ['question.optionA', 'question.optionB', 'question.optionC',
-  'question.optionD', 'question.optionE', 'question.optionF'] as const;
 
 interface Props {
   question: Question;
@@ -37,13 +35,25 @@ export default function QuestionView({
   const { lang, t, subjectLabel, difficultyLabel } = useI18n();
   const node = getCurriculumNode(question.curriculum_node_id);
   const contentLang = question.language === 'dari' ? 'fa-AF' : undefined;
-  const optionLabel = (i: number) => i < OPTION_LABELS.length ? t(OPTION_LABELS[i]) : faNum(i + 1);
+  const detailsId = useId();
+  const [expandedFor, setExpandedFor] = useState<string>();
+  const expanded = expandedFor === question.id;
+  const optionLabel = (i: number) => faNum(i + 1);
   const correctIndex = getCorrectIndex(question);
   const wasWrong = revealed && selected != null && selected !== correctIndex;
+  const chosenReason = wasWrong && selected != null ? question.options[selected]?.why_wrong : undefined;
+  const correctReason = question.options[correctIndex]?.why_correct;
+  const otherReasons = question.options.flatMap((option, i) =>
+    i !== correctIndex && i !== selected && option.why_wrong?.trim() ? [{ i, text: option.why_wrong }] : [],
+  );
+  const textbook = [
+    node && t('common.gradeNumber', { grade: faNum(node.grade) }),
+    node?.textbookRef?.pages && t('question.textbookPage', { page: faNum(node.textbookRef.pages) }),
+  ].filter(Boolean).join(' · ');
 
   return (
     <div className="question-view">
-      <div className="row spread small muted">
+      <div className="question-metadata small muted">
         <span>
           {subjectLabel(question.subject)} · {question.topic}{' '}
           <GradeLabel grade={node?.grade} />
@@ -89,31 +99,41 @@ export default function QuestionView({
 
       {revealed && (
         <div className="explanations">
-          {/* چرا پاسخ درست، درست است — همیشه نمایش داده می‌شود */}
-          <p className="explanation-callout">
-            <strong>{t('question.correctExplanation')}</strong>{' '}
-            <span lang={contentLang}><MathText text={question.explanation} /></span>
-          </p>
-
+          <div className="row spread explanation-heading">
+            <h4>{t('question.textbookExplanation')}</h4>
+            {textbook && <span className="muted small">{textbook}</span>}
+          </div>
+          <div className="explanation-callout">
+            <strong>{t('question.correctExplanation')}</strong>
+            <p lang={contentLang}><MathText text={question.explanation || correctReason || ''} /></p>
+            {question.explanation && correctReason && correctReason !== question.explanation && (
+              <p lang={contentLang}><MathText text={correctReason} /></p>
+            )}
+          </div>
           {wasWrong && (
-            <p className="explanation is-wrong-selected">
-              <strong>{t('question.wrongExplanation')}</strong>{' '}
-              <span lang={contentLang}><MathText text={question.options[selected!].why_wrong ?? ''} /></span>
-            </p>
-          )}
-
-          {question.options.map((opt, i) => {
-            const why = i === correctIndex ? opt.why_correct : opt.why_wrong;
-            // بچ‌های شکل flat فقط یک متن `why` دارند، پس why_correct عیناً همان
-            // explanation بالاست — دوباره چاپش نکن.
-            if (!why || why === question.explanation) return null;
-            return (
-              <p key={i} className={`explanation ${i === correctIndex ? 'is-correct' : ''}`}>
-                <strong>{optionLabel(i)})</strong> <span lang={contentLang}><MathText text={why} /></span>
+            <div className="explanation is-wrong-selected">
+              <strong>{t('question.wrongExplanation')}</strong>
+              <p lang={chosenReason ? contentLang : undefined}>
+                <MathText text={chosenReason?.trim() ? chosenReason : t('question.noWrongReason')} />
               </p>
-            );
-          })}
-
+            </div>
+          )}
+          {otherReasons.length > 0 && (
+            <div className="other-explanations">
+              <button type="button" className="disclosure-button"
+                aria-expanded={expanded} aria-controls={detailsId}
+                onClick={() => setExpandedFor(expanded ? undefined : question.id)}>
+                {t(expanded ? 'question.hideOtherReasons' : 'question.showOtherReasons')}
+              </button>
+              <ul id={detailsId} hidden={!expanded}>
+                {expanded && otherReasons.map(({ i, text }) => (
+                  <li className="explanation" key={i}>
+                    <strong>{optionLabel(i)})</strong> <span lang={contentLang}><MathText text={text} /></span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <p className="study-hint"><MathText text={t('question.studyHint', { chapter: question.chapter_ref })} /></p>
           {onAddToReview && (
             <div className="row question-review-action">

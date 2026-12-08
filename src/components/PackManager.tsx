@@ -96,7 +96,7 @@ export default function PackManager() {
   };
 
   return (
-    <section ref={section} id="packs" className="card stack" aria-labelledby="packs-title">
+    <section ref={section} id="packs" className="settings-section stack" aria-labelledby="packs-title">
       <h2 id="packs-title">{t('packs.title')}</h2>
       {installed === undefined && <p role="status">{t('common.loading')}</p>}
       {installed === null && (
@@ -135,7 +135,7 @@ export default function PackManager() {
         const installing = nativePacks ? 'packs.installing' : 'packs.downloading';
 
         return (
-          <article key={id} className="pack-row stack">
+          <article key={id} className="pack-row">
             <div className="row spread">
               <div>
                 <strong>{name}</strong>

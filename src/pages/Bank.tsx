@@ -10,6 +10,7 @@ import type { Question, SubjectId } from '../data/schema';
 import { getCorrectIndex } from '../data/schema';
 import GradeLabel from '../components/GradeLabel';
 import QuestionView from '../components/QuestionView';
+import { StudyBar, StudyDock, useStudyShortcuts, useStudyStart } from '../components/StudyControls';
 import { useReviewQueueActions } from '../lib/useReviewQueueActions';
 import MathText from '../components/MathText';
 import { faNum } from '../lib/format';
@@ -25,10 +26,12 @@ export default function Bank() {
   const [params] = useSearchParams();
   const filters = readBankFilters(params);
   const formId = params.get('formId')?.trim() || undefined;
-  return <BankPractice key={params.toString()} initialFilters={filters} formId={formId} />;
+  return <BankPractice key={params.toString()} initialFilters={filters} formId={formId} autoPractice={params.get('practice') === '1'} />;
 }
 
-function BankPractice({ initialFilters, formId }: { initialFilters: ReturnType<typeof readBankFilters>; formId?: string }) {
+function BankPractice({ initialFilters, formId, autoPractice }: {
+  initialFilters: ReturnType<typeof readBankFilters>; formId?: string; autoPractice: boolean;
+}) {
   const { t, subjectLabel, difficultyLabel } = useI18n();
   const [subject, setSubject] = useState<SubjectId | 'all'>(initialFilters.subject);
   const [topic, setTopic] = useState(initialFilters.topic);
@@ -56,8 +59,10 @@ function BankPractice({ initialFilters, formId }: { initialFilters: ReturnType<t
   const [practice, setPractice] = useState<Question[] | null>(null);
   useFocusedStudy(practice !== null);
   const [pIndex, setPIndex] = useState(0);
-  const [pSelected, setPSelected] = useState<number | null>(null);
-  const [pCorrect, setPCorrect] = useState(0);
+  const [answers, setAnswers] = useState<ReadonlyMap<string, number>>(() => new Map());
+  const answered = useRef(new Map<string, number>());
+  const [flagged, setFlagged] = useState<ReadonlySet<string>>(() => new Set());
+  const autoStarted = useRef(false);
 
   const { ids, pending, errors, addToReview, addWrongToReview } = useReviewQueueActions();
   const counted = useLiveQuery(async () => ({
@@ -91,8 +96,9 @@ function BankPractice({ initialFilters, formId }: { initialFilters: ReturnType<t
   function startPractice(questions: Question[]) {
     setPractice(questions);
     setPIndex(0);
-    setPSelected(null);
-    setPCorrect(0);
+    answered.current = new Map();
+    setAnswers(answered.current);
+    setFlagged(new Set());
   }
 
   async function startRandomPractice() {
@@ -118,47 +124,57 @@ function BankPractice({ initialFilters, formId }: { initialFilters: ReturnType<t
     setPage(1);
   }
 
+  useEffect(() => {
+    if (!autoPractice || autoStarted.current || searching || !result?.totalCount) return;
+    autoStarted.current = true;
+    void startRandomPractice();
+  }, [autoPractice, result, searching, startRandomPractice]);
+
+  const q = practice?.[pIndex];
+  const pSelected = q ? answers.get(q.id) ?? null : null;
+  const isFlagged = !!q && flagged.has(q.id);
   const answer = async (i: number) => {
-    if (pSelected != null || !practice) return;
-    setPSelected(i);
-    const q = practice[pIndex];
-    if (i === getCorrectIndex(q)) {
-      setPCorrect((c) => c + 1);
-    } else {
-      await addWrongToReview(q);
-    }
+    if (!q || i >= q.options.length || answered.current.has(q.id)) return;
+    answered.current.set(q.id, i);
+    setAnswers(new Map(answered.current));
+    if (i !== getCorrectIndex(q)) await addWrongToReview(q);
   };
-
+  const toggleFlag = () => {
+    if (!q) return;
+    const id = q.id;
+    setFlagged((current) => {
+      const updated = new Set(current);
+      if (updated.has(id)) updated.delete(id);
+      else updated.add(id);
+      return updated;
+    });
+  };
+  const previous = () => { if (pIndex > 0) setPIndex(pIndex - 1); };
+  const last = !!practice && pIndex === practice.length - 1;
   const next = () => {
-    if (!practice) return;
-    if (pIndex + 1 >= practice.length) {
-      setPractice(null);
-      return;
-    }
-    setPIndex((n) => n + 1);
-    setPSelected(null);
+    if (pSelected == null) return;
+    if (last) setPractice(null);
+    else setPIndex(pIndex + 1);
   };
 
-  // ---------- نمای تمرین ----------
-  if (practice) {
-    const q = practice[pIndex];
+  useStudyShortcuts(!!q, { answer, previous, next, flag: toggleFlag });
+
+  const studyStart = useStudyStart(q?.id);
+
+  if (practice && q) {
     const reviewError = errors.get(q.id);
-    const finished = pIndex + 1 >= practice.length && pSelected != null;
     return (
-      <div className="stack">
-        <div className="row spread">
-          <button className="btn" onClick={() => setPractice(null)}>
-            {t('bank.endPractice')}
-          </button>
-          <span className="chip">
-            {t('bank.correctCount', { correct: faNum(pCorrect), total: faNum(pIndex + Number(pSelected != null)) })}
-          </span>
-        </div>
-        <div className="card">
+      <div className="study-session" ref={studyStart}>
+        <StudyBar index={pIndex} total={practice.length} completed={answers.size}
+          exit={<button type="button" className="btn small" onClick={() => setPractice(null)}>{t('bank.endPractice')}</button>}
+          end={<button type="button" className="btn small flag-button" aria-pressed={isFlagged} onClick={toggleFlag}>
+            {t('study.flag')}
+          </button>}
+        />
+        <div className="study-reading stack">
           <QuestionView
+            key={q.id}
             question={q}
-            index={pIndex}
-            total={practice.length}
             selected={pSelected}
             revealed={pSelected != null}
             onSelect={answer}
@@ -168,18 +184,19 @@ function BankPractice({ initialFilters, formId }: { initialFilters: ReturnType<t
           />
           {reviewError && <p className="small muted" role="alert">{t(reviewError)}</p>}
         </div>
-        {pSelected != null && (
-          <button className="btn btn-primary btn-lg" onClick={next}>
-            {t(finished ? 'bank.finish' : 'bank.nextQuestion')}
+        <StudyDock>
+          <button type="button" className="btn" disabled={pIndex === 0} onClick={previous}>{t('runner.previous')}</button>
+          <button type="button" className="btn btn-primary" disabled={pSelected === null} onClick={next}>
+            {t(last ? 'bank.finish' : 'runner.next')}
           </button>
-        )}
+        </StudyDock>
       </div>
     );
   }
 
   // ---------- نمای فیلتر ----------
   return (
-    <div className="stack">
+    <div className="reading-list stack">
       <h1 className="page-title">{t('bank.title')}</h1>
       {formId && (
         <div className="row spread">
@@ -188,14 +205,13 @@ function BankPractice({ initialFilters, formId }: { initialFilters: ReturnType<t
         </div>
       )}
 
-      <fieldset className="card stack bank-filters" disabled={starting}>
+      <fieldset className="bank-filters" disabled={starting}>
         {!formId && (
           <div>
             <p className="small muted bank-source-label">{t('bank.sourceType')}</p>
-            <div className="filter-group bank-source-filter" role="group" aria-label={t('bank.sourceType')}>
+            <div className="study-segments bank-source-filter" role="group" aria-label={t('bank.sourceType')}>
               {SOURCE_OPTIONS.map(([value, label]) => (
                 <button type="button" key={value} aria-pressed={sourceType === value}
-                  className={`chip chip-btn ${sourceType === value ? 'active' : ''}`}
                   onClick={() => { setSelectedSource(value); setPage(1); }}>
                   {t(label)}
                 </button>
@@ -203,49 +219,41 @@ function BankPractice({ initialFilters, formId }: { initialFilters: ReturnType<t
             </div>
           </div>
         )}
-        <label className="stack">
-          {t('bank.search')}
-          <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
-        </label>
-
-        <div>
-          <p className="small muted">{t('common.subject')}</p>
-          <div className="filter-group" role="group" aria-label={t('common.subject')}>
-            <button type="button" aria-pressed={subject === 'all'}
-              className={`chip chip-btn ${subject === 'all' ? 'active' : ''}`}
-              onClick={() => selectSubject('all')}>
-              {t('common.all')}
-            </button>
-            {subjectOptions.map((id) => (
-              <button type="button" key={id} aria-pressed={subject === id}
-                className={`chip chip-btn ${subject === id ? 'active' : ''}`}
-                onClick={() => selectSubject(id)}>
+        <div className="bank-filter-fields">
+          <label>
+            <span>{t('common.subject')}</span>
+            <select value={subject} onChange={(event) => selectSubject(event.target.value)}>
+              <option value="all">{t('common.all')}</option>
+              {subject !== 'all' && !subjectOptions.includes(subject) && <option value={subject}>{subjectLabel(subject)}</option>}
+              {subjectOptions.map((id) => <option key={id} value={id}>
                 {subjectLabel(id)} ({faNum(counts?.[id] ?? 0)})
-              </button>
-            ))}
-          </div>
+              </option>)}
+            </select>
+          </label>
+          <label>
+            <span>{t('bank.search')}</span>
+            <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
+          </label>
         </div>
-
-        <label className="stack">
-          <span>{t('common.topic')} <GradeLabel grade={topicNodes.get(topic)?.grade} /></span>
-          <select value={topic} onChange={(event) => { setTopic(event.target.value); setPage(1); }}>
-            <option value="all">{t('common.all')}</option>
-            {topicOptions.map((title) => <option key={title} value={title}>{title}</option>)}
-          </select>
-        </label>
-
-        <div>
-          <p className="small muted">{t('bank.difficulty')}</p>
-          <div className="filter-group" role="group" aria-label={t('bank.difficulty')}>
-            {['all', ...difficultyOptions].map((value) => (
-              <button type="button" key={value} aria-pressed={difficulty === value}
-                className={`chip chip-btn ${difficulty === value ? 'active' : ''}`}
-                onClick={() => { setDifficulty(value); setPage(1); }}>
-                {value === 'all' ? t('common.all') : difficultyLabel(value)}
-              </button>
-            ))}
+        <details className="bank-advanced">
+          <summary>{t('bank.moreFilters')}</summary>
+          <div className="bank-filter-fields">
+            <label>
+              <span>{t('common.topic')} <GradeLabel grade={topicNodes.get(topic)?.grade} /></span>
+              <select value={topic} onChange={(event) => { setTopic(event.target.value); setPage(1); }}>
+                <option value="all">{t('common.all')}</option>
+                {topicOptions.map((title) => <option key={title} value={title}>{title}</option>)}
+              </select>
+            </label>
+            <label>
+              <span>{t('bank.difficulty')}</span>
+              <select value={difficulty} onChange={(event) => { setDifficulty(event.target.value); setPage(1); }}>
+                <option value="all">{t('common.all')}</option>
+                {difficultyOptions.map((value) => <option key={value} value={value}>{difficultyLabel(value)}</option>)}
+              </select>
+            </label>
           </div>
-        </div>
+        </details>
       </fieldset>
 
       {practiceError && <p className="card" role="alert">{t('bank.loadError')}</p>}
@@ -281,27 +289,28 @@ function BankPractice({ initialFilters, formId }: { initialFilters: ReturnType<t
           )}
 
           {result.items.length > 0 && (
-            <ul className="bank-results stack">
-              {result.items.map((question) => (
-                <li className="card stack" key={question.id}>
-                  <div className="row small muted">
-                    <span>{subjectLabel(question.subject)} · {question.topic}</span>
-                    <GradeLabel grade={getCurriculumNode(question.curriculum_node_id)?.grade} />
-                    {question.source_type === 'kankor_form' && (
-                      <bdi className="chip form-badge">
-                        {question.form_title ?? (question.exam_year
-                          ? t('forms.yearBadge', { year: faNum(question.exam_year) })
-                          : t('forms.title'))}
-                        {!question.form_title && question.exam_province && ` · ${question.exam_province}`}
-                      </bdi>
-                    )}
-                  </div>
-                  <button type="button" className="btn bank-stem" disabled={starting}
-                    onClick={() => startPractice([question])}>
-                    <MathText text={question.question} />
-                  </button>
-                </li>
-              ))}
+            <ul className="bank-results quiet-list">
+              {result.items.map((question) => {
+                const grade = getCurriculumNode(question.curriculum_node_id)?.grade;
+                return (
+                  <li key={question.id}>
+                    <button type="button" className="bank-row quiet-link" disabled={starting}
+                      onClick={() => startPractice([question])}>
+                      <span>
+                        <span className="bank-stem"><MathText text={question.question} /></span>
+                        <span className="quiet-meta">
+                          {grade && <>{t('common.gradeNumber', { grade: faNum(grade) })} · </>}
+                          {question.topic}
+                          {question.source_type === 'kankor_form' && (
+                            <> · <bdi className="form-badge">{question.form_title ?? t('forms.title')}</bdi></>
+                          )}
+                        </span>
+                      </span>
+                      <span className="row-chevron" aria-hidden="true" />
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           )}
           {totalPages > 1 && (

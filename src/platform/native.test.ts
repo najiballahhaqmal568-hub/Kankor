@@ -91,6 +91,34 @@ describe('Android hardware Back', () => {
     expect(exit).toHaveBeenCalledTimes(2);
   });
 
+  it('closes the active study map before going back', async () => {
+    vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+    vi.spyOn(Capacitor, 'getPlatform').mockReturnValue('android');
+    const goBack = vi.fn();
+    const add = vi.mocked(CapacitorApp.addListener).mockResolvedValue({ remove: vi.fn().mockResolvedValue(undefined) });
+    const dispose = listenForAndroidBack(() => '/exam/run', goBack);
+    const press = add.mock.calls[0][1] as BackButtonListener;
+    const dialog = document.createElement('dialog');
+    dialog.setAttribute('open', '');
+    dialog.setAttribute('data-android-back-dialog', '');
+    dialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      dialog.remove();
+    });
+    document.body.append(dialog);
+
+    try {
+      press({ canGoBack: true });
+      expect(dialog.isConnected).toBe(false);
+      expect(goBack).not.toHaveBeenCalled();
+      press({ canGoBack: true });
+      expect(goBack).toHaveBeenCalledOnce();
+    } finally {
+      dialog.remove();
+      dispose();
+    }
+  });
+
   it('removes a handle that resolves after the component unmounts', async () => {
     vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
     vi.spyOn(Capacitor, 'getPlatform').mockReturnValue('android');

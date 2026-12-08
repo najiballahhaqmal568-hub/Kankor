@@ -29,6 +29,8 @@ export function listenForAndroidBack(getPathname: () => string, goBack: () => vo
   let listening = true;
   const registration = CapacitorApp.addListener('backButton', ({ canGoBack }) => {
     if (!listening) return;
+    const dialog = globalThis.document?.querySelector('dialog[open][data-android-back-dialog]');
+    if (dialog && !dialog.dispatchEvent(new Event('cancel', { cancelable: true }))) return;
     if (getPathname() === '/' || !canGoBack) {
       void CapacitorApp.exitApp().catch((error: unknown) => {
         console.warn('Kankor could not exit Android.', error);

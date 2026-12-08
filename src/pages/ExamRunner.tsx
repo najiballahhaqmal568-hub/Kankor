@@ -6,7 +6,9 @@ import type { ActiveExam } from '../data/schema';
 import { getQuestions } from '../db/questions';
 import { clearActiveExam, finishExam, getActiveExam, saveActiveExam } from '../db/examSession';
 import QuestionView from '../components/QuestionView';
-import { faDuration, faNum } from '../lib/format';
+import QuestionMap from '../components/QuestionMap';
+import { StudyBar, StudyDock, useStudyShortcuts, useStudyStart } from '../components/StudyControls';
+import { faDuration } from '../lib/format';
 import { useFocusedStudy } from '../lib/focusedStudy';
 
 export default function ExamRunner() {
@@ -16,6 +18,7 @@ export default function ExamRunner() {
   const [loading, setLoading] = useState(true);
   const [remaining, setRemaining] = useState(0);
   const [showGrid, setShowGrid] = useState(false);
+  const mapTrigger = useRef<HTMLButtonElement>(null);
   const [error, setError] = useState<TranslationKey>();
   const [submitFailed, setSubmitFailed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -166,6 +169,39 @@ export default function ExamRunner() {
   const q = questions[index];
   useFocusedStudy(!loading && !!exam && !!q && !questionsMissing);
 
+  const selected = q ? exam?.answers[q.id] ?? null : null;
+  const answeredCount = exam ? questions.filter(({ id }) => exam.answers[id] != null).length : 0;
+  const isFlagged = !!q && !!exam?.flagged.includes(q.id);
+  const selectAnswer = (i: number) => {
+    if (q && i < q.options.length) update((current) => ({ answers: { ...current.answers, [q.id]: i } }));
+  };
+  const toggleFlag = () => {
+    if (!q) return;
+    update((current) => ({
+      flagged: current.flagged.includes(q.id)
+        ? current.flagged.filter((id) => id !== q.id)
+        : [...current.flagged, q.id],
+    }));
+  };
+  const go = (nextIndex: number) => {
+    if (nextIndex === index) {
+      setShowGrid(false);
+      return;
+    }
+    update((current) => ({ ...stopClock(current), currentIndex: nextIndex }));
+    setShowGrid(false);
+  };
+
+  const last = index >= questions.length - 1;
+  const previous = () => { if (index > 0) go(index - 1); };
+  const next = () => { if (!last) go(index + 1); };
+  useStudyShortcuts(!loading && !!questionId && !busy && !showGrid, {
+    answer: selectAnswer, previous, next, flag: toggleFlag,
+    map: questions.length > 1 ? () => setShowGrid(true) : undefined,
+  });
+
+  const studyStart = useStudyStart(q?.id);
+
   if (loading || (exam && loadedQuestions === undefined)) return <p className="muted">{t('common.loading')}</p>;
   if (!exam || !q || questionsMissing) {
     return (
@@ -185,114 +221,54 @@ export default function ExamRunner() {
     );
   }
 
-  const selected = exam.answers[q.id] ?? null;
-  const answeredCount = questions.filter(({ id }) => exam.answers[id] != null).length;
-  const isFlagged = exam.flagged.includes(q.id);
-  const selectAnswer = (i: number) => update((current) => ({ answers: { ...current.answers, [q.id]: i } }));
-  const toggleFlag = () => update((current) => ({
-    flagged: current.flagged.includes(q.id)
-      ? current.flagged.filter((id) => id !== q.id)
-      : [...current.flagged, q.id],
-  }));
-  const go = (nextIndex: number) => {
-    if (nextIndex === index) {
-      setShowGrid(false);
-      return;
-    }
-    update((current) => ({ ...stopClock(current), currentIndex: nextIndex }));
-    setShowGrid(false);
-  };
-
-  const lowTime = remaining <= 60;
   const timer = faDuration(remaining, lang, 'clock');
+  const destination = exam.blueprint.form ? '/forms' : '/exam';
 
   return (
-    <div className="stack">
-      {exam.blueprint.form && <h1 className="page-title form-title" dir="auto">{exam.blueprint.form.title}</h1>}
-      {error && (
-        <div className="card stack" role="alert">
-          <span>{t(error)}</span>
-          {submitFailed && <button className="btn" onClick={submit} disabled={busy}>{t('common.retry')}</button>}
-        </div>
-      )}
-      <div className="row spread">
-        <button className="btn" onClick={cancel} disabled={busy}>
-          {t('runner.cancelExam')}
-        </button>
-        <span className={`exam-timer ${lowTime ? 'warning' : ''}`}
-          aria-label={t('runner.timeRemaining', { time: timer })}>{timer}</span>
-        <button className="btn" aria-expanded={showGrid}
-          aria-label={t('runner.questionGrid', { answered: faNum(answeredCount), total: faNum(questions.length) })}
-          onClick={() => setShowGrid((s) => !s)}>
-          {faNum(answeredCount)}/{faNum(questions.length)}
-        </button>
-      </div>
-
-      {showGrid && (
-        <div className="card">
-          <p className="small muted">{t('runner.questionNavigation')}</p>
-          <div className="q-grid">
-            {questions.map((qq, i) => {
-              const cls = [
-                'q-grid-cell',
-                exam.answers[qq.id] != null ? 'answered' : '',
-                exam.flagged.includes(qq.id) ? 'flagged' : '',
-                i === index ? 'current' : '',
-              ].join(' ');
-              return (
-                <button key={qq.id} className={cls} aria-label={t('runner.goToQuestion', { number: faNum(i + 1) })}
-                  onClick={() => go(i)} disabled={busy}>
-                  {faNum(i + 1)}
-                </button>
-              );
-            })}
+    <div className="study-session" ref={studyStart}>
+      <StudyBar index={index} total={questions.length} completed={answeredCount}
+        exit={<button type="button" className="btn small" disabled={busy} onClick={() => navigate(destination)}>
+          {t('study.pause')}
+        </button>}
+        end={<time className={`exam-timer${remaining <= 60 ? ' warning' : ''}`}
+          aria-label={t('runner.timeRemaining', { time: timer })}><bdi>{timer}</bdi></time>}
+      />
+      <div className="study-reading stack">
+        {exam.blueprint.form && <h1 className="study-form-title muted" dir="auto">{exam.blueprint.form.title}</h1>}
+        {error && (
+          <div className="stack" role="alert">
+            <span>{t(error)}</span>
+            {submitFailed && <button className="btn" onClick={submit} disabled={busy}>{t('common.retry')}</button>}
           </div>
-        </div>
-      )}
-
-      <div className="card">
-        <div className="row spread" style={{ marginBlockEnd: 'var(--space-2)' }}>
-          <span className="small muted">
-            {answeredCount === questions.length && t('runner.allAnswered')}
-          </span>
-          <button className="chip chip-btn flag-button" aria-pressed={isFlagged} onClick={toggleFlag} disabled={busy}>
-            {t(isFlagged ? 'runner.flagged' : 'runner.flag')}
-          </button>
-        </div>
+        )}
         <QuestionView
           question={q}
-          index={index}
-          total={questions.length}
           selected={selected}
           revealed={false}
           onSelect={busy ? undefined : selectAnswer}
         />
+        <div className="row study-secondary">
+          {!last && <button className="btn small" onClick={submit} disabled={busy}>{t('runner.submitEarly')}</button>}
+          <button className="btn small" onClick={cancel} disabled={busy}>{t('runner.cancelExam')}</button>
+        </div>
       </div>
-
-      <div className="row spread">
-        <button
-          className="btn"
-          onClick={() => go(index - 1)}
-          disabled={busy || index === 0}
-        >
-          {t('runner.previous')}
+      <StudyDock>
+        <button className="btn" onClick={previous} disabled={busy || index === 0}>{t('runner.previous')}</button>
+        <button className="btn flag-button" aria-pressed={isFlagged} onClick={toggleFlag} disabled={busy}>
+          {t('study.flag')}
         </button>
-        {index < questions.length - 1 ? (
-          <button className="btn btn-primary" onClick={() => go(index + 1)} disabled={busy}>
-            {t('runner.next')}
-          </button>
-        ) : (
-          <button className="btn btn-primary" onClick={submit} disabled={busy}>
-            {t('runner.submit')}
+        {questions.length > 1 && (
+          <button ref={mapTrigger} className="btn" aria-haspopup="dialog" aria-expanded={showGrid}
+            onClick={() => setShowGrid(true)} disabled={busy}>
+            {t('study.map')}
           </button>
         )}
-      </div>
-
-      {index < questions.length - 1 && (
-        <button className="btn" onClick={submit} disabled={busy}>
-          {t('runner.submitEarly')}
+        <button className="btn btn-primary" onClick={last ? submit : next} disabled={busy}>
+          {t(last ? 'runner.submit' : 'runner.next')}
         </button>
-      )}
+      </StudyDock>
+      {showGrid && <QuestionMap exam={exam} index={index} busy={busy} trigger={mapTrigger}
+        onClose={() => setShowGrid(false)} onSelect={go} />}
     </div>
   );
 }

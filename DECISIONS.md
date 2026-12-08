@@ -564,7 +564,7 @@ APK آزمایشی را می‌سازد. اجرای دستی با چهار را�
 
 ## ADR-035 — Exam Paper & Ink design system and navigation
 
-**Status.** Accepted and implemented in UX/UI Redesign Pass 1.
+**Status.** Accepted and implemented in both UX/UI Redesign passes.
 
 **Design.** The shared CSS tokens use a warm paper canvas and deep forest green in
 light mode, with matte charcoal and sage in dark mode. Neutral ink marks an
@@ -576,10 +576,26 @@ reduced-motion preference.
 **Navigation.** The wordmark, language switch, and theme switch sit in the slim
 header. Wider screens show text navigation in the header. Narrow screens show
 Home, Bank, Forms, and Settings in a safe-area-aware bottom bar. The study pages
-hide navigation while a question is active and restore it on exit. Existing Home
-links lead to the exam, planner setup or today's plan, due review, and the last
-report. The current report and Home statistics serve the existing results views.
+hide navigation while a question is active and restore it on exit. The Home
+action resumes an active timed session first, then starts due review or opens a
+Bank question. The shortcut list retains access to the Bank, Forms, Exam,
+Planner and Stats. Stats uses submitted exam answers for studied totals and
+accuracy and links to recent reports.
 
 **Reason.** Clear text, restrained feedback, and predictable touch targets support
 long study sessions on small Android screens. A permanent menu during a study
 session consumes space needed for the question and its explanations.
+
+
+**Focused study.** The exam and practice use a reading column, compact counter
+and a safe-area-aware bottom dock. Timed exams retain their running deadline
+when leaving to resume later. In RTL, the left arrow goes to the next question
+and the right arrow goes back. Number keys select answers, F marks a question
+and M opens the timed exam map. The map uses an eight-column RTL modal sheet
+with answered, unanswered and flagged states, direct jumps, focus restoration
+and dismissal by Escape, backdrop or Android Back.
+
+**Explanations.** Revealing an answer immediately shows the correct reasoning
+and a separate explanation for the selected wrong option. Other available
+wrong reasons open behind a disclosure button. The report opens each question
+individually and uses the same explanation component and review actions.

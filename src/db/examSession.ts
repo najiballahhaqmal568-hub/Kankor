@@ -14,6 +14,10 @@ export async function startExam(
   return createActiveExam(async () => ({ blueprint, questions: await buildExamFromDb(blueprint) }), expectedAttemptId);
 }
 
+export function formExamDuration(questionCount: number): number {
+  return Math.round(Math.min(questionCount, FULL_EXAM_MAX_QUESTIONS) * FULL_EXAM_DURATION_SEC / FULL_EXAM_MAX_QUESTIONS);
+}
+
 export function startFormExam(
   form: { id: string; title: string },
   expectedAttemptId?: string | null,
@@ -25,7 +29,7 @@ export function startFormExam(
     for (const { subject } of questions) counts.set(subject, (counts.get(subject) ?? 0) + 1);
     const blueprint: ExamBlueprint = {
       mode: 'form', form, counts: Object.fromEntries(counts),
-      durationSec: Math.round(questions.length * FULL_EXAM_DURATION_SEC / FULL_EXAM_MAX_QUESTIONS),
+      durationSec: formExamDuration(questions.length),
     };
     return { blueprint, questions };
   }, expectedAttemptId);

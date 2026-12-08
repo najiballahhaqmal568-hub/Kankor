@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useI18n, t as translate, type AppLang, type TranslationKey } from '../lib/i18n';
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { applyFontSize, getFontSize, type FontSize } from '../lib/settings';
@@ -89,10 +90,10 @@ export default function Settings() {
   };
 
   return (
-    <div className="stack">
+    <div className="reading-list settings-list stack">
       <h1 className="page-title">{t('common.settings')}</h1>
 
-      <section className="card stack" aria-labelledby="app-language">
+      <section className="settings-section row spread" aria-labelledby="app-language">
         <h3 id="app-language">{t('settings.appLanguage')}</h3>
         <div className="filter-group language-options" role="group" aria-labelledby="app-language">
           {LANGUAGES.map((option) => (
@@ -110,32 +111,35 @@ export default function Settings() {
         </div>
       </section>
 
-      <div className="card">
+      <div className="settings-section">
         <h3>{t('settings.appearance')}</h3>
         <div className="row spread">
           <span>{t('settings.theme')}</span>
           <div className="filter-group">
             <button
               className={`chip chip-btn ${theme === 'dark' ? 'active' : ''}`}
+              aria-pressed={theme === 'dark'}
               onClick={() => applyTheme('dark')}
             >
               {t('settings.dark')}
             </button>
             <button
               className={`chip chip-btn ${theme === 'light' ? 'active' : ''}`}
+              aria-pressed={theme === 'light'}
               onClick={() => applyTheme('light')}
             >
               {t('settings.light')}
             </button>
           </div>
         </div>
-        <div className="row spread" style={{ marginTop: 'var(--space-3)' }}>
+        <div className="row spread settings-row">
           <span>{t('settings.fontSize')}</span>
           <div className="filter-group">
             {FONT_OPTIONS.map((f) => (
               <button
                 key={f.value}
                 className={`chip chip-btn ${font === f.value ? 'active' : ''}`}
+                aria-pressed={font === f.value}
                 onClick={() => changeFont(f.value)}
               >
                 {t(f.label)}
@@ -147,7 +151,7 @@ export default function Settings() {
 
       <PackManager />
 
-      <div className="card stack">
+      <div className="settings-section stack">
         <h3>{t('settings.backupRestore')}</h3>
         <p className="small muted">{t('settings.backupContents')}</p>
         <button className="btn" onClick={downloadBackup} disabled={busy}>
@@ -159,7 +163,7 @@ export default function Settings() {
         <input ref={backupInput} type="file" accept=".json,application/json" onChange={restoreBackup} hidden />
       </div>
 
-      <div className="card">
+      <div className="settings-section">
         <h3>{t('settings.data')}</h3>
         <p className="small muted">
           {t('settings.localData')}
@@ -170,18 +174,19 @@ export default function Settings() {
       </div>
 
       {feedback && (
-        <p className="card" role={feedback.ok ? 'status' : 'alert'}>
+        <p className="settings-section" role={feedback.ok ? 'status' : 'alert'}>
           {feedback.message instanceof BackupValidationError ? feedback.message.localizedMessage(lang) : t(feedback.message)}
         </p>
       )}
 
-      <div className="card">
+      <div className="settings-section">
         <h3>{t('settings.about')}</h3>
         <p className="small muted">
           {t('settings.description')}
           <br />
           {t('settings.bankVersion', { version: faNum(BANK_VERSION) })}
         </p>
+        <Link to="/stars" className="quiet-link">{t('stars.title')}<span className="row-chevron" aria-hidden="true" /></Link>
       </div>
     </div>
   );

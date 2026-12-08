@@ -1,13 +1,13 @@
 import { useId, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { getActiveExam, startFormExam } from '../db/examSession';
+import { formExamDuration, getActiveExam, startFormExam } from '../db/examSession';
 import { listInstalledKankorForms, normalizeSearchText, type InstalledKankorForm } from '../db/questionQueries';
-import { faNum } from '../lib/format';
+import { faDuration, faNum } from '../lib/format';
 import { useI18n } from '../lib/i18n';
 
 export default function Forms() {
-  const { lang, t, subjectLabel } = useI18n();
+  const { lang, t } = useI18n();
   const navigate = useNavigate();
   const filterId = useId();
   const [year, setYear] = useState('');
@@ -25,7 +25,7 @@ export default function Forms() {
     .sort((a, b) => a.localeCompare(b, lang));
   const term = normalizeSearchText(search);
   const matches = installed.filter((form) => (!year || String(form.examYear) === year) &&
-    (!province || form.examProvince === province) && [form.formTitle, form.examRound ?? '']
+    (!province || form.examProvince === province) && [form.formTitle, form.examProvince ?? '', form.examRound ?? '']
       .some((value) => normalizeSearchText(value).includes(term)));
 
   async function begin(form: InstalledKankorForm) {
@@ -47,7 +47,7 @@ export default function Forms() {
   }
 
   return (
-    <div className="stack">
+    <div className="reading-list stack">
       <h1 className="page-title">{t('forms.title')}</h1>
       {forms === undefined ? <p className="muted" role="status">{t('common.loading')}</p> : forms === null ? (
         <div className="card stack">
@@ -65,7 +65,7 @@ export default function Forms() {
         </section>
       ) : (
         <>
-          <div className="card form-filters">
+          <div className="form-filters">
             <div>
               <label htmlFor={`${filterId}-year`}>{t('forms.year')}</label>
               <select id={`${filterId}-year`} value={year} onChange={(event) => setYear(event.target.value)}>
@@ -89,30 +89,23 @@ export default function Forms() {
           </div>
           {startError && <p className="card" role="alert">{t('exam.startError')}</p>}
           {matches.length === 0 ? <p className="card muted" role="status">{t('forms.noMatches')}</p> : (
-            <ul className="form-list">
+            <ul className="form-list quiet-list">
               {matches.map((form) => (
-                <li className="card stack form-card" key={form.formId}>
-                  <div className="row spread">
+                <li className="form-card" key={form.formId}>
+                  <div className="form-copy">
                     <h2 className="form-title" dir="auto">{form.formTitle}</h2>
-                    <span className="chip">{faNum(form.examYear)}</span>
-                  </div>
-                  <div className="row">
-                    {form.examProvince && <bdi className="chip">{form.examProvince}</bdi>}
-                    {form.examRound && <bdi className="chip">{form.examRound}</bdi>}
-                    <span className="small muted">{t('forms.verifiedCount', { count: faNum(form.questionCount) })}</span>
-                  </div>
-                  <div className="row" role="group" aria-label={t('forms.subjectBreakdown')}>
-                    {form.subjects.map((subject) => (
-                      <span className="chip" key={subject}>
-                        {subjectLabel(subject)} · {faNum(form.subjectCounts[subject])}
-                      </span>
-                    ))}
+                    <p className="quiet-meta">
+                      {[faNum(form.examYear), form.examProvince, form.examRound,
+                        t('forms.verifiedCount', { count: faNum(form.questionCount) }),
+                        faDuration(formExamDuration(form.questionCount), lang),
+                      ].filter(Boolean).join(' · ')}
+                    </p>
                   </div>
                   <div className="form-actions">
                     <button type="button" className="btn btn-primary" disabled={starting} onClick={() => void begin(form)}>
                       {t('forms.startTimed')}
                     </button>
-                    <Link className="btn" to={`/bank?${new URLSearchParams({ formId: form.formId })}`}>
+                    <Link className="btn" to={`/bank?${new URLSearchParams({ formId: form.formId, practice: '1' })}`}>
                       {t('forms.practice')}
                     </Link>
                   </div>

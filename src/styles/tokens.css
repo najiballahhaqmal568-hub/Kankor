@@ -83,6 +83,7 @@
   --tap-target: 44px;
   --dock-target: 48px;
   --feedback-time: 120ms;
+  --modal-backdrop: rgb(0 0 0 / 44%);
   --line-height-reading: 1.85;
 
   --font-family: 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif;

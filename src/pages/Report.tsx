@@ -30,6 +30,7 @@ export default function Report() {
   const { attemptId } = useParams();
   const { ids, pending, errors, addToReview } = useReviewQueueActions();
   const [showQuestions, setShowQuestions] = useState(false);
+  const [expandedQuestion, setExpandedQuestion] = useState<string>();
   const report = useLiveQuery(async () => {
     if (!attemptId) return null;
     return db.transaction('r', db.attempts, db.answers, db.questions, async () => {
@@ -63,7 +64,7 @@ export default function Report() {
   const answerMap = new Map(answers.map((a) => [a.questionId, a]));
 
   return (
-    <div className="stack">
+    <div className="reading-list report-list stack">
       <h1 className="page-title">{t('report.title')}</h1>
       {attempt.blueprint.form && <p className="muted form-report-title form-title" dir="auto">{attempt.blueprint.form.title}</p>}
       {attempt.mode === 'custom' && matchesPlanDiagnostic(readPlanDraft(), attempt.id) && (
@@ -74,34 +75,15 @@ export default function Report() {
         </div>
       )}
 
-      {/* خلاصه */}
-      <div className="card stack">
-        <div className="stat-tiles">
-          <div className="stat-tile">
-            <div className="stat-value" style={{ color: BAND_COLOR[perfBand(ratio)] }}>
-              {faPercent(ratio)}
-            </div>
-            <div className="stat-label">{t('report.totalPercent')}</div>
-          </div>
-          <div className="stat-tile">
-            <div className="stat-value">
-              {faNum(attempt.score)}/{faNum(attempt.total)}
-            </div>
-            <div className="stat-label">{t('report.correctAnswers')}</div>
-          </div>
-          <div className="stat-tile">
-            <div className="stat-value">{faDuration(attempt.durationSec, lang)}</div>
-            <div className="stat-label">{t('report.elapsed')}</div>
-          </div>
-        </div>
-        <p style={{ margin: 0, textAlign: 'center' }}>{overallMessage(attempt, lang)}</p>
-        <p className="small muted" style={{ margin: 0, textAlign: 'center' }}>
-          {faDate(attempt.finishedAt, lang)}
-        </p>
-      </div>
+      <dl className="plain-stats">
+        <div><dt>{t('report.totalPercent')}</dt><dd style={{ color: BAND_COLOR[perfBand(ratio)] }}>{faPercent(ratio)}</dd></div>
+        <div><dt>{t('report.correctAnswers')}</dt><dd>{faNum(attempt.score)} / {faNum(attempt.total)}</dd></div>
+        <div><dt>{t('report.elapsed')}</dt><dd>{faDuration(attempt.durationSec, lang)}</dd></div>
+      </dl>
+      <p className="quiet-meta">{faDate(attempt.finishedAt, lang)} · {overallMessage(attempt, lang)}</p>
 
       {/* نمودار مضمون‌به‌مضمون */}
-      <div className="card">
+      <div className="settings-section">
         <h3>{t('report.subjectBreakdown')}</h3>
         {attempt.perSubject.map((s) => {
           const r = s.total ? s.correct / s.total : 0;
@@ -130,7 +112,7 @@ export default function Report() {
 
       {/* ضعیف‌ترین مباحث */}
       {weakest.length > 0 && (
-        <div className="card">
+        <div className="settings-section">
           <h3>{t('report.weakestTopics')}</h3>
           <div className="filter-group">
             {weakest.map((t) => {
@@ -175,7 +157,7 @@ export default function Report() {
 
       {/* پیشنهاد مطالعه */}
       {study.length > 0 && (
-        <div className="card">
+        <div className="settings-section">
           <h3>{t('report.studySuggestions')}</h3>
           {study.map((g) => {
             return (
@@ -197,42 +179,55 @@ export default function Report() {
       )}
 
       {/* مرور سؤال‌به‌سؤال */}
-      <button className="btn btn-lg" onClick={() => setShowQuestions((s) => !s)}>
-        {t(showQuestions ? 'report.closeQuestions' : 'report.reviewQuestions')}
-      </button>
-      {showQuestions && (
-        <div className="stack">
-          {questions.length < attempt.questionIds.length && (
-            <p className="card muted" role="status">{t('report.missingPackQuestions')}</p>
+      <section className="report-review quiet-list">
+        <button type="button" className="quiet-link" aria-expanded={showQuestions} aria-controls="report-questions"
+          onClick={() => setShowQuestions((current) => !current)}>
+          {t(showQuestions ? 'report.closeQuestions' : 'report.reviewQuestions')}
+          <span className="row-chevron" aria-hidden="true" />
+        </button>
+        <div id="report-questions" hidden={!showQuestions}>
+          {showQuestions && questions.length < attempt.questionIds.length && (
+            <p className="muted" role="status">{t('report.missingPackQuestions')}</p>
           )}
-          {attempt.questionIds.map((qid, i) => {
+          {showQuestions && attempt.questionIds.map((qid, i) => {
             const q = getQuestion(qid);
             if (!q) return null;
             const rec = answerMap.get(qid);
             const reviewError = errors.get(qid);
+            const open = expandedQuestion === qid;
             return (
-              <div key={qid} className="card">
-                <QuestionView
-                  question={q}
-                  index={i}
-                  total={attempt.questionIds.length}
-                  selected={rec?.selectedIndex ?? null}
-                  revealed
-                  inReviewQueue={ids.has(qid)}
-                  addingToReview={pending.has(qid)}
-                  onAddToReview={() => addToReview(q)}
-                />
-                {reviewError && <p className="small muted" role="alert">{t(reviewError)}</p>}
-                {rec?.selectedIndex == null && (
-                  <p className="small" style={{ color: 'var(--unanswered)', margin: 0 }}>
-                    {t('report.unanswered')}
-                  </p>
+              <div key={qid} className="report-question-row">
+                <button type="button" className="quiet-link" aria-expanded={open}
+                  onClick={() => setExpandedQuestion(open ? undefined : qid)}>
+                  <span>
+                    <span className="bank-stem"><MathText text={q.question} /></span>
+                    <span className="quiet-meta">
+                      {faNum(i + 1)} · {rec?.selectedIndex == null ? t('study.map.unanswered')
+                        : t(rec.correct ? 'report.correctAnswers' : 'report.incorrect')}
+                    </span>
+                  </span>
+                  <span className="row-chevron" aria-hidden="true" />
+                </button>
+                {open && (
+                  <div className="report-question-body">
+                    <QuestionView
+                      question={q}
+                      index={i}
+                      total={attempt.questionIds.length}
+                      selected={rec?.selectedIndex ?? null}
+                      revealed
+                      inReviewQueue={ids.has(qid)}
+                      addingToReview={pending.has(qid)}
+                      onAddToReview={() => addToReview(q)}
+                    />
+                    {reviewError && <p className="small muted" role="alert">{t(reviewError)}</p>}
+                  </div>
                 )}
               </div>
             );
           })}
         </div>
-      )}
+      </section>
 
       <div className="row">
         <Link to="/exam" className="btn btn-primary">{t('common.newExam')}</Link>
