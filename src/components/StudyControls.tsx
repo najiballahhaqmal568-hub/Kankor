@@ -1,13 +1,33 @@
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { faNum } from '../lib/format';
 import { useI18n } from '../lib/i18n';
+import ScaleProgress from './ScaleProgress';
 
 export function useStudyStart(questionId: string | undefined) {
   const ref = useRef<HTMLDivElement>(null);
+  const questionRef = useRef<HTMLDivElement>(null);
+  const hadStudyFocus = useRef(false);
+  const [direction, setDirection] = useState<'next' | 'previous'>();
+
+  function turn(delta: number) {
+    hadStudyFocus.current = !!ref.current?.contains(document.activeElement)
+      && !document.activeElement?.closest('dialog');
+    setDirection(delta > 0 ? 'next' : 'previous');
+  }
+
   useLayoutEffect(() => {
-    if (questionId) ref.current?.scrollIntoView?.({ block: 'start' });
+    if (!questionId) {
+      setDirection(undefined);
+      hadStudyFocus.current = false;
+      return;
+    }
+    ref.current?.scrollIntoView?.({ block: 'start' });
+    if (hadStudyFocus.current && (document.activeElement === document.body || document.activeElement?.matches(':disabled'))) {
+      questionRef.current?.focus({ preventScroll: true });
+    }
+    hadStudyFocus.current = false;
   }, [questionId]);
-  return ref;
+  return { ref, questionRef, direction, turn };
 }
 
 export function StudyBar({ index, total, completed, exit, end }: {
@@ -22,7 +42,7 @@ export function StudyBar({ index, total, completed, exit, end }: {
   const count = faNum(total);
   return (
     <div className="study-bar">
-      <progress className="study-progress" value={completed} max={total} aria-label={t('study.progress')} />
+      <ScaleProgress className="study-progress" value={completed} max={total} label={t('study.progress')} />
       <div className="study-bar-inner">
         <div>{exit}</div>
         <span className="study-counter" aria-label={t('common.position', { current, total: count })}>

@@ -90,8 +90,7 @@ export default function QuestionView({
             >
               <span className="option-label">{optionLabel(i)}</span>
               <span className="option-text" lang={contentLang}><MathText text={opt.text} /></span>
-              {revealed && isCorrect && <span className="option-mark">✓</span>}
-              {revealed && isSelected && !isCorrect && <span className="option-mark">✕</span>}
+              <span className="option-mark">{revealed && (isCorrect ? '✓' : isSelected ? '✕' : '')}</span>
             </button>
           );
         })}
@@ -124,14 +123,17 @@ export default function QuestionView({
                 aria-expanded={expanded} aria-controls={detailsId}
                 onClick={() => setExpandedFor(expanded ? undefined : question.id)}>
                 {t(expanded ? 'question.hideOtherReasons' : 'question.showOtherReasons')}
+                <span className="disclosure-chevron" aria-hidden="true" />
               </button>
-              <ul id={detailsId} hidden={!expanded}>
-                {expanded && otherReasons.map(({ i, text }) => (
-                  <li className="explanation" key={i}>
-                    <strong>{optionLabel(i)})</strong> <span lang={contentLang}><MathText text={text} /></span>
-                  </li>
-                ))}
-              </ul>
+              <div id={detailsId} className="disclosure-panel" aria-hidden={!expanded}>
+                <ul>
+                  {otherReasons.map(({ i, text }) => (
+                    <li className="explanation" key={i}>
+                      <strong>{optionLabel(i)})</strong> <span lang={contentLang}><MathText text={text} /></span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           )}
           <p className="study-hint"><MathText text={t('question.studyHint', { chapter: question.chapter_ref })} /></p>

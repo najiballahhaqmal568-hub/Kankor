@@ -82,7 +82,15 @@
   --measure-page: 920px;
   --tap-target: 44px;
   --dock-target: 48px;
-  --feedback-time: 120ms;
+  --duration-press: 100ms;
+  --duration-fast: 150ms;
+  --duration-normal: 180ms;
+  --duration-sheet: 240ms;
+  --duration-sheet-exit: 180ms;
+  --duration-question: 160ms;
+  --duration-route: 140ms;
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
   --modal-backdrop: rgb(0 0 0 / 44%);
   --line-height-reading: 1.85;
 
@@ -103,6 +111,16 @@
 
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --feedback-time: 0ms;
+    --duration-press: 0ms;
+    --duration-fast: 0ms;
+    --duration-normal: 0ms;
+    --duration-sheet: 0ms;
+    --duration-sheet-exit: 0ms;
+    --duration-question: 0ms;
+    --duration-route: 0ms;
+  }
+
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
   }
 }

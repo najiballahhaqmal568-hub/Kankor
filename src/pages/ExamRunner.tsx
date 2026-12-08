@@ -168,6 +168,7 @@ export default function ExamRunner() {
 
   const q = questions[index];
   useFocusedStudy(!loading && !!exam && !!q && !questionsMissing);
+  const study = useStudyStart(q?.id);
 
   const selected = q ? exam?.answers[q.id] ?? null : null;
   const answeredCount = exam ? questions.filter(({ id }) => exam.answers[id] != null).length : 0;
@@ -188,6 +189,7 @@ export default function ExamRunner() {
       setShowGrid(false);
       return;
     }
+    study.turn(nextIndex - index);
     update((current) => ({ ...stopClock(current), currentIndex: nextIndex }));
     setShowGrid(false);
   };
@@ -199,8 +201,6 @@ export default function ExamRunner() {
     answer: selectAnswer, previous, next, flag: toggleFlag,
     map: questions.length > 1 ? () => setShowGrid(true) : undefined,
   });
-
-  const studyStart = useStudyStart(q?.id);
 
   if (loading || (exam && loadedQuestions === undefined)) return <p className="muted">{t('common.loading')}</p>;
   if (!exam || !q || questionsMissing) {
@@ -225,7 +225,7 @@ export default function ExamRunner() {
   const destination = exam.blueprint.form ? '/forms' : '/exam';
 
   return (
-    <div className="study-session" ref={studyStart}>
+    <div className="study-session" ref={study.ref}>
       <StudyBar index={index} total={questions.length} completed={answeredCount}
         exit={<button type="button" className="btn small" disabled={busy} onClick={() => navigate(destination)}>
           {t('study.pause')}
@@ -241,12 +241,9 @@ export default function ExamRunner() {
             {submitFailed && <button className="btn" onClick={submit} disabled={busy}>{t('common.retry')}</button>}
           </div>
         )}
-        <QuestionView
-          question={q}
-          selected={selected}
-          revealed={false}
-          onSelect={busy ? undefined : selectAnswer}
-        />
+        <div key={q.id} ref={study.questionRef} className="study-question" data-turn={study.direction} tabIndex={-1}>
+          <QuestionView question={q} selected={selected} revealed={false} onSelect={busy ? undefined : selectAnswer} />
+        </div>
         <div className="row study-secondary">
           {!last && <button className="btn small" onClick={submit} disabled={busy}>{t('runner.submitEarly')}</button>}
           <button className="btn small" onClick={cancel} disabled={busy}>{t('runner.cancelExam')}</button>

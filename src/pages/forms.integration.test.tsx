@@ -213,14 +213,14 @@ describe('focused study surfaces', () => {
     const toggle = button(t('question.showOtherReasons'));
     const details = document.getElementById(toggle.getAttribute('aria-controls')!) as HTMLElement;
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
-    expect(details.hidden).toBe(true);
+    expect(details.getAttribute('aria-hidden')).toBe('true');
     await act(async () => toggle.click());
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
-    expect(details.hidden).toBe(false);
+    expect(details.getAttribute('aria-hidden')).toBe('false');
     expect(details.textContent).toContain('دلیل گزینهٔ دیگر');
     expect(details.textContent).not.toContain('دلیل گزینهٔ انتخاب‌شده');
     await act(async () => toggle.click());
-    expect(details.hidden).toBe(true);
+    expect(details.getAttribute('aria-hidden')).toBe('true');
   });
 
   it('starts due review with one tap when there is no timed exam', async () => {

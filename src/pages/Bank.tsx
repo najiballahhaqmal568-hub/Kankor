@@ -131,6 +131,7 @@ function BankPractice({ initialFilters, formId, autoPractice }: {
   }, [autoPractice, result, searching, startRandomPractice]);
 
   const q = practice?.[pIndex];
+  const study = useStudyStart(q?.id);
   const pSelected = q ? answers.get(q.id) ?? null : null;
   const isFlagged = !!q && flagged.has(q.id);
   const answer = async (i: number) => {
@@ -149,22 +150,27 @@ function BankPractice({ initialFilters, formId, autoPractice }: {
       return updated;
     });
   };
-  const previous = () => { if (pIndex > 0) setPIndex(pIndex - 1); };
+  const previous = () => {
+    if (pIndex === 0) return;
+    study.turn(-1);
+    setPIndex(pIndex - 1);
+  };
   const last = !!practice && pIndex === practice.length - 1;
   const next = () => {
     if (pSelected == null) return;
     if (last) setPractice(null);
-    else setPIndex(pIndex + 1);
+    else {
+      study.turn(1);
+      setPIndex(pIndex + 1);
+    }
   };
 
   useStudyShortcuts(!!q, { answer, previous, next, flag: toggleFlag });
 
-  const studyStart = useStudyStart(q?.id);
-
   if (practice && q) {
     const reviewError = errors.get(q.id);
     return (
-      <div className="study-session" ref={studyStart}>
+      <div className="study-session" ref={study.ref}>
         <StudyBar index={pIndex} total={practice.length} completed={answers.size}
           exit={<button type="button" className="btn small" onClick={() => setPractice(null)}>{t('bank.endPractice')}</button>}
           end={<button type="button" className="btn small flag-button" aria-pressed={isFlagged} onClick={toggleFlag}>
@@ -172,16 +178,17 @@ function BankPractice({ initialFilters, formId, autoPractice }: {
           </button>}
         />
         <div className="study-reading stack">
-          <QuestionView
-            key={q.id}
-            question={q}
-            selected={pSelected}
-            revealed={pSelected != null}
-            onSelect={answer}
-            inReviewQueue={ids.has(q.id)}
-            addingToReview={pending.has(q.id)}
-            onAddToReview={() => addToReview(q)}
-          />
+          <div key={q.id} ref={study.questionRef} className="study-question" data-turn={study.direction} tabIndex={-1}>
+            <QuestionView
+              question={q}
+              selected={pSelected}
+              revealed={pSelected != null}
+              onSelect={answer}
+              inReviewQueue={ids.has(q.id)}
+              addingToReview={pending.has(q.id)}
+              onAddToReview={() => addToReview(q)}
+            />
+          </div>
           {reviewError && <p className="small muted" role="alert">{t(reviewError)}</p>}
         </div>
         <StudyDock>

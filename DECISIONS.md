@@ -564,14 +564,13 @@ APK آزمایشی را می‌سازد. اجرای دستی با چهار را�
 
 ## ADR-035 — Exam Paper & Ink design system and navigation
 
-**Status.** Accepted and implemented in both UX/UI Redesign passes.
+**Status.** Accepted and implemented in both UX/UI Redesign passes and the motion polish.
 
 **Design.** The shared CSS tokens use a warm paper canvas and deep forest green in
 light mode, with matte charcoal and sage in dark mode. Neutral ink marks an
 ungraded answer. Correct, incorrect, and flagged states have distinct treatments
 with a mark or label. The app uses locally bundled Vazirmatn, logical RTL
-properties, flat surfaces, hairline borders, and 120 ms feedback that follows the
-reduced-motion preference.
+properties, flat surfaces, and hairline borders.
 
 **Navigation.** The wordmark, language switch, and theme switch sit in the slim
 header. Wider screens show text navigation in the header. Narrow screens show
@@ -599,3 +598,12 @@ and dismissal by Escape, backdrop or Android Back.
 and a separate explanation for the selected wrong option. Other available
 wrong reasons open behind a disclosure button. The report opens each question
 individually and uses the same explanation component and review actions.
+
+**Motion.** Shared CSS tokens set 100 ms presses, 150 ms state feedback, 180 ms
+disclosures, 160 ms RTL question turns, and 140 ms opacity-only route entrances.
+Progress fills and the question map enter over 240 ms, and the map exits over
+180 ms. The two easing curves decelerate on entry and accelerate on exit.
+Motion uses transform and opacity, with color and border transitions for state
+feedback and grid rows for explanation disclosures. Reduced motion applies state
+changes immediately. The native map stays modal through dismissal and restores
+focus to its trigger.

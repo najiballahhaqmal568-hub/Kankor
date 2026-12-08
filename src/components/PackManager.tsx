@@ -6,6 +6,7 @@ import { fetchAndInstallPack, fetchPackManifest, getInstalledPacks, removeQuesti
 import { faNum, faPercent } from '../lib/format';
 import { useI18n, type TranslationKey } from '../lib/i18n';
 import { isNativePlatform } from '../platform/native';
+import ScaleProgress from './ScaleProgress';
 
 interface PackAction {
   id: string;
@@ -55,10 +56,10 @@ export default function PackManager() {
     return () => { current = false; };
   }, [canLoadPacks, refresh]);
 
-  async function run(id: string, kind: PackAction['kind'], work: () => Promise<unknown>) {
+  async function run(id: string, kind: PackAction['kind'], work: () => Promise<unknown>, total = 0) {
     if (locked.current) return;
     locked.current = true;
-    setAction({ id, kind, written: 0, total: 0 });
+    setAction({ id, kind, written: 0, total });
     setFeedback(undefined);
     try {
       await work();
@@ -75,7 +76,7 @@ export default function PackManager() {
     if (!canLoadPacks) return;
     void run(meta.id, 'install', () => fetchAndInstallPack(meta, {
       onProgress: (written, total) => setAction({ id: meta.id, kind: 'install', written, total }),
-    }));
+    }), meta.questionCount);
   }
 
   function remove(id: string) {
@@ -160,9 +161,9 @@ export default function PackManager() {
               <div className="row" role="status">
                 {active.kind === 'install' && active.total > 0 ? (
                   <>
-                    <progress className="pack-progress" value={active.written} max={active.total}
-                      aria-label={t('packs.progress')} />
-                    <span>{faPercent(active.written / active.total)}</span>
+                    <ScaleProgress className="pack-progress" value={active.written} max={active.total}
+                      label={t('packs.progress')} />
+                    <span>{active.written > 0 ? faPercent(active.written / active.total) : t(installing)}</span>
                   </>
                 ) : t(active.kind === 'install' ? installing : 'packs.removing')}
               </div>

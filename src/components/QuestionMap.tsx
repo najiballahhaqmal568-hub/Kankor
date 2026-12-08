@@ -18,6 +18,8 @@ export default function QuestionMap({ exam, index, busy, onClose, onSelect, trig
   const titleId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const firstFilter = useRef<HTMLButtonElement>(null);
+  const pendingClose = useRef<() => void>();
+  const [closing, setClosing] = useState(false);
   const [filter, setFilter] = useState<Filter>('all');
   const flagged = new Set(exam.flagged);
   const cells = exam.questionIds.map((id, position) => ({
@@ -43,6 +45,26 @@ export default function QuestionMap({ exam, index, busy, onClose, onSelect, trig
     };
   }, [trigger]);
 
+  function dismiss(afterClose = onClose) {
+    if (pendingClose.current) return;
+    pendingClose.current = afterClose;
+    setClosing(true);
+  }
+
+  useLayoutEffect(() => {
+    if (!closing) return;
+    let active = true;
+    const finish = () => {
+      if (active) pendingClose.current?.();
+    };
+    // Let the CSS transition finish while the native dialog still traps focus.
+    const slide = dialogRef.current?.getAnimations?.().find((animation) =>
+      'transitionProperty' in animation && animation.transitionProperty === 'transform');
+    if (slide) void slide.finished.then(finish, finish);
+    else finish();
+    return () => { active = false; };
+  }, [closing]);
+
   return (
     <dialog
       ref={dialogRef}
@@ -51,13 +73,14 @@ export default function QuestionMap({ exam, index, busy, onClose, onSelect, trig
       aria-labelledby={titleId}
       aria-modal="true"
       data-android-back-dialog
-      onCancel={(event) => { event.preventDefault(); onClose(); }}
-      onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
+      data-closing={closing || undefined}
+      onCancel={(event) => { event.preventDefault(); dismiss(); }}
+      onClick={(event) => { if (event.target === event.currentTarget) dismiss(); }}
       onKeyDown={(event) => {
         if (event.key === 'Escape' || event.key.toLowerCase() === 'm') {
           event.preventDefault();
           event.stopPropagation();
-          onClose();
+          dismiss();
         }
       }}
     >
@@ -65,7 +88,7 @@ export default function QuestionMap({ exam, index, busy, onClose, onSelect, trig
         <div className="question-map-handle" aria-hidden="true" />
         <div className="row spread">
           <h2 id={titleId}>{t('study.map')}</h2>
-          <button type="button" className="btn small" onClick={onClose}>{t('study.closeMap')}</button>
+          <button type="button" className="btn small" onClick={() => dismiss()}>{t('study.closeMap')}</button>
         </div>
         <div className="study-segments map-filters" role="group" aria-label={t('study.mapFilters')}>
           {filters.map((value) => (
@@ -91,7 +114,7 @@ export default function QuestionMap({ exam, index, busy, onClose, onSelect, trig
                     flag: t(cell.flagged ? 'study.map.flagged' : 'study.unflagged'),
                   })}
                   disabled={busy}
-                  onClick={() => onSelect(cell.position)}
+                  onClick={() => dismiss(() => onSelect(cell.position))}
                 >
                   {number}
                 </button>

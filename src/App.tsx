@@ -113,23 +113,25 @@ export default function App() {
         )}
         <FocusedStudyContext.Provider value={setFocusedStudy}>
           <Suspense fallback={<p className="muted" role="status">{t('common.loading')}</p>}>
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/plan" element={<Plan />} />
-              <Route path="/planner" element={<Plan />} />
-              <Route path="/stats" element={<Stats />} />
-              <Route path="/plan/setup" element={<PlanSetup />} />
-              <Route path="/bank" element={<Bank />} />
-              <Route path="/forms" element={<Forms />} />
-              <Route path="/exam" element={<ExamSetup />} />
-              <Route path="/exam/run" element={<ExamRunner />} />
-              <Route path="/report/:attemptId" element={<Report />} />
-              <Route path="/review" element={<Review />} />
-              <Route path="/settings" element={<Settings />} />
-              <Route path="/stars" element={<Stars />} />
-              {import.meta.env.DEV && DevFactory && <Route path="/dev-factory" element={<DevFactory />} />}
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
+            <div className="route-surface" key={pathname}>
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/plan" element={<Plan />} />
+                <Route path="/planner" element={<Plan />} />
+                <Route path="/stats" element={<Stats />} />
+                <Route path="/plan/setup" element={<PlanSetup />} />
+                <Route path="/bank" element={<Bank />} />
+                <Route path="/forms" element={<Forms />} />
+                <Route path="/exam" element={<ExamSetup />} />
+                <Route path="/exam/run" element={<ExamRunner />} />
+                <Route path="/report/:attemptId" element={<Report />} />
+                <Route path="/review" element={<Review />} />
+                <Route path="/settings" element={<Settings />} />
+                <Route path="/stars" element={<Stars />} />
+                {import.meta.env.DEV && DevFactory && <Route path="/dev-factory" element={<DevFactory />} />}
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </div>
           </Suspense>
         </FocusedStudyContext.Provider>
       </main>
