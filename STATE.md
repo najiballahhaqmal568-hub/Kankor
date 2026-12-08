@@ -89,6 +89,13 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 - [x] Step 2. Added the bilingual `/forms` page, live year/province/round filters, direct ordered timed exams with titled reports, and form-scoped practice. Added the `/bank` source filter and form badge, and recorded ADR-033.
 - [x] Production Chromium at 320 px verified the honest empty state, isolated fixture-pack installation, form filtering, Bank source counts and badges, both practice explanations, and the timed exam through reload and report in Dari and Pashto with both themes. First Forms visit, reload, and timed launch also worked offline with an installed fixture pack.
 
+## Sprint H — Capacitor Android packaging
+
+- [x] Step 1. Added Capacitor Android (`af.kankor.prep`, `کانکور`) with HTTPS local assets, RTL, safe-area handling, and Android Back navigation. Launcher and splash branding use the existing PWA artwork, with launcher assets from mdpi through xxxhdpi.
+- [x] `npm run cap:sync` builds and synchronizes the Android app, local fonts, and the History pack. The native app uses its packaged assets and can install the bundled pack when offline. Web builds retain the relative base, manifest, and Workbox auto-update and pack exclusions. Both production outputs omit DevFactory.
+- [x] Chromium verified web service worker registration under `/Kankor/`, pack installation, and an offline Bank reload. A simulated native bridge verified the Service Worker guard, local pack installation with the offline flag, 320 px safe areas, route back, and exit behavior.
+- [ ] Step 2. Add GitHub Actions APK CI and close Sprint H. The cloud workspace has Java 21 runtime but no Android SDK or installed Gradle distribution. APK compilation and hardware validation remain pending.
+
 ## Current Ground Truth Snapshot
 
 | Marker | Observed value |
@@ -100,8 +107,9 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Ingest Gates #3 and #4 | Curriculum validation and normalized/near-duplicate stem checks active |
 | Dexie and external pack manifest | Schema v5, one downloadable History shard v3 (86 questions, 125,410 bytes), shard and manifest excluded from precache |
 | Wayfinder Ticket 004 | Closed |
-| `npm run test` | 357 passed across 17 files, 0 failures |
+| `npm run test` | 367 passed across 18 files, 0 failures |
 | `npm run build` | 1 successful production PWA build, 0 errors, 0 chunk-size warnings |
+| `npm run build:android` and `npm run cap:sync` | Android web build and sync passed, 0 errors, 0 chunk-size warnings. Capacitor core/CLI/Android 7.6.11 and App 7.1.2. |
 | Forms verification | 5 page integration tests and 1 database regression for the 160-question cap and active-exam preservation. Workbox precaches the Forms chunk and excludes pack payloads. Production assets omit DevFactory and the temporary fixture pack. |
 | Sprint F verification | v3 migration preserved all six progress tables, pack collision rolled back, Gate #4 CLI and override verified, and a temporary 2.3 MB shard stayed out of precache |
 | Sprint G verification | 63 factory tests. Isolated Chromium verified the three-step workflow at 320 px with a synthetic unanimous item and a quarantined conflict, safe report paths, publication and duplicate retry, and Pack Manager installation. Production artifacts contain no factory route, bridge, badge, styles, or chunk. |
@@ -113,6 +121,6 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 
 **Next Recommended Action**
 
-1. Verify and publish a real past Kankor form with its booklet metadata through both factory passes.
-2. Run the next textbook-grounded topic-bank batch through both factory passes and publish the questions the factory accepts.
-3. Package the Android APK with Capacitor.
+1. Complete Sprint H Step 2 by compiling and publishing the APK artifact in GitHub Actions and recording the verification results.
+2. Verify and publish a real past Kankor form with its booklet metadata through both factory passes.
+3. Run the next textbook-grounded topic-bank batch through both factory passes and publish the questions the factory accepts.

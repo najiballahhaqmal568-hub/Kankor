@@ -5,6 +5,7 @@ import type { QuestionPackMeta } from '../data/packSchema';
 import { fetchAndInstallPack, fetchPackManifest, getInstalledPacks, removeQuestionPack } from '../db/packs';
 import { faNum, faPercent } from '../lib/format';
 import { useI18n, type TranslationKey } from '../lib/i18n';
+import { isNativePlatform } from '../platform/native';
 
 interface PackAction {
   id: string;
@@ -19,6 +20,8 @@ export default function PackManager() {
   const section = useRef<HTMLElement>(null);
   const locked = useRef(false);
   const [online, setOnline] = useState(() => navigator.onLine);
+  const nativePacks = isNativePlatform();
+  const canLoadPacks = nativePacks || online;
   const [catalog, setCatalog] = useState<QuestionPackMeta[]>();
   const [catalogError, setCatalogError] = useState(false);
   const [refresh, setRefresh] = useState(0);
@@ -41,7 +44,7 @@ export default function PackManager() {
   }, []);
 
   useEffect(() => {
-    if (!online) return;
+    if (!canLoadPacks) return;
     let current = true;
     setCatalogError(false);
     void fetchPackManifest().then(({ packs }) => {
@@ -50,7 +53,7 @@ export default function PackManager() {
       if (current) setCatalogError(true);
     });
     return () => { current = false; };
-  }, [online, refresh]);
+  }, [canLoadPacks, refresh]);
 
   async function run(id: string, kind: PackAction['kind'], work: () => Promise<unknown>) {
     if (locked.current) return;
@@ -69,7 +72,7 @@ export default function PackManager() {
   }
 
   function install(meta: QuestionPackMeta) {
-    if (!online) return;
+    if (!canLoadPacks) return;
     void run(meta.id, 'install', () => fetchAndInstallPack(meta, {
       onProgress: (written, total) => setAction({ id: meta.id, kind: 'install', written, total }),
     }));
@@ -111,7 +114,7 @@ export default function PackManager() {
           <span className="chip">{t('packs.installed')}</span>
         </div>
       )}
-      {!online ? <p className="small muted" role="status">{t('packs.offline')}</p> : catalogError ? (
+      {!canLoadPacks ? <p className="small muted" role="status">{t('packs.offline')}</p> : catalogError ? (
         <div className="row spread">
           <p className="small muted" role="status">{t('packs.catalogError')}</p>
           <button type="button" className="btn" onClick={() => setRefresh((value) => value + 1)}>{t('common.retry')}</button>
@@ -127,6 +130,9 @@ export default function PackManager() {
         const active = action?.id === id ? action : undefined;
         const title = meta ? (lang === 'ps-AF' ? meta.titlePashto : meta.titleDari) : subjectLabel(subject ?? '');
         const name = meta?.shardIndex ? t('packs.part', { title, part: faNum(meta.shardIndex) }) : title;
+        const available = nativePacks ? 'packs.localAvailable' : 'packs.available';
+        const installLabel = nativePacks ? 'packs.installLocal' : 'packs.download';
+        const installing = nativePacks ? 'packs.installing' : 'packs.downloading';
 
         return (
           <article key={id} className="card stack">
@@ -139,12 +145,12 @@ export default function PackManager() {
                   {meta && <> · {size(meta.sizeBytes)}</>}
                 </div>
               </div>
-              <span className="chip">{t(needsUpdate ? 'packs.updateAvailable' : record ? 'packs.installed' : 'packs.available')}</span>
+              <span className="chip">{t(needsUpdate ? 'packs.updateAvailable' : record ? 'packs.installed' : available)}</span>
             </div>
             <div className="row">
               {meta && (!record || needsUpdate) && (
-                <button type="button" className="btn btn-primary" disabled={!online || !installed || !!action}
-                  onClick={() => install(meta)}>{t(record ? 'packs.update' : 'packs.download')}</button>
+                <button type="button" className="btn btn-primary" disabled={!canLoadPacks || !installed || !!action}
+                  onClick={() => install(meta)}>{t(record ? 'packs.update' : installLabel)}</button>
               )}
               {record && (
                 <button type="button" className="btn" disabled={!!action} onClick={() => remove(id)}>{t('packs.remove')}</button>
@@ -158,7 +164,7 @@ export default function PackManager() {
                       aria-label={t('packs.progress')} />
                     <span>{faPercent(active.written / active.total)}</span>
                   </>
-                ) : t(active.kind === 'install' ? 'packs.downloading' : 'packs.removing')}
+                ) : t(active.kind === 'install' ? installing : 'packs.removing')}
               </div>
             )}
           </article>

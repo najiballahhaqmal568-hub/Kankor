@@ -1,6 +1,6 @@
 import { t as translate, useI18n } from './lib/i18n';
-import { lazy, Suspense, useEffect, useState } from 'react';
-import { Navigate, NavLink, Route, Routes } from 'react-router-dom';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import Home from './pages/Home';
 import Bank from './pages/Bank';
 import ExamSetup from './pages/ExamSetup';
@@ -9,6 +9,7 @@ import Report from './pages/Report';
 import Review from './pages/Review';
 import Settings from './pages/Settings';
 import { applyTheme, getTheme, subscribeTheme, type Theme } from './lib/theme';
+import { listenForAndroidBack } from './platform/native';
 
 const Plan = lazy(() => import('./pages/Plan'));
 const PlanSetup = lazy(() => import('./pages/PlanSetup'));
@@ -28,8 +29,13 @@ const NAV_ITEMS = [
 export default function App() {
   const { lang, setLang, t } = useI18n();
   const [theme, setTheme] = useState<Theme>(getTheme);
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const backRouter = useRef({ pathname, navigate });
 
   useEffect(() => subscribeTheme(setTheme), []);
+  useEffect(() => { backRouter.current = { pathname, navigate }; }, [pathname, navigate]);
+  useEffect(() => listenForAndroidBack(() => backRouter.current.pathname, () => backRouter.current.navigate(-1)), []);
 
   const nextLang = lang === 'fa-AF' ? 'ps-AF' : 'fa-AF';
   const nextLanguageName = translate(nextLang === 'fa-AF' ? 'app.dari' : 'app.pashto', undefined, nextLang);

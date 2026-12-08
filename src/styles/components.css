@@ -15,7 +15,8 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: 0 var(--space-4);
+  padding-block-start: var(--safe-area-top);
+  padding-inline: var(--space-4);
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
@@ -57,7 +58,7 @@
   align-items: stretch;
   background: var(--surface);
   border-top: 1px solid var(--border);
-  padding-block-end: env(safe-area-inset-bottom);
+  padding-block-end: var(--safe-area-bottom);
 }
 
 .bottom-nav a {

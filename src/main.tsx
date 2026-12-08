@@ -6,6 +6,7 @@ import { initLang } from './lib/i18n';
 import { applyTheme, getTheme } from './lib/theme';
 import { applyFontSize, getFontSize } from './lib/settings';
 import { seedIfNeeded } from './db/seed';
+import { registerWebServiceWorker } from './platform/native';
 import './styles/fonts.css';
 import './styles/tokens.css';
 import './styles/base.css';
@@ -18,6 +19,8 @@ applyTheme(getTheme());
 applyFontSize(getFontSize());
 // وارد کردن بانک سؤالات به IndexedDB در پس‌زمینه (اولین اجرا)
 void seedIfNeeded();
+
+if (import.meta.env.KANKOR_WEB_PWA === true) registerWebServiceWorker(import.meta.env.BASE_URL);
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

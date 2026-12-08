@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">کانکور</string>
+    <string name="title_activity_main">کانکور</string>
+    <string name="package_name">af.kankor.prep</string>
+    <string name="custom_url_scheme">af.kankor.prep</string>
+</resources>

@@ -88,7 +88,9 @@
   --fs-xl: 1.4rem;
   --fs-2xl: 1.8rem;
 
-  --nav-height: 62px;
-  --header-height: 56px;
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --nav-height: calc(62px + var(--safe-area-bottom));
+  --header-height: calc(56px + var(--safe-area-top));
   --content-max: 780px;
 }

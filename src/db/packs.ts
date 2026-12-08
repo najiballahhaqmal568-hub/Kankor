@@ -2,6 +2,7 @@ import { ALL_CURRICULUM_NODES, getCurriculumNode } from '../data/curriculum';
 import type { InstalledPackRecord, PackManifest, QuestionPackMeta } from '../data/packSchema';
 import { normalizeQuestionSource } from '../data/questionSource.mjs';
 import type { Question } from '../data/schema';
+import { resolvePackUrl } from '../platform/native';
 import { db, type KankorDB } from './db';
 
 export const PACK_CHUNK_SIZE = 500;
@@ -145,7 +146,7 @@ export async function removeQuestionPack(packId: string, database = db): Promise
 }
 
 export async function fetchPackManifest(
-  manifestUrl = `${import.meta.env.BASE_URL}packs/manifest.json`,
+  manifestUrl = resolvePackUrl('packs/manifest.json'),
 ): Promise<PackManifest> {
   const response = await fetch(manifestUrl, { cache: 'no-cache' });
   if (!response.ok) throw new Error(`Question pack manifest request failed (${response.status}).`);
@@ -159,7 +160,7 @@ export async function fetchAndInstallPack(
   options?: Pick<InstallOptions, 'onProgress'>,
 ): Promise<InstalledPackRecord> {
   if (!isPackMeta(meta) || meta.id === 'core') throw new Error('Invalid downloadable question pack metadata.');
-  const response = await fetch(`${import.meta.env.BASE_URL}${meta.url.replace(/^\/+/, '')}`, { cache: 'no-cache' });
+  const response = await fetch(resolvePackUrl(meta.url), { cache: 'no-cache' });
   if (!response.ok) throw new Error(`Question pack download failed (${response.status}).`);
   const questions: unknown = await response.json();
   if (!Array.isArray(questions) || questions.length !== meta.questionCount) {

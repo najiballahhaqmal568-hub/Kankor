@@ -49,8 +49,11 @@ function manualChunks(id: string) {
   if (id.includes('/src/data/locales/')) return 'locales';
 }
 
-export default defineConfig(async ({ command, isPreview }) => ({
+export default defineConfig(async ({ command, isPreview, mode }) => ({
   base: './',
+  define: {
+    'import.meta.env.KANKOR_WEB_PWA': JSON.stringify(command === 'build' && mode !== 'android'),
+  },
   plugins: [
     react(),
     storyPrivacyGate(),
@@ -58,6 +61,8 @@ export default defineConfig(async ({ command, isPreview }) => ({
       ? [(await import(new URL('./scripts/factory-bridge.mjs', import.meta.url).href)).kankorDevFactoryBridge()]
       : []),
     VitePWA({
+      disable: mode === 'android',
+      injectRegister: null,
       registerType: 'autoUpdate',
       includeAssets: ['icons/*.png'],
       manifest: {
