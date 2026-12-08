@@ -94,7 +94,7 @@ export default function Forms() {
                 <li className="card stack form-card" key={form.formId}>
                   <div className="row spread">
                     <h2 className="form-title" dir="auto">{form.formTitle}</h2>
-                    <span className="chip active">{faNum(form.examYear)}</span>
+                    <span className="chip">{faNum(form.examYear)}</span>
                   </div>
                   <div className="row">
                     {form.examProvince && <bdi className="chip">{form.examProvince}</bdi>}

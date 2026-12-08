@@ -1,4 +1,4 @@
-import { t as translate, useI18n } from './lib/i18n';
+import { t as translate, useI18n, type TranslationKey } from './lib/i18n';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import Home from './pages/Home';
@@ -9,6 +9,7 @@ import Report from './pages/Report';
 import Review from './pages/Review';
 import Settings from './pages/Settings';
 import { applyTheme, getTheme, subscribeTheme, type Theme } from './lib/theme';
+import { FocusedStudyContext } from './lib/focusedStudy';
 import { listenForAndroidBack } from './platform/native';
 
 const Plan = lazy(() => import('./pages/Plan'));
@@ -17,18 +18,44 @@ const Stars = lazy(() => import('./pages/Stars'));
 const Forms = lazy(() => import('./pages/Forms'));
 const DevFactory = import.meta.env.DEV ? lazy(() => import('./pages/DevFactory')) : null;
 
-const NAV_ITEMS = [
-  { to: '/', icon: '🏠', label: 'app.home' },
-  { to: '/plan', icon: '📅', label: 'app.plan' },
-  { to: '/bank', icon: '📚', label: 'app.bank' },
-  { to: '/exam', icon: '📝', label: 'app.exam' },
-  { to: '/forms', icon: '📄', label: 'forms.title' },
-  { to: '/review', icon: '🔁', label: 'app.review' },
-] as const;
+interface NavItem {
+  to: string;
+  label: TranslationKey;
+  shortLabel?: TranslationKey;
+}
+
+const STUDY_TABS: readonly NavItem[] = [
+  { to: '/', label: 'app.home' },
+  { to: '/bank', label: 'app.bank' },
+  { to: '/forms', label: 'forms.title', shortLabel: 'app.forms' },
+];
+const SETTINGS_TAB: NavItem = { to: '/settings', label: 'common.settings' };
+const MOBILE_NAV = [...STUDY_TABS, SETTINGS_TAB];
+const DESKTOP_NAV: readonly NavItem[] = [
+  ...STUDY_TABS,
+  { to: '/exam', label: 'app.exam' },
+  { to: '/plan', label: 'app.plan' },
+  { to: '/review', label: 'app.review' },
+  SETTINGS_TAB,
+];
+
+function Navigation({ mobile }: { mobile?: boolean }) {
+  const { t } = useI18n();
+  return (
+    <nav className={mobile ? 'bottom-nav' : 'top-nav'} aria-label={t('app.mainNavigation')}>
+      {(mobile ? MOBILE_NAV : DESKTOP_NAV).map(({ to, label, shortLabel }) => (
+        <NavLink key={to} to={to} end={to === '/'} aria-label={t(label)}>
+          {t(mobile && shortLabel ? shortLabel : label)}
+        </NavLink>
+      ))}
+    </nav>
+  );
+}
 
 export default function App() {
   const { lang, setLang, t } = useI18n();
   const [theme, setTheme] = useState<Theme>(getTheme);
+  const [focusedStudy, setFocusedStudy] = useState(false);
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const backRouter = useRef({ pathname, navigate });
@@ -38,7 +65,9 @@ export default function App() {
   useEffect(() => listenForAndroidBack(() => backRouter.current.pathname, () => backRouter.current.navigate(-1)), []);
 
   const nextLang = lang === 'fa-AF' ? 'ps-AF' : 'fa-AF';
-  const nextLanguageName = translate(nextLang === 'fa-AF' ? 'app.dari' : 'app.pashto', undefined, nextLang);
+  const dariName = translate('app.dari', undefined, 'fa-AF');
+  const pashtoName = translate('app.pashto', undefined, 'ps-AF');
+  const nextLanguageName = nextLang === 'fa-AF' ? dariName : pashtoName;
   const documentTitle = t('app.documentTitle');
   useEffect(() => { document.title = documentTitle; }, [documentTitle]);
 
@@ -48,22 +77,10 @@ export default function App() {
   };
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell${focusedStudy ? ' app-shell-focused' : ''}`}>
       <header className="app-header">
-        <div className="brand">
-          <span className="logo-dot" aria-hidden="true" />
-          {import.meta.env.DEV ? (
-            <div>
-              {t('app.brand')}
-              <div>
-                <NavLink to="/dev-factory" className="chip" lang="fa-AF"
-                  style={{ lineHeight: 1.2, paddingBlock: 0, paddingInline: 'var(--space-1)' }}>
-                  کارخانه خودکار (Dev)
-                </NavLink>
-              </div>
-            </div>
-          ) : t('app.brand')}
-        </div>
+        <NavLink to="/" end className="brand">{t('app.brand')}</NavLink>
+        {!focusedStudy && <Navigation />}
         <div className="header-actions">
           <button
             type="button"
@@ -71,54 +88,49 @@ export default function App() {
             onClick={() => setLang(nextLang)}
             aria-label={t('app.switchTo', { language: nextLanguageName })}
           >
-            <span lang={nextLang}>{nextLanguageName}</span>
+            <span lang="fa-AF" data-current={lang === 'fa-AF'}>{dariName}</span>
+            <span aria-hidden="true">/</span>
+            <span lang="ps-AF" data-current={lang === 'ps-AF'}>{pashtoName}</span>
           </button>
-          <NavLink to="/settings" className="btn header-icon-button" aria-label={t('common.settings')}>
-            <span aria-hidden="true">⚙️</span>
-          </NavLink>
           <button
+            type="button"
             className="btn header-icon-button"
             onClick={toggleTheme}
             aria-label={t(theme === 'dark' ? 'app.lightTheme' : 'app.darkTheme')}
           >
-            <span aria-hidden="true">{theme === 'dark' ? '☀️' : '🌙'}</span>
+            <span className="theme-icon" aria-hidden="true" />
           </button>
         </div>
       </header>
 
       <main className="app-main">
-        <Suspense fallback={<p className="muted" role="status">{t('common.loading')}</p>}>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/plan" element={<Plan />} />
-            <Route path="/plan/setup" element={<PlanSetup />} />
-            <Route path="/bank" element={<Bank />} />
-            <Route path="/forms" element={<Forms />} />
-            <Route path="/exam" element={<ExamSetup />} />
-            <Route path="/exam/run" element={<ExamRunner />} />
-            <Route path="/report/:attemptId" element={<Report />} />
-            <Route path="/review" element={<Review />} />
-            <Route path="/settings" element={<Settings />} />
-            <Route path="/stars" element={<Stars />} />
-            {import.meta.env.DEV && DevFactory && <Route path="/dev-factory" element={<DevFactory />} />}
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </Suspense>
+        {import.meta.env.DEV && !focusedStudy && (
+          <NavLink to="/dev-factory" className="chip chip-btn" lang="fa-AF">
+            کارخانه خودکار (Dev)
+          </NavLink>
+        )}
+        <FocusedStudyContext.Provider value={setFocusedStudy}>
+          <Suspense fallback={<p className="muted" role="status">{t('common.loading')}</p>}>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/plan" element={<Plan />} />
+              <Route path="/plan/setup" element={<PlanSetup />} />
+              <Route path="/bank" element={<Bank />} />
+              <Route path="/forms" element={<Forms />} />
+              <Route path="/exam" element={<ExamSetup />} />
+              <Route path="/exam/run" element={<ExamRunner />} />
+              <Route path="/report/:attemptId" element={<Report />} />
+              <Route path="/review" element={<Review />} />
+              <Route path="/settings" element={<Settings />} />
+              <Route path="/stars" element={<Stars />} />
+              {import.meta.env.DEV && DevFactory && <Route path="/dev-factory" element={<DevFactory />} />}
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Suspense>
+        </FocusedStudyContext.Provider>
       </main>
 
-      <nav className="bottom-nav" aria-label={t('app.mainNavigation')}>
-        {NAV_ITEMS.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            end={item.to === '/'}
-            className={({ isActive }) => (isActive ? 'active' : '')}
-          >
-            <span className="nav-icon" aria-hidden="true">{item.icon}</span>
-            <span className="nav-label">{t(item.label)}</span>
-          </NavLink>
-        ))}
-      </nav>
+      {!focusedStudy && <Navigation mobile />}
     </div>
   );
 }

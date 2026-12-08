@@ -106,7 +106,7 @@ export default function PackManager() {
         </div>
       )}
       {core && (
-        <div className="card row spread">
+        <div className="pack-row row spread">
           <div>
             <strong>{t('packs.core')}</strong>
             <div className="small muted">{t('packs.count', { count: faNum(core.questionCount) })}</div>
@@ -120,7 +120,7 @@ export default function PackManager() {
           <button type="button" className="btn" onClick={() => setRefresh((value) => value + 1)}>{t('common.retry')}</button>
         </div>
       ) : !catalog && <p className="small muted" role="status">{t('packs.checking')}</p>}
-      {catalog?.length === 0 && core && <p className="card muted">{t('packs.empty')}</p>}
+      {catalog?.length === 0 && core && <p className="muted">{t('packs.empty')}</p>}
 
       {Array.from(externalIds, (id) => {
         const meta = catalogById.get(id);
@@ -135,7 +135,7 @@ export default function PackManager() {
         const installing = nativePacks ? 'packs.installing' : 'packs.downloading';
 
         return (
-          <article key={id} className="card stack">
+          <article key={id} className="pack-row stack">
             <div className="row spread">
               <div>
                 <strong>{name}</strong>

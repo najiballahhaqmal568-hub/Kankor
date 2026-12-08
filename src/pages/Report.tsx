@@ -4,7 +4,6 @@ import { Link, useParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
 import { getQuestions } from '../db/questions';
-import { getSubject } from '../data/subjects';
 import {
   overallMessage,
   perfBand,
@@ -22,7 +21,7 @@ import { matchesPlanDiagnostic, readPlanDraft } from '../lib/planDraft';
 
 const BAND_COLOR: Record<string, string> = {
   good: 'var(--correct)',
-  mid: 'var(--saffron)',
+  mid: 'var(--warning)',
   weak: 'var(--wrong)',
 };
 
@@ -47,7 +46,6 @@ export default function Report() {
   if (!report) {
     return (
       <div className="empty-state">
-        <span className="emoji">🔍</span>
         <p>{t('report.notFound')}</p>
         <Link to="/exam" className="btn btn-primary">{t('common.newExam')}</Link>
       </div>
@@ -107,20 +105,19 @@ export default function Report() {
         <h3>{t('report.subjectBreakdown')}</h3>
         {attempt.perSubject.map((s) => {
           const r = s.total ? s.correct / s.total : 0;
-          const subj = getSubject(s.subject);
           return (
             <div key={s.subject} className="bar-row">
               <span className="small">
-                {subj.icon} {subjectLabel(subj.id)}
+                {subjectLabel(s.subject)}
               </span>
               <div
                 className="bar-track"
                 role="img"
-                aria-label={t('report.subjectPercent', { subject: subjectLabel(subj.id), percent: faPercent(r) })}
+                  aria-label={t('report.subjectPercent', { subject: subjectLabel(s.subject), percent: faPercent(r) })}
               >
                 <div
                   className="bar-fill"
-                  style={{ width: `${r * 100}%`, background: BAND_COLOR[perfBand(r)] }}
+                  style={{ inlineSize: `${r * 100}%`, background: BAND_COLOR[perfBand(r)] }}
                 />
               </div>
               <span className="small" style={{ textAlign: 'start' }}>
@@ -137,14 +134,12 @@ export default function Report() {
           <h3>{t('report.weakestTopics')}</h3>
           <div className="filter-group">
             {weakest.map((t) => {
-              const subj = getSubject(t.subject);
               return (
                 <span
                   key={`${t.subject}::${t.topic}`}
                   className="chip"
-                  style={{ borderColor: BAND_COLOR[perfBand(t.ratio)] }}
                 >
-                  {subj.icon} {t.topic} <GradeLabel grade={t.grade} /> · {faPercent(t.ratio)}
+                  {subjectLabel(t.subject)} · {t.topic} <GradeLabel grade={t.grade} /> · {faPercent(t.ratio)}
                 </span>
               );
             })}
@@ -157,18 +152,16 @@ export default function Report() {
         <div className="card stack">
           <h3>{t('report.topicBreakdown')}</h3>
           {bySubject.map((g) => {
-            const subj = getSubject(g.subject);
             return (
               <div key={g.subject}>
                 <strong className="small">
-                  {subj.icon} {subjectLabel(subj.id)}
+                  {subjectLabel(g.subject)}
                 </strong>
-                <div className="filter-group" style={{ marginTop: 'var(--space-1)' }}>
+                <div className="filter-group" style={{ marginBlockStart: 'var(--space-1)' }}>
                   {g.topics.map((t) => (
                     <span
                       key={t.topic}
                       className="chip"
-                      style={{ borderColor: BAND_COLOR[perfBand(t.ratio)] }}
                     >
                       {t.topic} <GradeLabel grade={t.grade} /> · {faNum(t.correct)}/{faNum(t.total)} · {faPercent(t.ratio)}
                     </span>
@@ -185,11 +178,10 @@ export default function Report() {
         <div className="card">
           <h3>{t('report.studySuggestions')}</h3>
           {study.map((g) => {
-            const subj = getSubject(g.subject);
             return (
-              <div key={g.subject} style={{ marginBottom: 'var(--space-3)' }}>
+              <div key={g.subject} style={{ marginBlockEnd: 'var(--space-3)' }}>
                 <strong className="small">
-                  {subj.icon} {subjectLabel(subj.id)}
+                  {subjectLabel(g.subject)}
                 </strong>
                 <ul style={{ margin: 'var(--space-1) 0', paddingInlineStart: '1.2rem' }}>
                   {g.items.map((it) => (

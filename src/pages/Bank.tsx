@@ -6,7 +6,6 @@ import { getCurriculumBySubject, getCurriculumNode } from '../data/curriculum';
 import {
   getBankFilterOptions, getQuestionCountsBySubject, queryQuestionsPage, samplePracticeQuestions, type QuestionSourceFilter,
 } from '../db/questionQueries';
-import { getSubject } from '../data/subjects';
 import type { Question, SubjectId } from '../data/schema';
 import { getCorrectIndex } from '../data/schema';
 import GradeLabel from '../components/GradeLabel';
@@ -15,6 +14,7 @@ import { useReviewQueueActions } from '../lib/useReviewQueueActions';
 import MathText from '../components/MathText';
 import { faNum } from '../lib/format';
 import { readBankFilters } from '../lib/bankFilters';
+import { useFocusedStudy } from '../lib/focusedStudy';
 
 const PAGE_SIZE = 20;
 const SOURCE_OPTIONS = [
@@ -54,6 +54,7 @@ function BankPractice({ initialFilters, formId }: { initialFilters: ReturnType<t
 
   // حالت تمرین
   const [practice, setPractice] = useState<Question[] | null>(null);
+  useFocusedStudy(practice !== null);
   const [pIndex, setPIndex] = useState(0);
   const [pSelected, setPSelected] = useState<number | null>(null);
   const [pCorrect, setPCorrect] = useState(0);
@@ -219,7 +220,7 @@ function BankPractice({ initialFilters, formId }: { initialFilters: ReturnType<t
               <button type="button" key={id} aria-pressed={subject === id}
                 className={`chip chip-btn ${subject === id ? 'active' : ''}`}
                 onClick={() => selectSubject(id)}>
-                {getSubject(id).icon} {subjectLabel(id)} ({faNum(counts?.[id] ?? 0)})
+                {subjectLabel(id)} ({faNum(counts?.[id] ?? 0)})
               </button>
             ))}
           </div>

@@ -73,5 +73,5 @@
 
 .factory-console blockquote {
   padding-inline-start: var(--space-3);
-  border-inline-start: 2px solid var(--lapis);
+  border-inline-start: 2px solid var(--accent-ink);
 }

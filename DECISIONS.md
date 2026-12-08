@@ -559,3 +559,27 @@ APK آزمایشی را می‌سازد. اجرای دستی با چهار را�
 
 **دلیل.** وب و اندروید یک مخزن سؤال و یک رابط دارند. افزودن بسته‌های تأییدشده
 در گردش کار موجود محتوا انجام می‌شود و در بیلد بعدی اندروید همراه خود اپ می‌آید.
+
+---
+
+## ADR-035 — Exam Paper & Ink design system and navigation
+
+**Status.** Accepted and implemented in UX/UI Redesign Pass 1.
+
+**Design.** The shared CSS tokens use a warm paper canvas and deep forest green in
+light mode, with matte charcoal and sage in dark mode. Neutral ink marks an
+ungraded answer. Correct, incorrect, and flagged states have distinct treatments
+with a mark or label. The app uses locally bundled Vazirmatn, logical RTL
+properties, flat surfaces, hairline borders, and 120 ms feedback that follows the
+reduced-motion preference.
+
+**Navigation.** The wordmark, language switch, and theme switch sit in the slim
+header. Wider screens show text navigation in the header. Narrow screens show
+Home, Bank, Forms, and Settings in a safe-area-aware bottom bar. The study pages
+hide navigation while a question is active and restore it on exit. Existing Home
+links lead to the exam, planner setup or today's plan, due review, and the last
+report. The current report and Home statistics serve the existing results views.
+
+**Reason.** Clear text, restrained feedback, and predictable touch targets support
+long study sessions on small Android screens. A permanent menu during a study
+session consumes space needed for the question and its explanations.

@@ -97,6 +97,13 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 - [x] Step 2. Added `Build Android APK` with test-gated debug artifacts and optional signed release builds on manual runs. The runner uses Node 20, Temurin JDK 21, Gradle Wrapper 8.11.1, AGP 8.7.2, and Android SDK 35. APKs are named by commit and retained for 30 days. Android is version `1.0.0` with `versionCode 1`.
 - [x] Sprint H complete (ADR-034). Core engineering across Sprints A–H is complete. Ongoing work is content expansion through the factory for topic banks and authentic past Kankor forms.
 
+## UX/UI redesign — Exam Paper & Ink
+
+- [x] Pass 1. Added paper and forest green in light mode, charcoal and sage in dark mode, and neutral selection for ungraded answers. Restyled shared controls with flat surfaces, hairline borders, reduced-motion-aware 120 ms feedback, and quiet chips. Removed decorative emoji from student screens (ADR-035).
+- [x] Added the slim bilingual header, inline desktop navigation, and four mobile tabs with safe-area and scroll clearance. Navigation hides while an exam, practice question, or review card is active. Exam, planner, review, and report links remain available from the dashboard.
+- [x] Chromium checked Home, Bank, Forms, and Settings in Dari and Pashto with both themes at 320 px and 1280 px. No horizontal overflow in 32 combinations. Verified focus entry and exit, exam reload, neutral timed answers, dual practice explanations, settings deep link, and simulated safe areas. All four tabs fit at 320 px with large text, and Bank reloaded offline.
+- [ ] Pass 2. Focused Study Surfaces & 160-Question Map Sheet.
+
 ## Current Ground Truth Snapshot
 
 | Marker | Observed value |
@@ -109,8 +116,8 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Dexie and external pack manifest | Schema v5, one downloadable History shard v3 (86 questions, 125,410 bytes), shard and manifest excluded from precache |
 | Wayfinder Ticket 004 | Closed |
 | `npm run test` | 367 passed across 18 files, 0 failures |
-| `npm run build` | 1 successful production PWA build, 0 errors, 0 chunk-size warnings |
-| `npm run build:android` and `npm run cap:sync` | Android web build and sync passed, 0 errors, 0 chunk-size warnings. Capacitor core/CLI/Android 7.6.11 and App 7.1.2. |
+| `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox precaches 23 entries and excludes `packs/**`. Production assets exclude DevFactory. |
+| `npm run build:android` | Android web build passed, 0 errors, 0 chunk-size warnings. The History pack is bundled. DevFactory and Workbox are absent. Capacitor core/CLI/Android 7.6.11 and App 7.1.2. |
 | Android APK workflow | YAML and Bash validation passed. The synchronized Android assets passed the CI gate for packaged shards, relative URLs, and DevFactory and Service Worker exclusion. The GitHub runner handles Gradle compilation because the local workspace lacks the Android SDK and a Gradle distribution. |
 | Forms verification | 5 page integration tests and 1 database regression for the 160-question cap and active-exam preservation. Workbox precaches the Forms chunk and excludes pack payloads. Production assets omit DevFactory and the temporary fixture pack. |
 | Sprint F verification | v3 migration preserved all six progress tables, pack collision rolled back, Gate #4 CLI and override verified, and a temporary 2.3 MB shard stayed out of precache |
@@ -123,5 +130,6 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 
 **Next Recommended Action**
 
-1. Verify and publish a real past Kankor form with its booklet metadata through both factory passes.
-2. Expand the textbook-grounded topic banks through both factory passes. The next APK includes packs published to `public/packs/`.
+1. Implement UX/UI Redesign Pass 2 (Focused Study Surfaces & 160-Question Map Sheet).
+2. Verify and publish a real past Kankor form with its booklet metadata through both factory passes.
+3. Expand the textbook-grounded topic banks through both factory passes. The next APK includes packs published to `public/packs/`.

@@ -2,7 +2,6 @@ import { useI18n, type TranslationKey } from '../lib/i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { getSubject } from '../data/subjects';
 import {
   buildFullExamBlueprintFromCounts, FULL_EXAM_MAX_QUESTIONS, getQuestionCountsBySubject,
 } from '../db/questionQueries';
@@ -83,7 +82,7 @@ export default function ExamSetup() {
       {counts === null && <p className="card" role="alert">{t('bank.loadError')}</p>}
 
       {hasActive && (
-        <div className="card" style={{ borderColor: 'var(--saffron)' }}>
+        <div className="card" style={{ borderColor: 'var(--accent-ink)' }}>
           <p>{t('exam.incompleteNotice')}</p>
           <div className="row">
             <button className="btn btn-primary" onClick={() => navigate('/exam/run')}>
@@ -123,13 +122,14 @@ export default function ExamSetup() {
         <div className="card">
           <p className="small muted">{t('exam.chooseSubject')}</p>
           <div className="filter-group">
-            {subjects.map(getSubject).map((s) => (
+            {subjects.map((id) => (
               <button
-                key={s.id}
-                className={`chip chip-btn ${selectedSubject === s.id ? 'active' : ''}`}
-                onClick={() => setSubject(s.id)}
+                key={id}
+                className={`chip chip-btn ${selectedSubject === id ? 'active' : ''}`}
+                aria-pressed={selectedSubject === id}
+                onClick={() => setSubject(id)}
               >
-                {s.icon} {subjectLabel(s.id)} ({faNum(counts?.[s.id] ?? 0)})
+                {subjectLabel(id)} ({faNum(counts?.[id] ?? 0)})
               </button>
             ))}
           </div>
@@ -146,7 +146,7 @@ export default function ExamSetup() {
             return (
               <div key={id} className="row spread">
                 <span>
-                  {getSubject(id).icon} {subjectLabel(id)}{' '}
+                  {subjectLabel(id)}{' '}
                   <span className="muted small">{t('exam.maxCount', { count: faNum(max) })}</span>
                 </span>
                 <input

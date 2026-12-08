@@ -7,6 +7,7 @@ import { getQuestions } from '../db/questions';
 import { clearActiveExam, finishExam, getActiveExam, saveActiveExam } from '../db/examSession';
 import QuestionView from '../components/QuestionView';
 import { faDuration, faNum } from '../lib/format';
+import { useFocusedStudy } from '../lib/focusedStudy';
 
 export default function ExamRunner() {
   const { lang, t } = useI18n();
@@ -162,9 +163,10 @@ export default function ExamRunner() {
     }
   };
 
-  if (loading || (exam && loadedQuestions === undefined)) return <p className="muted">{t('common.loading')}</p>;
-
   const q = questions[index];
+  useFocusedStudy(!loading && !!exam && !!q && !questionsMissing);
+
+  if (loading || (exam && loadedQuestions === undefined)) return <p className="muted">{t('common.loading')}</p>;
   if (!exam || !q || questionsMissing) {
     return (
       <div className="empty-state card">
@@ -218,7 +220,7 @@ export default function ExamRunner() {
           {t('runner.cancelExam')}
         </button>
         <span className={`exam-timer ${lowTime ? 'warning' : ''}`}
-          aria-label={t('runner.timeRemaining', { time: timer })}>⏱ {timer}</span>
+          aria-label={t('runner.timeRemaining', { time: timer })}>{timer}</span>
         <button className="btn" aria-expanded={showGrid}
           aria-label={t('runner.questionGrid', { answered: faNum(answeredCount), total: faNum(questions.length) })}
           onClick={() => setShowGrid((s) => !s)}>
@@ -249,11 +251,11 @@ export default function ExamRunner() {
       )}
 
       <div className="card">
-        <div className="row spread" style={{ marginBottom: 'var(--space-2)' }}>
+        <div className="row spread" style={{ marginBlockEnd: 'var(--space-2)' }}>
           <span className="small muted">
             {answeredCount === questions.length && t('runner.allAnswered')}
           </span>
-          <button className={`chip chip-btn ${isFlagged ? 'active' : ''}`} onClick={toggleFlag} disabled={busy}>
+          <button className="chip chip-btn flag-button" aria-pressed={isFlagged} onClick={toggleFlag} disabled={busy}>
             {t(isFlagged ? 'runner.flagged' : 'runner.flag')}
           </button>
         </div>

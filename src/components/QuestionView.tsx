@@ -2,7 +2,6 @@ import { useI18n } from '../lib/i18n';
 import { getCurriculumNode } from '../data/curriculum';
 import type { Question } from '../data/schema';
 import { getCorrectIndex } from '../data/schema';
-import { getSubject } from '../data/subjects';
 import { faNum } from '../lib/format';
 import GradeLabel from './GradeLabel';
 import MathText from './MathText';
@@ -36,7 +35,6 @@ export default function QuestionView({
   addingToReview,
 }: Props) {
   const { lang, t, subjectLabel, difficultyLabel } = useI18n();
-  const subject = getSubject(question.subject);
   const node = getCurriculumNode(question.curriculum_node_id);
   const contentLang = question.language === 'dari' ? 'fa-AF' : undefined;
   const optionLabel = (i: number) => i < OPTION_LABELS.length ? t(OPTION_LABELS[i]) : faNum(i + 1);
@@ -47,7 +45,7 @@ export default function QuestionView({
     <div className="question-view">
       <div className="row spread small muted">
         <span>
-          {subject.icon} {subjectLabel(subject.id)} · {question.topic}{' '}
+          {subjectLabel(question.subject)} · {question.topic}{' '}
           <GradeLabel grade={node?.grade} />
         </span>
         <span>
@@ -93,7 +91,7 @@ export default function QuestionView({
         <div className="explanations">
           {/* چرا پاسخ درست، درست است — همیشه نمایش داده می‌شود */}
           <p className="explanation-callout">
-            <strong>💡 {t('question.correctExplanation')}</strong>{' '}
+            <strong>{t('question.correctExplanation')}</strong>{' '}
             <span lang={contentLang}><MathText text={question.explanation} /></span>
           </p>
 

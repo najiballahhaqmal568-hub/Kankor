@@ -8,6 +8,7 @@ import { db } from '../db/db';
 import { getDueCards, gradeCard } from '../db/reviewQueue';
 import { faNum } from '../lib/format';
 import { useI18n } from '../lib/i18n';
+import { useFocusedStudy } from '../lib/focusedStudy';
 import { countDueBySubject, filterDueCardsBySubject } from '../logic/sm2';
 
 interface ReviewCardProps {
@@ -127,6 +128,7 @@ export default function Review() {
     question: questionId ? (await db.questions.get(questionId).catch(() => undefined)) ?? null : null,
   }), [questionId]);
   const question = loadedQuestion?.id === questionId ? loadedQuestion?.question : undefined;
+  useFocusedStudy(!!question && !loadError);
 
   if (loadError || (questionId && question === null)) return (
     <div className="card stack">
@@ -195,13 +197,11 @@ export default function Review() {
             </>
           ) : reviewedCount > 0 ? (
             <>
-              <span className="emoji">✅</span>
               <p role="status">{t('review.done', { count: faNum(reviewedCount) })}</p>
               <button className="btn btn-primary" onClick={reload}>{t('review.refresh')}</button>
             </>
           ) : (
             <>
-              <span className="emoji">🎉</span>
               <p>{t('review.empty')}</p>
               <p className="small muted">{t('review.queueDescription')}</p>
               <div className="row" style={{ justifyContent: 'center' }}>

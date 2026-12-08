@@ -67,11 +67,16 @@ export default function Home() {
           <Link to="/plan/setup" className="btn">{t('home.startPlanning')}</Link>
         </section>
       )}
-      {planner?.state === 'error' && <p className="small muted" role="status">{t('common.planReadError')}</p>}
+      {planner?.state === 'error' && (
+        <div className="row spread">
+          <p className="small muted" role="status">{t('common.planReadError')}</p>
+          <Link to="/plan" className="btn">{t('app.plan')}</Link>
+        </div>
+      )}
 
       <div className="stat-tiles">
         <Link to="/review" className="stat-tile" style={{ textDecoration: 'none', color: 'inherit' }}>
-          <div className="stat-value" style={{ color: due > 0 ? 'var(--saffron)' : 'var(--text)' }}>
+          <div className="stat-value" style={{ color: due > 0 ? 'var(--accent-ink)' : 'var(--text)' }}>
             {faNum(due)}
           </div>
           <div className="stat-label">{t('home.readyCards')}</div>

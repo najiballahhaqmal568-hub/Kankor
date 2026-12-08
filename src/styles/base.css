@@ -6,6 +6,13 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  scroll-padding-block: calc(var(--header-height) + var(--space-2)) var(--space-2);
+}
+
+@media (max-width: 55.999rem) {
+  html {
+    scroll-padding-block-end: calc(var(--nav-height) + var(--space-2));
+  }
 }
 
 body {
@@ -13,30 +20,33 @@ body {
   font-family: var(--font-family);
   font-size: var(--fs-base);
   line-height: 1.7;
+  text-align: start;
   background: var(--bg);
   color: var(--text);
-  /* اعداد فارسی/دری در سراسر اپ */
   font-feature-settings: 'ss01';
-  transition: background 0.2s, color 0.2s;
+  font-variant-numeric: tabular-nums;
 }
 
 h1, h2, h3, h4 {
-  margin: 0 0 var(--space-3);
+  margin-block: 0 var(--space-3);
   line-height: 1.4;
 }
 
 p {
-  margin: 0 0 var(--space-3);
+  margin-block: 0 var(--space-3);
 }
 
 a {
-  color: var(--lapis-strong);
+  color: var(--accent-ink);
   text-decoration: none;
 }
 
+button, input, select, textarea {
+  font: inherit;
+  font-variant-numeric: inherit;
+}
+
 button {
-  font-family: inherit;
-  font-size: inherit;
   cursor: pointer;
   border: none;
   background: none;
@@ -48,22 +58,28 @@ button:disabled {
   opacity: 0.55;
 }
 
-input, select, textarea {
-  font-family: inherit;
-  font-size: inherit;
+input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea {
+  min-block-size: var(--tap-target);
+  min-inline-size: 0;
+  max-inline-size: 100%;
   color: var(--text);
   background: var(--surface-2);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
-  padding: var(--space-2) var(--space-3);
+  padding-block: var(--space-2);
+  padding-inline: var(--space-3);
 }
 
-input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible {
-  outline: 2px solid var(--saffron);
+input::placeholder, textarea::placeholder {
+  color: var(--text-2);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-ink);
   outline-offset: 2px;
 }
 
 ::selection {
-  background: var(--lapis);
-  color: #fff;
+  background: var(--accent);
+  color: var(--on-accent);
 }
