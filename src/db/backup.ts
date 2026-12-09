@@ -1,10 +1,11 @@
 import { BANK_VERSION } from '../data/bank';
 import type { PlanCommitment, PlanTask } from '../data/plannerSchema';
-import type { ActiveExam, AnswerRecord, Attempt, SrsCard } from '../data/schema';
+import type { ActiveExam, AnswerRecord, Attempt, PracticeRecall, SrsCard } from '../data/schema';
 import { faNum } from '../lib/format';
 import { t, type AppLang, type TranslationKey } from '../lib/i18n';
 import { MIN_EASINESS } from '../logic/sm2';
 import { db } from './db';
+import { PRACTICE_RECALL_SIZE } from './practiceRecall';
 
 export interface KankorBackupV1 {
   format: 'kankor-backup';
@@ -25,6 +26,11 @@ export interface KankorBackupV2 extends Omit<KankorBackupV1, 'schemaVersion' | '
     commitments: PlanCommitment[];
     planTasks: PlanTask[];
   };
+}
+
+export interface KankorBackupV3 extends Omit<KankorBackupV2, 'schemaVersion' | 'data'> {
+  schemaVersion: 3;
+  data: KankorBackupV2['data'] & { practiceRecalls: PracticeRecall[] };
 }
 
 export class BackupValidationError extends Error {
@@ -182,14 +188,29 @@ const plannerTables: Record<'commitments' | 'planTasks', TableShape> = {
   },
 };
 
-export function validateBackupPayload(raw: unknown): KankorBackupV2 {
-  if (!isRecord(raw) || (raw.schemaVersion !== 1 && raw.schemaVersion !== 2)) {
+const recallTable: TableShape = {
+  key: 'id',
+  label: 'recall.title',
+  fields: {
+    id: text, nodeId: text, title: text, dueAt: timestamp,
+    questionIds: (value) => Array.isArray(value) && value.length === PRACTICE_RECALL_SIZE &&
+      ids(value) && new Set(value).size === PRACTICE_RECALL_SIZE,
+    selections: (value) => Array.isArray(value) && value.length === PRACTICE_RECALL_SIZE && arrayOf(value, selection),
+  },
+};
+
+export function validateBackupPayload(raw: unknown): KankorBackupV3 {
+  if (!isRecord(raw) || (raw.schemaVersion !== 1 && raw.schemaVersion !== 2 && raw.schemaVersion !== 3)) {
     throw new BackupValidationError('backup.invalidStructure');
   }
-  const tables = raw.schemaVersion === 1 ? legacyTables : { ...legacyTables, ...plannerTables };
+  const tables = {
+    ...legacyTables,
+    ...(raw.schemaVersion >= 2 ? plannerTables : {}),
+    ...(raw.schemaVersion === 3 ? { practiceRecalls: recallTable } : {}),
+  };
   if (!shape(raw, {
     format: (value) => value === 'kankor-backup',
-    schemaVersion: (value) => value === 1 || value === 2,
+    schemaVersion: (value) => value === 1 || value === 2 || value === 3,
     exportedAt: integer,
     bankVersion: integer,
     data: (value) => shape(value, Object.fromEntries(Object.keys(tables).map((table) => [table, Array.isArray]))),
@@ -211,9 +232,9 @@ export function validateBackupPayload(raw: unknown): KankorBackupV2 {
     }
   }
 
-  const backup = raw as unknown as KankorBackupV1 | KankorBackupV2;
+  const backup = raw as unknown as KankorBackupV1 | KankorBackupV2 | KankorBackupV3;
   if (backup.schemaVersion === 1) {
-    return { ...backup, schemaVersion: 2, data: { ...backup.data, commitments: [], planTasks: [] } };
+    return { ...backup, schemaVersion: 3, data: { ...backup.data, commitments: [], planTasks: [], practiceRecalls: [] } };
   }
   const { commitments, planTasks } = backup.data;
   if (commitments.filter(({ active }) => active).length > 1) {
@@ -223,10 +244,10 @@ export function validateBackupPayload(raw: unknown): KankorBackupV2 {
   if (planTasks.some(({ commitmentId }) => !commitmentIds.has(commitmentId))) {
     throw new BackupValidationError('backup.missingTaskCommitment');
   }
-  return backup;
+  return backup.schemaVersion === 3 ? backup : { ...backup, schemaVersion: 3, data: { ...backup.data, practiceRecalls: [] } };
 }
 
-const progressTables = [db.attempts, db.answers, db.srsCards, db.activeExam, db.commitments, db.planTasks];
+const progressTables = [db.attempts, db.answers, db.srsCards, db.activeExam, db.commitments, db.planTasks, db.practiceRecalls];
 
 async function clearProgressTables(): Promise<void> {
   for (const table of progressTables) await table.clear();
@@ -236,7 +257,7 @@ export async function clearAllProgress(): Promise<void> {
   await db.transaction('rw', progressTables, clearProgressTables);
 }
 
-export async function exportProgressBackup(): Promise<KankorBackupV2> {
+export async function exportProgressBackup(): Promise<KankorBackupV3> {
   const data = await db.transaction('r', progressTables, async () => ({
     attempts: await db.attempts.toArray(),
     answers: (await db.answers.toArray()).map(({ id: _id, ...answer }) => answer),
@@ -244,8 +265,9 @@ export async function exportProgressBackup(): Promise<KankorBackupV2> {
     activeExam: await db.activeExam.toArray(),
     commitments: await db.commitments.toArray(),
     planTasks: await db.planTasks.toArray(),
+    practiceRecalls: await db.practiceRecalls.toArray(),
   }));
-  return { format: 'kankor-backup', schemaVersion: 2, exportedAt: Date.now(), bankVersion: BANK_VERSION, data };
+  return { format: 'kankor-backup', schemaVersion: 3, exportedAt: Date.now(), bankVersion: BANK_VERSION, data };
 }
 
 export async function importProgressBackup(jsonText: string): Promise<void> {
@@ -264,5 +286,6 @@ export async function importProgressBackup(jsonText: string): Promise<void> {
     await db.activeExam.bulkAdd(data.activeExam);
     await db.commitments.bulkAdd(data.commitments);
     await db.planTasks.bulkAdd(data.planTasks);
+    await db.practiceRecalls.bulkAdd(data.practiceRecalls);
   });
 }

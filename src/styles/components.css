@@ -1342,12 +1342,14 @@
 
 .practice-score,
 .practice-next,
+.practice-recall,
 .practice-insights article {
   padding: var(--space-4);
 }
 
 .practice-score,
-.practice-next {
+.practice-next,
+.practice-recall {
   gap: var(--space-3);
 }
 
@@ -1421,6 +1423,11 @@
 .practice-answer [data-kind] { color: var(--practice-tone, var(--accent-ink)); }
 
 .practice-next .btn { justify-self: start; }
+.practice-recall h2 { margin: 0; font-size: var(--fs-lg); }
+.practice-recall .btn { justify-self: start; }
+.practice-recall .practice-topic-list > li { padding-inline: 0; }
+.practice-recall .practice-topic-list > li:last-child { padding-block-end: 0; }
+.practice-recall .practice-topic-list { margin-block-start: var(--space-2); }
 
 .practice-insights {
   display: grid;

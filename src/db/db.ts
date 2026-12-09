@@ -5,6 +5,7 @@ import type {
   ActiveExam,
   AnswerRecord,
   Attempt,
+  PracticeRecall,
   Question,
   SrsCard,
 } from '../data/schema';
@@ -29,6 +30,7 @@ export class KankorDB extends Dexie {
   commitments!: Table<PlanCommitment, string>;
   planTasks!: Table<PlanTask, string>;
   installedPacks!: Table<InstalledPackRecord, string>;
+  practiceRecalls!: Table<PracticeRecall, string>;
 
   constructor() {
     super('kankor');
@@ -80,6 +82,7 @@ export class KankorDB extends Dexie {
         if (question.source_type === undefined) question.source_type = 'bank';
       });
     });
+    this.version(6).stores({ practiceRecalls: 'id, dueAt' });
   }
 }
 

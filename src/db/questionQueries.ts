@@ -107,12 +107,14 @@ export async function queryQuestionsPage(filter: QuestionPageFilter, database = 
 }
 
 export function samplePracticeQuestions(
-  filter: QuestionFilters & { excludeIds?: ReadonlySet<string>; chapterRef?: string }, limit: number, database = db,
+  filter: QuestionFilters & { excludeIds?: ReadonlySet<string>; chapterRef?: string; verifiedNodeId?: string },
+  limit: number, database = db,
 ): Promise<Question[]> {
   const questions = database.questions;
   return database.transaction('r', questions, async () => {
-    const { chapterRef, excludeIds } = filter;
+    const { chapterRef, excludeIds, verifiedNodeId } = filter;
     const matches = matchingQuestions(filter, database);
+    if (verifiedNodeId) matches.and((question) => question.verified && question.curriculum_node_id === verifiedNodeId);
     if (chapterRef) matches.and((question) => question.chapter_ref.trim() === chapterRef);
     const keys = await matches.primaryKeys();
     const available = excludeIds ? keys.filter((id) => !excludeIds.has(id)) : keys;

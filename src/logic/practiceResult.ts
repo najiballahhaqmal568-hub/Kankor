@@ -7,6 +7,7 @@ export interface PracticeRun {
   flagged: ReadonlySet<string>;
   durationSec: number;
   previousAnswers?: ReadonlyMap<string, number>;
+  recall?: boolean;
 }
 
 interface PracticeTopic {

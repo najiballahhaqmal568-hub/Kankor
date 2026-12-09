@@ -5,6 +5,7 @@ import { getActiveExam } from '../db/examSession';
 import { faNum, faPercent } from '../lib/format';
 import { useI18n, type TranslationKey } from '../lib/i18n';
 import { useStudyStats } from '../lib/useStudyStats';
+import RecallShelf from './RecallShelf';
 
 const shortcuts: readonly [path: string, label: TranslationKey, description: TranslationKey][] = [
   ['/bank', 'bank.title', 'home.shortcutBank'],
@@ -40,6 +41,8 @@ export default function Home() {
           ? <Link className="btn btn-primary home-study-primary" to={next.to}>{next.label}</Link>
           : <p className="muted" role="status">{t('common.loading')}</p>}
       </section>
+
+      <RecallShelf />
 
       <dl className="plain-stats inset-group">
         <div><dt>{t('home.dueToday')}</dt><dd>{context ? faNum(due) : '—'}</dd></div>

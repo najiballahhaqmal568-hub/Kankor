@@ -4,22 +4,25 @@ import MathText from '../components/MathText';
 import QuestionView from '../components/QuestionView';
 import type { Question } from '../data/schema';
 import { getCorrectIndex } from '../data/schema';
-import { faDuration, faNum, faPercent } from '../lib/format';
+import { faDate, faDuration, faNum, faPercent } from '../lib/format';
 import { useI18n } from '../lib/i18n';
 import { summarizePractice, type PracticeRun } from '../logic/practiceResult';
 
 type Topic = ReturnType<typeof summarizePractice>['topics'][number];
 
-export default function PracticeResult({ run, scope, onRepeat, onFresh, onClose }: {
+export default function PracticeResult({ run, scope, returnHome, onRepeat, onFresh, onSchedule, onClose }: {
   run: PracticeRun;
   scope?: { subject: string; grade: string };
+  returnHome: boolean;
   onRepeat: (questions: readonly Question[]) => void;
   onFresh: (question: Question, lesson: boolean) => Promise<boolean>;
+  onSchedule: (topic: Topic) => Promise<number | undefined>;
   onClose: () => void;
 }) {
   const { t, lang, subjectLabel } = useI18n();
   const [activeQuestion, setActiveQuestion] = useState<string>();
   const [fresh, setFresh] = useState<'loading' | 'empty' | 'error'>();
+  const [recallStatus, setRecallStatus] = useState<'loading' | 'unavailable' | 'error' | number>();
   const heading = useRef<HTMLHeadingElement>(null);
   const { answered, correct, missed, unanswered, revisit, topics, strength, priority, extension, comparison } = summarizePractice(run);
   const ratio = correct / answered;
@@ -29,6 +32,7 @@ export default function PracticeResult({ run, scope, onRepeat, onFresh, onClose 
     { key: 'practice.unanswered', value: unanswered.length, kind: 'unanswered' },
   ] as const;
   const action = missed.length ? 'retry' : unanswered.length ? 'resume' : revisit.length ? 'revisit' : 'fresh';
+  const recallTopic = priority ?? extension;
 
   useEffect(() => {
     heading.current?.focus();
@@ -53,12 +57,24 @@ export default function PracticeResult({ run, scope, onRepeat, onFresh, onClose 
     }
   }
 
+  async function scheduleRecall() {
+    if (!recallTopic || recallStatus === 'loading') return;
+    setRecallStatus('loading');
+    try {
+      setRecallStatus(await onSchedule(recallTopic) ?? 'unavailable');
+    } catch {
+      setRecallStatus('error');
+    }
+  }
+
   const recap = [...missed, ...run.questions.filter((q) => run.answers.get(q.id) === getCorrectIndex(q))];
   return (
     <div className="reading-list stack practice-result">
       <header className="row spread bank-browse-header">
-        <h1 className="page-title" ref={heading} tabIndex={-1}>{t('practice.result')}</h1>
-        <button type="button" className="btn" disabled={fresh === 'loading'} onClick={onClose}>{t('practice.back')}</button>
+        <h1 className="page-title" ref={heading} tabIndex={-1}>{t(run.recall ? 'recall.result' : 'practice.result')}</h1>
+        <button type="button" className="btn" disabled={fresh === 'loading' || recallStatus === 'loading'} onClick={onClose}>
+          {t(returnHome ? 'recall.home' : 'practice.back')}
+        </button>
       </header>
 
       <section className="practice-score inset-group stack" aria-label={t('practice.stats')}>
@@ -70,7 +86,7 @@ export default function PracticeResult({ run, scope, onRepeat, onFresh, onClose 
           </div>
           <div className="practice-score-copy">
             <strong>{t('practice.score', { correct: faNum(correct), answered: faNum(answered) })}</strong>
-            <span className="small muted">{t('practice.duration', { time: faDuration(run.durationSec, lang) })}</span>
+            <span className="small muted">{t(run.recall ? 'recall.duration' : 'practice.duration', { time: faDuration(run.durationSec, lang) })}</span>
           </div>
         </div>
         <div className="practice-distribution" aria-hidden="true">
@@ -127,6 +143,24 @@ export default function PracticeResult({ run, scope, onRepeat, onFresh, onClose 
           </button>
         )}
       </section>
+
+      {!run.recall && recallTopic && (
+        <section className="practice-recall inset-group stack" aria-labelledby="practice-recall-heading">
+          <h2 id="practice-recall-heading">{t('recall.title')}</h2>
+          {typeof recallStatus === 'number' ? (
+            <p role="status">{t('recall.scheduled', { date: faDate(recallStatus, { dateStyle: 'medium', timeStyle: 'short' }, lang) })}</p>
+          ) : (
+            <>
+              <p>{t('recall.offer', { topic: recallTopic.title })}</p>
+              <button type="button" className="btn" disabled={recallStatus === 'loading'} onClick={() => void scheduleRecall()}>
+                {t(recallStatus === 'loading' ? 'common.loading' : 'recall.schedule')}
+              </button>
+              {recallStatus === 'unavailable' && <p className="small muted" role="status">{t('recall.tooFew')}</p>}
+              {recallStatus === 'error' && <p className="small" role="alert">{t('recall.saveError')}</p>}
+            </>
+          )}
+        </section>
+      )}
 
       <section className="practice-insights" aria-label={t('practice.insights')}>
         <article className="inset-group" data-kind="correct">

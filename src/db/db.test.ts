@@ -6,7 +6,7 @@ import type { QuestionPackMeta } from '../data/packSchema';
 import { getCurriculumNode } from '../data/curriculum';
 import type { PlanCommitment, PlanTask } from '../data/plannerSchema';
 import type { ActiveExam, AnswerRecord, Attempt, ExamBlueprint, Question, SrsCard } from '../data/schema';
-import { BackupValidationError, clearAllProgress, exportProgressBackup, importProgressBackup, validateBackupPayload, type KankorBackupV1 } from './backup';
+import { BackupValidationError, clearAllProgress, exportProgressBackup, importProgressBackup, validateBackupPayload, type KankorBackupV1, type KankorBackupV2 } from './backup';
 import { db } from './db';
 import { getQuestions } from './questions';
 import { finishExam, getActiveExam, saveActiveExam, startExam, startFormExam } from './examSession';
@@ -15,6 +15,7 @@ import {
   getPlanTasks, getTasksForDate, ReplanPreviewChangedError, saveCommitmentAndPlan, togglePlanTaskDone,
 } from './planner';
 import { enqueueManualReview, enqueueOrResetWrong, getDueCards, getDueCount, getSrsQuestionIds } from './reviewQueue';
+import { completePracticeRecall, loadPracticeRecall, PRACTICE_RECALL_DELAY, saveRecallAnswer, schedulePracticeRecall } from './practiceRecall';
 import { seedBankIfNeeded } from './seed';
 import { fetchAndInstallPack, fetchPackManifest, getInstalledPacks, installQuestionPack, removeQuestionPack } from './packs';
 import {
@@ -140,7 +141,7 @@ describe('Dexie schema and seeding', () => {
     }
 
     await db.open();
-    expect(db.verno).toBe(5);
+    expect(db.verno).toBe(6);
     expect(db.answers.schema.indexes.map(({ name }) => name)).toEqual(['attemptId', 'questionId', 'subject']);
     expect(await db.attempts.toArray()).toEqual([progress.attempt]);
     expect(await db.answers.toArray()).toEqual([progress.answer]);
@@ -242,7 +243,7 @@ describe('Dexie pack ownership and upgrades', () => {
     }
 
     await db.open();
-    expect(db.verno).toBe(5);
+    expect(db.verno).toBe(6);
     expect(await db.questions.get(question.id)).toEqual({ ...question, packId: 'core', source_type: 'bank' });
     expect(await db.questions.get(packQuestion.id)).toEqual({ ...packQuestion, packId: packMeta.id, source_type: 'bank' });
     expect(await db.questions.where('[subject+difficulty]').equals([question.subject, question.difficulty]).count()).toBe(1);
@@ -285,7 +286,7 @@ describe('Dexie pack ownership and upgrades', () => {
     }
 
     await db.open();
-    expect(db.verno).toBe(5);
+    expect(db.verno).toBe(6);
     expect(await db.questions.get(question.id)).toEqual({ ...question, packId: 'core', source_type: 'bank' });
     expect(await db.questions.get(oldPack.id)).toEqual({ ...oldPack, source_type: 'bank' });
     expect(await db.questions.where('exam_year').equals(1403).toArray()).toEqual([oldForm]);
@@ -831,7 +832,7 @@ describe('planner persistence', () => {
     expect(await getActiveCommitment()).toEqual(commitment);
   });
 
-  it('activates the final month without deleting or overwriting history and round-trips the v2 backup', async () => {
+  it('activates the final month without deleting or overwriting history and round-trips the backup', async () => {
     const today = '2026-03-05';
     const prior = plannerTask('prior', { dateIso: '2026-03-04' });
     const replaced = plannerTask('replaced', { dateIso: today });
@@ -856,7 +857,7 @@ describe('planner persistence', () => {
       .map(({ activity }) => activity)).toEqual(['formula_review', 'srs_review']);
 
     const backup = await exportProgressBackup();
-    expect(backup.schemaVersion).toBe(2);
+    expect(backup.schemaVersion).toBe(3);
     expect(backup.data.planTasks.map(({ activity }) => activity))
       .toEqual(expect.arrayContaining(['rapid_review', 'remediation', 'formula_review']));
     await clearPlannerData();
@@ -914,7 +915,38 @@ describe('planner persistence', () => {
   });
 });
 
+describe('delayed practice recall', () => {
+  it('reserves one set of exactly three fresh questions per lesson and preserves its deadline and answers', async () => {
+    await db.open();
+    const sample: Question = { ...question, chapter_ref: 'درس اول: آغاز', source_type: 'bank', verified: true };
+    const fresh = [1, 2, 3].map((n) => ({ ...sample, id: `recall-fresh-${n}` }));
+    await db.questions.bulkAdd([sample, ...fresh.slice(0, 2), { ...sample, id: 'outside-lesson', chapter_ref: 'درس دوم: گسترش' }]);
+    const target = { sample, title: sample.chapter_ref, chapterRef: sample.chapter_ref, sourceType: 'bank', excludeIds: new Set([sample.id]) } as const;
+    expect(await schedulePracticeRecall(target, now)).toBeUndefined();
+    await db.questions.add(fresh[2]);
+    const [task, duplicate] = await Promise.all([schedulePracticeRecall(target, now), schedulePracticeRecall(target, now + 1)]);
+    expect(duplicate).toEqual(task);
+    expect(task).toBeDefined();
+    if (!task) throw new Error('Expected a recall to be scheduled.');
+    expect(task.dueAt).toBeGreaterThanOrEqual(now + PRACTICE_RECALL_DELAY);
+    expect(task.dueAt).toBeLessThanOrEqual(now + PRACTICE_RECALL_DELAY + 1);
+    expect(new Set(task.questionIds)).toEqual(new Set(fresh.map(({ id }) => id)));
+    expect(await loadPracticeRecall(task.id, task.dueAt - 1)).toEqual({ status: 'early', dueAt: task.dueAt });
+    expect(await completePracticeRecall(task)).toBe(false);
+    await expect(saveRecallAnswer(task, task.questionIds[0], 1)).resolves.toBe(1);
+    await expect(saveRecallAnswer(task, task.questionIds[0], 0)).resolves.toBe(1);
+    expect(await loadPracticeRecall(task.id, task.dueAt)).toMatchObject({ status: 'ready', session: { task: { selections: [1, null, null] } } });
+    for (const id of task.questionIds.slice(1)) await saveRecallAnswer(task, id, 0);
+    expect(await completePracticeRecall(task)).toBe(true);
+    expect(await loadPracticeRecall(task.id, task.dueAt)).toEqual({ status: 'missing' });
+  });
+});
+
 describe('offline backup', () => {
+  const recall = {
+    id: 'scheduled-recall', nodeId: question.curriculum_node_id, title: question.topic,
+    dueAt: now + PRACTICE_RECALL_DELAY, questionIds: ['one', 'two', 'three'], selections: [1, null, null],
+  };
   beforeEach(async () => {
     await db.open();
     await db.attempts.add(progress.attempt);
@@ -924,12 +956,13 @@ describe('offline backup', () => {
     await db.questions.add(question);
     await db.meta.add(progress.meta);
     await saveCommitmentAndPlan(commitment, [plannerTask('planned')]);
+    await db.practiceRecalls.add(recall);
   });
 
-  it('clears all six user tables while preserving the question bank and metadata', async () => {
+  it('clears all user progress tables while preserving the question bank and metadata', async () => {
     await clearAllProgress();
     expect((await exportProgressBackup()).data).toEqual({
-      attempts: [], answers: [], srsCards: [], activeExam: [], commitments: [], planTasks: [],
+      attempts: [], answers: [], srsCards: [], activeExam: [], commitments: [], planTasks: [], practiceRecalls: [],
     });
     expect(await db.questions.toArray()).toEqual([question]);
     expect(await db.meta.toArray()).toEqual([progress.meta]);
@@ -949,13 +982,14 @@ describe('offline backup', () => {
     expect(await db.meta.toArray()).toEqual([progress.meta]);
   });
 
-  it('round-trips all six progress tables without importing answer IDs or touching the bank', async () => {
+  it('round-trips progress and pending recalls without importing answer IDs or touching the bank', async () => {
     await db.activeExam.update(progress.exam.attemptId, { questionTimes: { [question.id]: 1.5 } });
     const backup = await exportProgressBackup();
-    expect(backup).toMatchObject({ format: 'kankor-backup', schemaVersion: 2 });
+    expect(backup).toMatchObject({ format: 'kankor-backup', schemaVersion: 3 });
     expect(backup.data.answers[0]).not.toHaveProperty('id');
     expect(backup.data.commitments).toEqual([commitment]);
     expect(backup.data.planTasks).toEqual([plannerTask('planned')]);
+    expect(backup.data.practiceRecalls).toEqual([recall]);
     await db.attempts.add({ ...progress.attempt, id: 'to-replace' });
     await clearPlannerData();
     await importProgressBackup(JSON.stringify(backup));
@@ -967,16 +1001,24 @@ describe('offline backup', () => {
 
   it('imports a legacy v1 backup and clears the planner tables while preserving the bank', async () => {
     const stored = await exportProgressBackup();
-    const { commitments: _commitments, planTasks: _tasks, ...data } = stored.data;
+    const { commitments: _commitments, planTasks: _tasks, practiceRecalls: _recalls, ...data } = stored.data;
     const legacy: KankorBackupV1 = { ...stored, schemaVersion: 1, data };
     expect(validateBackupPayload(legacy)).toEqual({
-      ...legacy, schemaVersion: 2, data: { ...data, commitments: [], planTasks: [] },
+      ...legacy, schemaVersion: 3, data: { ...data, commitments: [], planTasks: [], practiceRecalls: [] },
     });
     await db.attempts.clear();
     await importProgressBackup(JSON.stringify(legacy));
-    expect((await exportProgressBackup()).data).toEqual({ ...data, commitments: [], planTasks: [] });
+    expect((await exportProgressBackup()).data).toEqual({ ...data, commitments: [], planTasks: [], practiceRecalls: [] });
     expect(await db.questions.toArray()).toEqual([question]);
     expect(await db.meta.toArray()).toEqual([progress.meta]);
+  });
+
+  it('imports a v2 backup with planner data and an empty recall list', async () => {
+    const stored = await exportProgressBackup();
+    const { practiceRecalls: _recalls, ...data } = stored.data;
+    const legacy: KankorBackupV2 = { ...stored, schemaVersion: 2, data };
+    await importProgressBackup(JSON.stringify(legacy));
+    expect((await exportProgressBackup()).data).toEqual({ ...data, practiceRecalls: [] });
   });
 
   it.each([

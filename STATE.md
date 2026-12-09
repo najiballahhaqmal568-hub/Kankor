@@ -99,6 +99,12 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 - [x] Recommendations prioritize incorrect answers by lesson, allow unfinished and flagged-question practice, and offer up to five questions from the same grade and topic that have not appeared in the current series. The retest compares the same answered questions from the prior round. Reports and comparisons are kept in the current Bank session.
 - [x] Chromium verified the actual Grade 11 History pack at 320 px and 1280 px in Dari and Pashto with both themes. The 320 px Dari run completed the report, explanations, exact retest and fresh-question practice after reloading offline.
 
+## Practice recall after two days
+
+- [x] A learner can schedule three verified questions from the same lesson or topic from the practice result. Dexie v6 keeps the 48-hour deadline, the questions selected outside that practice series, and submitted answers. Home displays the upcoming date, opens the recall when due, and offers resume until completion.
+- [x] Progress backup v3 includes pending recalls and accepts v1 and v2 backups. Reset clears recalls in the same transaction as the other progress tables.
+- [x] Chromium verified the real Grade 11 History pack at 320 px and 1280 px in Dari and Pashto across light and dark themes. Advancing the clock unlocked exactly three questions after the deadline, an interrupted recall resumed at question two after reload, and the final report showed two of three correct. The 320 px Dari run also passed offline.
+
 ## Question sources and past Kankor forms
 
 - [x] Step 1. Added canonical source metadata and Gate #1 form validation. Dexie v5 backfills legacy questions as bank content while preserving pack ownership and all progress. Indexed source filtering, installed-form summaries, and original booklet order are available to the app.
@@ -139,9 +145,9 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Curriculum | 155 nodes |
 | Distinct bank topics | 44, down from 75 before remapping |
 | Ingest Gates #3 and #4 | Curriculum validation and normalized/near-duplicate stem checks active |
-| Dexie and external pack manifest | Schema v5, one downloadable History shard v4 (168 verified questions, 241,557 bytes), shard and manifest excluded from precache |
+| Dexie and external pack manifest | Schema v6, one downloadable History shard v4 (168 verified questions, 241,557 bytes), shard and manifest excluded from precache |
 | Wayfinder Ticket 004 | Closed |
-| `npm run test` | 388 passed across 18 files, 0 failures |
+| `npm run test` | 391 passed across 18 files, 0 failures |
 | `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox lists 26 precache entries covering 23 unique assets and excludes `packs/**`. Production assets exclude DevFactory. |
 | `npm run cap:sync` | Android web build and sync passed, 0 errors, 0 chunk-size warnings. The History pack is bundled. DevFactory and Workbox are absent. Capacitor core/CLI/Android 7.6.11, App 7.1.2, Haptics 7.0.5 and Status Bar 7.0.6. |
 | Android APK workflow | YAML and Bash validation passed. The synchronized Android assets passed the CI gate for packaged shards, relative URLs, and DevFactory and Service Worker exclusion. The GitHub runner handles Gradle compilation because the local workspace lacks the Android SDK and a Gradle distribution. |
@@ -163,4 +169,4 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 **Next Recommended Action**
 
 1. Verify and publish a real past Kankor form with its booklet metadata through both factory passes.
-2. Expand the textbook-grounded topic banks through both factory passes so more grade and subject tiles have practice and follow-up questions. The next APK includes packs published to `public/packs/`.
+2. Expand the textbook-grounded topic banks through both factory passes so more grade and subject tiles have enough verified questions for both initial practice and a three-question recall. The next APK includes packs published to `public/packs/`.

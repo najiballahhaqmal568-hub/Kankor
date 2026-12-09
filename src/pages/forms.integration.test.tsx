@@ -13,6 +13,7 @@ import { exportProgressBackup, validateBackupPayload } from '../db/backup';
 import { db } from '../db/db';
 import { getActiveExam, startExam } from '../db/examSession';
 import { installQuestionPack } from '../db/packs';
+import { getPracticeRecalls, PRACTICE_RECALL_DELAY } from '../db/practiceRecall';
 import { enqueueManualReview } from '../db/reviewQueue';
 import { seedBankIfNeeded } from '../db/seed';
 import { setLang, t } from '../lib/i18n';
@@ -58,14 +59,14 @@ async function show(path: string) {
 }
 
 async function ready(check: () => void) {
-  const deadline = Date.now() + 2000;
+  const deadline = performance.now() + 2000;
   for (;;) {
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 10)); });
     try {
       check();
       return;
     } catch (error) {
-      if (Date.now() >= deadline) throw error;
+      if (performance.now() >= deadline) throw error;
     }
   }
 }
@@ -332,6 +333,61 @@ describe('practice results and follow-up', () => {
     await act(async () => button(t('practice.fresh')).click());
     await ready(() => expect(host.querySelector('.question-stem')?.textContent).toBe(fresh.question));
     expect(host.querySelector('.study-counter')?.textContent).toBe('۱ / ۱');
+  });
+
+  it('schedules a two-day recall from the report, resumes it from Home and shows its result', async () => {
+    let now = Date.now();
+    const clock = vi.spyOn(Date, 'now').mockImplementation(() => now);
+    try {
+      const original = history('recall-original', firstLesson);
+      const fresh = [1, 2, 3].map((n) => history(`recall-fresh-${n}`, firstLesson));
+      await seedBankIfNeeded(db, [original, ...fresh, history('recall-other', secondLesson)], BANK_VERSION, 'prod');
+      await show(scopedPath);
+      await ready(() => expect(host.querySelector('.bank-results')?.textContent).toContain(original.question));
+      await act(async () => {
+        [...host.querySelectorAll<HTMLButtonElement>('.bank-row')].find((row) => row.textContent?.includes(original.question))!.click();
+      });
+      await pick(original, false);
+      await act(async () => button(t('bank.finish')).click());
+      await act(async () => button(t('recall.schedule')).click());
+      await ready(() => expect(host.querySelector('.practice-recall [role="status"]')?.textContent).toContain('مرور ثبت شد'));
+      const [task] = await getPracticeRecalls();
+      expect(task.dueAt).toBe(now + PRACTICE_RECALL_DELAY);
+
+      await act(async () => host.querySelector<HTMLAnchorElement>('.brand')!.click());
+      await ready(() => expect(host.querySelector('.practice-recall li')?.textContent).toContain(firstLesson));
+      expect(host.querySelector('.practice-recall a')).toBeNull();
+      now = task.dueAt;
+      await act(async () => window.dispatchEvent(new Event('focus')));
+      await ready(() => expect(host.querySelector('.practice-recall a')?.textContent).toBe(t('recall.start')));
+
+      const openRecall = async () => {
+        await act(async () => host.querySelector<HTMLAnchorElement>('.practice-recall a')!.click());
+        await ready(() => expect(host.querySelector('.question-stem')).not.toBeNull());
+      };
+      const currentQuestion = () => fresh.find((question) => question.question === host.querySelector('.question-stem')?.textContent)!;
+      await openRecall();
+      const firstFresh = currentQuestion();
+      await pick(firstFresh, true);
+      await ready(() => expect(host.querySelector('.explanation-callout')).not.toBeNull());
+      await act(async () => button(t('recall.finishLater')).click());
+      await ready(() => expect(host.querySelector('.practice-recall a')?.textContent).toBe(t('recall.resume')));
+
+      await openRecall();
+      expect(host.querySelector('.study-counter')?.textContent).toBe('۲ / ۳');
+      expect(currentQuestion()).not.toBe(firstFresh);
+      await pick(currentQuestion(), false);
+      await ready(() => expect(host.querySelector('.is-wrong-selected')).not.toBeNull());
+      await act(async () => button(t('runner.next')).click());
+      await pick(currentQuestion(), true);
+      await ready(() => expect(host.querySelector('.explanation-callout')).not.toBeNull());
+      await act(async () => button(t('bank.finish')).click());
+      await ready(() => expect(host.querySelector('.practice-result h1')?.textContent).toBe(t('recall.result')));
+      expect(host.querySelector('.practice-score-number strong')?.textContent).toBe('۶۷٪');
+      expect(await getPracticeRecalls()).toEqual([]);
+    } finally {
+      clock.mockRestore();
+    }
   });
 });
 

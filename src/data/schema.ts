@@ -95,6 +95,15 @@ export function getCorrectIndex(q: Question): number {
   return q.options.findIndex((o) => o.correct);
 }
 
+export interface PracticeRecall {
+  id: string;
+  nodeId: string;
+  title: string;
+  dueAt: number;
+  questionIds: string[];
+  selections: (number | null)[];
+}
+
 /** نوع آزمون */
 export type ExamMode = 'full' | 'subject' | 'custom' | 'form';
 

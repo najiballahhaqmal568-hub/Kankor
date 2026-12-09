@@ -1,11 +1,12 @@
 import { useI18n } from '../lib/i18n';
 import { useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { getCurriculumBySubject, getCurriculumNode } from '../data/curriculum';
 import {
   getBankFilterOptions, getQuestionCountsBySubject, queryQuestionsPage, samplePracticeQuestions, type QuestionSourceFilter,
 } from '../db/questionQueries';
+import { completePracticeRecall, loadPracticeRecall, saveRecallAnswer, schedulePracticeRecall, type RecallSession } from '../db/practiceRecall';
 import type { Question, SubjectId } from '../data/schema';
 import { getCorrectIndex } from '../data/schema';
 import GradeLabel from '../components/GradeLabel';
@@ -13,7 +14,7 @@ import QuestionView from '../components/QuestionView';
 import { StudyBar, StudyDock, useStudyShortcuts, useStudyStart } from '../components/StudyControls';
 import { useReviewQueueActions } from '../lib/useReviewQueueActions';
 import MathText from '../components/MathText';
-import { faNum } from '../lib/format';
+import { faDate, faNum } from '../lib/format';
 import { gradeBankPath, readBankFilters } from '../lib/bankFilters';
 import { useFocusedStudy } from '../lib/focusedStudy';
 import { triggerHaptic } from '../platform/native';
@@ -29,6 +30,8 @@ const SOURCE_OPTIONS = [
 
 export default function Bank() {
   const [params] = useSearchParams();
+  const recallId = params.get('recall');
+  if (recallId) return <BankRecall key={recallId} id={recallId} />;
   const filters = readBankFilters(params);
   const formId = params.get('formId')?.trim() || undefined;
   const autoPractice = params.get('practice') === '1';
@@ -38,10 +41,46 @@ export default function Bank() {
   return <BankPractice key={params.toString()} initialFilters={filters} formId={formId} autoPractice={autoPractice} />;
 }
 
-function BankPractice({ initialFilters, formId, autoPractice }: {
+function BankRecall({ id }: { id: string }) {
+  const { t, lang } = useI18n();
+  const [recall, setRecall] = useState<Awaited<ReturnType<typeof loadPracticeRecall>> | 'error'>();
+  useEffect(() => {
+    let active = true;
+    void loadPracticeRecall(id).then((value) => { if (active) setRecall(value); })
+      .catch(() => { if (active) setRecall('error'); });
+    return () => { active = false; };
+  }, [id]);
+
+  if (recall === undefined) return <p className="muted" role="status">{t('common.loading')}</p>;
+  if (recall !== 'error' && recall.status === 'ready') {
+    const node = getCurriculumNode(recall.session.task.nodeId);
+    const sample = recall.session.questions[0];
+    const initialFilters = { subject: sample.subject, grade: node?.grade, topic: sample.topic };
+    return <BankPractice initialFilters={initialFilters} autoPractice={false} recallSession={recall.session} />;
+  }
+
+  return (
+    <div className="reading-list stack">
+      <h1 className="page-title">{t('recall.title')}</h1>
+      <p className="card" role="status">
+        {recall === 'error' ? t('bank.loadError') : recall.status === 'early'
+          ? t('recall.availableOn', { date: faDate(recall.dueAt, { dateStyle: 'medium', timeStyle: 'short' }, lang) })
+          : t(recall.status === 'missing' ? 'recall.missing' : 'recall.unavailable')}
+      </p>
+      <div className="row">
+        <Link className="btn" to="/">{t('recall.home')}</Link>
+        {recall !== 'error' && recall.status === 'unavailable' && <Link className="btn" to="/settings#packs">{t('packs.title')}</Link>}
+      </div>
+    </div>
+  );
+}
+
+function BankPractice({ initialFilters, formId, autoPractice, recallSession }: {
   initialFilters: ReturnType<typeof readBankFilters>; formId?: string; autoPractice: boolean;
+  recallSession?: RecallSession;
 }) {
   const { t, subjectLabel, difficultyLabel } = useI18n();
+  const navigate = useNavigate();
   const { grade } = initialFilters;
   const [subject, setSubject] = useState<SubjectId | 'all'>(initialFilters.subject);
   const scopedSubject = grade && subject !== 'all' && !formId;
@@ -71,15 +110,25 @@ function BankPractice({ initialFilters, formId, autoPractice }: {
   }, [search]);
 
   // حالت تمرین
-  const [practice, setPractice] = useState<readonly Question[] | null>(null);
+  const [practice, setPractice] = useState<readonly Question[] | null>(recallSession?.questions ?? null);
   const [completed, setCompleted] = useState<PracticeRun>();
-  const startedAt = useRef(0);
+  const [recall, setRecall] = useState(recallSession?.task);
+  const [recallError, setRecallError] = useState(false);
+  const recallWriteLock = useRef(false);
+  const startedAt = useRef(performance.now());
   const precedingAnswers = useRef<ReadonlyMap<string, number>>();
-  const seenInSeries = useRef(new Set<string>());
+  const seenInSeries = useRef(new Set(recallSession?.task.questionIds));
   useFocusedStudy(practice !== null);
-  const [pIndex, setPIndex] = useState(0);
-  const [answers, setAnswers] = useState<ReadonlyMap<string, number>>(() => new Map());
-  const answered = useRef(new Map<string, number>());
+  const [pIndex, setPIndex] = useState(() => {
+    if (!recallSession) return 0;
+    const next = recallSession.task.selections.indexOf(null);
+    return next === -1 ? recallSession.questions.length - 1 : next;
+  });
+  const [answers, setAnswers] = useState<ReadonlyMap<string, number>>(() => new Map(
+    recallSession?.task.selections.flatMap<[string, number]>((selected, i) =>
+      selected === null ? [] : [[recallSession.task.questionIds[i], selected]]),
+  ));
+  const answered = useRef(new Map(answers));
   const [flagged, setFlagged] = useState<ReadonlySet<string>>(() => new Set());
   const autoStarted = useRef(false);
 
@@ -126,12 +175,30 @@ function BankPractice({ initialFilters, formId, autoPractice }: {
     setFlagged(new Set());
   }
 
-  function finishPractice() {
+  async function finishPractice() {
+    if (recall) {
+      if (recallWriteLock.current) return;
+      recallWriteLock.current = true;
+      setRecallError(false);
+      try {
+        if (!await completePracticeRecall(recall)) {
+          navigate('/');
+          return;
+        }
+        setRecall(undefined);
+      } catch {
+        setRecallError(true);
+        return;
+      } finally {
+        recallWriteLock.current = false;
+      }
+    }
     if (practice && answered.current.size > 0) {
       setCompleted({
         questions: practice, answers: new Map(answered.current), flagged,
         durationSec: Math.round((performance.now() - startedAt.current) / 1000),
         previousAnswers: precedingAnswers.current,
+        recall: !!recall,
       });
     }
     setPractice(null);
@@ -184,6 +251,24 @@ function BankPractice({ initialFilters, formId, autoPractice }: {
   const isFlagged = !!q && flagged.has(q.id);
   const answer = async (i: number) => {
     if (!q || i >= q.options.length || answered.current.has(q.id)) return;
+    if (recall) {
+      if (recallWriteLock.current) return;
+      recallWriteLock.current = true;
+      setRecallError(false);
+      try {
+        const saved = await saveRecallAnswer(recall, q.id, i);
+        if (saved === undefined) {
+          navigate('/');
+          return;
+        }
+        i = saved;
+      } catch {
+        setRecallError(true);
+        return;
+      } finally {
+        recallWriteLock.current = false;
+      }
+    }
     answered.current.set(q.id, i);
     setAnswers(new Map(answered.current));
     if (i !== getCorrectIndex(q)) await addWrongToReview(q);
@@ -207,7 +292,7 @@ function BankPractice({ initialFilters, formId, autoPractice }: {
   const last = !!practice && pIndex === practice.length - 1;
   const next = () => {
     if (pSelected == null) return;
-    if (last) finishPractice();
+    if (last) void finishPractice();
     else {
       study.turn(1);
       setPIndex(pIndex + 1);
@@ -221,7 +306,9 @@ function BankPractice({ initialFilters, formId, autoPractice }: {
     return (
       <div className="study-session" ref={study.ref}>
         <StudyBar index={pIndex} total={practice.length} completed={answers.size}
-          exit={<button type="button" className="btn small" onClick={finishPractice}>{t('bank.endPractice')}</button>}
+          exit={<button type="button" className="btn small" onClick={() => { if (recall) navigate('/'); else void finishPractice(); }}>
+            {t(recall ? 'recall.finishLater' : 'bank.endPractice')}
+          </button>}
           end={<button type="button" className="btn small flag-button" aria-label={t('study.flag')} aria-pressed={isFlagged} onClick={toggleFlag}>
             <span aria-hidden="true" className="study-flag-icon" />
           </button>}
@@ -239,6 +326,7 @@ function BankPractice({ initialFilters, formId, autoPractice }: {
             />
           </div>
           {reviewError && <p className="small muted" role="alert">{t(reviewError)}</p>}
+          {recallError && <p className="small muted" role="alert">{t('recall.saveError')}</p>}
         </div>
         <StudyDock>
           <button type="button" className="btn" disabled={pIndex === 0} onClick={previous}>{t('runner.previous')}</button>
@@ -251,8 +339,13 @@ function BankPractice({ initialFilters, formId, autoPractice }: {
   }
 
   if (completed) {
-    return <PracticeResult run={completed} scope={scope} onClose={() => setCompleted(undefined)}
-      onRepeat={(questions) => startPractice(questions, completed.answers, true)} onFresh={startFreshPractice} />;
+    return <PracticeResult run={completed} scope={scope} returnHome={!!recallSession}
+      onClose={() => { if (recallSession) navigate('/'); else setCompleted(undefined); }}
+      onRepeat={(questions) => startPractice(questions, completed.answers, true)} onFresh={startFreshPractice}
+      onSchedule={async ({ sample, title, lesson }) => (await schedulePracticeRecall({
+        sample, title, chapterRef: lesson ? sample.chapter_ref.trim() : undefined, sourceType, formId,
+        excludeIds: new Set(seenInSeries.current),
+      }))?.dueAt} />;
   }
 
   // ---------- نمای فیلتر ----------
