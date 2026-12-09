@@ -18,8 +18,11 @@ import { gradeBankPath, readBankFilters } from '../lib/bankFilters';
 import { useFocusedStudy } from '../lib/focusedStudy';
 import { triggerHaptic } from '../platform/native';
 import { BankGrades, BankSubjects } from './BankBrowse';
+import PracticeResult from './PracticeResult';
+import type { PracticeRun } from '../logic/practiceResult';
 
 const PAGE_SIZE = 20;
+const FOLLOW_UP_SIZE = 5;
 const SOURCE_OPTIONS = [
   ['all', 'common.all'], ['bank', 'bank.title'], ['kankor_form', 'forms.title'],
 ] as const;
@@ -68,7 +71,11 @@ function BankPractice({ initialFilters, formId, autoPractice }: {
   }, [search]);
 
   // حالت تمرین
-  const [practice, setPractice] = useState<Question[] | null>(null);
+  const [practice, setPractice] = useState<readonly Question[] | null>(null);
+  const [completed, setCompleted] = useState<PracticeRun>();
+  const startedAt = useRef(0);
+  const precedingAnswers = useRef<ReadonlyMap<string, number>>();
+  const seenInSeries = useRef(new Set<string>());
   useFocusedStudy(practice !== null);
   const [pIndex, setPIndex] = useState(0);
   const [answers, setAnswers] = useState<ReadonlyMap<string, number>>(() => new Map());
@@ -106,12 +113,40 @@ function BankPractice({ initialFilters, formId, autoPractice }: {
   const topicNodes = new Map(getCurriculumBySubject(subject)
     .filter((node) => !grade || node.grade === grade).map((node) => [node.title, node]));
 
-  function startPractice(questions: Question[]) {
+  function startPractice(questions: readonly Question[], previousAnswers?: ReadonlyMap<string, number>, keepSeries = false) {
+    if (!keepSeries) seenInSeries.current.clear();
+    for (const { id } of questions) seenInSeries.current.add(id);
+    precedingAnswers.current = previousAnswers;
+    startedAt.current = performance.now();
+    setCompleted(undefined);
     setPractice(questions);
     setPIndex(0);
     answered.current = new Map();
     setAnswers(answered.current);
     setFlagged(new Set());
+  }
+
+  function finishPractice() {
+    if (practice && answered.current.size > 0) {
+      setCompleted({
+        questions: practice, answers: new Map(answered.current), flagged,
+        durationSec: Math.round((performance.now() - startedAt.current) / 1000),
+        previousAnswers: precedingAnswers.current,
+      });
+    }
+    setPractice(null);
+  }
+
+  async function startFreshPractice(question: Question, lesson: boolean) {
+    const sameTopic = {
+      subject: question.subject, topic: question.topic, grade: grade ?? getCurriculumNode(question.curriculum_node_id)?.grade,
+      sourceType, formId, excludeIds: seenInSeries.current,
+    };
+    let questions = await samplePracticeQuestions({ ...sameTopic, chapterRef: lesson ? question.chapter_ref.trim() : undefined }, FOLLOW_UP_SIZE);
+    if (!questions.length && lesson) questions = await samplePracticeQuestions(sameTopic, FOLLOW_UP_SIZE);
+    if (!questions.length) return false;
+    startPractice(questions, undefined, true);
+    return true;
   }
 
   async function startRandomPractice() {
@@ -172,7 +207,7 @@ function BankPractice({ initialFilters, formId, autoPractice }: {
   const last = !!practice && pIndex === practice.length - 1;
   const next = () => {
     if (pSelected == null) return;
-    if (last) setPractice(null);
+    if (last) finishPractice();
     else {
       study.turn(1);
       setPIndex(pIndex + 1);
@@ -186,7 +221,7 @@ function BankPractice({ initialFilters, formId, autoPractice }: {
     return (
       <div className="study-session" ref={study.ref}>
         <StudyBar index={pIndex} total={practice.length} completed={answers.size}
-          exit={<button type="button" className="btn small" onClick={() => setPractice(null)}>{t('bank.endPractice')}</button>}
+          exit={<button type="button" className="btn small" onClick={finishPractice}>{t('bank.endPractice')}</button>}
           end={<button type="button" className="btn small flag-button" aria-label={t('study.flag')} aria-pressed={isFlagged} onClick={toggleFlag}>
             <span aria-hidden="true" className="study-flag-icon" />
           </button>}
@@ -213,6 +248,11 @@ function BankPractice({ initialFilters, formId, autoPractice }: {
         </StudyDock>
       </div>
     );
+  }
+
+  if (completed) {
+    return <PracticeResult run={completed} scope={scope} onClose={() => setCompleted(undefined)}
+      onRepeat={(questions) => startPractice(questions, completed.answers, true)} onFresh={startFreshPractice} />;
   }
 
   // ---------- نمای فیلتر ----------

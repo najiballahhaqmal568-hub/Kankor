@@ -88,23 +88,26 @@ function AppShell() {
       return;
     }
     const height = headerElement.offsetHeight;
-    const observer = new IntersectionObserver(([entry]) => {
-      setScrolled(!entry.isIntersecting && entry.boundingClientRect.bottom <= height);
+    let title: Element | null | undefined;
+    const observer = new IntersectionObserver((entries) => {
+      const entry = entries.find((item) => item.target === title);
+      if (entry) setScrolled(!entry.isIntersecting && entry.boundingClientRect.bottom <= height);
     }, { rootMargin: `-${height}px 0px 0px` });
     function observeTitle() {
-      const title = routeSurface?.querySelector('h1');
+      const next = routeSurface?.querySelector('h1');
+      if (next === title) return;
+      if (title) observer.unobserve(title);
+      title = next;
       setScrolled(!title || title.getBoundingClientRect().bottom < height);
       if (title) observer.observe(title);
-      return !!title;
     }
 
-    // Data-driven pages can insert the title after their loading state.
-    const pendingTitle = new MutationObserver(() => {
-      if (observeTitle()) pendingTitle.disconnect();
-    });
-    if (!observeTitle()) pendingTitle.observe(routeSurface, { childList: true, subtree: true });
+    // Bank results can replace the title without changing the route.
+    const titleChanges = new MutationObserver(observeTitle);
+    observeTitle();
+    titleChanges.observe(routeSurface, { childList: true, subtree: true });
     return () => {
-      pendingTitle.disconnect();
+      titleChanges.disconnect();
       observer.disconnect();
     };
   }, [routeSurface, search, studySurface]);

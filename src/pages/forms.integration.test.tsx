@@ -245,6 +245,96 @@ describe('Bank grade browsing', () => {
   });
 });
 
+describe('practice results and follow-up', () => {
+  const grade11 = getCurriculumByGrade('تاریخ', 11)[0];
+  const grade10 = getCurriculumByGrade('تاریخ', 10)[0];
+  const firstLesson = 'درس اول: آغاز';
+  const secondLesson = 'درس دوم: گسترش';
+  const scopedPath = `/bank?${new URLSearchParams({ grade: '11', subject: 'تاریخ' })}`;
+
+  function history(id: string, lesson: string, node = grade11): Question {
+    return { ...base, id, question: `سؤال ${id}`, subject: node.subject, topic: node.title,
+      curriculum_node_id: node.id, chapter_ref: lesson, source_type: 'bank' };
+  }
+
+  async function pick(question: Question, correct: boolean) {
+    const key = getCorrectIndex(question);
+    const choices = host.querySelectorAll<HTMLButtonElement>('.study-question .option');
+    await act(async () => choices[correct ? key : (key + 1) % choices.length].click());
+  }
+
+  it('identifies lesson strengths and gaps and compares the same questions in a retest', async () => {
+    const wrong = history('practice-gap', firstLesson);
+    const rows = [wrong, history('practice-good-a', secondLesson), history('practice-good-b', secondLesson)];
+    await seedBankIfNeeded(db, rows, BANK_VERSION, 'prod');
+    await show(scopedPath);
+    const start = t('bank.startScopedPractice', { subject: 'تاریخ', grade: 'صنف ۱۱' });
+    await ready(() => expect(button(start)).toBeDefined());
+    await act(async () => button(start).click());
+
+    for (let i = 0; i < rows.length; i++) {
+      await ready(() => expect(host.querySelector('.study-question .question-stem')).not.toBeNull());
+      const current = rows.find((question) => question.question === host.querySelector('.question-stem')?.textContent)!;
+      await pick(current, current !== wrong);
+      await act(async () => button(t(i === rows.length - 1 ? 'bank.finish' : 'runner.next')).click());
+    }
+
+    await ready(() => expect(host.querySelector('.practice-result h1')?.textContent).toBe(t('practice.result')));
+    expect(host.querySelector('.practice-score-number strong')?.textContent).toBe('۶۷٪');
+    expect(host.querySelector('.practice-insights [data-kind="correct"]')?.textContent).toContain(secondLesson);
+    expect(host.querySelector('.practice-next')?.textContent).toContain(firstLesson);
+    const missedRow = host.querySelector<HTMLButtonElement>('.practice-answer')!;
+    await act(async () => missedRow.click());
+    expect(host.querySelector('.practice-review-question .is-wrong-selected')).not.toBeNull();
+    expect(host.querySelector('.practice-review-question .explanation-callout')).not.toBeNull();
+
+    await act(async () => button(t('practice.retry', { count: '۱' })).click());
+    await ready(() => expect(host.querySelector('.question-stem')?.textContent).toBe(wrong.question));
+    await pick(wrong, true);
+    await act(async () => button(t('bank.finish')).click());
+    expect(host.querySelector('.practice-comparison p')?.textContent).toBe(t('practice.comparisonDetail', {
+      total: '۱', before: '۰', after: '۱',
+    }));
+  });
+
+  it('offers unfinished questions after early exit without scoring them as wrong', async () => {
+    const rows = [history('practice-first', firstLesson), history('practice-other', secondLesson)];
+    await seedBankIfNeeded(db, rows, BANK_VERSION, 'prod');
+    await show('/bank?practice=1');
+    await ready(() => expect(host.querySelector('.question-stem')).not.toBeNull());
+    const current = rows.find((question) => question.question === host.querySelector('.question-stem')?.textContent)!;
+    await pick(current, true);
+    await act(async () => button(t('bank.endPractice')).click());
+    expect(host.querySelector('.practice-score-number strong')?.textContent).toBe('۱۰۰٪');
+    expect(host.querySelector('.practice-counts [data-kind="wrong"] dd')?.textContent).toBe('۰');
+    expect(host.querySelector('.practice-counts [data-kind="unanswered"] dd')?.textContent).toBe('۱');
+    await act(async () => button(t('practice.resume', { count: '۱' })).click());
+    expect(host.querySelector('.question-stem')?.textContent).toBe(rows.find((question) => question !== current)?.question);
+  });
+
+  it('revisits a flagged correct answer and then uses fresh questions from the same grade and lesson', async () => {
+    const original = history('practice-original', firstLesson);
+    const fresh = history('practice-fresh', firstLesson);
+    const distractors = [history('practice-other-lesson', secondLesson), history('practice-other-grade', firstLesson, grade10)];
+    await seedBankIfNeeded(db, [original, fresh, ...distractors], BANK_VERSION, 'prod');
+    await show(scopedPath);
+    await ready(() => expect(host.querySelector('.bank-results')?.textContent).toContain(original.question));
+    await act(async () => {
+      [...host.querySelectorAll<HTMLButtonElement>('.bank-row')].find((row) => row.textContent?.includes(original.question))!.click();
+    });
+    await act(async () => host.querySelector<HTMLButtonElement>('.flag-button')!.click());
+    await pick(original, true);
+    await act(async () => button(t('bank.finish')).click());
+    await act(async () => button(t('practice.revisit', { count: '۱' })).click());
+    expect(host.querySelector('.question-stem')?.textContent).toBe(original.question);
+    await pick(original, true);
+    await act(async () => button(t('bank.finish')).click());
+    await act(async () => button(t('practice.fresh')).click());
+    await ready(() => expect(host.querySelector('.question-stem')?.textContent).toBe(fresh.question));
+    expect(host.querySelector('.study-counter')?.textContent).toBe('۱ / ۱');
+  });
+});
+
 describe('focused study surfaces', () => {
   function primary() {
     return host.querySelector<HTMLAnchorElement>('.home-study-primary');

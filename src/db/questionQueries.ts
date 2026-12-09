@@ -106,11 +106,17 @@ export async function queryQuestionsPage(filter: QuestionPageFilter, database = 
   });
 }
 
-export function samplePracticeQuestions(filter: QuestionFilters, limit: number, database = db): Promise<Question[]> {
+export function samplePracticeQuestions(
+  filter: QuestionFilters & { excludeIds?: ReadonlySet<string>; chapterRef?: string }, limit: number, database = db,
+): Promise<Question[]> {
   const questions = database.questions;
   return database.transaction('r', questions, async () => {
-    const keys = await matchingQuestions(filter, database).primaryKeys();
-    const selected = shuffle(keys).slice(0, positiveInteger(limit, 20));
+    const { chapterRef, excludeIds } = filter;
+    const matches = matchingQuestions(filter, database);
+    if (chapterRef) matches.and((question) => question.chapter_ref.trim() === chapterRef);
+    const keys = await matches.primaryKeys();
+    const available = excludeIds ? keys.filter((id) => !excludeIds.has(id)) : keys;
+    const selected = shuffle(available).slice(0, positiveInteger(limit, 20));
     return (await questions.bulkGet(selected)).filter((question): question is Question => question !== undefined);
   });
 }

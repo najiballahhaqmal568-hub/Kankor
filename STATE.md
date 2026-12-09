@@ -93,6 +93,12 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 - [x] Grade and subject scope applies to the question list, filters, and practice. All-question browsing, subject and topic links, and form practice remain available.
 - [x] Chromium verified the flow at 320 px and 1280 px in Dari and Pashto with light and dark themes. Installing the real History pack from the tile showed 82 Grade 11 questions and 86 Grade 10 questions. Grade 11 History browsing and practice also passed after an offline reload at 320 px.
 
+## Practice results and follow-up
+
+- [x] Bank practice now shows a bilingual end-of-session report with counts, accuracy among submitted answers, duration, lesson and topic results, and answer explanations. Ending early keeps unanswered questions out of the accuracy denominator.
+- [x] Recommendations prioritize incorrect answers by lesson, allow unfinished and flagged-question practice, and offer up to five questions from the same grade and topic that have not appeared in the current series. The retest compares the same answered questions from the prior round. Reports and comparisons are kept in the current Bank session.
+- [x] Chromium verified the actual Grade 11 History pack at 320 px and 1280 px in Dari and Pashto with both themes. The 320 px Dari run completed the report, explanations, exact retest and fresh-question practice after reloading offline.
+
 ## Question sources and past Kankor forms
 
 - [x] Step 1. Added canonical source metadata and Gate #1 form validation. Dexie v5 backfills legacy questions as bank content while preserving pack ownership and all progress. Indexed source filtering, installed-form summaries, and original booklet order are available to the app.
@@ -135,7 +141,7 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Ingest Gates #3 and #4 | Curriculum validation and normalized/near-duplicate stem checks active |
 | Dexie and external pack manifest | Schema v5, one downloadable History shard v4 (168 verified questions, 241,557 bytes), shard and manifest excluded from precache |
 | Wayfinder Ticket 004 | Closed |
-| `npm run test` | 385 passed across 18 files, 0 failures |
+| `npm run test` | 388 passed across 18 files, 0 failures |
 | `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox lists 26 precache entries covering 23 unique assets and excludes `packs/**`. Production assets exclude DevFactory. |
 | `npm run cap:sync` | Android web build and sync passed, 0 errors, 0 chunk-size warnings. The History pack is bundled. DevFactory and Workbox are absent. Capacitor core/CLI/Android 7.6.11, App 7.1.2, Haptics 7.0.5 and Status Bar 7.0.6. |
 | Android APK workflow | YAML and Bash validation passed. The synchronized Android assets passed the CI gate for packaged shards, relative URLs, and DevFactory and Service Worker exclusion. The GitHub runner handles Gradle compilation because the local workspace lacks the Android SDK and a Gradle distribution. |
@@ -157,4 +163,4 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 **Next Recommended Action**
 
 1. Verify and publish a real past Kankor form with its booklet metadata through both factory passes.
-2. Expand the textbook-grounded topic banks through both factory passes so more grade and subject tiles have practice questions. The next APK includes packs published to `public/packs/`.
+2. Expand the textbook-grounded topic banks through both factory passes so more grade and subject tiles have practice and follow-up questions. The next APK includes packs published to `public/packs/`.
