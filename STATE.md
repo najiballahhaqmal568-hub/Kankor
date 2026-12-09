@@ -81,6 +81,12 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 - [x] Verified that the canonical source and public shard contain all 12 pilot rows and exactly the 74 accepted additions. Zero quarantined or gate-rejected rows appeared in pack files. `history-001` v2 contained 86 verified questions and was 121,626 bytes.
 - [x] Confirmed the history shard and pack manifest are present in the production build and excluded from Workbox precache.
 
+## Grade 11 History batch 01
+
+- [x] Matched all 100 IDs across both passes of `hist-11-b01`. The factory accepted 82 by triple consensus, quarantined 18, and rejected none at technical gates or as duplicates.
+- [x] Published the 82 accepted questions to `history-001` v4. The shard has 168 verified questions across grades 10 and 11 and is 241,557 bytes. Verified that the 86 existing Grade 10 questions retain their content and order and that the canonical source and public shard contain exactly the accepted additions.
+- [x] All 382 tests passed across 18 files. The web build completed without errors or chunk-size warnings, and Workbox excludes the pack and its manifest from precache. Chromium at 320 px updated the installed History pack from v3 to v4 and found a new Grade 11 question after an offline reload.
+
 ## Question sources and past Kankor forms
 
 - [x] Step 1. Added canonical source metadata and Gate #1 form validation. Dexie v5 backfills legacy questions as bank content while preserving pack ownership and all progress. Indexed source filtering, installed-form summaries, and original booklet order are available to the app.
@@ -121,7 +127,7 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Curriculum | 155 nodes |
 | Distinct bank topics | 44, down from 75 before remapping |
 | Ingest Gates #3 and #4 | Curriculum validation and normalized/near-duplicate stem checks active |
-| Dexie and external pack manifest | Schema v5, one downloadable History shard v3 (86 questions, 125,410 bytes), shard and manifest excluded from precache |
+| Dexie and external pack manifest | Schema v5, one downloadable History shard v4 (168 verified questions, 241,557 bytes), shard and manifest excluded from precache |
 | Wayfinder Ticket 004 | Closed |
 | `npm run test` | 382 passed across 18 files, 0 failures |
 | `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox lists 26 precache entries covering 23 unique assets and excludes `packs/**`. Production assets exclude DevFactory. |
