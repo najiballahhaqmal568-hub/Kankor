@@ -87,6 +87,13 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 - [x] Published the 82 accepted questions to `history-001` v4. The shard has 168 verified questions across grades 10 and 11 and is 241,557 bytes. Verified that the 86 existing Grade 10 questions retain their content and order and that the canonical source and public shard contain exactly the accepted additions.
 - [x] All 382 tests passed across 18 files. The web build completed without errors or chunk-size warnings, and Workbox excludes the pack and its manifest from precache. Chromium at 320 px updated the installed History pack from v3 to v4 and found a new Grade 11 question after an offline reload.
 
+## Grade 11 History batch 02
+
+- [x] Audited all 51 matched IDs in `hist-11-b02` against the current bank. Both blind passes agreed at high confidence on 41 questions. Ten were quarantined, and no rows failed the technical gates.
+- [x] Published 39 new questions to `history-001` v5. Excluded question 145 because it repeats `hist-11-b01-043` about the Barmakids, and question 146 because it repeats question 118 about Somnath. Both exclusions are documented in the saved factory report.
+- [x] Verified that the public shard matches the canonical source and preserves all 168 earlier questions in order. The new shard holds 207 verified questions, with 86 in Grade 10 and 121 in Grade 11. Both production builds include the shard, and the web precache excludes packs.
+- [x] Chromium at 320 px updated the installed History pack from v4 to v5, showed 121 Grade 11 History questions, and opened a new question with both answer explanations after an offline reload.
+
 ## Bank browsing by grade and subject
 
 - [x] The Bank opens with grade tiles, then shows subject tiles with live installed question counts for the selected grade and downloads available from the tiles.
@@ -145,7 +152,7 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Curriculum | 155 nodes |
 | Distinct bank topics | 44, down from 75 before remapping |
 | Ingest Gates #3 and #4 | Curriculum validation and normalized/near-duplicate stem checks active |
-| Dexie and external pack manifest | Schema v6, one downloadable History shard v4 (168 verified questions, 241,557 bytes), shard and manifest excluded from precache |
+| Dexie and external pack manifest | Schema v6, one downloadable History shard v5 (207 verified questions, 295,473 bytes), shard and manifest excluded from precache |
 | Wayfinder Ticket 004 | Closed |
 | `npm run test` | 391 passed across 18 files, 0 failures |
 | `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox lists 26 precache entries covering 23 unique assets and excludes `packs/**`. Production assets exclude DevFactory. |

@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "batchId": "hist-11-b02",
+  "subject": "تاریخ",
+  "createdAt": "2026-12-09T17:27:27.797Z",
+  "quarantinedItems": [
+    {
+      "id": "hist-11-b02-101",
+      "question": "مالیات سالانه در زمان سامانیان به چند هزار درهم می‌رسید؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "low",
+        "pass2_confidence": "medium",
+        "pass1_quote": "تولیدات مردم رشد کرد تا جایی که مالیات بر درآمد سامانیان از سراسر مملکت به چهل میلیون در هم در یک سال میرسید.",
+        "pass1_page": "32",
+        "pass2_quote": "تولیدات مردم رشد کرد تا جایی که مالیات بر درآمد سامانیان از سراسر مملکت به چهل میلیون در هم در یک سال میرسید.",
+        "pass2_page": "32",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass1_confidence_not_high",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-09T17:27:27.797Z"
+      }
+    },
+    {
+      "id": "hist-11-b02-104",
+      "question": "کدام یکی از اشخاص ذیل در زمان سامانیان زنده‌گی می‌کرد؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 3,
+        "pass2_index": 3,
+        "pass1_confidence": "medium",
+        "pass2_confidence": "medium",
+        "pass1_quote": "جعفر بن محمد رودکی استاد بزرگ شاعران دری، ابوالحسن شهید بلخی، شاعر، استاد و حکیم معروف، محمد بن عبدالله بلعمی وزیر امیر منصور سامانی مؤلف تاریخ بلعمی، ابو عبدالله احمد بن محمد جیهانی وزیر دانشمند منصور اول سامانی جغرافیه دان",
+        "pass1_page": "33",
+        "pass2_quote": "جعفر بن محمد رودکی استاد بزرگ شاعران دری، ابوالحسن شهید بلخی، شاعر، استاد و حکیم معروف، محمد بن عبدالله بلعمی وزیر امیر منصور سامانی مؤلف تاریخ بلعمی، ابو عبدالله احمد بن محمد جیهانی وزیر دانشمند منصور اول سامانی",
+        "pass2_page": "33",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass1_confidence_not_high",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-09T17:27:27.797Z"
+      }
+    },
+    {
+      "id": "hist-11-b02-119",
+      "question": "در زمان حکومت محمود غزنوی اسلام تا کجای هند رسیده بود؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 1,
+        "pass2_index": 3,
+        "pass1_confidence": "low",
+        "pass2_confidence": "low",
+        "pass1_quote": "",
+        "pass1_page": "37",
+        "pass2_quote": "تأثیر به سزایی در گسترش اسلام در سرزمین هند داشت و اسلام که پیشتر تا ملتان رسیده بود در عهد غزنویان، قسمت اعظم هند را فرا گرفت.",
+        "pass2_page": "37",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "blind_answer_disagreement",
+          "pass1_confidence_not_high",
+          "pass2_confidence_not_high",
+          "pass1_textbook_evidence_missing"
+        ],
+        "verified_at": "2026-12-09T17:27:27.797Z"
+      }
+    },
+    {
+      "id": "hist-11-b02-124",
+      "question": "بعد از شکست غزنویان در جنگ با ترکمنان در ناحیهٔ دندانقان، مسعود غزنوی به کجا فرار نمود؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 0,
+        "pass2_index": 1,
+        "pass1_confidence": "low",
+        "pass2_confidence": "low",
+        "pass1_quote": "غزنویان شکست سختی خوردند و مسعود غزنوی از صحنه به جانب غزنه گریخت و چون گمان می کرد که مورد تعقیب ترکمنان واقع گردد همراه با خانواده و خزاینش به سوی هند فرار نمود.",
+        "pass1_page": "38",
+        "pass2_quote": "مسعود غزنوی از صحنه به جانب غزنه گریخت و چون گمان می کرد که مورد تعقیب ترکمنان واقع گردد همراه با خانواده و خزاینش به سوی هند فرار نمود.",
+        "pass2_page": "38",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "blind_answer_disagreement",
+          "pass1_confidence_not_high",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-09T17:27:27.797Z"
+      }
+    },
+    {
+      "id": "hist-11-b02-128",
+      "question": "دقاق و خاندانش در کدام سال مسلمان شدند؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "low",
+        "pass2_confidence": "medium",
+        "pass1_quote": "سلجوق پسر دقاق بود که همچون پدرش در خدمت پادشاهان ترک قرار داشت. گویند او و خاندانش به سال ۳۸۲ ق./ ۹۹۲ م. مسلمان شدند.",
+        "pass1_page": "39",
+        "pass2_quote": "سلجوق پسر دقاق بود که همچون پدرش در خدمت پادشاهان ترک قرار داشت. گویند او و خاندانش به سال ۳۸۲ ق./ ۹۹۲ م. مسلمان شدند.",
+        "pass2_page": "39",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass1_confidence_not_high",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-09T17:27:27.797Z"
+      }
+    },
+    {
+      "id": "hist-11-b02-130",
+      "question": "کدام یکی از اشخاص ذیل بنیان‌گذار حکومت سلجوقی محسوب می‌شود؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "low",
+        "pass2_confidence": "high",
+        "pass1_quote": "طغرل بیگ به عنوان بنیانگذار حکومت سلسلهٔ سلجوقی محسوب میشود و تا سال ۴۵۵ ق./ ۱۰۶۳م. سلطنت کرد.",
+        "pass1_page": "39",
+        "pass2_quote": "طغرل بیگ به عنوان بنیانگذار حکومت سلسلهٔ سلجوقی محسوب میشود و تا سال ۴۵۵ ق./ ۱۰۶۳م. سلطنت کرد.",
+        "pass2_page": "39",
+        "quarantine_reasons": [
+          "pass1_confidence_not_high"
+        ],
+        "verified_at": "2026-12-09T17:27:27.797Z"
+      }
+    },
+    {
+      "id": "hist-11-b02-137",
+      "question": "کدام یک از اشخاص ذیل با صرف هفت میلیون درهم قصری ساخت که اعمار آن هفت سال طول کشید؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "low",
+        "pass2_confidence": "medium",
+        "pass1_quote": "و گویند سلطان مسعود غزنوی با صرف هفت میلیون درهم ، قصری ساخت که کار اعمار آن چهار سال به طول انجامید.",
+        "pass1_page": "41",
+        "pass2_quote": "گویند سلطان مسعود غزنوی با صرف هفت میلیون درهم ، قصری ساخت که کار اعمار آن چهار سال به طول انجامید.",
+        "pass2_page": "41",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass1_confidence_not_high",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-09T17:27:27.797Z"
+      }
+    },
+    {
+      "id": "hist-11-b02-138",
+      "question": "احداث پل زورقی با اتصال زنجیره‌یی بر دریای آمو توسط کدام شخص صورت گرفت؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 0,
+        "pass2_index": 0,
+        "pass1_confidence": "low",
+        "pass2_confidence": "high",
+        "pass1_quote": "احداث پل زورقی با اتصال زنجیره یی بر دریای آمو که به وسیله سلطان محمود غزنوی در سال ۱۶- ۴۱۵/ ۲۵- ۱۰۲۴ م. صورت گرفت یکی از نوآوری های شگفت انگیز دوران غزنویان محسوب می شود.",
+        "pass1_page": "41",
+        "pass2_quote": "احداث پل زورقی با اتصال زنجیره یی بر دریای آمو که به وسیله سلطان محمود غزنوی در سال ۱۶- ۴۱۵/ ۲۵- ۱۰۲۴ م. صورت گرفت یکی از نوآوری های شگفت انگیز دوران غزنویان محسوب می شود.",
+        "pass2_page": "41",
+        "quarantine_reasons": [
+          "pass1_confidence_not_high"
+        ],
+        "verified_at": "2026-12-09T17:27:27.797Z"
+      }
+    },
+    {
+      "id": "hist-11-b02-143",
+      "question": "سلجوقیان خدمت‌گزاران کدام زبان دانسته می‌شوند؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "medium",
+        "pass2_confidence": "high",
+        "pass1_quote": "همچنین سلجوقیان را میتوان خدمت گزاران جدی زبان و فرهنگ دری دانست",
+        "pass1_page": "41",
+        "pass2_quote": "همچنین سلجوقیان را میتوان خدمت گزاران جدی زبان و فرهنگ دری دانست؛ زیرا زبان مذکور از طریق ایشان به عراق آذربایجان و آسیای صغیر (ترکیه) فعلی انتقال یافت.",
+        "pass2_page": "41",
+        "quarantine_reasons": [
+          "pass1_confidence_not_high"
+        ],
+        "verified_at": "2026-12-09T17:27:27.797Z"
+      }
+    },
+    {
+      "id": "hist-11-b02-150",
+      "question": "با فتح کدام رودخانه توسط مسلمانان زمینهٔ فتح بین‌النهرین فراهم شد؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "low",
+        "pass2_confidence": "medium",
+        "pass1_quote": "و طی آن مسلمانان شهر حیره در ساحل غربی، رودخانه فرات را تصرف کردند. با این فتح کلید فتح بین النهرین به دست مسلمانان افتاد.",
+        "pass1_page": "5",
+        "pass2_quote": "طی آن مسلمانان شهر حیره در ساحل غربی، رودخانه فرات را تصرف کردند. با این فتح کلید فتح بین النهرین به دست مسلمانان افتاد.",
+        "pass2_page": "5",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass1_confidence_not_high",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-09T17:27:27.797Z"
+      }
+    }
+  ],
+  "gateRejected": []
+}
