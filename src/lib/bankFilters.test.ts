@@ -34,4 +34,14 @@ describe('bank deep-link filters', () => {
     expect(readBankFilters(new URLSearchParams())).toEqual(fallback);
     expect(readBankFilters(new URLSearchParams({ subject: 'نامعلوم', topic }))).toEqual(fallback);
   });
+
+  it('keeps the selected grade and ignores topics from other grades of the same subject', () => {
+    const otherGradeTopic = getCurriculumNode('phys-10-heat')!.title;
+    expect(readBankFilters(new URLSearchParams({ grade: '11', subject, topic: otherGradeTopic })))
+      .toEqual({ grade: 11, subject, topic: 'all' });
+    expect(readBankFilters(new URLSearchParams({ grade: '11', subject, topic })))
+      .toEqual({ grade: 11, subject, topic });
+    expect(readBankFilters(new URLSearchParams({ grade: '9', subject, topic })))
+      .toEqual({ subject, topic });
+  });
 });

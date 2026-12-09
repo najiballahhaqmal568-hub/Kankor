@@ -6,6 +6,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
 import { ALL_QUESTIONS, BANK_VERSION } from '../data/bank';
+import { getCurriculumByGrade } from '../data/curriculum';
 import type { QuestionPackMeta } from '../data/packSchema';
 import { getCorrectIndex, type Question } from '../data/schema';
 import { exportProgressBackup, validateBackupPayload } from '../db/backup';
@@ -169,7 +170,7 @@ describe('Bank sources', () => {
     const bank = Array.from({ length: 22 }, (_, index) => ({ ...base, id: `bank-${String(index).padStart(2, '0')}` }));
     await seedBankIfNeeded(db, bank, BANK_VERSION, 'prod');
     await installForms([first, second]);
-    await show('/bank');
+    await show('/bank?view=all');
     const group = host.querySelector('.bank-source-filter')!;
     await ready(() => expect(host.textContent).toContain(t('bank.matchCount', { count: '۲۴' })));
     await act(async () => button(t('bank.nextPage', { count: '۴' })).click());
@@ -187,6 +188,60 @@ describe('Bank sources', () => {
     await act(async () => button(t('common.all'), group).click());
     await ready(() => expect(host.textContent).toContain(t('bank.matchCount', { count: '۲۴' })));
     expect(button(t('common.all'), group).getAttribute('aria-pressed')).toBe('true');
+  });
+});
+
+describe('Bank grade browsing', () => {
+  const grade10 = getCurriculumByGrade('تاریخ', 10)[0];
+  const grade11 = getCurriculumByGrade('تاریخ', 11)[0];
+  const history10: Question = {
+    ...base, id: 'history-10', subject: grade10.subject, curriculum_node_id: grade10.id, topic: grade10.title,
+    question: 'سؤال آزمایشی تاریخ صنف دهم', source_type: 'bank',
+  };
+  const history11: Question = {
+    ...history10, id: 'history-11', curriculum_node_id: grade11.id, topic: grade11.title,
+    question: 'سؤال آزمایشی تاریخ صنف یازدهم',
+  };
+
+  it('shows installed counts by grade and starts practice only within the chosen grade and subject', async () => {
+    await seedBankIfNeeded(db, [history10, history11], BANK_VERSION, 'prod');
+    await show('/bank');
+    expect(host.querySelectorAll('.bank-grade-tile')).toHaveLength(3);
+    await act(async () => host.querySelector<HTMLAnchorElement>('.bank-grade-tile[href="/bank?grade=11"]')!.click());
+    await ready(() => expect(host.querySelector('.bank-subject-link strong')?.textContent).toBe('تاریخ'));
+    const history = host.querySelector<HTMLAnchorElement>('.bank-subject-link')!;
+    expect(history.textContent).toContain(t('packs.count', { count: '۱' }));
+    await act(async () => history.click());
+    await ready(() => expect(host.querySelector('.bank-results')?.textContent).toContain(history11.question));
+    expect(host.querySelector('.bank-results')?.textContent).not.toContain(history10.question);
+    expect(host.querySelector('main h1')?.textContent).toBe('تاریخ · صنف ۱۱');
+    await act(async () => button(t('bank.startScopedPractice', { subject: 'تاریخ', grade: 'صنف ۱۱' })).click());
+    await ready(() => expect(host.querySelector('.question-stem')?.textContent).toBe(history11.question));
+    expect(host.querySelector('.study-counter')?.textContent).toBe('۱ / ۱');
+  });
+
+  it('installs an available History pack from its tile and refreshes the selected grade count', async () => {
+    const pack: QuestionPackMeta = {
+      id: 'history-001', subject: 'تاریخ', titleDari: 'تاریخ', titlePashto: 'تاریخ',
+      version: 1, questionCount: 2, verifiedCount: 2, sizeBytes: 100, bundled: false,
+      url: 'packs/history-001.json',
+    };
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => ({
+      ok: true,
+      json: async () => url.endsWith('/manifest.json')
+        ? { schemaVersion: 1, generatedAt: '2026-12-09T00:00:00.000Z', packs: [pack] }
+        : [history10, history11],
+    })));
+    await seedBankIfNeeded(db, [base], BANK_VERSION, 'prod');
+    await show('/bank?grade=11');
+    const label = t('bank.installSubjectPack', { subject: 'تاریخ' });
+    await ready(() => expect(button(label).disabled).toBe(false));
+    await act(async () => button(label).click());
+    await ready(() => {
+      const history = [...host.querySelectorAll('.bank-subject-link')].find((tile) => tile.querySelector('strong')?.textContent === 'تاریخ');
+      expect(history?.textContent).toContain(t('packs.count', { count: '۱' }));
+    });
+    await ready(() => expect(host.textContent).not.toContain(label));
   });
 });
 

@@ -87,6 +87,12 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 - [x] Published the 82 accepted questions to `history-001` v4. The shard has 168 verified questions across grades 10 and 11 and is 241,557 bytes. Verified that the 86 existing Grade 10 questions retain their content and order and that the canonical source and public shard contain exactly the accepted additions.
 - [x] All 382 tests passed across 18 files. The web build completed without errors or chunk-size warnings, and Workbox excludes the pack and its manifest from precache. Chromium at 320 px updated the installed History pack from v3 to v4 and found a new Grade 11 question after an offline reload.
 
+## Bank browsing by grade and subject
+
+- [x] The Bank opens with grade tiles, then shows subject tiles with live installed question counts for the selected grade and downloads available from the tiles.
+- [x] Grade and subject scope applies to the question list, filters, and practice. All-question browsing, subject and topic links, and form practice remain available.
+- [x] Chromium verified the flow at 320 px and 1280 px in Dari and Pashto with light and dark themes. Installing the real History pack from the tile showed 82 Grade 11 questions and 86 Grade 10 questions. Grade 11 History browsing and practice also passed after an offline reload at 320 px.
+
 ## Question sources and past Kankor forms
 
 - [x] Step 1. Added canonical source metadata and Gate #1 form validation. Dexie v5 backfills legacy questions as bank content while preserving pack ownership and all progress. Indexed source filtering, installed-form summaries, and original booklet order are available to the app.
@@ -129,7 +135,7 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Ingest Gates #3 and #4 | Curriculum validation and normalized/near-duplicate stem checks active |
 | Dexie and external pack manifest | Schema v5, one downloadable History shard v4 (168 verified questions, 241,557 bytes), shard and manifest excluded from precache |
 | Wayfinder Ticket 004 | Closed |
-| `npm run test` | 382 passed across 18 files, 0 failures |
+| `npm run test` | 385 passed across 18 files, 0 failures |
 | `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox lists 26 precache entries covering 23 unique assets and excludes `packs/**`. Production assets exclude DevFactory. |
 | `npm run cap:sync` | Android web build and sync passed, 0 errors, 0 chunk-size warnings. The History pack is bundled. DevFactory and Workbox are absent. Capacitor core/CLI/Android 7.6.11, App 7.1.2, Haptics 7.0.5 and Status Bar 7.0.6. |
 | Android APK workflow | YAML and Bash validation passed. The synchronized Android assets passed the CI gate for packaged shards, relative URLs, and DevFactory and Service Worker exclusion. The GitHub runner handles Gradle compilation because the local workspace lacks the Android SDK and a Gradle distribution. |
@@ -151,4 +157,4 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 **Next Recommended Action**
 
 1. Verify and publish a real past Kankor form with its booklet metadata through both factory passes.
-2. Expand the textbook-grounded topic banks through both factory passes. The next APK includes packs published to `public/packs/`.
+2. Expand the textbook-grounded topic banks through both factory passes so more grade and subject tiles have practice questions. The next APK includes packs published to `public/packs/`.

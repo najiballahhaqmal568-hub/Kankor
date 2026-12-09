@@ -2,7 +2,7 @@ import curriculum from './curriculum.json';
 import type { CurriculumFile, CurriculumNode, GradeLevel, SubjectId } from './schema';
 
 const file = curriculum as CurriculumFile;
-const GRADES: readonly GradeLevel[] = [10, 11, 12];
+export const CURRICULUM_GRADES: readonly GradeLevel[] = [10, 11, 12];
 
 export const CURRICULUM_SCHEMA_VERSION = file.schema_version;
 export const ALL_CURRICULUM_NODES: readonly CurriculumNode[] = file.nodes;
@@ -85,7 +85,7 @@ export function validateCurriculum(file: CurriculumFile): string[] {
     if (ids.has(id)) errors.push(`${id}: شناسهٔ تکراری`);
     ids.add(id);
 
-    if (!GRADES.includes(grade)) errors.push(`${id}: صنف معتبر نیست (${grade})`);
+    if (!CURRICULUM_GRADES.includes(grade)) errors.push(`${id}: صنف معتبر نیست (${grade})`);
     if (!Number.isInteger(order) || order <= 0) errors.push(`${id}: ترتیب باید عدد صحیح مثبت باشد`);
     const orderKey = JSON.stringify([subject, grade, order]);
     if (orders.has(orderKey)) errors.push(`${id}: ترتیب ${order} در ${subject}، صنف ${grade} تکراری است`);

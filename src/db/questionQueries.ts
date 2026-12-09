@@ -1,6 +1,6 @@
 import Dexie from 'dexie';
-import { ALL_CURRICULUM_NODES, getCurriculumNode } from '../data/curriculum';
-import type { Difficulty, ExamBlueprint, Question, QuestionSourceType, SubjectId } from '../data/schema';
+import { ALL_CURRICULUM_NODES, CURRICULUM_GRADES, getCurriculumByGrade, getCurriculumNode } from '../data/curriculum';
+import type { Difficulty, ExamBlueprint, GradeLevel, Question, QuestionSourceType, SubjectId } from '../data/schema';
 import { FULL_EXAM_DURATION_SEC } from '../data/subjects';
 import { buildDiagnosticBlueprintFromCounts } from '../logic/planner';
 import { shuffle } from '../logic/examEngine';
@@ -23,6 +23,7 @@ export type QuestionSourceFilter = 'all' | QuestionSourceType;
 
 interface QuestionPageFilter {
   subject?: SubjectId | 'all';
+  grade?: GradeLevel;
   topic?: string | 'all';
   difficulty?: Difficulty | 'all';
   sourceType?: QuestionSourceFilter;
@@ -33,6 +34,9 @@ interface QuestionPageFilter {
 }
 
 const subjects = [...new Set(ALL_CURRICULUM_NODES.map(({ subject }) => subject))];
+const gradeNodeIds = new Map(CURRICULUM_GRADES.map((grade) => [
+  grade, ALL_CURRICULUM_NODES.filter((node) => node.grade === grade).map(({ id }) => id),
+]));
 
 function positiveInteger(value: number | undefined, fallback: number): number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value > 0 ? value : fallback;
@@ -55,13 +59,17 @@ function matchingQuestions(filter: QuestionFilters, database: typeof db) {
   const topic = filter.topic === 'all' ? undefined : filter.topic;
   const difficulty = filter.difficulty === 'all' ? undefined : filter.difficulty;
   const sourceType = filter.sourceType === 'all' ? undefined : filter.sourceType;
-  const formId = filter.formId;
+  const { formId, grade } = filter;
   const search = normalizeSearchText(filter.search ?? '');
   const questions = database.questions;
   const results = formId ? questions.where('form_id').equals(formId).and((question) => (
     question.source_type === 'kankor_form' && sourceType !== 'bank' && question.verified &&
-    (!subject || question.subject === subject)
-  )) : sourceType
+    (!subject || question.subject === subject) && (!grade || getCurriculumNode(question.curriculum_node_id)?.grade === grade)
+  )) : grade ? (
+    subject
+      ? questions.where('[subject+curriculum_node_id]').anyOf(getCurriculumByGrade(subject, grade).map(({ id }) => [subject, id]))
+      : questions.where('curriculum_node_id').anyOf(gradeNodeIds.get(grade) ?? [])
+  ) : sourceType
     ? (subject ? questions.where('[subject+source_type]').equals([subject, sourceType]) : questions.where('source_type').equals(sourceType))
     : subject && difficulty ? questions.where('[subject+difficulty]').equals([subject, difficulty])
       : subject ? questions.where('subject').equals(subject)
@@ -69,8 +77,9 @@ function matchingQuestions(filter: QuestionFilters, database: typeof db) {
           : topic ? questions.where('topic').equals(topic)
             : questions.toCollection();
 
-  if (difficulty && (sourceType || formId)) results.and((question) => question.difficulty === difficulty);
-  if (topic && (subject || difficulty || sourceType || formId)) results.and((question) => question.topic === topic);
+  if (grade && !formId && sourceType) results.and((question) => question.source_type === sourceType);
+  if (difficulty && (grade || sourceType || formId)) results.and((question) => question.difficulty === difficulty);
+  if (topic && (grade || subject || difficulty || sourceType || formId)) results.and((question) => question.topic === topic);
   if (search) results.and((question) => [question.question, question.topic].some(
     (text) => normalizeSearchText(text).includes(search),
   ));
@@ -107,17 +116,17 @@ export function samplePracticeQuestions(filter: QuestionFilters, limit: number, 
 }
 
 export function getBankFilterOptions(
-  subject: SubjectId | 'all', database = db, sourceType: QuestionSourceFilter = 'all', formId?: string,
+  subject: SubjectId | 'all', database = db, sourceType: QuestionSourceFilter = 'all', formId?: string, grade?: GradeLevel,
 ): Promise<{
   topics: string[];
   difficulties: string[];
 }> {
   const questions = database.questions;
   return database.transaction('r', questions, async () => {
-    if (sourceType !== 'all' || formId) {
+    if (grade || sourceType !== 'all' || formId) {
       const topics: TopicNodes = new Map();
       const difficulties = new Set<string>();
-      await matchingQuestions({ subject, sourceType, formId }, database).each((question) => {
+      await matchingQuestions({ subject, sourceType, formId, grade }, database).each((question) => {
         addQuestionTopic(topics, question);
         difficulties.add(question.difficulty);
       });
@@ -151,11 +160,11 @@ export function getBankFilterOptions(
 }
 
 export function getQuestionCountsBySubject(
-  database = db, sourceType: QuestionSourceFilter = 'all', formId?: string,
+  database = db, sourceType: QuestionSourceFilter = 'all', formId?: string, grade?: GradeLevel,
 ): Promise<Record<SubjectId, number>> {
   const questions = database.questions;
   return database.transaction('r', questions, async () => Object.fromEntries(await Promise.all(
-    subjects.map(async (subject) => [subject, await matchingQuestions({ subject, sourceType, formId }, database).count()]),
+    subjects.map(async (subject) => [subject, await matchingQuestions({ subject, sourceType, formId, grade }, database).count()]),
   )));
 }
 

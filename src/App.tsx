@@ -74,7 +74,7 @@ function AppShell() {
   const { lang, setLang, t } = useI18n();
   const [theme, setTheme] = useState<Theme>(getTheme);
   const [focusedStudy, setFocusedStudy] = useState(false);
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const navigate = useNavigate();
   const header = useRef<HTMLElement>(null);
   const [routeSurface, setRouteSurface] = useState<HTMLDivElement | null>(null);
@@ -107,7 +107,7 @@ function AppShell() {
       pendingTitle.disconnect();
       observer.disconnect();
     };
-  }, [routeSurface, studySurface]);
+  }, [routeSurface, search, studySurface]);
   const backRouter = useRef({ pathname, navigate });
 
   useEffect(() => subscribeTheme(setTheme), []);

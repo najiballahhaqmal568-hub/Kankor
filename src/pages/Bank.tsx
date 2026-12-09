@@ -14,9 +14,10 @@ import { StudyBar, StudyDock, useStudyShortcuts, useStudyStart } from '../compon
 import { useReviewQueueActions } from '../lib/useReviewQueueActions';
 import MathText from '../components/MathText';
 import { faNum } from '../lib/format';
-import { readBankFilters } from '../lib/bankFilters';
+import { gradeBankPath, readBankFilters } from '../lib/bankFilters';
 import { useFocusedStudy } from '../lib/focusedStudy';
 import { triggerHaptic } from '../platform/native';
+import { BankGrades, BankSubjects } from './BankBrowse';
 
 const PAGE_SIZE = 20;
 const SOURCE_OPTIONS = [
@@ -27,17 +28,27 @@ export default function Bank() {
   const [params] = useSearchParams();
   const filters = readBankFilters(params);
   const formId = params.get('formId')?.trim() || undefined;
-  return <BankPractice key={params.toString()} initialFilters={filters} formId={formId} autoPractice={params.get('practice') === '1'} />;
+  const autoPractice = params.get('practice') === '1';
+  if (!formId && !autoPractice && filters.subject === 'all' && params.get('view') !== 'all') {
+    return filters.grade ? <BankSubjects key={filters.grade} grade={filters.grade} /> : <BankGrades />;
+  }
+  return <BankPractice key={params.toString()} initialFilters={filters} formId={formId} autoPractice={autoPractice} />;
 }
 
 function BankPractice({ initialFilters, formId, autoPractice }: {
   initialFilters: ReturnType<typeof readBankFilters>; formId?: string; autoPractice: boolean;
 }) {
   const { t, subjectLabel, difficultyLabel } = useI18n();
+  const { grade } = initialFilters;
   const [subject, setSubject] = useState<SubjectId | 'all'>(initialFilters.subject);
+  const scopedSubject = grade && subject !== 'all' && !formId;
+  const scope = scopedSubject ? {
+    subject: subjectLabel(subject),
+    grade: t('common.gradeNumber', { grade: faNum(grade) }),
+  } : undefined;
   const [topic, setTopic] = useState(initialFilters.topic);
   const [difficulty, setDifficulty] = useState<string>('all');
-  const [selectedSource, setSelectedSource] = useState<QuestionSourceFilter>('all');
+  const [selectedSource, setSelectedSource] = useState<QuestionSourceFilter>(grade ? 'bank' : 'all');
   const sourceType = formId ? 'kankor_form' : selectedSource;
 
   const [search, setSearch] = useState('');
@@ -67,13 +78,13 @@ function BankPractice({ initialFilters, formId, autoPractice }: {
 
   const { ids, pending, errors, addToReview, addWrongToReview } = useReviewQueueActions();
   const counted = useLiveQuery(async () => ({
-    sourceType, result: await getQuestionCountsBySubject(undefined, sourceType, formId).catch(() => null),
-  }), [sourceType, formId, queryVersion]);
+    sourceType, result: await getQuestionCountsBySubject(undefined, sourceType, formId, grade).catch(() => null),
+  }), [sourceType, formId, grade, queryVersion]);
   const counts = counted?.sourceType === sourceType ? counted.result : undefined;
   const facets = useLiveQuery(async () => ({
-    subject, sourceType, result: await getBankFilterOptions(subject, undefined, sourceType, formId).catch(() => null),
-  }), [subject, sourceType, formId, queryVersion]);
-  const filter = { subject, topic, difficulty, sourceType, formId, search: settledSearch };
+    subject, sourceType, result: await getBankFilterOptions(subject, undefined, sourceType, formId, grade).catch(() => null),
+  }), [subject, sourceType, formId, grade, queryVersion]);
+  const filter = { subject, topic, difficulty, grade, sourceType, formId, search: settledSearch };
   const queryKey = JSON.stringify([filter, page, queryVersion]);
   const queried = useLiveQuery(async () => ({
     key: queryKey,
@@ -92,7 +103,8 @@ function BankPractice({ initialFilters, formId, autoPractice }: {
   const { topics, difficulties } = activeFacets ?? { topics: [], difficulties: [] };
   const topicOptions = topic !== 'all' && !topics.includes(topic) ? [...topics, topic] : topics;
   const difficultyOptions = difficulty !== 'all' && !difficulties.includes(difficulty) ? [...difficulties, difficulty] : difficulties;
-  const topicNodes = new Map(getCurriculumBySubject(subject).map((node) => [node.title, node]));
+  const topicNodes = new Map(getCurriculumBySubject(subject)
+    .filter((node) => !grade || node.grade === grade).map((node) => [node.title, node]));
 
   function startPractice(questions: Question[]) {
     setPractice(questions);
@@ -206,7 +218,14 @@ function BankPractice({ initialFilters, formId, autoPractice }: {
   // ---------- نمای فیلتر ----------
   return (
     <div className="reading-list stack">
-      <h1 className="page-title">{t('bank.title')}</h1>
+      <div className="row spread bank-browse-header">
+        <h1 className="page-title">{scope ? t('bank.gradeSubjectTitle', scope) : t('bank.title')}</h1>
+        {!formId && (
+          <Link className="btn" to={scope && grade ? gradeBankPath(grade) : '/bank'}>
+            {t(scope ? 'bank.changeSubject' : 'bank.browseByGrade')}
+          </Link>
+        )}
+      </div>
       {formId && (
         <div className="row spread">
           <span className="chip form-title" dir="auto">{result?.items[0]?.form_title ?? t('bank.formScope')}</span>
@@ -215,30 +234,19 @@ function BankPractice({ initialFilters, formId, autoPractice }: {
       )}
 
       <fieldset className="bank-filters" disabled={starting}>
-        {!formId && (
-          <div>
-            <p className="small muted bank-source-label">{t('bank.sourceType')}</p>
-            <div className="segmented-control study-segments bank-source-filter" role="group" aria-label={t('bank.sourceType')}>
-              {SOURCE_OPTIONS.map(([value, label]) => (
-                <button type="button" key={value} aria-pressed={sourceType === value}
-                  onClick={() => { setSelectedSource(value); setPage(1); }}>
-                  {t(label)}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-        <div className="bank-filter-fields">
-          <label>
-            <span>{t('common.subject')}</span>
-            <select value={subject} onChange={(event) => selectSubject(event.target.value)}>
-              <option value="all">{t('common.all')}</option>
-              {subject !== 'all' && !subjectOptions.includes(subject) && <option value={subject}>{subjectLabel(subject)}</option>}
-              {subjectOptions.map((id) => <option key={id} value={id}>
-                {subjectLabel(id)} ({faNum(counts?.[id] ?? 0)})
-              </option>)}
-            </select>
-          </label>
+        <div className={scope ? 'bank-search-field' : 'bank-filter-fields'}>
+          {!scope && (
+            <label>
+              <span>{t('common.subject')}</span>
+              <select value={subject} onChange={(event) => selectSubject(event.target.value)}>
+                <option value="all">{t('common.all')}</option>
+                {subject !== 'all' && !subjectOptions.includes(subject) && <option value={subject}>{subjectLabel(subject)}</option>}
+                {subjectOptions.map((id) => <option key={id} value={id}>
+                  {subjectLabel(id)} ({faNum(counts?.[id] ?? 0)})
+                </option>)}
+              </select>
+            </label>
+          )}
           <label>
             <span>{t('bank.search')}</span>
             <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
@@ -246,6 +254,19 @@ function BankPractice({ initialFilters, formId, autoPractice }: {
         </div>
         <details className="bank-advanced">
           <summary>{t('bank.moreFilters')}</summary>
+          {!formId && (
+            <div className="bank-advanced-source">
+              <p className="small muted bank-source-label">{t('bank.sourceType')}</p>
+              <div className="segmented-control study-segments bank-source-filter" role="group" aria-label={t('bank.sourceType')}>
+                {SOURCE_OPTIONS.map(([value, label]) => (
+                  <button type="button" key={value} aria-pressed={sourceType === value}
+                    onClick={() => { setSelectedSource(value); setPage(1); }}>
+                    {t(label)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <div className="bank-filter-fields">
             <label>
               <span>{t('common.topic')} <GradeLabel grade={topicNodes.get(topic)?.grade} /></span>
@@ -281,7 +302,7 @@ function BankPractice({ initialFilters, formId, autoPractice }: {
             <span className="muted" role="status">{t('bank.matchCount', { count: faNum(result.totalCount) })}</span>
             {result.totalCount > 0 && (
               <button type="button" className="btn btn-primary" disabled={starting} onClick={startRandomPractice}>
-                {t(starting ? 'common.loading' : 'bank.startPractice')}
+                {starting ? t('common.loading') : scope ? t('bank.startScopedPractice', scope) : t('bank.startPractice')}
               </button>
             )}
           </div>
@@ -291,7 +312,7 @@ function BankPractice({ initialFilters, formId, autoPractice }: {
               <p className="muted">
                 {t(subject !== 'all' && counts?.[subject] === 0 ? 'bank.noSubjectQuestions' : 'bank.noMatches')}
               </p>
-              {subject !== 'all' && counts?.[subject] === 0 && (
+              {!scope && subject !== 'all' && counts?.[subject] === 0 && (
                 <Link className="chip" to="/settings#packs">{t('packs.title')}</Link>
               )}
             </div>
@@ -300,7 +321,11 @@ function BankPractice({ initialFilters, formId, autoPractice }: {
           {result.items.length > 0 && (
             <ul className="bank-results quiet-list inset-group">
               {result.items.map((question) => {
-                const grade = getCurriculumNode(question.curriculum_node_id)?.grade;
+                const questionGrade = getCurriculumNode(question.curriculum_node_id)?.grade;
+                const chapter = question.chapter_ref || question.topic;
+                const chapterLabel = questionGrade
+                  ? chapter.replace(/^صنف\s+[0-9۰-۹٠-٩]+\s*[،,·]\s*/u, '')
+                  : chapter;
                 return (
                   <li key={question.id}>
                     <button type="button" className="bank-row quiet-link inset-row" disabled={starting}
@@ -308,8 +333,8 @@ function BankPractice({ initialFilters, formId, autoPractice }: {
                       <span>
                         <span className="bank-stem"><MathText text={question.question} /></span>
                         <span className="quiet-meta">
-                          {grade && <>{t('common.gradeNumber', { grade: faNum(grade) })} · </>}
-                          {question.chapter_ref || question.topic}
+                          {questionGrade && <>{t('common.gradeNumber', { grade: faNum(questionGrade) })} · </>}
+                          {chapterLabel}
                           {question.source_type === 'kankor_form' && (
                             <> · <bdi className="form-badge">{question.form_title ?? t('forms.title')}</bdi></>
                           )}

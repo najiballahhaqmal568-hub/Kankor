@@ -1,0 +1,145 @@
+import { useEffect, useRef, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { Link } from 'react-router-dom';
+import { CURRICULUM_GRADES } from '../data/curriculum';
+import type { QuestionPackMeta } from '../data/packSchema';
+import type { GradeLevel, SubjectId } from '../data/schema';
+import { fetchAndInstallPack, fetchPackManifest, getInstalledPacks } from '../db/packs';
+import { getQuestionCountsBySubject } from '../db/questionQueries';
+import { gradeBankPath } from '../lib/bankFilters';
+import { faNum } from '../lib/format';
+import { useI18n } from '../lib/i18n';
+import { isNativePlatform } from '../platform/native';
+
+export function BankGrades() {
+  const { t } = useI18n();
+  return (
+    <div className="reading-list stack">
+      <h1 className="page-title">{t('bank.title')}</h1>
+      <h2 className="bank-choice-heading">{t('bank.chooseGrade')}</h2>
+      <ul className="bank-tile-grid bank-grade-grid">
+        {CURRICULUM_GRADES.map((grade) => (
+          <li key={grade}>
+            <Link to={gradeBankPath(grade)} className="bank-tile bank-grade-tile">
+              {t('common.gradeNumber', { grade: faNum(grade) })}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <Link to="/bank?view=all" className="btn bank-alternate-link">{t('bank.allQuestions')}</Link>
+    </div>
+  );
+}
+
+export function BankSubjects({ grade }: { grade: GradeLevel }) {
+  const { t, lang, subjectLabel } = useI18n();
+  const [retry, setRetry] = useState(0);
+  const [catalog, setCatalog] = useState<readonly QuestionPackMeta[] | null>();
+  const [online, setOnline] = useState(() => navigator.onLine);
+  const [installing, setInstalling] = useState<SubjectId>();
+  const [feedback, setFeedback] = useState<{ subject: SubjectId; failed: boolean }>();
+  const installLock = useRef(false);
+  const canLoadPacks = isNativePlatform() || online;
+  const database = useLiveQuery(() => Promise.all([
+    getQuestionCountsBySubject(undefined, 'bank', undefined, grade),
+    getInstalledPacks(),
+  ]).catch(() => null), [grade, retry]);
+
+  useEffect(() => {
+    const syncOnline = () => setOnline(navigator.onLine);
+    window.addEventListener('online', syncOnline);
+    window.addEventListener('offline', syncOnline);
+    return () => {
+      window.removeEventListener('online', syncOnline);
+      window.removeEventListener('offline', syncOnline);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!canLoadPacks) return;
+    let active = true;
+    void fetchPackManifest().then(({ packs }) => {
+      if (active) setCatalog(packs);
+    }).catch(() => {
+      if (active) setCatalog(null);
+    });
+    return () => { active = false; };
+  }, [canLoadPacks, retry]);
+
+  async function installSubject(subject: SubjectId, packs: readonly QuestionPackMeta[]) {
+    if (installLock.current || !canLoadPacks) return;
+    installLock.current = true;
+    setInstalling(subject);
+    setFeedback(undefined);
+    try {
+      for (const pack of packs) await fetchAndInstallPack(pack);
+      setFeedback({ subject, failed: false });
+    } catch {
+      setFeedback({ subject, failed: true });
+    } finally {
+      installLock.current = false;
+      setInstalling(undefined);
+    }
+  }
+
+  const [counts, installed] = database ?? [];
+  const versions = new Map(installed?.map(({ packId, version }) => [packId, version]));
+  const pending = new Map<SubjectId, QuestionPackMeta[]>();
+  for (const pack of catalog ?? []) {
+    if (pack.id === 'core' || (versions.get(pack.id) ?? 0) >= pack.version) continue;
+    const entries = pending.get(pack.subject) ?? [];
+    entries.push(pack);
+    pending.set(pack.subject, entries);
+  }
+
+  const subjects = Object.entries(counts ?? {}).sort(([a, aCount], [b, bCount]) =>
+    Number(bCount > 0) - Number(aCount > 0) ||
+    Number(pending.has(b)) - Number(pending.has(a)) ||
+    subjectLabel(a).localeCompare(subjectLabel(b), lang),
+  );
+
+  return (
+    <div className="reading-list stack">
+      <div className="row spread bank-browse-header">
+        <h1 className="page-title">{t('common.gradeNumber', { grade: faNum(grade) })}</h1>
+        <Link to="/bank" className="btn">{t('bank.changeGrade')}</Link>
+      </div>
+      <h2 className="bank-choice-heading">{t('bank.chooseSubject')}</h2>
+      {database === undefined && <p className="muted" role="status">{t('common.loading')}</p>}
+      {database === null && <p role="alert">{t('bank.loadError')}</p>}
+      {counts && (
+        <ul className="bank-tile-grid">
+          {subjects.map(([subject, count]) => {
+            const packs = pending.get(subject);
+            return (
+              <li key={subject} className="bank-tile bank-subject-tile">
+                <Link to={gradeBankPath(grade, subject)} className="bank-subject-link">
+                  <strong>{subjectLabel(subject)}</strong>
+                  <span className="quiet-meta">{t('packs.count', { count: faNum(count) })}</span>
+                </Link>
+                {packs?.length && canLoadPacks ? (
+                  <button type="button" className="btn small" disabled={installing !== undefined}
+                    onClick={() => void installSubject(subject, packs)}>
+                    {t(installing === subject ? 'packs.installing' : 'bank.installSubjectPack', { subject: subjectLabel(subject) })}
+                  </button>
+                ) : null}
+                {feedback?.subject === subject && (
+                  <p className="quiet-meta" role={feedback.failed ? 'alert' : 'status'}>
+                    {t(feedback.failed ? 'packs.installError' : 'packs.installDone')}
+                  </p>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {!canLoadPacks && <p className="quiet-meta" role="status">{t('packs.offline')}</p>}
+      {(database === null || (canLoadPacks && catalog === null)) && (
+        <div className="row">
+          {database !== null && <p className="quiet-meta" role="status">{t('packs.catalogError')}</p>}
+          <button type="button" className="btn" onClick={() => setRetry((value) => value + 1)}>{t('common.retry')}</button>
+        </div>
+      )}
+    </div>
+  );
+}
