@@ -1,0 +1,301 @@
+{
+  "schemaVersion": 1,
+  "batchId": "hist-11-b02-150-200",
+  "subject": "تاریخ",
+  "createdAt": "2026-12-10T02:42:21.731Z",
+  "quarantinedItems": [
+    {
+      "id": "hist-11-b02-150",
+      "question": "با فتح کدام رودخانه توسط مسلمانان زمینهٔ فتح بین‌النهرین فراهم شد؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "low",
+        "pass2_confidence": "low",
+        "pass1_quote": "مسلمانان شهر حیره در ساحل غربی، رودخانه فرات را تصرف کردند. با این فتح کلید فتح بین النهرین به دست مسلمانان افتاد.",
+        "pass1_page": "5",
+        "pass2_quote": "طی آن مسلمانان شهر حیره در ساحل غربی، رودخانه فرات را تصرف کردند. با این فتح کلید فتح بین النهرین به دست مسلمانان افتاد.",
+        "pass2_page": "5",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass1_confidence_not_high",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T02:42:21.731Z"
+      }
+    },
+    {
+      "id": "hist-11-b02-151",
+      "question": "سبکتگین ایالت بست را به کدام یک از اشخاص ذیل تسلیم نمود؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 0,
+        "pass2_index": 0,
+        "pass1_confidence": "low",
+        "pass2_confidence": "high",
+        "pass1_quote": "نیشاپور را که شهر بسیار مهم بود به فرزندش ابوالقاسم محمود بست را به نصر، غزنه و بلخ را به فرزند دیگرش اسماعیل داد.",
+        "pass1_page": "36",
+        "pass2_quote": "سبکتگین به منظور اداره مملکت ایالات را میان اعضای خانواده اش تقسیم کرد و از آن میان نیشاپور را که شهر بسیار مهم بود به فرزندش ابوالقاسم محمود بست را به نصر، غزنه و بلخ را به فرزند دیگرش اسماعیل داد.",
+        "pass2_page": "36",
+        "quarantine_reasons": [
+          "pass1_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T02:42:21.731Z"
+      }
+    },
+    {
+      "id": "hist-11-b02-155",
+      "question": "حکومت سلسلهٔ سامانی تا سال ۱۰۰۵م به طول انجامید و طی این مدت چند تن از امرای سامانی به قدرت رسیدند؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "low",
+        "pass2_confidence": "low",
+        "pass1_quote": "پس از درگذشت نصر، حکومت سلسله سامانی تا سال ۳۹۵ ق./ ۱۰۰۵ م. به طول انجامید و طی این مدت هفت تن از امیران سامانی به قدرت رسیدند",
+        "pass1_page": "32",
+        "pass2_quote": "پس از درگذشت نصر، حکومت سلسله سامانی تا سال ۳۹۵ ق./ ۱۰۰۵ م. به طول انجامید و طی این مدت هفت تن از امیران سامانی به قدرت رسیدند",
+        "pass2_page": "32",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass1_confidence_not_high",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T02:42:21.731Z"
+      }
+    },
+    {
+      "id": "hist-11-b02-159",
+      "question": "آخرین سلسلهٔ تیموری در بلخ به دست کدام شخص سرنگون شد؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "low",
+        "pass2_confidence": "low",
+        "pass1_quote": "معروف ترین پادشاه ازبک محمدخان شیبانی (شیبک خان) نام داشت. او فرزند ابوالخیر خان بود. شیبک خان در آغاز قرن شانزدهم میلادی آخرین حکمران سلسلهٔ تیموری در سمرقند را سرنگون کرد",
+        "pass1_page": "63",
+        "pass2_quote": "معروف ترین پادشاه ازبک محمدخان شیبانی (شیبک خان) نام داشت. او فرزند ابوالخیر خان بود. شیبک خان در آغاز قرن شانزدهم میلادی آخرین حکمران سلسلهٔ تیموری در سمرقند را سرنگون کرد",
+        "pass2_page": "63",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass1_confidence_not_high",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T02:42:21.731Z"
+      }
+    },
+    {
+      "id": "hist-11-b02-160",
+      "question": "مسعود غزنوی بعد از شکست از طرف ترکستان به جانب کجا گریخت؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "low",
+        "pass2_confidence": "medium",
+        "pass1_quote": "در نبردی که در رمضان ۴۳۱ ق./ ۱۰۴۰م. میان ترکمنان مذکور و غزنویان در ناحیه دندانقان در نزدیکی سرخس روی داد، غزنویان شکست سختی خوردند و مسعود غزنوی از صحنه به جانب غزنه گریخت",
+        "pass1_page": "38",
+        "pass2_quote": "در نبردی که در رمضان ۴۳۱ ق./ ۱۰۴۰م. میان ترکمنان مذکور و غزنویان در ناحیه دندانقان در نزدیکی سرخس روی داد، غزنویان شکست سختی خوردند و مسعود غزنوی از صحنه به جانب غزنه گریخت",
+        "pass2_page": "38",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass1_confidence_not_high",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T02:42:21.731Z"
+      }
+    },
+    {
+      "id": "hist-11-b02-183",
+      "question": "اتسز در کدام سال نام سلجوقیان را از خطبه و سکه انداخت و استقلال کامل خویش را اعلام نمود؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "low",
+        "pass2_confidence": "high",
+        "pass1_quote": "وی در سال ۵۳۵ ق./ ۱۱۸۱ م. نام سلجوقیان را از خطبه و سکه انداخت و استقلال کامل خویش را اعلام نمود",
+        "pass1_page": "46",
+        "pass2_quote": "وی در سال ۵۳۵ ق./ ۱۱۸۱ م. نام سلجوقیان را از خطبه و سکه انداخت و استقلال کامل خویش را اعلام نمود",
+        "pass2_page": "46",
+        "quarantine_reasons": [
+          "pass1_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T02:42:21.731Z"
+      }
+    },
+    {
+      "id": "hist-11-b02-184",
+      "question": "امرای برجستهٔ خوارزم‌شاهیان کی‌ها بودند؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 3,
+        "pass2_index": 3,
+        "pass1_confidence": "low",
+        "pass2_confidence": "high",
+        "pass1_quote": "امیران برجسته خوارزم شاهیان عبارت بودند از علاؤالدین تکش و علاالدین محمد",
+        "pass1_page": "46",
+        "pass2_quote": "امیران برجسته خوارزم شاهیان عبارت بودند از علاؤالدین تکش و علاالدین محمد",
+        "pass2_page": "46",
+        "quarantine_reasons": [
+          "pass1_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T02:42:21.731Z"
+      }
+    },
+    {
+      "id": "hist-11-b02-185",
+      "question": "علاؤالدین محمد از پیش مغولان به کجا فرار نمود؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "low",
+        "pass2_confidence": "high",
+        "pass1_quote": "علاؤالدین محمد خوارزم شاه از نزد مغولان فرار کرد و به یکی از جزایر دریای مازندران پناه برد و هم در آنجا در گذشت",
+        "pass1_page": "47",
+        "pass2_quote": "علاؤالدین محمد خوارزم شاه از نزد مغولان فرار کرد و به یکی از جزایر دریای مازندران پناه برد و هم در آنجا در گذشت",
+        "pass2_page": "47",
+        "quarantine_reasons": [
+          "pass1_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T02:42:21.731Z"
+      }
+    },
+    {
+      "id": "hist-11-b02-186",
+      "question": "با فوت کدام شخص در سال ۱۳۳۰م حکومت خوارزم‌شاهیان به پایان رسید؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "low",
+        "pass2_confidence": "high",
+        "pass1_quote": "اما پیش از وفات ، فرزندش جلال الدین را جانشین خویش ساخت. وی مقاومت زیادی در برابر مغولان انجام داد؛ اما در جنگ پروان از آنان شکست خورد و به سند گریخت، بار دیگر در نزدیکی سند از چنگیز خان شکست خورد و به دهلی فرار کرد؛ ولی بار دیگر از طریق کرمان و شیراز خود را به اصفهان و آذربایجان رسانید. سرانجام در سال۶۲۷ ق./ ۱۳۳۰ م. توسط کردها کشته شد و حکومت خوارزم شاهی نیز با وفات او به پایان رسید.",
+        "pass1_page": "47",
+        "pass2_quote": "پیش از وفات ، فرزندش جلال الدین را جانشین خویش ساخت... سرانجام در سال۶۲۷ ق./ ۱۳۳۰ م. توسط کردها کشته شد و حکومت خوارزم شاهی نیز با وفات او به پایان رسید.",
+        "pass2_page": "47",
+        "quarantine_reasons": [
+          "pass1_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T02:42:21.731Z"
+      }
+    },
+    {
+      "id": "hist-11-b02-187",
+      "question": "منار جام غور که از جمله عمرانات مهم خوارزم‌شاهیان است، چقدر ارتفاع دارد؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "low",
+        "pass2_confidence": "medium",
+        "pass1_quote": "دیگر منار جام غور( که از شهکارهای بزرگ جهان اسلام و جزء میراث های فرهنگی جهان به شمار میرود) میباشد که با ارتفاع ۶۴ متر و با کتیبه یی به نام محمد غوری در منطقهٔ جام غور قرار دارد",
+        "pass1_page": "47",
+        "pass2_quote": "به خصوص غوریان به آبادانی و عمران توجه کردند... دیگر منار جام غور( که از شهکارهای بزرگ جهان اسلام و جزء میراث های فرهنگی جهان به شمار میرود) میباشد که با ارتفاع ۶۴ متر و با کتیبه یی به نام محمد غوری در منطقهٔ جام غور قرار دارد",
+        "pass2_page": "47",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass1_confidence_not_high",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T02:42:21.731Z"
+      }
+    },
+    {
+      "id": "hist-11-b02-191",
+      "question": "کدام یک از فرزندان چنگیز با کشتن خلیفهٔ عباسی به خلافت ۵۲۵ سالهٔ عباسیان پایان داد؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "low",
+        "pass2_confidence": "medium",
+        "pass1_quote": "هلاکوخان در سال ۶۵۶ ق./ ۱۲۵۸م. با کشتن خلیفه عباسى المستعصم بالله و تصرف بغداد به خلافت ۵۲۵ ساله عباسیان پایان داد.",
+        "pass1_page": "50",
+        "pass2_quote": "از میان جانشینان چنگیزخان بار دیگر در زمان حکمروایی منگوقا آن هلاکو خان از طرف او وظیفه یافت تا بر جهان اسلام یورش برد... هلاکوخان در سال ۶۵۶ ق./ ۱۲۵۸م. با کشتن خلیفه عباسى المستعصم بالله و تصرف بغداد به خلافت ۵۲۵ ساله عباسیان پایان داد.",
+        "pass2_page": "50",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass1_confidence_not_high",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T02:42:21.731Z"
+      }
+    },
+    {
+      "id": "hist-11-b02-196",
+      "question": "تیمور در کدام سال در سمرقند ازبکستان تولد شد؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "low",
+        "pass2_confidence": "high",
+        "pass1_quote": "وی در سال ۷۳۶ق. ۱۳۳۶ م. در شهر کش در نزدیکی سمرقند ازبکستان متولد شد.",
+        "pass1_page": "53",
+        "pass2_quote": "وی در سال ۷۳۶ق. ۱۳۳۶ م. در شهر کش در نزدیکی سمرقند ازبکستان متولد شد.",
+        "pass2_page": "53",
+        "quarantine_reasons": [
+          "pass1_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T02:42:21.731Z"
+      }
+    },
+    {
+      "id": "hist-11-b02-197",
+      "question": "پایتخت تیموریان کدام شهر بود؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "medium",
+        "pass2_confidence": "high",
+        "pass1_quote": "خود به قدرت بزرگ ماوراءالنهر تبدیل شد و سمرقند را پایتخت خود ساخت.",
+        "pass1_page": "53",
+        "pass2_quote": "امپراتوری وسیعی را به مرکزیت سمرقند تشکیل داد... خود به قدرت بزرگ ماوراءالنهر تبدیل شد و سمرقند را پایتخت خود ساخت.",
+        "pass2_page": "53",
+        "quarantine_reasons": [
+          "pass1_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T02:42:21.731Z"
+      }
+    },
+    {
+      "id": "hist-11-b02-198",
+      "question": "تیمور بین سال‌های ۱۳۳۳ تا ۱۳۸۰م چند بار به مملکت خوارزم لشکر کشید؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 3,
+        "pass2_index": 3,
+        "pass1_confidence": "low",
+        "pass2_confidence": "high",
+        "pass1_quote": "تیمور بین سالهای ( ۷۳۳ ق. ۱۳۳۳ م. و ۷۸۱ ق./ ۱۳۸۰م.) چهار بار به مملکت خوارزم لشکر کشید و آن را ویران ساخت",
+        "pass1_page": "54",
+        "pass2_quote": "تیمور بین سالهای ( ۷۳۳ ق. ۱۳۳۳ م. و ۷۸۱ ق./ ۱۳۸۰م.) چهار بار به مملکت خوارزم لشکر کشید و آن را ویران ساخت",
+        "pass2_page": "54",
+        "quarantine_reasons": [
+          "pass1_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T02:42:21.731Z"
+      }
+    }
+  ],
+  "gateRejected": []
+}

@@ -94,6 +94,13 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 - [x] Verified that the public shard matches the canonical source and preserves all 168 earlier questions in order. The new shard holds 207 verified questions, with 86 in Grade 10 and 121 in Grade 11. Both production builds include the shard, and the web precache excludes packs.
 - [x] Chromium at 320 px updated the installed History pack from v4 to v5, showed 121 Grade 11 History questions, and opened a new question with both answer explanations after an offline reload.
 
+## Grade 11 History batch 02, questions 150–200
+
+- [x] Audited all 51 matched IDs in `hist-11-b02-150-200`. Both blind passes agreed at high confidence on 37 questions. Fourteen were quarantined, and no rows failed the technical gates.
+- [x] Published 34 new questions to `history-001` v6. Excluded question 167 because it repeats the birthplace of Abu Muslim, question 171 because it repeats the succession of Tughril Beg, and question 179 because its fourth option repeats the first by reference. The saved factory report records these exclusions.
+- [x] Verified that the public shard matches the canonical source and preserves all 207 previous questions in order. The new shard holds 241 verified questions, with 86 in Grade 10 and 155 in Grade 11. Both production builds include the shard, and the web precache excludes packs.
+- [x] Chromium at 320 px updated the installed History pack from v5 to v6, showed 155 Grade 11 History questions, and confirmed a new question and its explanations were available in IndexedDB after an offline reload.
+
 ## Bank browsing by grade and subject
 
 - [x] The Bank opens with grade tiles, then shows subject tiles with live installed question counts for the selected grade and downloads available from the tiles.
@@ -152,7 +159,7 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Curriculum | 155 nodes |
 | Distinct bank topics | 44, down from 75 before remapping |
 | Ingest Gates #3 and #4 | Curriculum validation and normalized/near-duplicate stem checks active |
-| Dexie and external pack manifest | Schema v6, one downloadable History shard v5 (207 verified questions, 295,473 bytes), shard and manifest excluded from precache |
+| Dexie and external pack manifest | Schema v6, one downloadable History shard v6 (241 verified questions, 347,946 bytes), shard and manifest excluded from precache |
 | Wayfinder Ticket 004 | Closed |
 | `npm run test` | 391 passed across 18 files, 0 failures |
 | `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox lists 26 precache entries covering 23 unique assets and excludes `packs/**`. Production assets exclude DevFactory. |
@@ -176,4 +183,4 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 **Next Recommended Action**
 
 1. Verify and publish a real past Kankor form with its booklet metadata through both factory passes.
-2. Expand the textbook-grounded topic banks through both factory passes so more grade and subject tiles have enough verified questions for both initial practice and a three-question recall. The next APK includes packs published to `public/packs/`.
+2. Expand the textbook-grounded topic banks through both factory passes so more grade and subject tiles have enough verified questions for both initial practice and a three-question recall. The next APK includes the current History pack from `public/packs/`.
