@@ -1,0 +1,464 @@
+[
+  {
+    "id": "hist-11-b03-200",
+    "selected_index": 3,
+    "confidence": "high",
+    "textbook_quote": "هسته اصلی لشکریان تیمور را ترکان چغتایی تشکیل میداد و بعضی از سپاهیان او زنان بودند.",
+    "textbook_page": "۵۴",
+    "reasoning_short": "بر اساس متن کتاب درسی، هستهٔ اصلی لشکریان تیمور را ترکان چغتایی تشکیل می‌دادند.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-201",
+    "selected_index": 1,
+    "confidence": "high",
+    "textbook_quote": "وی به خصوص در هرات که مرکز حکومت آل کرت بود دست به ویرانی وسیعی زد",
+    "textbook_page": "۵۴",
+    "reasoning_short": "در درس دوازدهم تصریح شده است که هرات مرکز حکومت آل کرت بود.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-202",
+    "selected_index": 1,
+    "confidence": "high",
+    "textbook_quote": "تیمور در سال ۸۰۷ ق./ ۱۴۰۴ م. به سن ۷۱ ساله گی در گذشت.",
+    "textbook_page": "۵۴",
+    "reasoning_short": "طبق متن کتاب، تیمور گورکانی در سال ۱۴۰۴ میلادی وفات یافت.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-203",
+    "selected_index": 0,
+    "confidence": "high",
+    "textbook_quote": "تیمور تا هنگام مرگش در سال ۸۰۷ق./۱۴۰۴م. به مدت ۲۹ سال با تهاجمات و یورشهای خود با خشونت تمام صدها هزار انسان را کشت",
+    "textbook_page": "۵۴",
+    "reasoning_short": "مطابق متن کتاب درسی، مدت حکومت تیمور ۲۹ سال بود.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-204",
+    "selected_index": 3,
+    "confidence": "high",
+    "textbook_quote": "تیمور گورکانی به هنگام مرگ ۳۶ پسر و نواسه داشت.",
+    "textbook_page": "۵۴",
+    "reasoning_short": "بر پایهٔ کتاب درسی، تیمور هنگام مرگ ۳۶ پسر و نواسه داشت.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-205",
+    "selected_index": 1,
+    "confidence": "high",
+    "textbook_quote": "وی مدت ۴۳ سال حکومت نمود و در زمان او هرات علاوه بر دارا شدن کتابخانه بزرگی که به امر شاهرخ در آنجا تأسیس شد",
+    "textbook_page": "۵۵",
+    "reasoning_short": "در بخش جانشینان تیمور آمده است که شاهرخ میرزا ۴۳ سال حکومت کرد.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-206",
+    "selected_index": 0,
+    "confidence": "high",
+    "textbook_quote": "دیگری دولت شاهرخ در خراسان و افغانستان و ماوراءالنهر به مرکزیت هرات.",
+    "textbook_page": "۵۵",
+    "reasoning_short": "طبق کتاب درسی، مرکز حکومت شاهرخ میرزا شهر هرات بود.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-207",
+    "selected_index": 1,
+    "confidence": "high",
+    "textbook_quote": "دورهٔ پادشاهی حسین بایقرا ۳۳ سال به طول انجامید و در روزگار او هرات به اوج شکوه و آبادانی خویش دست یافت.",
+    "textbook_page": "۵۵",
+    "reasoning_short": "بر اساس متن کتاب، دورهٔ پادشاهی سلطان حسین بایقرا ۳۳ سال طول کشید.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-208",
+    "selected_index": 0,
+    "confidence": "high",
+    "textbook_quote": "حکومت تیمورزادگان ۱۱۳ سال طول کشید و شش نفر از امیران ایشان در افغانستان حکومت کردند.",
+    "textbook_page": "۵۵",
+    "reasoning_short": "در پایان درس دوازدهم ذکر شده است که حکومت تیمورزادگان ۱۱۳ سال طول کشید.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-209",
+    "selected_index": 2,
+    "confidence": "high",
+    "textbook_quote": "تعدادی از علما و ادبای مملکت ما از چنگ مغولان نجات یافتند و در سرزمینهای دورتر آثار شان را ارائه داشتند. شخصیتهایی برجسته این دوران یکی مولانا جلال الدین محمد بلخی بود",
+    "textbook_page": "۵۸",
+    "reasoning_short": "در درس سیزدهم در مبحث دوران مغولان، مولانا جلال‌الدین محمد بلخی از شخصیت‌های برجستهٔ این دوره معرفی شده است.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-210",
+    "selected_index": 2,
+    "confidence": "high",
+    "textbook_quote": "شخصیتهایی برجسته این دوران یکی مولانا جلال الدین محمد بلخی بود که پدرش بهاولد نام داشت.",
+    "textbook_page": "۵۸",
+    "reasoning_short": "طبق متن کتاب، پدر مولانا جلال‌الدین محمد بلخی، بهاولد نام داشت.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-211",
+    "selected_index": 1,
+    "confidence": "high",
+    "textbook_quote": "و با حمایت الغ بیگ فرزند شاهرخ از دانشمندان، بزرگترین رصدخانه نجومی موسوم به رصدخانه الغ بیگی در سمرقند ایجاد شد.",
+    "textbook_page": "۵۸",
+    "reasoning_short": "بر اساس کتاب درسی، رصدخانهٔ الغ بیگی در شهر سمرقند ایجاد شد.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-212",
+    "selected_index": 0,
+    "confidence": "high",
+    "textbook_quote": "قاضی منهاج الدین معروف به منهاج السراج جوزجانی از مؤرخان نامدار کشور ما نیز در همین زمان میزیست. وی در هند به دربار ناصرالدین پناه برد و کتاب خویش طبقات ناصری را در همان جا نوشت.",
+    "textbook_page": "۵۸",
+    "reasoning_short": "مطابق کتاب درسی، مؤلف کتاب «طبقات ناصری» قاضی منهاج‌الدین (منهاج‌السراج جوزجانی) است.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-213",
+    "selected_index": 0,
+    "confidence": "high",
+    "textbook_quote": "به خصوص با آثاری که استاد بزرگ نقاشی کمال الدین بهزاد ارائه داشت مکتب هنری هرات شهرت زیاد کسب کرد",
+    "textbook_page": "۵۹",
+    "reasoning_short": "در بخش فرهنگ و هنر دورهٔ تیموریان آمده است که کمال‌الدین بهزاد در دورهٔ تیموریان (سلطان حسین بایقرا) می‌زیست.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-214",
+    "selected_index": 3,
+    "confidence": "high",
+    "textbook_quote": "آفاق جلایر دختر امیر علی جلایر که در روزگار سلطان حسین بایقرا می زیست",
+    "textbook_page": "۵۹",
+    "reasoning_short": "طبق کتاب درسی، آفاق جلایر در روزگار سلطان حسین بایقرا می‌زیست.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-215",
+    "selected_index": 3,
+    "confidence": "high",
+    "textbook_quote": "ازبکان را از اعقاب مغولان و تاتارها به حساب آورده اند.",
+    "textbook_page": "۶۳",
+    "reasoning_short": "در کتاب ذکر شده است که ازبکان را از اعقاب مغولان و تاتارها به حساب آورده‌اند؛ بنابراین هر دو گزینهٔ ۱ و ۲ درست است.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-216",
+    "selected_index": 0,
+    "confidence": "high",
+    "textbook_quote": "قدرت ازبکها در آسیای مرکزی توسط ابوالخیر یکی از نواسه های جوجی فرزند چنگیز خان پایه گذاری شد",
+    "textbook_page": "۶۳",
+    "reasoning_short": "بر پایهٔ کتاب درسی، قدرت ازبک‌ها در آسیای مرکزی توسط ابوالخیر پایه‌گذاری شد.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-217",
+    "selected_index": 0,
+    "confidence": "high",
+    "textbook_quote": "معروف ترین پادشاه ازبک محمدخان شیبانی (شیبک خان) نام داشت.",
+    "textbook_page": "۶۳",
+    "reasoning_short": "مطابق متن درس چهاردهم، معروف‌ترین پادشاه ازبک محمدخان شیبانی (شیبک خان) نام داشت.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-218",
+    "selected_index": 1,
+    "confidence": "high",
+    "textbook_quote": "شیبک خان در آغاز قرن شانزدهم میلادی آخرین حکمران سلسلهٔ تیموری در سمرقند را سرنگون کرد",
+    "textbook_page": "۶۳",
+    "reasoning_short": "طبق متن کتاب، شیبک خان آخرین حکمران سلسلهٔ تیموری در سمرقند را سرنگون کرد.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-219",
+    "selected_index": 2,
+    "confidence": "high",
+    "textbook_quote": "به خصوص عبیدالله خان پسر محمد سلطان خان پسر ابوالخیر پادشاه قدرتمند از بک طی ۳۳ سال حکومتش هفت بار بر کشور ما و نیز ایران لشکر کشید",
+    "textbook_page": "۶۴",
+    "reasoning_short": "در کتاب تصریح شده است که عبیدالله خان طی ۳۳ سال حکومتش هفت بار بر افغانستان و ایران لشکر کشید.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-220",
+    "selected_index": 3,
+    "confidence": "high",
+    "textbook_quote": "شیبانی ها تا سال ۱۰۰۷ ق./ ۱۵۹۹م. حکومت کردند.",
+    "textbook_page": "۶۴",
+    "reasoning_short": "بر اساس متن کتاب، شیبانی‌ها تا سال ۱۵۹۹ میلادی حکومت کردند.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-221",
+    "selected_index": 3,
+    "confidence": "high",
+    "textbook_quote": "پایتخت ایشان در بیشتر اوقات سمرقند و زمانی نیز بخارا بود",
+    "textbook_page": "۶۴",
+    "reasoning_short": "طبق کتاب درسی، پایتخت شیبانی‌ها در بیشتر اوقات سمرقند و زمانی نیز بخارا بود؛ پس هر دو گزینهٔ ۱ و ۲ درست است.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-222",
+    "selected_index": 0,
+    "confidence": "high",
+    "textbook_quote": "ظهیر الدین محمد بابر بابر) به معنای ببر از جمله نواسه های تیمور به حساب می آمد",
+    "textbook_page": "۶۵",
+    "reasoning_short": "در آغاز درس پانزدهم ذکر شده است که «بابر» به معنای ببر است.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-223",
+    "selected_index": 0,
+    "confidence": "high",
+    "textbook_quote": "بابر در سال ۹۳۵ ق./ ۱۵۲۹م. وفات کرد و مطابق وصیت اش در کابل به خاک سپرده شد.",
+    "textbook_page": "۶۵",
+    "reasoning_short": "بر اساس متن کتاب، بابر در سال ۱۵۲۹ میلادی وفات نمود.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-224",
+    "selected_index": 3,
+    "confidence": "low",
+    "textbook_quote": "بازگشت دوبارة همايون به سلطنت هند، دوامى زيادى نداشت زيرا وى اين بار فقط شش ماه بر تخت هند ماند و فوت كرد",
+    "textbook_page": "۹۸",
+    "reasoning_short": "طبق صفحهٔ ۹۸ کتاب، حکومت اول همایون در هند ۱۰ سال و حکومت دوم او در هند تنها شش ماه طول کشید؛ همچنین در صفحهٔ ۶۵ آمده که مبارزهٔ او با برادرانش در افغانستان حدود ده سال طول کشید.",
+    "ambiguous_or_flawed": true,
+    "flaw_reason": "مطابق ص ۹۸ کتاب درسی، حکومت دوم همایون در هند فقط «شش ماه» بود که در گزینه‌ها وجود ندارد؛ مدت «۱۰ سال» مربوط به حکومت اول او در هند (ص ۹۸) یا مدت درگیری او با برادرانش در افغانستان پیش از جلوس مجدد بر تخت دهلی (ص ۶۵) است."
+  },
+  {
+    "id": "hist-11-b03-225",
+    "selected_index": 1,
+    "confidence": "high",
+    "textbook_quote": "همایون طی این مدت برادرانش ناصر میرزا، میرزا هندال و میرزا عسکری را کشت و کامران میرزا را کور ساخت.",
+    "textbook_page": "۶۵-۶۶",
+    "reasoning_short": "طبق کتاب درسی، همایون برادرش کامران میرزا را کور ساخت.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-226",
+    "selected_index": 1,
+    "confidence": "high",
+    "textbook_quote": "با مرگ همایون فرزندش جلال الدین اکبر بر تخت دهلی نشست",
+    "textbook_page": "۶۶",
+    "reasoning_short": "بر پایهٔ کتاب درسی، پس از مرگ همایون پسرش جلال‌الدین اکبر بر تخت دهلی نشست.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-227",
+    "selected_index": 1,
+    "confidence": "high",
+    "textbook_quote": "سرنوشت قندهار در طول زمامداری گورکانیها و صفویه یکی از پدیده های مهم اختلافی و مناقشه انگیز میان دو سلسلهٔ مذکور بود",
+    "textbook_page": "۶۶",
+    "reasoning_short": "در درس پانزدهم تصریح شده که سرنوشت قندهار باعث مناقشه میان گورکانیان و صفویان بود.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-228",
+    "selected_index": 1,
+    "confidence": "high",
+    "textbook_quote": "شیخ صفی الدین اردبیلی در قرن هشتم هجری زنده گی می کرد",
+    "textbook_page": "۶۷",
+    "reasoning_short": "مطابق درس شانزدهم، شیخ صفی‌الدین اردبیلی در قرن هشتم هجری زندگی می‌کرد.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-229",
+    "selected_index": 1,
+    "confidence": "high",
+    "textbook_quote": "اما بنیادگذار حکومت سلسله صفوی در ایران شاه اسماعیل صفوی به حساب می آید.",
+    "textbook_page": "۶۷",
+    "reasoning_short": "طبق متن کتاب، بنیان‌گذار حکومت سلسلهٔ صفوی در ایران شاه اسماعیل صفوی بود.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-230",
+    "selected_index": 2,
+    "confidence": "high",
+    "textbook_quote": "شاه اسماعیل پس از غلبه بر رقبا و مخالفانش در سال ۹۰۷ق./ ۱۵۰۱م. در شهر تبریز ایران تاجگذاری کرد.",
+    "textbook_page": "۶۷",
+    "reasoning_short": "بر اساس متن کتاب، شاه اسماعیل در سال ۱۵۰۱ میلادی در شهر تبریز تاج‌گذاری کرد.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-231",
+    "selected_index": 1,
+    "confidence": "high",
+    "textbook_quote": "شاه اسماعیل صفوی در سال ۹۳۰ ق./ ۱۵۲۴م. درگذشت و پس از او فرزندش طهماسب به پادشاهی ایران رسید.",
+    "textbook_page": "۶۷",
+    "reasoning_short": "مطابق متن کتاب درسی، شاه اسماعیل صفوی در سال ۱۵۲۴ میلادی درگذشت.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-232",
+    "selected_index": 0,
+    "confidence": "high",
+    "textbook_quote": "با این حال، شاه عباس دوم بار دیگر قندهار را از گورکانیان در سال ۱۰۵۸ق./ ۱۶۴۸م. به اشغال خویش درآورد.",
+    "textbook_page": "۶۸",
+    "reasoning_short": "طبق کتاب درسی، شاه عباس دوم در سال ۱۶۴۸ میلادی بار دیگر قندهار را تصرف کرد.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-233",
+    "selected_index": 2,
+    "confidence": "high",
+    "textbook_quote": "در خلال دو و نیم قرن پس از اضمحلال دولت تیموریان هرات وحدت سیاسی و اجتماعی افغانستان از بین رفت.",
+    "textbook_page": "۶۹",
+    "reasoning_short": "در آغاز درس هفدهم ذکر شده است که وحدت سیاسی و اجتماعی افغانستان در خلال دو و نیم قرن از بین رفت.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-234",
+    "selected_index": 1,
+    "confidence": "high",
+    "textbook_quote": "این قیام سرانجام در بهار سال ۱۱۲۱ ق./ اپریل ۱۷۰۹م. صورت گرفت و رهبری آن را میرویس خان مشهور به حاجی میرویس نیکه بر عهده داشت.",
+    "textbook_page": "۶۹",
+    "reasoning_short": "بر اساس متن کتاب، قیام قندهار به رهبری میرویس خان در اپریل ۱۷۰۹ میلادی صورت گرفت.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-235",
+    "selected_index": 0,
+    "confidence": "high",
+    "textbook_quote": "آخرین پادشاه سلسله صفوی ایران شاه سلطان حسین نام داشت.",
+    "textbook_page": "۶۹",
+    "reasoning_short": "در کتاب درسی تصریح شده که آخرین پادشاه سلسلهٔ صفوی ایران شاه سلطان حسین نام داشت.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-236",
+    "selected_index": 1,
+    "confidence": "high",
+    "textbook_quote": "موفقیت گرگین در این کار سبب شد که وی در سال ۱۱۱۶ق. / ۱۷۰۴م. از طرف صفویها به عنوان حکمران كل قندهار نیز منصوب گردد",
+    "textbook_page": "۶۹",
+    "reasoning_short": "مطابق کتاب درسی، در سال ۱۷۰۴ میلادی گرگین از طرف صفوی‌ها به عنوان حکمران کل قندهار منصوب شد.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-237",
+    "selected_index": 1,
+    "confidence": "high",
+    "textbook_quote": "نادر شاه افشار در اواخر شوال ۱۱۴۹ق. ۱۷۳۶م. با عبور از هلمند به محاصره قندهار پرداخت.",
+    "textbook_page": "۷۶",
+    "reasoning_short": "بر اساس درس هجدهم، نادرشاه افشار با عبور از هلمند به محاصره و تصرف قندهار پرداخت.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-238",
+    "selected_index": 1,
+    "confidence": "high",
+    "textbook_quote": "میرویس خان مشهور به حاجی میر نیکه در اواخر قرن یازدهم هجری از مادری به نام \"نازو\" تولد یافت.",
+    "textbook_page": "۷۰",
+    "reasoning_short": "طبق کتاب درسی، میرویس خان در اواخر قرن یازدهم هجری تولد یافت.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-239",
+    "selected_index": 1,
+    "confidence": "high",
+    "textbook_quote": "وی در مکه معظمه فتوای علمای مذهبی در باره قیام علیه گرگین گرجی را به دست آورد.",
+    "textbook_page": "۷۰",
+    "reasoning_short": "در متن کتاب آمده است که میرویس خان در مکه معظمه فتوای علمای مذهبی را به دست آورد.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-240",
+    "selected_index": 1,
+    "confidence": "high",
+    "textbook_quote": "و حاجی میرویس خان زیر نام رئیس ملی برای هشت سال زمام اداره قندهار را در دست داشت.",
+    "textbook_page": "۷۱",
+    "reasoning_short": "بر پایهٔ کتاب درسی، حاجی میرویس خان به مدت هشت سال زمام ادارهٔ قندهار را در دست داشت.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-241",
+    "selected_index": 0,
+    "confidence": "high",
+    "textbook_quote": "حاجی میرویس نیکه در سال ۱۱۲۷ق./ ۱۷۱۵م. وفات کرد.",
+    "textbook_page": "۷۱",
+    "reasoning_short": "طبق کتاب درسی، حاجی میرویس نیکه در سال ۱۷۱۵ میلادی وفات کرد.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-242",
+    "selected_index": 1,
+    "confidence": "high",
+    "textbook_quote": "پس از حاجی میرویس نیکه برادرش میر عبدالعزیز خان به ریاست حکومت در قندهار رسید",
+    "textbook_page": "۷۱",
+    "reasoning_short": "در متن کتاب تصریح شده که پس از حاجی میرویس نیکه برادرش میر عبدالعزیز خان به ریاست حکومت در قندهار رسید.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-243",
+    "selected_index": 0,
+    "confidence": "high",
+    "textbook_quote": "سران و بزرگان اقوام که نسبت به این روش او اعتراض داشتند میر محمود پسر حاجی میرویس خان را به قتل کاکایش تشویق کردند",
+    "textbook_page": "۷۲",
+    "reasoning_short": "مطابق متن کتاب، سران و بزرگان اقوام میر محمود را به قتل کاکایش (میر عبدالعزیز) تشویق کردند.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-244",
+    "selected_index": 0,
+    "confidence": "low",
+    "textbook_quote": "و وی پس از این کار در سال ۱۱۲۹ق./ ۱۷۱۶م. بر مسند حکومت در قندهار نشست.",
+    "textbook_page": "۷۲",
+    "reasoning_short": "در صفحهٔ ۷۲ کتاب درسی سال به قدرت رسیدن میر محمود در قندهار ۱۱۲۹ ق. / ۱۷۱۶ م. ذکر شده است، ولی در گزینه‌ها به اشتباه ۱۷۲۶ م. درج گردیده است.",
+    "ambiguous_or_flawed": true,
+    "flaw_reason": "مطابق متن کتاب درسی (ص ۷۲)، میر محمود در سال ۱۱۲۹ ق. / ۱۷۱۶ م. در قندهار به قدرت رسید، اما در گزینه‌ها به جای ۱۷۱۶ م. به اشتباه ۱۷۲۶ م. آمده و هیچ گزینهٔ درستی موجود نیست."
+  },
+  {
+    "id": "hist-11-b03-245",
+    "selected_index": 1,
+    "confidence": "high",
+    "textbook_quote": "جلوس شاه محمود پسر بزرگ حاجی میرویس خان در قندهار با قدرت گیری ابدالیان در هرات همزمان شد",
+    "textbook_page": "۷۳",
+    "reasoning_short": "در آغاز درس هجدهم آمده است که جلوس شاه محمود در قندهار با قدرت‌گیری ابدالیان در هرات همزمان شد.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-246",
+    "selected_index": 2,
+    "confidence": "high",
+    "textbook_quote": "درگیری جدی دو طرف در حوالی گلناباد صورت گرفت.",
+    "textbook_page": "۷۳",
+    "reasoning_short": "طبق متن درس هجدهم، نبرد میان سپاه شاه محمود هوتکی و شاه سلطان حسین صفوی در حوالی گلناباد رخ داد.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-247",
+    "selected_index": 3,
+    "confidence": "low",
+    "textbook_quote": "در نتیجه این شهر کاملا به محاصره افغانها درآمد. محاصره اصفهان نه ماه به درازا کشید",
+    "textbook_page": "۷۳",
+    "reasoning_short": "در کتاب درسی آمده است که محاصرهٔ اصفهان نه ماه طول کشید، اما در صورت سؤال به اشتباه محاصره به «شاه حسین» نسبت داده شده است در حالی که اصفهان توسط شاه محمود و افغان‌ها محاصره شده بود.",
+    "ambiguous_or_flawed": true,
+    "flaw_reason": "در صورت سؤال عبارت «توسط شاه حسین» نادرست است؛ زیرا طبق ص ۷۳ کتاب درسی، اصفهان توسط شاه محمود هوتکی و لشکر افغان محاصره شد و شاه سلطان حسین صفوی در محاصره قرار داشت (مدت محاصره نه ماه بود)."
+  },
+  {
+    "id": "hist-11-b03-248",
+    "selected_index": 1,
+    "confidence": "high",
+    "textbook_quote": "به جز منصب قاضي القضات که آن را به ملا پیر محمد میاجی از علمای افغان داد.",
+    "textbook_page": "۷۴",
+    "reasoning_short": "بر اساس متن کتاب، شاه محمود هوتکی منصب قاضی‌القضات را به ملا پیر محمد میاجی سپرد.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-249",
+    "selected_index": 2,
+    "confidence": "high",
+    "textbook_quote": "شاه محمود را از کار برکنار کردند و در عوضش شاه اشرف هوتک پسر میر عبدالعزیز را به پادشاهی دولت هوتکی اصفهان تعیین کردند.",
+    "textbook_page": "۷۴",
+    "reasoning_short": "مطابق درس هجدهم، پس از برکناری شاه محمود هوتکی، شاه اشرف هوتک در اصفهان به قدرت رسید.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b03-250",
+    "selected_index": 1,
+    "confidence": "high",
+    "textbook_quote": "پادشاهی محمود در ایران سه سال به درازا کشید.",
+    "textbook_page": "۷۴",
+    "reasoning_short": "در متن کتاب درسی صریحاً ذکر شده است که پادشاهی محمود در ایران سه سال به درازا کشید.",
+    "ambiguous_or_flawed": false
+  }
+]
