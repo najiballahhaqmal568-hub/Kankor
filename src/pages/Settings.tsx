@@ -1,12 +1,21 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useI18n, t as translate, type AppLang, type TranslationKey } from '../lib/i18n';
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import DailyGoalChoices from '../components/DailyGoalChoices';
+import {
+  completeOnboarding, saveDailyTarget, saveHapticsEnabled, saveSoundEnabled, saveSwipeNavigation,
+  useDailyTarget, useHapticsEnabled, useSoundEnabled, useSwipeNavigation,
+} from '../lib/settings';
+import { playMicroAudio } from '../lib/microAudio';
+import InstallShare from '../components/InstallShare';
 import ReadingSize from '../components/ReadingSize';
-import { applyTheme, getTheme, subscribeTheme, type Theme } from '../lib/theme';
+import { applyReadingPreferences, useReadingPreferences } from '../lib/readingPreferences';
+import { applyTheme, getTheme, subscribeTheme, THEMES, type Theme } from '../lib/theme';
 import { BackupValidationError, clearAllProgress, exportProgressBackup, importProgressBackup } from '../db/backup';
 import { clearPlanDraft } from '../lib/planDraft';
 import { useConfirmSheet } from '../components/ConfirmSheet';
 import PackManager from '../components/PackManager';
+import QuestionReportsSettings from '../components/QuestionReportsSettings';
 import { BANK_VERSION } from '../data/bank';
 import { faNum } from '../lib/format';
 
@@ -15,6 +24,13 @@ const LANGUAGES = ['fa-AF', 'ps-AF'] as const satisfies readonly AppLang[];
 export default function Settings() {
   const { lang, setLang, t } = useI18n();
   const confirm = useConfirmSheet();
+  const target = useDailyTarget();
+  const swipeEnabled = useSwipeNavigation();
+  const hapticsEnabled = useHapticsEnabled();
+  const soundEnabled = useSoundEnabled();
+  const reading = useReadingPreferences();
+  const { hash } = useLocation();
+  const dailyGoalHeading = useRef<HTMLHeadingElement>(null);
   const [theme, setTheme] = useState<Theme>(getTheme);
 
   const [feedback, setFeedback] = useState<{ ok: boolean; message: TranslationKey | BackupValidationError } | null>(null);
@@ -23,6 +39,9 @@ export default function Settings() {
   const backupInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => subscribeTheme(setTheme), []);
+  useEffect(() => {
+    if (hash === '#daily-goal') dailyGoalHeading.current?.focus();
+  }, [hash]);
 
   const runProgressAction = async (
     action: () => Promise<void>,
@@ -81,6 +100,7 @@ export default function Settings() {
     })) return;
     void runProgressAction(async () => {
       await clearAllProgress();
+      completeOnboarding();
       clearPlanDraft();
     }, 'settings.resetDone', 'settings.resetError');
   };
@@ -108,30 +128,59 @@ export default function Settings() {
 
       <div className="inset-group settings-section">
         <h3>{t('settings.appearance')}</h3>
-        <div className="row spread">
-          <span>{t('settings.theme')}</span>
-          <div className="segmented-control">
-            <button
-              aria-pressed={theme === 'dark'}
-              onClick={() => applyTheme('dark')}
-            >
-              {t('settings.dark')}
-            </button>
-            <button
-              aria-pressed={theme === 'light'}
-              onClick={() => applyTheme('light')}
-            >
-              {t('settings.light')}
-            </button>
+        <div className="settings-theme">
+          <span id="settings-theme-label">{t('settings.theme')}</span>
+          <div className="segmented-control theme-options" role="group" aria-labelledby="settings-theme-label">
+            {THEMES.map((choice) => (
+              <button type="button" key={choice} aria-pressed={theme === choice} onClick={() => applyTheme(choice)}>
+                {t(`settings.${choice}`)}
+              </button>
+            ))}
           </div>
         </div>
         <div className="row spread settings-row">
           <span>{t('settings.fontSize')}</span>
           <ReadingSize />
         </div>
+        <InteractionSwitch label="settings.highContrast" description="settings.highContrastDescription"
+          enabled={reading.highContrast} onChange={(highContrast) => applyReadingPreferences({ ...reading, highContrast })} />
+        <div className="settings-row reading-spacing">
+          <span id="reading-spacing-label">{t('settings.lineSpacing')}</span>
+          <div className="segmented-control" role="group" aria-labelledby="reading-spacing-label">
+            {(['normal', 'relaxed'] as const).map((lineSpacing) => (
+              <button type="button" key={lineSpacing} aria-pressed={reading.lineSpacing === lineSpacing}
+                onClick={() => applyReadingPreferences({ ...reading, lineSpacing })}>
+                {t(`settings.spacing.${lineSpacing}`)}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
+      <section className="inset-group settings-section stack" aria-labelledby="interaction-preferences">
+        <h3 id="interaction-preferences">{t('settings.interactions')}</h3>
+        <InteractionSwitch label="settings.swipeNavigation" enabled={swipeEnabled} onChange={saveSwipeNavigation} />
+        <InteractionSwitch label="settings.haptics" description="settings.hapticsDescription"
+          enabled={hapticsEnabled} onChange={saveHapticsEnabled} />
+        <InteractionSwitch label="settings.sound" description="settings.soundDescription"
+          enabled={soundEnabled} onChange={(enabled) => {
+            saveSoundEnabled(enabled);
+            if (enabled) playMicroAudio('toggle');
+          }} />
+      </section>
+
+      <section className="inset-group settings-section stack" aria-labelledby="daily-goal">
+        <h3 id="daily-goal" ref={dailyGoalHeading} tabIndex={-1}>{t('dailyGoal.title')}</h3>
+        <p className="small muted">{t('dailyGoal.settingsDescription')}</p>
+        <DailyGoalChoices value={target} onChange={(choice) => {
+          saveDailyTarget(choice);
+          completeOnboarding();
+        }} />
+      </section>
+
+      <InstallShare />
       <PackManager />
+      <QuestionReportsSettings />
 
       <div className="inset-group settings-section stack">
         <h3>{t('settings.backupRestore')}</h3>
@@ -172,4 +221,18 @@ export default function Settings() {
       </div>
     </div>
   );
+}
+
+function InteractionSwitch({ label, description, enabled, onChange }: {
+  label: TranslationKey; description?: TranslationKey; enabled: boolean; onChange: (enabled: boolean) => void;
+}) {
+  const { t } = useI18n();
+  return <div className="interaction-control">
+    <button type="button" className="btn swipe-preference" role="switch" aria-checked={enabled}
+      aria-label={t(label)} aria-describedby={description} onClick={() => onChange(!enabled)}>
+      <span>{t(label)}</span>
+      <strong aria-hidden="true">{t(enabled ? 'settings.swipeOn' : 'settings.swipeOff')}</strong>
+    </button>
+    {description && <p className="small muted" id={description}>{t(description)}</p>}
+  </div>;
 }

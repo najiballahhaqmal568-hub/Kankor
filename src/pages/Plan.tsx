@@ -1,7 +1,8 @@
+import EmptyState from '../components/EmptyState';
 import { useI18n, type TranslationKey } from '../lib/i18n';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import CourseRevisionPanel from '../components/CourseRevisionPanel';
 import GoalCard from '../components/GoalCard';
 import PlanStatus from '../components/PlanStatus';
@@ -13,6 +14,8 @@ import { getQuestionCountsBySubject } from '../db/questionQueries';
 import { activateFinalMonthPlan, applyReplan, ReplanPreviewChangedError, togglePlanTaskDone } from '../db/planner';
 import { faDate, faNum, faPercent } from '../lib/format';
 import { localizePlanReason, localizePlanTaskTitle } from '../lib/planCopy';
+import { localStudyDate } from '../lib/dailyGoal';
+import { useLocalStudyDay } from '../lib/useLocalStudyDay';
 import { useActivePlan } from '../lib/useActivePlan';
 import { generateFinalMonthTasks, getFinalMonthProgress, isFirstCurriculumPassComplete } from '../logic/finalMonth';
 import { getTimeBand, replanTasks, shiftDate } from '../logic/planner';
@@ -63,6 +66,8 @@ function PlanDashboard({ planner, todayIso }: { planner: ActivePlan; todayIso: s
   const { lang, t } = useI18n();
   const navigate = useNavigate();
   const { commitment, tasks, todayTasks, progress } = planner;
+  const [params] = useSearchParams();
+  const selectedTask = params.get('task');
   const [tab, setTab] = useState<(typeof tabs)[number]['id']>('today');
   const [showHistory, setShowHistory] = useState(false);
   const [visibleDays, setVisibleDays] = useState(daysPerPage);
@@ -249,7 +254,8 @@ function PlanDashboard({ planner, todayIso }: { planner: ActivePlan; todayIso: s
             <h3><time dateTime={dateIso}>{displayDate(dateIso)}</time></h3>
             <ul className="plan-task-list">
               {rows.map((task) => (
-                <PlanTaskCard key={task.id} task={task} subjectQuestionCount={questionCounts?.[task.subject]} busy={applying || pendingIds.has(task.id)} onToggle={toggle} />
+                <PlanTaskCard key={task.id} task={task} focused={tab === 'today' && task.id === selectedTask}
+                  subjectQuestionCount={questionCounts?.[task.subject]} busy={applying || pendingIds.has(task.id)} onToggle={toggle} />
               ))}
             </ul>
           </section>
@@ -286,7 +292,7 @@ function PlanDashboard({ planner, todayIso }: { planner: ActivePlan; todayIso: s
 
 export default function Plan() {
   const { t } = useI18n();
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayIso = localStudyDate(useLocalStudyDay());
   const planner = useActivePlan(todayIso);
 
   if (!planner) return <p className="muted" role="status">{t('common.planLoading')}</p>;
@@ -298,14 +304,9 @@ export default function Plan() {
       {planner.state === 'ready' ? (
         <PlanDashboard key={planner.commitment.id} planner={planner} todayIso={todayIso} />
       ) : (
-        <section className="inset-group group-content stack">
-          <h2>{t('plan.personalPlan')}</h2>
-          <p>{t('plan.firstStudy')}</p>
-          <div className="row">
-            <Link to="/bank?practice=1" className="btn btn-primary">{t('home.startStudying')}</Link>
-            <Link to="/plan/setup" className="btn">{t('plan.startPersonalPlan')}</Link>
-          </div>
-        </section>
+        <EmptyState title={t('plan.personalPlan')} guidance={t('empty.planGuidance')}
+          primary={{ to: '/plan/setup', label: t('plan.startPersonalPlan') }}
+          secondary={{ to: '/bank?practice=1', label: t('home.startStudying') }} />
       )}
     </div>
   );

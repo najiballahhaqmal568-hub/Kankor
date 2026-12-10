@@ -56,6 +56,7 @@ export interface ConsensusRunReport {
   batchId: string;
   subject: SubjectId;
   sourceLabel: string;
+  provenance?: FactoryRunProvenance;
   createdAt: string;
   summary: {
     totalInput: number;
@@ -66,6 +67,43 @@ export interface ConsensusRunReport {
     gateRejected: number;
   };
   autoVerifiedItems: (Question & { audit: VerifiedAuditMeta })[];
-  quarantinedItems: { id: string; question?: string; audit: VerifiedAuditMeta }[];
+  quarantinedItems: FactoryQuarantinedItem[];
   gateRejected: { index: number; id?: string; reasons: string[] }[];
+}
+
+export interface FactoryRunProvenance {
+  runner: 'gemini-api' | 'gemini-batch';
+  pass1Model?: string;
+  pass2Model?: string;
+  generatedAt: string;
+  inputDigest?: string;
+}
+
+export interface FactoryQuarantinedItem {
+  id: string;
+  question?: string;
+  audit: VerifiedAuditMeta;
+  candidate?: Question;
+  pass2Reasoning?: string;
+  pass2Flaw?: string;
+}
+
+export type QuarantineAction = 'approve-pass1' | 'approve-pass2' | 'reject';
+export interface QuarantineDecisionInput {
+  id: string;
+  action: QuarantineAction;
+  note?: string;
+  explanation?: string;
+  confirmExplanation?: boolean;
+  options?: { text: string; explanation: string }[];
+}
+export interface QuarantineDecision extends QuarantineDecisionInput {
+  resolvedBy: 'human-review';
+  resolvedAt: string;
+  approvedQuestion?: Question;
+}
+export interface QuarantineTriage {
+  reportFile: string;
+  batchId: string;
+  items: (FactoryQuarantinedItem & { resolution?: QuarantineDecision })[];
 }

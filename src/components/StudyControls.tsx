@@ -44,23 +44,24 @@ export function useStudyStart(questionId: string | undefined) {
   return { ref, questionRef, direction, turn };
 }
 
-export function StudyBar({ index, total, completed, exit, end }: {
+export function StudyBar({ index, total, completed, exit, end, exam = false }: {
   index: number;
   total: number;
   completed: number;
   exit: ReactNode;
   end: ReactNode;
+  exam?: boolean;
 }) {
   const { t } = useI18n();
   const current = faNum(index + 1);
   const count = faNum(total);
   return (
-    <div className="study-bar">
+    <div className="study-bar" data-exam={exam || undefined}>
       <ScaleProgress className="study-progress" value={completed} max={total} label={t('study.progress')} />
       <div className="study-bar-inner">
         <div>{exit}</div>
         <div className="study-position">
-          <span className="study-counter" aria-label={t('common.position', { current, total: count })}>
+          <span className="study-counter num-tabular" aria-label={t('common.position', { current, total: count })}>
             <bdi>{current} / {count}</bdi>
           </span>
           <ReadingSize compact />

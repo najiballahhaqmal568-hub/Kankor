@@ -2,6 +2,10 @@ import {
   isSafeReportFilename, listFactoryReports, prepareBlindAudit, publishFactoryReport, verifyFactoryBatch,
 } from './factory-pipeline.mjs';
 
+import {
+  loadQuarantineTriage, publishQuarantineResolutions, saveQuarantineDecisions,
+} from './factory-quarantine.mjs';
+
 const MAX_BODY_BYTES = 16 * 1024 * 1024;
 const LOOPBACK_ADDRESSES = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
 
@@ -72,6 +76,18 @@ const endpoints = {
   '/__factory/reports': {
     method: 'GET',
     run: listFactoryReports,
+  },
+  '/__factory/triage': {
+    method: 'POST',
+    run: ({ reportFile }) => loadQuarantineTriage(reportFile),
+  },
+  '/__factory/resolve': {
+    method: 'POST',
+    run: ({ reportFile, decisions }) => saveQuarantineDecisions(reportFile, decisions),
+  },
+  '/__factory/publish-reviewed': {
+    method: 'POST',
+    run: ({ reportFile, shard }) => publishQuarantineResolutions(reportFile, { rebuildShards: shard === true }),
   },
 };
 

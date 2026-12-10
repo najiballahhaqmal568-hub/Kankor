@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { DEFAULT_DAILY_TARGET, normalizeDailyTarget, type DailyTarget } from './dailyGoal';
 
 export const FONT_SIZES = ['sm', 'md', 'lg'] as const;
 export type FontSize = typeof FONT_SIZES[number];
@@ -36,4 +37,135 @@ function subscribeFontSize(listener: () => void) {
 
 export function useFontSize() {
   return useSyncExternalStore(subscribeFontSize, () => currentFontSize ?? getFontSize(), (): FontSize => 'md');
+}
+
+const DAILY_TARGET_KEY = 'kankor-daily-target';
+const ONBOARDING_KEY = 'kankor-onboarding-complete';
+const dailyTargetListeners = new Set<() => void>();
+let sessionDailyTarget = DEFAULT_DAILY_TARGET;
+let sessionOnboardingComplete = false;
+
+export function getDailyTarget(): DailyTarget {
+  try {
+    return normalizeDailyTarget(Number(localStorage.getItem(DAILY_TARGET_KEY)));
+  } catch {
+    return sessionDailyTarget;
+  }
+}
+
+export function saveDailyTarget(target: DailyTarget) {
+  sessionDailyTarget = target;
+  try { localStorage.setItem(DAILY_TARGET_KEY, String(target)); }
+  catch { /* The preference still applies in this session. */ }
+  for (const listener of dailyTargetListeners) listener();
+}
+
+function subscribeDailyTarget(listener: () => void) {
+  dailyTargetListeners.add(listener);
+  window.addEventListener('storage', listener);
+  return () => {
+    dailyTargetListeners.delete(listener);
+    window.removeEventListener('storage', listener);
+  };
+}
+
+export function useDailyTarget() {
+  return useSyncExternalStore(subscribeDailyTarget, getDailyTarget, () => DEFAULT_DAILY_TARGET);
+}
+
+export function isOnboardingComplete(): boolean {
+  try { return localStorage.getItem(ONBOARDING_KEY) === '1'; }
+  catch { return sessionOnboardingComplete; }
+}
+
+export function completeOnboarding(): void {
+  sessionOnboardingComplete = true;
+  try { localStorage.setItem(ONBOARDING_KEY, '1'); }
+  catch { /* The welcome remains dismissed for this session. */ }
+}
+
+const SWIPE_KEY = 'kankor-swipe-navigation';
+const swipeListeners = new Set<() => void>();
+let sessionSwipe = true;
+
+export function getSwipeNavigation(): boolean {
+  try { return localStorage.getItem(SWIPE_KEY) !== 'off'; }
+  catch { return sessionSwipe; }
+}
+
+export function saveSwipeNavigation(enabled: boolean) {
+  sessionSwipe = enabled;
+  try { localStorage.setItem(SWIPE_KEY, enabled ? 'on' : 'off'); }
+  catch { /* The preference still applies in this session. */ }
+  for (const listener of swipeListeners) listener();
+}
+
+function subscribeSwipe(listener: () => void) {
+  swipeListeners.add(listener);
+  window.addEventListener('storage', listener);
+  return () => {
+    swipeListeners.delete(listener);
+    window.removeEventListener('storage', listener);
+  };
+}
+
+export function useSwipeNavigation() {
+  return useSyncExternalStore(subscribeSwipe, getSwipeNavigation, () => true);
+}
+
+const TIMER_HIDDEN_KEY = 'kankor-hide-exam-timer';
+let sessionTimerHidden = false;
+
+export function getExamTimerHidden(): boolean {
+  try { return localStorage.getItem(TIMER_HIDDEN_KEY) === '1'; }
+  catch { return sessionTimerHidden; }
+}
+
+export function saveExamTimerHidden(hidden: boolean) {
+  sessionTimerHidden = hidden;
+  try { localStorage.setItem(TIMER_HIDDEN_KEY, hidden ? '1' : '0'); }
+  catch { /* The preference still applies in this session. */ }
+}
+
+export const DEFAULT_HAPTICS_ENABLED = true;
+export const DEFAULT_SOUND_ENABLED = false;
+
+function feedbackPreference(key: string, defaultValue: boolean) {
+  let session = defaultValue;
+  const listeners = new Set<() => void>();
+  const get = () => {
+    try { return (localStorage.getItem(key) ?? (defaultValue ? 'on' : 'off')) === 'on'; }
+    catch { return session; }
+  };
+  const save = (enabled: boolean) => {
+    session = enabled;
+    try { localStorage.setItem(key, enabled ? 'on' : 'off'); }
+    catch { /* The preference still applies in this session. */ }
+    for (const listener of listeners) listener();
+  };
+  const subscribe = (listener: () => void) => {
+    listeners.add(listener);
+    window.addEventListener('storage', listener);
+    return () => {
+      listeners.delete(listener);
+      window.removeEventListener('storage', listener);
+    };
+  };
+  return { get, save, subscribe };
+}
+
+const hapticPreference = feedbackPreference('kankor-haptics', DEFAULT_HAPTICS_ENABLED);
+const soundPreference = feedbackPreference('kankor-sound', DEFAULT_SOUND_ENABLED);
+
+export const getHapticsEnabled = hapticPreference.get;
+export const saveHapticsEnabled = hapticPreference.save;
+export const getSoundEnabled = soundPreference.get;
+export const saveSoundEnabled = soundPreference.save;
+
+export function useHapticsEnabled() {
+  return useSyncExternalStore(hapticPreference.subscribe, getHapticsEnabled, () => DEFAULT_HAPTICS_ENABLED);
+}
+
+export function useSoundEnabled() {
+  return useSyncExternalStore(soundPreference.subscribe, getSoundEnabled, () => DEFAULT_SOUND_ENABLED);
 }

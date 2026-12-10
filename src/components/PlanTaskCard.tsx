@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useI18n } from '../lib/i18n';
 import { Link } from 'react-router-dom';
 import { getCurriculumNode } from '../data/curriculum';
@@ -11,12 +12,17 @@ import GradeLabel from './GradeLabel';
 interface Props {
   task: PlanTask;
   busy?: boolean;
+  focused?: boolean;
   subjectQuestionCount?: number;
   onToggle: (id: string) => void;
 }
 
-export default function PlanTaskCard({ task, busy, onToggle, subjectQuestionCount }: Props) {
+export default function PlanTaskCard({ task, busy, focused, onToggle, subjectQuestionCount }: Props) {
   const { lang, t, subjectLabel } = useI18n();
+  const item = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    if (focused) item.current?.focus();
+  }, [focused]);
   const historical = task.status === 'rescheduled' || task.status === 'dropped';
   const node = task.nodeId ? getCurriculumNode(task.nodeId) : undefined;
   const activity = (lang === 'ps-AF' ? pashtoActivities : dariActivities)[task.activity];
@@ -30,7 +36,7 @@ export default function PlanTaskCard({ task, busy, onToggle, subjectQuestionCoun
   const subjectBankPath = task.subject === 'mixed' ? '/bank' : `/bank?${new URLSearchParams({ subject: task.subject })}`;
 
   return (
-    <li className={`inset-row plan-task-card${historical ? ' plan-task-historical' : ''}`}>
+    <li ref={item} tabIndex={focused ? -1 : undefined} aria-current={focused ? true : undefined} className={`inset-row plan-task-card${historical ? ' plan-task-historical' : ''}`}>
       <div className="row spread">
         <span className="small muted">{activity}</span>
         <span className="small muted">{t('task.minutes', { minutes: faNum(task.estMinutes) })}</span>

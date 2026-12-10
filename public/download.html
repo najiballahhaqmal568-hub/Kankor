@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="fa-AF" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="دانلود مستقیم اپ آفلاین آمادگی کانکور افغانستان برای اندروید، دری و پشتو">
+  <meta name="color-scheme" content="light dark">
+  <title>دانلود کانکور افغانستان</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --paper: #f5f5f2;
+      --glass: rgb(255 255 255 / 84%);
+      --ink: #172420;
+      --muted: #435b51;
+      --accent: #1b4d3e;
+      --accent-text: #1b4d3e;
+      --line: #c8d6cf;
+      --wash: #dcebe3;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #111214;
+        --glass: rgb(28 32 30 / 88%);
+        --ink: #f2f1ed;
+        --muted: #b6c8c0;
+        --accent: #205a47;
+        --accent-text: #8ad5b8;
+        --line: #3a5148;
+        --wash: #203d32;
+      }
+    }
+    @media (prefers-reduced-transparency: reduce) {
+      :root { --glass: #fff; }
+    }
+    @media (prefers-color-scheme: dark) and (prefers-reduced-transparency: reduce) {
+      :root { --glass: #1c201e; }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(ellipse at top, var(--wash), var(--paper) 36rem);
+      color: var(--ink);
+      font: 1rem/1.8 Tahoma, system-ui, sans-serif;
+    }
+    main {
+      max-inline-size: 46rem;
+      margin-inline: auto;
+      padding: clamp(1rem, 5vw, 3rem);
+    }
+    header, section {
+      border: 1px solid var(--line);
+      border-radius: 1.25rem;
+      background: var(--glass);
+      padding: clamp(1rem, 4vw, 2rem);
+      margin-block-end: 1rem;
+    }
+    h1 { font-size: clamp(1.7rem, 6vw, 2.8rem); line-height: 1.3; margin-block: 0.6em 0; }
+    h2 { font-size: 1.25rem; margin-block: 0 0.45rem; }
+    p { margin-block: 0.45rem 0; color: var(--muted); }
+    ol, ul { margin-block: 0.5rem 0; padding-inline-start: 1.45rem; }
+    li + li { margin-block-start: 0.35rem; }
+    .languages, .actions { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+    .languages { justify-content: flex-end; }
+    .actions { margin-block-start: 1rem; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-block-size: 44px;
+      padding: 0.4rem 0.9rem;
+      border: 1px solid var(--line);
+      border-radius: 0.8rem;
+      background: var(--glass);
+      color: var(--accent-text);
+      font: inherit;
+      font-weight: 700;
+      text-decoration: none;
+      text-align: center;
+      cursor: pointer;
+    }
+    .button[aria-pressed="true"] { background: var(--wash); }
+    .primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .actions .button { flex: 1 1 12rem; }
+    :focus-visible { outline: 3px solid var(--accent-text); outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="languages" role="group" aria-label="زبان" data-label="language">
+        <button type="button" class="button" lang="fa-AF" aria-pressed="true">دری</button>
+        <button type="button" class="button" lang="ps-AF" aria-pressed="false">پښتو</button>
+      </div>
+      <h1 data-text="title">آمادگی کانکور افغانستان</h1>
+      <p data-text="intro">بانک سؤالات، آزمون آزمایشی و برنامهٔ مطالعه برای شاگردان صنوف ۱۰ تا ۱۲.</p>
+      <div class="actions">
+        <a class="button primary" href="https://github.com/najiballahhaqmal568-hub/Kankor/releases/latest/download/kankor.apk" data-text="apk">دانلود مستقیم APK اندروید</a>
+        <a class="button" href="./" data-text="web">باز کردن نسخهٔ وب</a>
+      </div>
+    </header>
+    <section aria-labelledby="android">
+      <h2 id="android" data-text="android">نصب در اندروید</h2>
+      <ol>
+        <li data-text="step1">فایل APK را دانلود کنید و از مرورگر یا فایل‌منیجر باز کنید.</li>
+        <li data-text="step2">اگر اندروید اجازه خواست، نصب از همین مرورگر یا فایل‌منیجر را فعال کنید و نصب را تکمیل کنید.</li>
+        <li data-text="step3">بدون انترنت تمرین کنید. بستهٔ .kankorpack را با SHAREit یا Zapya به هم‌صنفی‌ها بفرستید تا در بخش بسته‌ها وارد کنند.</li>
+      </ol>
+      <p data-text="ios">در آیفون، نسخهٔ وب را در Safari باز کنید. از دکمهٔ اشتراک، افزودن به صفحهٔ اصلی را انتخاب کنید.</p>
+    </section>
+    <section aria-labelledby="highlights">
+      <h2 id="highlights" data-text="highlights">امکانات کانکور</h2>
+      <ul>
+        <li data-text="offline">تمرین و آزمون کاملاً آفلاین پس از نصب</li>
+        <li data-text="bilingual">رابط کاربری به دری و پشتو</li>
+        <li data-text="curriculum">مطابق نصاب رسمی معارف افغانستان، همراه بخش فورم‌های کانکور</li>
+        <li data-text="review">مرور فاصله‌دار با روش SM-2</li>
+        <li data-text="privacy">بدون تبلیغات و بدون ردیابی</li>
+      </ul>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const storageKey = 'kankor-lang';
+      const text = [...document.querySelectorAll('[data-text]')];
+      const buttons = [...document.querySelectorAll('.languages button')];
+      const dari = Object.fromEntries(text.map(node => [node.dataset.text, node.textContent]));
+      const pashto = {
+        title: 'د افغانستان کانکور چمتووالی',
+        intro: 'د ۱۰ تر ۱۲ ټولګیو زده‌کوونکو لپاره د پوښتنو بانک، تمریني ازموینې او د مطالعې پلان.',
+        apk: 'د Android APK نېغ ښکته کول',
+        web: 'وېب‌اپ پرانیستل',
+        android: 'په انډرایډ کې لګول',
+        step1: 'د APK فایل ښکته او له براوزر یا د فایلونو له سمبالګر څخه یې پرانیزئ.',
+        step2: 'که انډرایډ اجازه وغواړي، له همدې براوزر یا فایل‌سمبالګر څخه لګولو ته اجازه ورکړئ او لګول بشپړ کړئ.',
+        step3: 'له انټرنېټ پرته تمرین وکړئ. د .kankorpack بسته له SHAREit یا Zapya سره ټولګیوالو ته ولېږئ چې د بستو له برخې یې ورزیاته کړي.',
+        ios: 'په آیفون کې وېب‌اپ په Safari کې پرانیزئ. د شریکولو له غورنۍ څخه پر کورپاڼه د ورزیاتولو غوراوی وټاکئ.',
+        highlights: 'د کانکور ځانګړنې',
+        offline: 'تر لګولو وروسته تمرین او ازموینې په بشپړ ډول بې‌انټرنېټه دي',
+        bilingual: 'اپ په دري او پښتو',
+        curriculum: 'د افغانستان د پوهنې له رسمي نصاب سره سم، د کانکور د فورمونو له برخې سره',
+        review: 'د SM-2 له لارې په ټاکلو واټنونو کې بیاکتنه',
+        privacy: 'بې له اعلانونو او څارنې',
+      };
+      function apply(lang) {
+        const ps = lang === 'ps-AF';
+        document.documentElement.lang = lang;
+        document.title = ps ? 'د افغانستان کانکور ښکته کړئ' : 'دانلود کانکور افغانستان';
+        document.querySelector('[data-label="language"]').setAttribute('aria-label', ps ? 'ژبه' : 'زبان');
+        for (const node of text) node.textContent = (ps ? pashto : dari)[node.dataset.text];
+        for (const button of buttons) button.setAttribute('aria-pressed', String(button.lang === lang));
+      }
+      try { if (localStorage.getItem(storageKey) === 'ps-AF') apply('ps-AF'); } catch {}
+      for (const button of buttons) button.addEventListener('click', () => {
+        apply(button.lang);
+        try { localStorage.setItem(storageKey, button.lang); } catch {}
+      });
+    })();
+  </script>
+</body>
+</html>

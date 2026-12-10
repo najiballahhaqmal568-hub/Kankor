@@ -166,7 +166,7 @@
 **دلیل:** نداشتن فورمول رسمی نمره‌دهی و پایبندی به قاعدهٔ صداقت (عدم ارائهٔ عدد تخمینی
 بدون پایهٔ محکم).
 
-**اثر:** جدول فازبندی `FEATURE_SPEC_planner_prediction.md` §۷ با این ADR نقض می‌شود —
+**اثر:** جدول فازبندی [مشخصات برنامه‌ریز و پیش‌بینی](FEATURE_SPEC_planner_prediction.md) §۷ با این ADR نقض می‌شود —
 ADR مرجع است. تکت wayfinder «از کارنامه تا نمرهٔ تخمینی» تا رسیدن دادهٔ کالیبراسیون معلق است.
 نمایش cutoff (بدون تخمین نمرهٔ شاگرد) در v0.3 مجاز می‌ماند چون ادعای پیش‌بینی نیست.
 
@@ -554,8 +554,10 @@ Workbox با `globIgnores: ['packs/**']` فایل‌های بسته و فهرس�
 
 **تحویل.** گردش کار `Build Android APK` با Node.js 20، Temurin JDK 21، Gradle
 Wrapper 8.11.1، AGP 8.7.2 و Android SDK 35 پس از تست‌ها و بررسی خروجی بومی
-APK آزمایشی را می‌سازد. اجرای دستی با چهار راز امضا می‌تواند APK امضاشده را
-نیز بسازد. هر آرتیفکت به نام کامیت و برای ۳۰ روز ذخیره می‌شود.
+APK آزمایشی را برای برنچ‌ها می‌سازد. تگ‌های نسخهٔ `v*` وجود چهار راز امضا را
+پیش از بیلد می‌سنجند. پس از تأیید امضا، کار مستقل نشر فایل‌های `kankor.apk`
+و `kankor-<tag>.apk` را در GitHub Releases قرار می‌دهد. اجرای دستی در یک برنچ
+می‌تواند APK امضاشده را به بخش آرتیفکت‌ها اضافه کند. آرتیفکت‌ها ۳۰ روز در دسترس‌اند.
 
 **دلیل.** وب و اندروید یک مخزن سؤال و یک رابط دارند. افزودن بسته‌های تأییدشده
 در گردش کار موجود محتوا انجام می‌شود و در بیلد بعدی اندروید همراه خود اپ می‌آید.
@@ -634,3 +636,475 @@ scale stems, answer text and explanation copy by 0.92, 1 and 1.14. A compact
 study-header control uses the same preference as Settings. Home and Stats show
 an accuracy dash until answers exist. Stats and Report use thin subject bars,
 and new learners can start a study session from Stats or Planner.
+
+## ADR-036 — Safe SVG question diagrams and offline error reports
+
+**Status.** Implemented in Stage 2A.
+
+**Diagram format.** A question may have a `diagram` with `kind: 'svg'`,
+UTF-8 `svg` markup up to 32 KiB, a required localized `alt`, an optional
+localized `caption`, and optional `placement` (`above-stem` or the default
+`below-stem`). The question, pack manifest, and progress backup versions stay
+compatible with previously published content.
+
+**Validation and rendering.** The dependency-free parser in
+`src/lib/sanitizeSvg.mjs` serves batch ingestion, factory normalization,
+pack sharding, and pack installation. These paths reject invalid diagrams
+before writing. The parser accepts an explicit geometry and presentation
+allowlist, validates attribute values, limits markup size and nesting, and
+requires a positive viewBox or dimensions. It blocks unapproved subtrees,
+event handlers, CSS, links, network resources, and URI-bearing attributes.
+Paint and marker references can address matching definitions inside the
+same SVG. `QuestionDiagram` renders the sanitized tree as React SVG elements,
+isolates IDs and internal references per instance, and uses an LTR figure
+with an RTL caption and an accessible native zoom dialog.
+
+**Local reports.** Dexie v6 adds only `questionReports`. A write transaction
+deduplicates pending reports by question and reason. Each report stores the
+question and available pack/source identifiers, a reason, up to 300
+characters of notes, the app package and bank versions, and ISO timestamps.
+Practice, review, and expanded exam results can create reports. Settings
+exports or copies pending reports separately from progress backup v2.
+Progress backup and reset operate on their existing progress stores.
+
+**Optional delivery.** A nonempty build-time `VITE_REPORT_ENDPOINT` exposes
+the manual Settings send action. It POSTs the same JSON envelope used by
+export (`schemaVersion: 1`, `exportedAt`, `reports`). A 2xx response
+acknowledges the whole batch. Only those pending rows receive a sent status
+and `sentAt`. Failed requests leave the local rows available for retry. A
+server that receives a batch whose acknowledgment is lost can see the same
+report again. The clear action removes sent rows only.
+
+## ADR-037 — Verified CDN packs and offline pack sharing
+
+**Status.** Implemented in Stage 2B.
+
+**Catalog and payload.** Manifest schema 1 adds `sha256` (64 lowercase hex
+characters) and `byteSize` (exact UTF-8 bytes) to every published shard entry.
+`sizeBytes` retains the same value for older readers. The sharder hashes the
+published JSON array bytes, including its final newline. The runtime verifies
+byte length and SHA-256 before parsing and installing. Production requires both
+fields. A local fixture can explicitly opt into reading entries without either
+field. The shared digest uses Web Crypto when available and a zero-dependency
+JavaScript SHA-256 fallback otherwise.
+
+**Delivery.** The optional build variable `VITE_PACKS_BASE_URL` points to the
+directory containing `manifest.json` and the shards. The manifest retains
+app-relative `packs/…` paths. The runtime maps them under that directory, applies
+an eight-second remote timeout to the request and its body, and falls back to
+`./packs/` on offline or unavailable responses. The catalog reports its source.
+Successfully retrieved content with invalid schema or integrity fails before
+installation. If a remote shard becomes unreachable, fallback bytes must match
+the selected remote manifest entry. Serve unmodified bytes over HTTPS in
+production and allow the app origin via CORS. SHA-256 verifies agreement with
+the configured catalog. The catalog itself relies on the configured origin's trust.
+
+**Atomic replacement.** Content, curriculum, source metadata, options, and
+ADR-036 SVG validation precede writes. Version comparison, replacement of only
+that pack's owned rows, chunked writes, and the installed metadata change run
+in one IndexedDB transaction. A conflict or failed write rolls back the entire
+replacement. Dexie v6, the base bank, and JSON progress backup v2 retain their
+existing schemas. Installed subject records can carry optional bilingual titles
+and shard order for sharing.
+
+**Slim APK.** `KANKOR_SLIM_PACKS=1 npm run cap:sync` excludes copied pack payloads
+from Android assets and retains `packs/manifest.json`, the core bank, and the
+app assets. Use `VITE_PACKS_BASE_URL` for downloads in that build. Import from a
+peer file works offline. The default Android build still bundles the published
+shards. Web builds and the Workbox exclusion for `packs/**` stay the same.
+
+**Portable format.** Pack Manager exports installed subject packs as UTF-8
+`<packId>-v<version>.kankorpack` files with `format: 'kankor-pack'`,
+`formatVersion: 1`, UTC `exportedAt`, subject-pack metadata, and the installed
+questions. The portable checksum covers compact JSON of the questions array.
+Object keys are sorted recursively during serialization and array order is
+preserved. The checksum excludes the envelope and local ownership is assigned
+on import. Files contain subject content and exclude learner progress. The
+built-in core bank is managed by its seeder. Import checks the envelope, hash,
+and questions before a transaction. Matching and older versions return distinct
+statuses, and callers can explicitly set `force: true` to replace them. The UI
+uses Web Share when a browser accepts the File and downloads it otherwise.
+
+## ADR-038 — Resumable blind factory execution and human quarantine review
+
+**Status.** Implemented in Stage 3.
+
+**API execution.** The Node CLI uses native fetch and JSON responses. It reads
+`GEMINI_API_KEY`, independent `GEMINI_PASS1_MODEL` and `GEMINI_PASS2_MODEL`,
+and optional `GEMINI_API_BASE_URL` from the process or ignored `.env.local`.
+The key goes in the request header. Each question is an independent request.
+The worker pool paces request starts and retries transient failures with bounded
+exponential backoff and jitter. Dry runs plan work locally. The manual
+`blind` and `verify` commands keep their existing interface.
+
+**Blindness and evidence.** The API and Batch requests use the same manual
+blind builder. It projects the ID, subject, stem, and four option texts.
+Only the supplied independent textbook excerpt or PDF accompanies the prompt.
+Without that reference, the API adapter marks results as low-confidence and
+ambiguous. For text references, an unsupported quote also downgrades a
+high-confidence result. PDF citations still rely on the returned evidence
+and the existing consensus gate. Automated acceptance still requires agreement
+and the existing structural, duplicate, and curriculum checks.
+
+**Resumption and Batch.** Successful, validated results are appended to
+`<out>.checkpoint.jsonl`. Its header fingerprints the requests, model, and
+API base. A resume reuses matching entries and handles an incomplete final
+line. It saves results in input order once every item succeeds. The
+`<out>.run.json` report records completion, retries, token usage when returned,
+and elapsed time. The Batch export emits request JSONL with keys bound to the
+blind payload and textbook. Import checks those keys, the full response set,
+and the blind response schema before writing the Pass 2 array. Users submit
+the JSONL to Gemini separately.
+
+**Review and publication.** New quarantine records include the canonical
+candidate and available independent reasoning. Older reports can recover
+the candidate and reasons from the original passes. Explicit human decisions
+are appended in `content/factory/resolved-quarantine/` with the report digest,
+original evidence, timestamp, note, and proposed edits. Changing the correct
+answer requires updated explanation fields and an explicit consistency check.
+The latest decision determines whether a row can be promoted. Publication
+revalidates canonical fields, SVGs, and duplicate ownership through the existing
+ingestion path. The original automated decision and its report remain part of
+the audit trail. The bridge and quarantine UI are development-only.
+
+## ADR-039 — Diagnostic readiness, exam timing, and lightweight scratch work
+
+**Status.** Implemented in Stage 4.
+
+**Quick diagnostic.** A distinct `diagnostic` exam mode samples up to 16
+verified questions across the installed bank and packs. Mathematics, natural
+sciences, social sciences, and languages receive equal shares where there is
+coverage. Unfilled slots are redistributed among available groups, rotating
+through the subjects in each group. Home offers a dismissible first-exam entry.
+Exam Setup keeps the preset available for retakes. Home and Report show tested
+group and subject accuracy and up to three study priorities, with direct
+practice and Goal setup links. Results describe practice readiness. The Planner's
+historical cutoff reference retains its separate disclaimer.
+
+**Pace and persistence.** The active session accumulates visible solving
+milliseconds across visits. Hidden time and time away from a paused exam are
+excluded from the samples. Scratch work counts as solving time, and the exam's
+real-time deadline continues to govern submission. The optional millisecond
+map and answer fields fit Dexie v6 and JSON backup v2. Historical positive
+second-based samples remain usable. Diagnostic answers also snapshot the topic.
+The report compares measured pace with configured time divided by the question
+count, displays the number of timed questions and per-subject pace/accuracy,
+and opens each of the three slowest available questions directly in review.
+Accuracy below 60% combines with pace above target for a time-sink or below
+40% of target for a rushed result.
+
+**Scratchpad and rendering.** The existing modal sheet hosts a DPR-scaled
+pointer canvas with bounded vector strokes in memory per active attempt and
+question. Undo, clear, eraser, theme inks, dismissal, and focus restoration are
+local. Exam completion, replacement, discard, and progress reset release the
+scratch notebook. Countdown state lives inside the timer component. The
+question map memoizes group derivation and individual tiles. Bank search
+debounces input for 180 ms, collects text-match counts and page results in one
+cursor pass, and renders at most 20 rows per page. Stage 4 adds no runtime
+dependencies or database migration.
+
+## ADR-040 — Download distribution, weekly challenge, and mobile release checks
+
+**Status.** Implemented in Stage 5.
+
+**Distribution.** The standalone Dari/Pashto `public/download.html` uses
+inline CSS and JavaScript. It links to the stable signed APK filename and the
+relative web app root. Vite copies it byte-for-byte into the web and Android
+assets. It stays outside Workbox precache and the navigation fallback, so the
+app shell does not intercept its URL. Settings captures Chromium's browser
+install event from startup and offers a Safari Home Screen hint. Native
+Capacitor and standalone sessions suppress web install prompts. Sharing uses
+the Web Share API, clipboard, or selectable text. Native or local contexts
+use the public Pages URL for invitations.
+
+**Weekly editions.** ISO weeks roll over on Monday at Kabul midnight. Each
+edition uses the verified base bank, sorted by stable ID, and seeds Mulberry32
+from `kankor-weekly-${weekId}`. Up to 20 questions share slots equally among
+available subject groups with redistribution and rotation through subjects
+when a group runs short. Selection and order are identical within a base-bank
+release. Installed packs do not enter the pool or supply questions for grading
+and review. The optional `challengeId` is stored on the active exam and attempt,
+with `mode: 'weekly'` on the existing index. The latest result represents each
+week, and repeats count once toward a streak. Dexie remains v6 and backups
+remain at schema 2.
+
+**Result cards and CI.** The 1080 × 1350 RTL PNG is generated locally with the
+bundled font. Only localized exam type, edition, score, timing, a known subject
+label and the public download URL are included. Form titles, record IDs, and
+personal information are excluded. Compatible browsers share the PNG as a
+file. Others download it and can copy the summary. Playwright is a development
+dependency. The 320 px Chromium job tests the production build on PRs and
+pushes to `main` and the working branch. Deployment uses the same artifact after
+the unit tests, build, and smoke tests pass. Android continues to check the
+packaged assets and signed-release inputs separately.
+
+## ADR-041 — First launch, Today’s Mission, and daily study progress
+
+**Status.** Implemented in Stage UX-1.
+
+**First launch.** Home checks local progress before showing the Dari/Pashto
+welcome. An existing attempt, active exam, review card, saved or draft plan, or
+practice history bypasses it. Language changes apply immediately. Each of the
+three steps offers Skip. The habit step offers four daily question targets and
+an optional link to the existing goal setup. The last step offers the quick
+diagnostic or Home. Language, welcome completion, and the 10/15/20/30-question
+target use device preferences. The default target is 15. The planner retains
+the historical cutoff disclaimer.
+
+**Home priority.** The pure selector chooses one primary action in this
+order: resume the unfinished exam, review due SM-2 cards, open today’s first
+pending plan task, start an undismissed first diagnostic, or practice. Practice
+uses the remaining question target and offers ten questions after it is met.
+The compact ring and streak lead the Home layout. The weekly challenge, Forms,
+readiness map, goal, shortcuts, and study statistics use secondary styling.
+
+**Daily activity.** Completed exams contribute their answered questions on
+the local date of the saved completion timestamp. Bank practice contributes
+one count per accepted answer in a session. SM-2 contributes one when the
+review grade is saved, in the same transaction. New practice and review
+counts are stored by local date in the existing Dexie `meta` table. A streak
+requires one answer per day and is shown as pending for today if it ends
+yesterday. Dates roll over at local midnight. Earlier versions did not keep
+daily practice and graded review history, so only existing exam history
+can supply counts for that period.
+
+**Backup and release.** Dexie stays at v6. Backup v2 optionally contains
+`studyActivity`, a list of dated counts, when practice or review activity
+exists. Older v1 and v2 backups remain readable. Restoring or clearing
+progress replaces those counts without changing bank metadata or device
+preferences. The 320 px production smoke suite covers onboarding and a full
+practice session, including persisted goal progress after reload.
+
+## ADR-042 — Focused study controls and warm paper
+
+**Status.** Implemented in Stage UX-2.
+
+**Option elimination.** Each interactive exam or practice choice has a separate
+44 px strike control. Striking a selected exam choice clears the saved answer.
+Selecting a struck choice restores it and selects it. Graded practice
+answers are locked, and review and report explanations are preserved.
+Marks are held in memory per question for the active attempt or practice
+run. Finishing, discarding, replacing, or restoring an exam clears those
+marks. The marks are excluded from IndexedDB and backups.
+
+**Countdown.** The chip remembers the learner’s visibility preference
+locally. Its isolated component still reads the absolute deadline each
+second. Only a concealed timer on an exam longer than the respective
+milestone issues the 30, 10, and 5 minute reminders. A short live-region
+notice is deduplicated per attempt across remounts and reloads in the same
+tab. The final minute shows a steady warning and the actual time.
+Per-question timing and the 160-question map stay outside countdown state.
+
+**Theme and navigation.** Sepia extends the ADR-035 paper-and-glass tokens
+with warm surfaces, espresso ink, and forest-green accents. The launch
+page applies the stored theme before paint. Diagram ink and scratchpad
+colors inherit the palette, and native status-bar contrast follows
+the Sepia surface. Backup v2 accepts optional `preferences.theme`. Older
+backups without a theme import without overwriting the device’s theme.
+Dexie remains at v6.
+
+Touch navigation is enabled by default and is configurable in Settings.
+RTL swipes right for Next and left for Previous, with the directions
+reversed under LTR. The stage requires at least 56 px of horizontal travel
+and horizontal movement strictly above 1.5 times the vertical movement.
+The handlers ignore modal sheets, controls, horizontal overflow, text
+selection, cancelled gestures, and multi-touch. They use the existing
+question transition and preserve practice answer locks and the exam’s
+explicit submission step.
+
+## ADR-043 — Retry, review previews, and saved questions
+
+**Status.** Implemented in Stage UX-3.
+
+**Retry.** Report offers one-tap practice for wrong and unanswered questions.
+The shared selector preserves exam order, deduplicates IDs, and ignores
+questions no longer available. A perfect result has a completion badge.
+The retry link carries the saved attempt ID and opens the same immediate-
+feedback practice component as Bank. It leaves any active timed exam intact.
+
+**Review.** Every supported rating previews the result of the same SM-2
+scheduler that writes the card. Dari and Pashto labels use local numerals and
+only use whole weeks where they equal the scheduled day count. Grading rejects
+a stale preview when another session has updated the same card and reloads the
+due queue.
+
+**Storage.** Dexie v7 adds the `questionBookmarks` store with question ID,
+numeric bookmark state, and an update-time index. Transactional edits preserve
+the bookmark or trimmed note independently and delete rows when both are
+empty. Notes are limited to 280 characters. Backup v2 optionally includes the
+records and a card's most recent mistake timestamp. Older backups still
+import, with an empty saved collection when that field is absent. Saved
+questions and notes are available in Bank, practice, review, and expanded
+report rows. The timed exam surface is unchanged.
+
+**Bank filters.** Saved uses bookmarked and note-only rows. Recent Mistakes
+merges incorrect answers from the last 30 days of exams with cards currently
+marked as failed, newest first. Correct, unanswered, and manual-only rows
+do not qualify as mistakes. Older quality-0, zero-interval cards predate
+the mistake marker and cannot distinguish a manual add from a practice
+mistake. The indexed candidate sets are resolved in bounded batches and
+compose with subject, topic, source, difficulty, and debounced search.
+The visible page remains capped at 20 rows.
+
+## ADR-044 — Android Back, safe areas, and final interaction polish
+
+**Status.** Implemented in Stage UX-4. UX-1 through UX-4 are complete.
+
+**Back order.** The installed Capacitor App plugin forwards Android Back to
+the same browser-safe event used by the tests. The controller closes the
+last registered sheet first. Without a sheet, a running exam opens the save
+confirmation. Save and exit flushes queued writes and commits the latest
+answers, position, flags, and question timings before navigating Home. A
+failed save keeps the learner in the exam. The exam deadline keeps running,
+and browser unload warns only while the current snapshot differs from the
+last successful save. Other routes use in-app history or fall back to Home.
+At Home, only a second press within two seconds requests native exit.
+
+**Layout and motion.** Shared safe-area variables keep the shell, study bars,
+sheets, diagram, scratchpad, and toast clear of device edges. Existing
+Capacitor Android 15 margin handling consumes system insets in the native layer
+where needed. CSS uses the insets available to the viewport. Existing pinch
+zoom stays enabled. Navigation and study controls retain 44 px hit areas,
+visible focus and no tap flash. Modal scroll areas contain overscroll.
+The press, sheet, toast, and arrival effects use opacity or transforms.
+The reduced-motion query disables animation and transition durations without
+changing the functional progress indicators or dismissal behavior.
+
+**Empty states and compatibility.** Forms, Review, Bank, Stats, and Plan
+share an accessible card with a real next action and Dari/Pashto copy. Bank
+covers empty search, Saved, and Recent Mistakes separately. Dexie remains
+at v7, backup JSON at v2, and runtime dependencies are unchanged.
+
+## ADR-045 — Optical RTL type, subject emblems, and stable loading geometry
+
+**Status.** Implemented in Stage UX-5.
+
+**Typography.** Local Vazirmatn provides real OpenType tabular glyphs for
+Dari and Pashto digits. The numeric utility enables `tnum` alongside the existing
+`ss01` shaping. The countdown reserves inline space as formatted lengths change.
+Its state still stays within the countdown component. Question reading uses
+generous leading and word spacing, with baseline-aligned BiDi formula spans
+that can wrap. The two explanation styles and their content stay distinct.
+
+**Subject identity.** The visual registry covers the ten canonical curriculum
+IDs and has a neutral open-book fallback. It supplies geometric SVG paths and
+points badges at calibrated Light, Dark, and Sepia ink/tint pairs. The emblems
+are decorative; localized subject names carry the meaning. The palettes meet
+WCAG AA for the tested pill and plain paper backgrounds.
+
+**Paper depth.** Cards, controls, and sheets share theme-specific ambient and
+contact shadows. Dark surfaces use a light inner edge, and Sepia uses warm
+shadow tones. One static SVG data tile on `html` adds a faint grain under the
+application. Child cards have no texture layer and shadows stay static.
+
+**Loading geometry.** Home, Bank, Stats, and Report show localized busy states
+while their IndexedDB reads are pending. Placeholders reuse the real ring,
+mission, card, and KPI dimensions. The skeleton sweep animates only a transform
+and stays static under reduced motion. The Bank still renders at most one page
+and the pending list occupies a full page until the actual result count is known.
+The 320 px smoke test holds and releases a real database open callback and checks
+the measured loading-to-content geometry. The database, backup, bank version,
+and runtime dependencies stay at their existing versions.
+
+## ADR-046 — Native feedback, touch-driven study, and synthesized audio
+
+**Status.** Implemented in Stage UX-6.
+
+**Haptics.** MainActivity registers a local Capacitor plugin for six named
+cues. It posts to the WebView's UI thread and uses Android system haptic
+effects. Confirm and reject use API 30 effects with older-device fallbacks.
+The named plugin extends Capacitor's bridge and keeps its hardware Back
+lifecycle intact. The browser uses short vibration pulses when supported and
+permitted. Haptics default to enabled and use the existing Android permissions.
+
+**Gestures.** The RTL swipe stage locks on clear horizontal intent and tracks
+one finger per frame. It dampens pulls at either boundary to 35% and ticks on
+crossing the 56 px threshold in either direction. On release, a committed card
+exits before the next card enters. An uncommitted card returns to rest. The
+sheet grabber and downward pulls at the top of scrollable content track the
+finger and fade the backdrop. Release at 88 px or after a short, fast pull
+uses the same close and focus-restoration path as Back and Escape. Reduced
+motion keeps the gesture actions and removes live displacement.
+
+**Audio and progress.** Sound defaults to off. A user action may initialize
+or resume Web Audio and prepare low-gain oscillator cues. A successful save
+can play a prepared cue without creating a context in a data effect. Practice
+and Review count a daily target crossing in the progress transaction, so
+Home reloads and backup restores stay quiet. Automatic exam expiry does not
+start Web Audio. No audio assets, runtime packages, storage versions, or bank
+versions change. Backup v2 accepts older payloads and restores missing
+feedback preferences to haptics on and sound off.
+
+## ADR-047 — Mistake reflection, study charts, and adaptive coaching
+
+**Status.** Implemented in Stage UX-7.
+
+**Reflections.** A wrong answer in Report or Bank practice offers four
+single-tap causes. The learner can replace a cause or clear it by selecting
+it again. Local storage keeps at most 1,000 reflections, one per question ID.
+Backup v2 carries the optional records and progress reset clears them. Older
+backups restore with an empty reflection set. Recent Mistakes combines saved
+reflections with the existing exam and review signals, so an older saved tag
+can still be practiced. Cause filtering happens before results are paged and
+composes with subject, group, search, and the other Bank filters. A missing
+question is skipped until its pack is installed.
+
+**Study charts.** The Stats heatmap combines local practice and review counts
+with answered exam questions. Its 12 Afghan weeks start on Saturday, use
+Jalali month labels, and distinguish future days from days with zero activity.
+The compact cells support tap and keyboard selection. The day buttons also
+provide 44 px controls. Group mastery separates exam accuracy from coverage
+of distinct installed questions answered in exams. The booklet counts of
+43, 42, 39, and 36 provide context. Practice links target the lowest measured
+group with an installed question pool, or the leading saved cause. The
+stacked bar measures the share of learner-tagged questions.
+
+**Coaching.** The deterministic Stats banner recognizes faster timed answers
+with accuracy held, a recurring self-reported cause, or a study streak. It
+offers a gentle restart after a break. Pace compares attempts of the same mode
+with at least three timed answers each, and a dominant cause requires at least
+three tags. The banner gives study guidance within the available data. Dexie,
+bank, backup, and runtime dependency versions stay unchanged.
+
+## ADR-048 — Booklet navigation, Afghan keyboard search, and reading comfort
+
+**Status.** Implemented in Stage UX-8.
+
+**Question navigator.** The unified RTL grid remains the default. Booklet
+view uses the canonical subject groups and preserves original exam question
+numbers. Each section shows answered and total counts, accessible progress,
+and a shortcut to its first unanswered question. The filters work in either
+view. A distinct diamond and dashed outline identify 50/50 marks alongside
+the regular flag. Both layouts remain outside countdown state.
+
+**Search.** Bank and Forms share offline normalization for Dari, Pashto,
+and Arabic keyboard variants. Bank retains debouncing and pagination.
+Highlight ranges map folded characters back to the original text, including
+diacritics and joining characters. React renders the highlights as text in
+`mark` elements and preserves the direction of isolated STEM formulas.
+
+**Confidence.** Regular flags and 50/50 marks are independent. The exam save
+retains both sets on the completed attempt. Report compares correct answers
+with answered questions within each set and shows the total number marked,
+including unanswered questions. A question can appear in both sets.
+These counts help learners reflect on their own answers.
+
+**Accessibility.** Outdoor contrast sharpens text, borders, icon strokes,
+and keyboard focus in Light, Dark, and Sepia. Relaxed spacing gives study
+text a line height of 2. Both preferences are applied before paint and
+restored through optional backup v2 fields. An app-wide polite live region
+announces question changes, option elimination and restoration, and settled
+Bank result counts. Dexie v7, backup v2, base bank schema 0.5.0,
+`BANK_VERSION = 9`, and runtime dependencies stay unchanged.
+
+## ADR-049 — کالبدشکافی زمان و DNA اشتباهات
+
+**وضعیت.** فاز ۱ تحلیل آفلاین پیاده شد. ADR-036 به نمودارهای SVG و گزارش خطای آفلاین اختصاص دارد.
+
+**تصمیم.** زمان فعال هر سؤال در `questionTimesMs` جمع و هنگام حرکت بین سؤال‌ها، پنهان شدن صفحه و در فواصل ده‌ثانیه‌ای ذخیره می‌شود. وقفهٔ بیشتر از شصت ثانیه حذف می‌شود و زمان از مهلت آزمون عبور نمی‌کند. نقشه‌های قبلی میلی‌ثانیه‌ای و ثانیه‌ای هنگام ادامهٔ آزمون خوانده می‌شوند. در کارنامه، رکورد بی‌پاسخ هم می‌تواند زمان دقیق داشته باشد. دادهٔ قدیمیِ فاقد میلی‌ثانیه برای کالبدشکافی به‌عنوان دادهٔ دقیق محسوب نمی‌شود.
+
+**تحلیل.** سرعت مرجع بر اساس وقت داده‌شده و شمار سؤالات همان آزمون است و حداقل پانزده ثانیه در نظر گرفته می‌شود. آستانهٔ وقت‌گیری، بزرگ‌ترِ نود ثانیه و دو برابر سرعت مرجع است. فهرست وقت‌گیرها فقط پاسخ‌های غلط و بی‌پاسخ را دربر می‌گیرد. شمار پاسخ‌های سریع فقط غلط‌های ثبت‌شده در کمتر از دوازده ثانیه را می‌سنجد. کارنامه از دادهٔ ثبت‌شده برای راهنمایی مطالعه استفاده می‌کند و پیش‌بینی نمرهٔ کانکور ارائه نمی‌کند.
+
+**دلیل و گزینه‌های بررسی‌شده.** ثبت زمان هنگام خروج از سؤال به‌تنهایی وقفهٔ قفل صفحه را از مطالعه جدا نمی‌کند و در خروج ناگهانی آخرین بازه از دست می‌رود. نوشتن دوره‌ای کوتاه، ثبت هنگام تغییر دیدپذیری و حذف شکاف نامتعارف این خطاها را محدود می‌کنند. نگه‌داری یک برچسب به ازای هر سؤال تاریخچهٔ پاسخ‌های تکراری را از بین می‌برد. برچسب اختیاری روی هر پاسخ ثبت می‌شود و با لمس دوباره پاک می‌شود. تمرین و مرور فقط هنگام برچسب‌گذاری یک رکورد جدا در همان جدول می‌سازند. آن‌ها در جمع آزمون‌ها شمارش نمی‌شوند. برچسب‌های پیشین هنوز در آمار و فیلتر بانک قابل خواندن‌اند.
+
+**سازگاری.** هیچ جدول یا شاخص تازه‌ای لازم نیست. Dexie نسخهٔ ۷ و پشتیبان JSON نسخهٔ ۲ می‌مانند. بازیابی هم دادهٔ قدیمی و هم فیلدهای جدید معتبر را می‌پذیرد و پیش از نوشتن، مقدارهای نامعتبر را رد می‌کند. ترتیب هر دو کادر توضیح در نمای سؤال حفظ می‌شود و برچسب‌گذاری بلافاصله بعد از آن‌ها می‌آید.

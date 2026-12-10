@@ -1,6 +1,8 @@
 import { db } from './db';
+import { recordStudyAnswer } from './studyActivity';
 import { MIN_EASINESS, reviewCard } from '../logic/sm2';
 import type { SrsCard, SubjectId } from '../data/schema';
+import type { DailyTarget } from '../lib/dailyGoal';
 
 export const INITIAL_EASINESS = 2.5;
 
@@ -42,6 +44,7 @@ export async function enqueueOrResetWrong(
     const existing = await db.srsCards.get(questionId);
     await db.srsCards.put({
       ...newDueCard(questionId, subject, now),
+      lastMistakeAt: now,
       ...(existing && {
         easiness: Math.max(MIN_EASINESS, existing.easiness - 0.2),
         intervalDays: 1,
@@ -65,10 +68,22 @@ export async function getDueCount(now = Date.now()): Promise<number> {
   return (await getDueCards(now)).length;
 }
 
+export class ReviewScheduleChangedError extends Error {}
+
 /** اعمال نتیجه مرور (SM-2) روی یک کارت و ذخیره آن */
-export async function gradeCard(questionId: string, quality: number, now = Date.now()): Promise<void> {
-  await db.transaction('rw', db.srsCards, async () => {
+export function gradeCard(questionId: string, quality: number, now = Date.now(), expected?: SrsCard, target?: DailyTarget): Promise<boolean> {
+  return db.transaction('rw', target ? [db.srsCards, db.meta, db.attempts] : [db.srsCards, db.meta], async () => {
     const card = await db.srsCards.get(questionId);
-    if (card) await db.srsCards.put({ ...card, ...reviewCard(card, quality, now) });
+    if (expected && (!card || card.dueDate !== expected.dueDate || card.lastQuality !== expected.lastQuality ||
+      card.easiness !== expected.easiness || card.intervalDays !== expected.intervalDays || card.repetitions !== expected.repetitions)) {
+      throw new ReviewScheduleChangedError('The review schedule changed before grading');
+    }
+    if (!card) return false;
+    const scheduled = reviewCard(card, quality, now);
+    const updated = { ...card, ...scheduled };
+    if (scheduled.lastQuality < 3) updated.lastMistakeAt = now;
+    else delete updated.lastMistakeAt;
+    await db.srsCards.put(updated);
+    return recordStudyAnswer(now, target);
   });
 }

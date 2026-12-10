@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { SrsCard } from '../data/schema';
-import { countDueBySubject, filterDueCardsBySubject, MIN_EASINESS, reviewCard } from './sm2';
+import { countDueBySubject, filterDueCardsBySubject, MIN_EASINESS, previewSm2Intervals, reviewCard } from './sm2';
+
+import { formatSm2Interval } from '../lib/sm2Interval';
 
 const DAY = 24 * 60 * 60 * 1000;
 const base = { easiness: 2.5, intervalDays: 0, repetitions: 0 };
@@ -78,4 +80,24 @@ describe('due cards by subject', () => {
   it('returns an empty array for subjects without due cards', () => {
     expect(filterDueCardsBySubject(cards, 'علوم دینی')).toEqual([]);
   });
+});
+
+it.each([
+  { ...base },
+  { easiness: 1.8, intervalDays: 1, repetitions: 1 },
+  { easiness: 2.45, intervalDays: 28, repetitions: 7 },
+])('previews every rating with the exact persisted interval and due date for %o', (example) => {
+  const card = Object.freeze({ ...example });
+  const now = 1_700_000_000_000;
+  expect(previewSm2Intervals(card, now)).toEqual([0, 1, 2, 3, 4, 5].map((quality) => reviewCard(card, quality, now)));
+  expect(card).toEqual(example);
+});
+
+it('localizes today, hours, exact days and exact weeks', () => {
+  expect(formatSm2Interval(0, 'fa-AF')).toBe('امروز');
+  expect(formatSm2Interval(3_600_000, 'fa-AF')).toBe('۱ ساعت');
+  expect(formatSm2Interval(DAY, 'fa-AF')).toBe('۱ روز');
+  expect(formatSm2Interval(DAY, 'ps-AF')).toBe('۱ ورځ');
+  expect(formatSm2Interval(30 * DAY, 'fa-AF')).toBe('۳۰ روز');
+  expect(formatSm2Interval(14 * DAY, 'ps-AF')).toBe('۲ اونۍ');
 });

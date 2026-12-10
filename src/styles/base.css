@@ -7,7 +7,8 @@
 html {
   -webkit-text-size-adjust: 100%;
   font-size: 17px;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: var(--paper-grain);
   scrollbar-gutter: stable;
   scroll-padding-block: calc(var(--header-height) + var(--space-2)) var(--space-2);
 }
@@ -24,7 +25,6 @@ body {
   font-size: var(--fs-base);
   line-height: 1.7;
   text-align: start;
-  background: var(--bg);
   color: var(--text);
   font-feature-settings: 'ss01';
   font-variant-numeric: tabular-nums;
@@ -47,6 +47,25 @@ a {
 button, input, select, textarea {
   font: inherit;
   font-variant-numeric: inherit;
+  font-feature-settings: inherit;
+}
+
+.num-tabular,
+:is(.plain-stats, .goal-metrics, .timing-summary) dd,
+.stat-value, td {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'ss01' 1, 'tnum' 1;
+}
+
+.sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 button {
@@ -85,4 +104,10 @@ input::placeholder, textarea::placeholder {
 ::selection {
   background: var(--accent);
   color: var(--on-accent);
+}
+
+/* Keep pinch zoom and native scrolling available while removing the tap flash. */
+:where(button, a[href], summary, [role='tab']) {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }

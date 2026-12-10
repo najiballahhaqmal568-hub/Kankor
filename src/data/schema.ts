@@ -65,6 +65,14 @@ export interface QuestionSourceMetadata {
   form_question_number?: number;
 }
 
+export interface QuestionDiagramData {
+  kind: 'svg';
+  svg: string;
+  alt: string;
+  caption?: string;
+  placement?: 'above-stem' | 'below-stem';
+}
+
 /** ساختار سؤال، با شناسهٔ بسته برای رکوردهای IndexedDB */
 export interface Question extends QuestionSourceMetadata {
   id: string;
@@ -78,6 +86,7 @@ export interface Question extends QuestionSourceMetadata {
   secondary_node_ids?: string[];
   difficulty: Difficulty;
   question: string;
+  diagram?: QuestionDiagramData;
   /** دقیقاً ۴ گزینه؛ دقیقاً یکی correct=true */
   options: QuestionOption[];
   /** چرا پاسخ درست، درست است — همیشه نمایش داده می‌شود */
@@ -96,7 +105,7 @@ export function getCorrectIndex(q: Question): number {
 }
 
 /** نوع آزمون */
-export type ExamMode = 'full' | 'subject' | 'custom' | 'form';
+export type ExamMode = 'full' | 'subject' | 'custom' | 'form' | 'diagnostic' | 'weekly';
 
 /** نقشه ساخت یک آزمون */
 export type ExamBlueprint = {
@@ -104,11 +113,19 @@ export type ExamBlueprint = {
   counts: Partial<Record<SubjectId, number>>;
   durationSec: number;
 } & (
-  | { mode: Exclude<ExamMode, 'form'>; form?: never }
-  | { mode: 'form'; form: { id: string; title: string } }
+  | { mode: Exclude<ExamMode, 'form' | 'weekly'>; form?: never; challengeId?: never }
+  | { mode: 'form'; form: { id: string; title: string }; challengeId?: never }
+  | { mode: 'weekly'; challengeId: string; form?: never }
 );
 
-/** پاسخ کاربر به یک سؤال در یک آزمون */
+export const MISTAKE_TAGS = ['rushed', 'forgot', 'calculation', 'concept', 'between_two'] as const;
+export type MistakeTag = (typeof MISTAKE_TAGS)[number];
+
+export function isMistakeTag(value: unknown): value is MistakeTag {
+  return MISTAKE_TAGS.some((tag) => tag === value);
+}
+
+/** پاسخ ثبت‌شدهٔ شاگرد */
 export interface AnswerRecord {
   id?: number;
   attemptId: string;
@@ -118,6 +135,13 @@ export interface AnswerRecord {
   selectedIndex: number | null;
   correct: boolean;
   timeSpentSec: number;
+  timeSpentMs?: number;
+  mistakeTag?: MistakeTag;
+  mistakeTaggedAt?: number;
+  /** Tagged practice and review answers use a local session ID in attemptId. */
+  studyContext?: 'practice' | 'review';
+  /** Topic snapshot for reports after a pack is removed. */
+  topic?: string;
 }
 
 export interface SubjectResult {
@@ -133,7 +157,10 @@ export interface Attempt {
   id: string;
   mode: ExamMode;
   blueprint: ExamBlueprint;
+  challengeId?: string;
   questionIds: string[];
+  flaggedQuestionIds?: string[];
+  fiftyFiftyQuestionIds?: string[];
   startedAt: number;
   finishedAt: number;
   durationSec: number;
@@ -147,15 +174,20 @@ export interface ActiveExam {
   attemptId: string;
   mode: ExamMode;
   blueprint: ExamBlueprint;
+  challengeId?: string;
   questionIds: string[];
   startedAt: number;
   /** پایان مهلت بر پایه timestamp — تایمر با رفرش دقیق می‌ماند */
   deadline: number;
   answers: Record<string, number | null>;
   flagged: string[];
+  fiftyFiftyQuestionIds?: string[];
   currentIndex: number;
   /** زمان صرف‌شده برای هر سؤال، به ثانیه */
   questionTimes?: Record<string, number>;
+  questionTimesMs?: Record<string, number>;
+  /** Legacy millisecond map accepted when resuming older exams. */
+  timeSpentMsByQuestion?: Record<string, number>;
 }
 
 /** کارت مرور فاصله‌دار — الگوریتم SM-2 */
@@ -170,4 +202,5 @@ export interface SrsCard {
   dueDate: number;
   lastQuality: number;
   addedAt: number;
+  lastMistakeAt?: number;
 }

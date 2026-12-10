@@ -1,21 +1,47 @@
 // @vitest-environment jsdom
 import 'fake-indexeddb/auto';
-import { act } from 'react';
+import { act, Profiler, type ComponentProps } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
+import type { QuarantineDecision, QuarantineDecisionInput, QuarantineTriage } from '../data/factorySchema';
 import { ALL_QUESTIONS, BANK_VERSION } from '../data/bank';
 import type { QuestionPackMeta } from '../data/packSchema';
 import { getCorrectIndex, type Question } from '../data/schema';
-import { exportProgressBackup, validateBackupPayload } from '../db/backup';
+import { exportProgressBackup, importProgressBackup, validateBackupPayload } from '../db/backup';
 import { db } from '../db/db';
-import { getActiveExam, startExam } from '../db/examSession';
-import { installQuestionPack } from '../db/packs';
+import { saveCommitmentAndPlan } from '../db/planner';
+import { finishExam, getActiveExam, startExam } from '../db/examSession';
+import { exportInstalledPack, installQuestionPack, removeQuestionPack } from '../db/packs';
 import { enqueueManualReview } from '../db/reviewQueue';
 import { seedBankIfNeeded } from '../db/seed';
+import { examOptionElimination } from '../lib/optionElimination';
+import { QUESTION_TIMING_CHECKPOINT_MS } from '../lib/examTiming';
+import { applyTheme, getSavedTheme } from '../lib/theme';
+import { localStudyDate } from '../lib/dailyGoal';
 import { setLang, t } from '../lib/i18n';
-import { applyFontSize, getFontSize } from '../lib/settings';
+import { applyFontSize, getDailyTarget, getFontSize, isOnboardingComplete } from '../lib/settings';
+
+const commits = vi.hoisted(() => ({ question: 0, map: 0, scratch: 0 }));
+
+vi.mock('../components/QuestionView', async (actual) => {
+  const { default: View } = await actual<typeof import('../components/QuestionView')>();
+  return { default: (props: ComponentProps<typeof View>) =>
+    <Profiler id="question" onRender={() => { commits.question++; }}><View {...props} /></Profiler> };
+});
+
+vi.mock('../components/QuestionMap', async (actual) => {
+  const { default: Map } = await actual<typeof import('../components/QuestionMap')>();
+  return { default: (props: ComponentProps<typeof Map>) =>
+    <Profiler id="map" onRender={() => { commits.map++; }}><Map {...props} /></Profiler> };
+});
+
+vi.mock('../components/Scratchpad', async (actual) => {
+  const { default: Pad } = await actual<typeof import('../components/Scratchpad')>();
+  return { default: (props: ComponentProps<typeof Pad>) =>
+    <Profiler id="scratch" onRender={() => { commits.scratch++; }}><Pad {...props} /></Profiler> };
+});
 
 const base = ALL_QUESTIONS.find((question) => question.verified)!;
 const kabulForm = {
@@ -35,6 +61,8 @@ let root: Root;
 beforeEach(async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   setLang('fa-AF');
+  localStorage.setItem('kankor-onboarding-complete', '1');
+  localStorage.setItem('kankor-dismiss-quick-diagnostic', '1');
   await db.open();
   host = document.createElement('div');
   document.body.append(host);
@@ -44,6 +72,9 @@ beforeEach(async () => {
 afterEach(async () => {
   await act(async () => root.unmount());
   host.remove();
+  for (const key of ['kankor-onboarding-complete', 'kankor-daily-target', 'kankor-dismiss-quick-diagnostic']) {
+    localStorage.removeItem(key);
+  }
   vi.unstubAllGlobals();
   await db.delete();
 });
@@ -56,12 +87,12 @@ async function show(path: string) {
   ));
 }
 
-async function ready(check: () => void) {
+async function ready(check: () => void | Promise<void>) {
   const deadline = Date.now() + 2000;
   for (;;) {
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 10)); });
     try {
-      check();
+      await check();
       return;
     } catch (error) {
       if (Date.now() >= deadline) throw error;
@@ -195,15 +226,17 @@ describe('focused study surfaces', () => {
     return host.querySelector<HTMLAnchorElement>('.home-study-primary');
   }
 
-  it('groups the one-tap action, three stats and five described shortcuts on Home', async () => {
+  it('shows one mission, the daily ring and secondary shortcuts and stats on Home', async () => {
     await show('/');
-    await ready(() => expect(primary()?.textContent).toBe(t('home.startStudying')));
+    await ready(() => expect(primary()?.textContent).toBe(t('mission.practice')));
     const home = host.querySelector('.home-study')!;
-    expect(home.children).toHaveLength(3);
     expect(home.querySelector('section h1')?.textContent).toBe(t('app.brand'));
     expect(home.querySelectorAll('dl.inset-group dd')).toHaveLength(3);
+    expect(home.querySelectorAll('.btn-primary')).toHaveLength(1);
+    expect(home.querySelector('[role="progressbar"]')?.getAttribute('aria-valuemax')).toBe('15');
+    expect(primary()?.getAttribute('href')).toBe('/bank?practice=1&count=15');
     expect([...home.querySelectorAll('nav .inset-row')].map(link => link.getAttribute('href')))
-      .toEqual(['/bank', '/forms', '/exam', '/planner', '/stats']);
+      .toEqual(['/bank', '/forms', '/exam', '/planner', '/stats', '/plan/setup']);
     expect(home.querySelectorAll('nav .quiet-meta')).toHaveLength(5);
   });
 
@@ -234,8 +267,7 @@ describe('focused study surfaces', () => {
     };
     await seedBankIfNeeded(db, [question], BANK_VERSION, 'prod');
     await show('/');
-    await ready(() => expect(primary()?.textContent).toBe(t('home.startStudying')));
-    expect(host.querySelector('.home-study')?.children).toHaveLength(3);
+    await ready(() => expect(primary()?.textContent).toBe(t('mission.practice')));
     await act(async () => primary()!.click());
     await ready(() => expect(host.querySelector('.question-stem')).not.toBeNull());
     expect(host.querySelector('.bottom-nav')).toBeNull();
@@ -259,7 +291,7 @@ describe('focused study surfaces', () => {
     await seedBankIfNeeded(db, [base], BANK_VERSION, 'prod');
     await enqueueManualReview(base.id, base.subject);
     await show('/');
-    await ready(() => expect(primary()?.textContent).toBe(t('home.startDueReviews', { count: '۱' })));
+    await ready(() => expect(primary()?.textContent).toBe(t('mission.review')));
     await act(async () => primary()!.click());
     await ready(() => expect(host.querySelector('.question-view')).not.toBeNull());
     expect(host.querySelector('.bottom-nav')).toBeNull();
@@ -281,7 +313,7 @@ describe('focused study surfaces', () => {
     expect(host.querySelector('.option-selected')).toBeNull();
     for (const digit of ['1', '2', '3', '4']) {
       await key(digit);
-      expect(host.querySelector(`.option:nth-child(${digit})`)?.className).toContain('option-selected');
+      expect(host.querySelectorAll('.option')[Number(digit) - 1]?.className).toContain('option-selected');
     }
     expect(host.querySelector('.option-correct')).toBeNull();
     await key('f');
@@ -292,7 +324,7 @@ describe('focused study surfaces', () => {
     expect(host.querySelector('.study-counter')?.textContent).toBe('۱ / ۲');
     expect(button(t('study.flag')).getAttribute('aria-pressed')).toBe('true');
     await act(async () => button(t('study.pause')).click());
-    await act(async () => button(t('runner.leaveExam')).click());
+    await act(async () => button(t('back.saveHome')).click());
     await ready(() => expect(host.querySelector('.bottom-nav')).not.toBeNull());
     await act(async () => { expect(await getActiveExam()).toBeDefined(); });
     input.remove();
@@ -410,7 +442,766 @@ describe('confirmation and first-run preferences', () => {
     await act(async () => stats.click());
     await ready(() => expect(host.textContent).toContain(t('stats.startFirst')));
     expect(host.querySelector('main .plain-stats div:last-child dd')?.textContent).toBe('—');
-    expect(host.querySelector('main a[href="/exam"]')?.textContent).toBe(t('common.startExam'));
+    expect(host.querySelector('main a[href="/exam?mode=diagnostic"]')?.textContent).toBe(t('diagnostic.start'));
     expect(host.querySelector('.subject-progress')).toBeNull();
   });
+});
+
+describe('visual STEM and offline feedback', () => {
+  const visual: Question = {
+    ...first,
+    diagram: {
+      kind: 'svg',
+      alt: 'بردار نیرو به سمت راست',
+      caption: 'جهت حرکت',
+      svg: '<svg viewBox="0 0 120 50"><defs><marker id="tip"><path d="M0 0L6 3L0 6Z"/></marker></defs>' +
+        '<line x2="95" y1="25" y2="25" stroke="currentColor" marker-end="url(#tip)"/><text x="50" y="16">Fₓ</text></svg>',
+      placement: 'above-stem',
+    },
+  };
+  const zoomDialog = () => host.querySelector<HTMLDialogElement>('dialog.diagram-zoom[open]');
+
+  it('renders diagram placement and direction and restores focus after all zoom close paths', async () => {
+    await installForms([visual]);
+    await show('/bank');
+    await ready(() => expect(host.querySelector('.bank-row')).not.toBeNull());
+    await act(async () => host.querySelector<HTMLButtonElement>('.bank-row')!.click());
+    await ready(() => expect(host.querySelector('.diagram-trigger')).not.toBeNull());
+    const stem = host.querySelector('.question-stem')!;
+    const trigger = host.querySelector<HTMLButtonElement>('.diagram-trigger')!;
+    expect(stem.previousElementSibling).toBe(trigger.parentElement);
+    expect(trigger.getAttribute('aria-label')).toContain(visual.diagram!.alt);
+    expect(trigger.querySelector('.diagram-art')?.getAttribute('dir')).toBe('ltr');
+    expect(host.querySelector('figcaption[dir="rtl"]')?.textContent).toBe(visual.diagram!.caption);
+
+    const closePaths = [
+      async (sheet: HTMLDialogElement) => act(async () => button(t('diagram.close'), sheet).click()),
+      async (sheet: HTMLDialogElement) => key('Escape', sheet.querySelector('button')!),
+      async (sheet: HTMLDialogElement) => act(async () => sheet.click()),
+    ];
+    for (const close of closePaths) {
+      await act(async () => trigger.click());
+      const sheet = zoomDialog()!;
+      expect(sheet.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe(visual.diagram!.alt);
+      expect(sheet.querySelector('svg marker')?.id).not.toBe(trigger.querySelector('svg marker')?.id);
+      expect(document.activeElement).toBe(button(t('diagram.close'), sheet));
+      await close(sheet);
+      expect(zoomDialog()).toBeNull();
+      expect(document.activeElement).toBe(trigger);
+    }
+  });
+
+  it('keeps diagrams in timed exams and enables reporting in expanded exam results', async () => {
+    const row: Question = { ...visual, diagram: { ...visual.diagram!, placement: undefined } };
+    await installForms([row]);
+    await show('/forms');
+    await ready(() => expect(host.querySelector('.form-card')).not.toBeNull());
+    await act(async () => button(t('forms.startTimed')).click());
+    await ready(() => expect(host.querySelector('.diagram-trigger')).not.toBeNull());
+    expect(host.querySelector('.question-stem')?.nextElementSibling?.className).toBe('question-diagram');
+    expect(host.querySelector('.question-report-trigger')).toBeNull();
+    await act(async () => button(t('runner.submit')).click());
+    await act(async () => button(t('runner.confirmSubmit'), host.querySelector('dialog')!).click());
+    await ready(() => expect(host.querySelector('.form-report-title')).not.toBeNull());
+    await act(async () => button(t('report.reviewQuestions')).click());
+    await ready(() => expect(host.querySelector('.report-question-row > button')).not.toBeNull());
+    await act(async () => host.querySelector<HTMLButtonElement>('.report-question-row > button')!.click());
+    expect(host.querySelector('.diagram-trigger')).not.toBeNull();
+    expect(host.querySelector('.question-report-trigger')?.textContent).toBe(t('reports.action'));
+  });
+
+  it('saves and deduplicates a Pashto report offline and copies pending JSON in Settings', async () => {
+    setLang('ps-AF');
+    const writeText = vi.fn(async (_text: string) => {});
+    const originalClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('Offline')));
+    try {
+      await installForms([visual]);
+      await show('/bank');
+      await ready(() => expect(host.querySelector('.bank-row')).not.toBeNull());
+      await act(async () => host.querySelector<HTMLButtonElement>('.bank-row')!.click());
+      await ready(() => expect(host.querySelector('.question-report-trigger')).not.toBeNull());
+      for (const outcome of ['reports.saved', 'reports.duplicate'] as const) {
+        await act(async () => button(t('reports.action')).click());
+        const sheet = host.querySelector('dialog[open]')!;
+        const reason = sheet.querySelector('select')!;
+        expect(reason.options).toHaveLength(6);
+        await act(async () => {
+          reason.value = 'typo-or-formula';
+          reason.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        await act(async () => button(t('reports.save'), sheet).click());
+        await ready(() => expect(host.querySelector('.question-report [role="status"]')?.textContent).toBe(t(outcome)));
+      }
+
+      await act(async () => button(t('bank.endPractice')).click());
+      await act(async () => host.querySelector<HTMLAnchorElement>('a[href="/settings"]')!.click());
+      await ready(() => expect(button(t('reports.copy')).disabled).toBe(false));
+      await act(async () => button(t('reports.copy')).click());
+      await ready(() => expect(writeText).toHaveBeenCalledOnce());
+      expect(JSON.parse(writeText.mock.calls[0][0])).toMatchObject({
+        schemaVersion: 1,
+        reports: [{ questionId: visual.id, packId: 'form-test-001', reason: 'typo-or-formula', status: 'pending' }],
+      });
+      expect(host.textContent).toContain(t('reports.copied'));
+      expect(host.textContent).not.toContain(t('reports.sync'));
+    } finally {
+      if (originalClipboard) Object.defineProperty(navigator, 'clipboard', originalClipboard);
+      else Reflect.deleteProperty(navigator, 'clipboard');
+    }
+  });
+});
+
+describe('offline Pack Manager sharing', () => {
+  it('imports a local pack while offline and passes the exported File to Web Share', async () => {
+    setLang('ps-AF');
+    await installForms([first]);
+    const file = await exportInstalledPack('form-test-001');
+    await removeQuestionPack('form-test-001');
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    const share = vi.fn(async (_data: ShareData) => {});
+    const canShare = vi.fn(() => true);
+    const fetch = vi.fn();
+    vi.stubGlobal('fetch', fetch);
+    const browserFields = Object.getOwnPropertyDescriptors(navigator);
+    Object.defineProperties(navigator, {
+      share: { configurable: true, value: share },
+      canShare: { configurable: true, value: canShare },
+    });
+    try {
+      await show('/settings');
+      await ready(() => expect(button(t('packs.import')).disabled).toBe(false));
+      const input = host.querySelector<HTMLInputElement>('#packs input[type=file]')!;
+      expect(input.accept).toBe('.kankorpack,.json,application/json');
+      const upload = new File([file.text], file.filename);
+      Object.defineProperty(input, 'files', { value: [upload] });
+      await act(async () => input.dispatchEvent(new Event('change', { bubbles: true })));
+      await ready(() => expect(host.querySelector('#packs')?.textContent).toContain(
+        t('packs.importDone', { name: 'ازموینه', count: '۱' }),
+      ));
+      expect(await db.questions.get(first.id)).toMatchObject({ packId: 'form-test-001', form_id: first.form_id });
+
+      await act(async () => button(t('packs.share')).click());
+      await ready(() => expect(host.querySelector('#packs')?.textContent).toContain(t('packs.shared')));
+      expect(canShare).toHaveBeenCalledOnce();
+      expect(share.mock.calls[0][0].files?.[0]).toMatchObject({
+        name: 'form-test-001-v1.kankorpack', type: 'application/json',
+      });
+      expect(fetch).not.toHaveBeenCalled();
+    } finally {
+      vi.restoreAllMocks();
+      for (const key of ['share', 'canShare']) {
+        const original = browserFields[key];
+        if (original) Object.defineProperty(navigator, key, original);
+        else Reflect.deleteProperty(navigator, key);
+      }
+    }
+  });
+});
+
+it('loads the Dev Factory quarantine, shows evidence and SVG, and saves an explicit reviewer decision', async () => {
+  const { id } = base;
+  const correct = getCorrectIndex(base);
+  const item: QuarantineTriage['items'][number] = {
+    id,
+    candidate: { ...base, verified: false, diagram: {
+      kind: 'svg', alt: 'نمودار سؤال', svg: '<svg viewBox="0 0 20 20"><line x1="0" x2="20" y2="10"/></svg>',
+    } },
+    pass2Reasoning: 'دلیل مستقل داور',
+    audit: {
+      decision: 'quarantined', form_key_index: null, pass1_index: correct, pass2_index: correct,
+      pass1_confidence: 'high', pass2_confidence: 'medium', pass1_quote: 'نقل کتاب در پاس اول', pass1_page: '۲۸',
+      pass2_quote: 'نقل کتاب در پاس دوم', pass2_page: '۲۹',
+      quarantine_reasons: ['pass2_confidence_not_high'], verified_at: new Date().toISOString(),
+    },
+  };
+  let resolution: QuarantineDecision | undefined;
+  const fetch = vi.fn<typeof globalThis.fetch>(async (url, init) => {
+    const route = String(url).split('/').pop();
+    const json = (value: unknown) => ({ ok: true, json: async () => value }) as Response;
+    if (route === 'reports') return json([{ reportFile: 'fixture.json', summary: { quarantined: 1 } }]);
+    if (route === 'triage') return json({ reportFile: 'fixture.json', batchId: 'fixture', items: [{ ...item, resolution }] });
+    if (route === 'resolve') {
+      const value: { reportFile: string; decisions: QuarantineDecisionInput[] } = JSON.parse(String(init?.body));
+      expect(value.reportFile).toBe('fixture.json');
+      expect(value.decisions).toEqual([{ id, action: 'approve-pass2', note: '', confirmExplanation: true }]);
+      resolution = { ...value.decisions[0], resolvedBy: 'human-review', resolvedAt: new Date().toISOString(),
+        approvedQuestion: base };
+      return json({ saved: 1 });
+    }
+    throw new Error('Unexpected request');
+  });
+  vi.stubGlobal('fetch', fetch);
+
+  await show('/dev-factory');
+  await ready(() => expect(host.querySelector('option[value="fixture.json"]')).not.toBeNull());
+  const reports = host.querySelector<HTMLSelectElement>('select:has(option[value="fixture.json"])')!;
+  await act(async () => {
+    reports.value = 'fixture.json';
+    reports.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await act(async () => button('بازکردن قرنطین').click());
+  await ready(() => expect(host.querySelector('.factory-review-item svg')).not.toBeNull());
+  expect(host.querySelector('.factory-review-evidence')?.textContent).toContain(item.pass2Reasoning);
+  const decision = host.querySelector<HTMLSelectElement>('.factory-review-item select')!;
+  await act(async () => {
+    decision.value = 'approve-pass2';
+    decision.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  expect(button('ثبت تصمیم').disabled).toBe(true);
+  // Unchanged answer offers both optional edits and the required consistency attestation.
+  const checkboxes = host.querySelectorAll<HTMLInputElement>('.factory-review-item input[type="checkbox"]');
+  await act(async () => checkboxes[checkboxes.length - 1].click());
+  await act(async () => button('ثبت تصمیم').click());
+  await ready(() => expect(host.textContent).toContain('تصمیم بازبین ذخیره شد.'));
+  expect(resolution).toMatchObject({ action: 'approve-pass2', resolvedBy: 'human-review' });
+  expect(button('نشر سؤال‌های تأییدشدهٔ بازبین').disabled).toBe(false);
+});
+
+describe('quick diagnostic, timing, and render isolation', () => {
+  it('starts from Home in one tap, shows priorities in Report and Home, and launches targeted practice', async () => {
+    await seedBankIfNeeded(db, [base, { ...base, id: 'diagnostic-second' }], BANK_VERSION, 'prod');
+    localStorage.removeItem('kankor-dismiss-quick-diagnostic');
+    await show('/');
+    await ready(() => expect(host.querySelector('[data-mission=diagnostic]')).not.toBeNull());
+    await act(async () => button(t('diagnostic.start')).click());
+    await ready(() => expect(host.querySelector('.study-question')).not.toBeNull());
+    expect(await getActiveExam()).toMatchObject({ mode: 'diagnostic', blueprint: { mode: 'diagnostic', durationSec: 135 } });
+    await act(async () => button(t('runner.submitEarly')).click());
+    await act(async () => button(t('runner.confirmSubmit'), host.querySelector('dialog')!).click());
+    await ready(() => expect(host.querySelector('.report-list .readiness-map')).not.toBeNull());
+    const report = host.querySelector('.readiness-map')!;
+    expect(report.textContent).toContain(t('diagnostic.disclaimer'));
+    await ready(() => expect(report.querySelector('a[href="/plan/setup"]')).not.toBeNull());
+    await act(async () => host.querySelector<HTMLAnchorElement>('a[href="/"]')!.click());
+    await ready(() => expect(host.querySelector('.home-study .readiness-map')).not.toBeNull());
+    await act(async () => host.querySelector<HTMLAnchorElement>('.readiness-map a[href^="/bank?"]')!.click());
+    await ready(() => expect(host.querySelector('.study-question')).not.toBeNull());
+    await act(async () => { expect(await db.attempts.count()).toBe(1); });
+  });
+
+  it('persists dismissal on Home and keeps the diagnostic preset in Exam Setup', async () => {
+    await seedBankIfNeeded(db, [base], BANK_VERSION, 'prod');
+    localStorage.removeItem('kankor-dismiss-quick-diagnostic');
+    try {
+      await show('/');
+      await ready(() => expect(host.querySelector('[data-mission=diagnostic]')).not.toBeNull());
+      await act(async () => button(t('diagnostic.dismiss')).click());
+      expect(host.querySelector('[data-mission=diagnostic]')).toBeNull();
+      expect(localStorage.getItem('kankor-dismiss-quick-diagnostic')).toBe('1');
+      await act(async () => host.querySelector<HTMLAnchorElement>('.home-study a[href="/exam"]')!.click());
+      const preset = [...host.querySelectorAll<HTMLButtonElement>('.exam-modes button')].find((item) =>
+        item.textContent?.includes(t('diagnostic.title')))!;
+      expect(preset).toBeDefined();
+      await act(async () => preset.click());
+      await ready(() => expect(button(t('common.startExam')).disabled).toBe(false));
+      await act(async () => button(t('common.startExam')).click());
+      await ready(() => expect(host.querySelector('.study-counter')?.textContent).toBe('۱ / ۱'));
+    } finally { localStorage.removeItem('kankor-dismiss-quick-diagnostic'); }
+  });
+
+  it('counts scratch work and repeat visits, excludes hidden time, and jumps from pace to the explanation', async () => {
+    await seedBankIfNeeded(db, [base, { ...base, id: 'paced-second' }], BANK_VERSION, 'prod');
+    const active = await startExam({ mode: 'subject', counts: { [base.subject]: 2 }, durationSec: 180 });
+    let offset = 0;
+    let visible: DocumentVisibilityState = 'visible';
+    const realNow = Date.now.bind(Date);
+    const now = vi.spyOn(Date, 'now').mockImplementation(() => realNow() + offset);
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => visible);
+    const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    try {
+      await show('/exam/run');
+      await ready(() => expect(host.querySelector('.study-counter')?.textContent).toBe('۱ / ۲'));
+      offset += 1000;
+      await act(async () => host.querySelector<HTMLButtonElement>('.exam-bar-tools button[aria-haspopup=dialog]')!.click());
+      expect(host.querySelector('.scratchpad-sheet[open]')).not.toBeNull();
+      offset += 3000;
+      await act(async () => button(t('scratch.close')).click());
+      offset += 1000;
+      await act(async () => button(t('runner.next')).click());
+      offset += 2000;
+      visible = 'hidden';
+      await act(async () => document.dispatchEvent(new Event('visibilitychange')));
+      offset += 30000;
+      visible = 'visible';
+      await act(async () => document.dispatchEvent(new Event('visibilitychange')));
+      offset += 1000;
+      await act(async () => button(t('runner.previous')).click());
+      offset += 4000;
+      await act(async () => button(t('runner.submitEarly')).click());
+      await act(async () => button(t('runner.confirmSubmit'), host.querySelector('dialog')!).click());
+      await ready(() => expect(host.textContent).toContain(t('timing.title')));
+      const answers = await db.answers.where('attemptId').equals(active.attemptId).toArray();
+      const elapsed = active.questionIds.map((id) => answers.find(({ questionId }) => questionId === id)?.timeSpentMs ?? 0);
+      expect(elapsed[0]).toBeGreaterThanOrEqual(9000);
+      expect(elapsed[0]).toBeLessThan(11000);
+      expect(elapsed[1]).toBeGreaterThanOrEqual(3000);
+      expect(elapsed[1]).toBeLessThan(5000);
+      const timing = [...host.querySelectorAll('section')].find((section) => section.querySelector('h2')?.textContent === t('timing.title'))!;
+      await act(async () => timing.querySelector<HTMLButtonElement>('button')!.click());
+      expect(host.querySelector('.report-question-body .explanation-callout')).not.toBeNull();
+      expect(document.activeElement?.getAttribute('data-review-position')).toBe('1');
+    } finally { now.mockRestore(); visibility.mockRestore(); canvas.mockRestore(); }
+  });
+
+  it('renders a legacy report with no measurable timing', async () => {
+    await seedBankIfNeeded(db, [base], BANK_VERSION, 'prod');
+    const exam = await startExam({ mode: 'subject', counts: { [base.subject]: 1 }, durationSec: 60 });
+    await finishExam(exam);
+    await show(`/report/${exam.attemptId}`);
+    await ready(() => expect(host.querySelector('.report-list')).not.toBeNull());
+    expect(host.textContent).not.toContain(t('timing.title'));
+    expect(host.querySelector('.autopsy-card')).toBeNull();
+  });
+
+  it('saves the opened question before navigation and skips a stalled foreground interval', async () => {
+    await seedBankIfNeeded(db, [base], BANK_VERSION, 'prod');
+    await startExam({ mode: 'subject', counts: { [base.subject]: 1 }, durationSec: 180 });
+    const timer = vi.spyOn(window, 'setInterval');
+    const realNow = Date.now.bind(Date);
+    let offset = 0;
+    const now = vi.spyOn(Date, 'now').mockImplementation(() => realNow() + offset);
+    try {
+      await show('/exam/run');
+      await ready(() => expect(host.querySelector('.question-view')).not.toBeNull());
+      const checkpoint = timer.mock.calls.find(([, ms]) => ms === QUESTION_TIMING_CHECKPOINT_MS)?.[0];
+      if (typeof checkpoint !== 'function') throw new Error('Question checkpoint interval missing');
+      const before = { ...commits };
+      offset += QUESTION_TIMING_CHECKPOINT_MS;
+      await act(async () => checkpoint());
+      await ready(async () => expect((await getActiveExam())?.questionTimesMs?.[base.id]).toBeGreaterThanOrEqual(10_000));
+      const saved = (await getActiveExam())?.questionTimesMs;
+      expect(commits).toEqual(before);
+      offset += 61_000;
+      await act(async () => checkpoint());
+      expect((await getActiveExam())?.questionTimesMs).toEqual(saved);
+    } finally { timer.mockRestore(); now.mockRestore(); }
+  });
+
+  it('jumps to a timed unanswered question and tags a wrong answer under both explanations', async () => {
+    const blank = { ...base, id: 'autopsy-blank' };
+    const fast = { ...base, id: 'autopsy-fast' };
+    await seedBankIfNeeded(db, [base, blank, fast], BANK_VERSION, 'prod');
+    const exam = await startExam({ mode: 'subject', counts: { [base.subject]: 3 }, durationSec: 240 });
+    exam.questionIds = [base.id, blank.id, fast.id];
+    const wrong = (getCorrectIndex(base) + 1) % base.options.length;
+    exam.answers = { [base.id]: wrong, [fast.id]: wrong };
+    exam.questionTimesMs = { [base.id]: 40_000, [blank.id]: 170_000, [fast.id]: 9_000 };
+    await finishExam(exam);
+    await show(`/report/${exam.attemptId}`);
+    await ready(() => expect(host.querySelector('.autopsy-card')).not.toBeNull());
+    const list = host.querySelector('.autopsy-list')!;
+    expect(list.querySelectorAll('li')).toHaveLength(1);
+    await act(async () => list.querySelector<HTMLButtonElement>('button')!.click());
+    expect(document.activeElement?.getAttribute('data-review-position')).toBe('2');
+    expect(host.querySelector('.report-question-body .mistake-picker')).toBeNull();
+    await act(async () => host.querySelector<HTMLButtonElement>('[data-review-position="1"]')!.click());
+    const picker = host.querySelector('.report-question-body .mistake-picker')!;
+    expect(picker.previousElementSibling?.classList.contains('is-wrong-selected')).toBe(true);
+    expect(picker.previousElementSibling?.previousElementSibling?.classList.contains('explanation-callout')).toBe(true);
+    expect(picker.querySelectorAll('button')).toHaveLength(5);
+    const calculation = button(t('mistake.cause.calculation'), picker);
+    await act(async () => calculation.click());
+    await ready(() => expect(calculation.getAttribute('aria-pressed')).toBe('true'));
+    expect(host.querySelector('.dna-card')?.textContent).toContain(t('dna.tagged', { tagged: '۱', total: '۲' }));
+    await act(async () => button(t('dna.scope.history')).click());
+    await ready(() => expect(host.querySelector('.dna-card')?.textContent).toContain(t('dna.tagged', { tagged: '۱', total: '۲' })));
+    await act(async () => calculation.click());
+    await ready(() => expect(host.querySelector('.dna-card')?.textContent).toContain(t('dna.tagged', { tagged: '۰', total: '۲' })));
+  });
+
+  it('changes the countdown without committing the question, 160-tile grid, or scratchpad', async () => {
+    const rows = Array.from({ length: 160 }, (_, i) => ({ ...base, id: `timed-render-${i}` }));
+    await seedBankIfNeeded(db, rows, BANK_VERSION, 'prod');
+    await startExam({ mode: 'full', counts: { [base.subject]: 160 }, durationSec: 180 * 60 });
+    const timer = vi.spyOn(window, 'setInterval');
+    const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    try {
+      await show('/exam/run');
+      await ready(() => expect(host.querySelector('.exam-timer')).not.toBeNull());
+      const tick = timer.mock.calls.find(([, ms]) => ms === 1000)?.[0];
+      if (typeof tick !== 'function') throw new Error('Countdown interval missing');
+      const now = Date.now();
+      await act(async () => button(t('study.map')).click());
+      expect(host.querySelectorAll('.q-grid-cell')).toHaveLength(160);
+      const firstText = host.querySelector('.exam-timer')?.textContent;
+      const mapCommits = { ...commits };
+      let clock = vi.spyOn(Date, 'now').mockReturnValue(now + 3000);
+      try { await act(async () => tick()); }
+      finally { clock.mockRestore(); }
+      expect(host.querySelector('.exam-timer')?.textContent).not.toBe(firstText);
+      expect(commits).toEqual(mapCommits);
+
+      await act(async () => button(t('study.mapLayout.booklet')).click());
+      expect(host.querySelectorAll('.q-grid-cell')).toHaveLength(160);
+      expect(host.querySelectorAll('[data-booklet-section]')).toHaveLength(4);
+      const bookletCommits = { ...commits };
+      clock = vi.spyOn(Date, 'now').mockReturnValue(now + 4500);
+      try { await act(async () => tick()); }
+      finally { clock.mockRestore(); }
+      expect(commits).toEqual(bookletCommits);
+
+      await act(async () => button(t('study.closeMap')).click());
+      await act(async () => host.querySelector<HTMLButtonElement>('.exam-bar-tools button[aria-haspopup=dialog]')!.click());
+      expect(host.querySelector('.scratchpad-sheet[open]')).not.toBeNull();
+      const scratchCommits = { ...commits };
+      const secondText = host.querySelector('.exam-timer')?.textContent;
+      clock = vi.spyOn(Date, 'now').mockReturnValue(now + 6000);
+      try { await act(async () => tick()); }
+      finally { clock.mockRestore(); }
+      expect(host.querySelector('.exam-timer')?.textContent).not.toBe(secondText);
+      expect(commits).toEqual(scratchCommits);
+
+      await key('Escape', host.querySelector('.scratchpad-sheet')!);
+      await act(async () => host.querySelector<HTMLButtonElement>('.exam-timer')!.click());
+      await act(async () => button(t('study.map')).click());
+      const hiddenCommits = { ...commits };
+      clock = vi.spyOn(Date, 'now').mockReturnValue(now + 151 * 60_000);
+      try { await act(async () => tick()); }
+      finally { clock.mockRestore(); localStorage.removeItem('kankor-hide-exam-timer'); }
+      expect(host.querySelector('.exam-timer-reminder')?.textContent).toContain('۳۰');
+      expect(commits).toEqual(hiddenCommits);
+    } finally { timer.mockRestore(); canvas.mockRestore(); }
+  });
+
+  it('debounces matching 5000 questions and renders only the current page', async () => {
+    const rows = Array.from({ length: 5000 }, (_, i) => ({
+      ...base, id: `large-bank-${String(i).padStart(4, '0')}`,
+      question: i % 2 === 0 ? `قلم ویژه برای پرسش شمارهٔ ${i}` : `کتاب برای پرسش شمارهٔ ${i}`,
+    }));
+    await seedBankIfNeeded(db, rows, BANK_VERSION, 'prod');
+    await show('/bank');
+    await ready(() => expect(host.querySelectorAll('.bank-results li')).toHaveLength(20));
+    expect(host.textContent).toContain(t('bank.matchCount', { count: '۵۰۰۰' }));
+    const input = host.querySelector<HTMLInputElement>('input[type=search]')!;
+    const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set!;
+    await act(async () => {
+      setValue.call(input, 'کاربر');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      setValue.call(input, 'قلم ویژه');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(host.textContent).toContain(t('bank.matchCount', { count: '۵۰۰۰' }));
+    await ready(() => expect(host.textContent).toContain(t('bank.matchCount', { count: '۲۵۰۰' })));
+    expect(host.querySelectorAll('.bank-results li')).toHaveLength(20);
+    const first = host.querySelector('.bank-results li')?.textContent;
+    await act(async () => button(t('bank.nextPage', { count: '۲۰' })).click());
+    await ready(() => expect(host.querySelectorAll('.bank-results li')).toHaveLength(20));
+    expect(host.querySelector('.bank-results li')?.textContent).not.toBe(first);
+  }, 15_000);
+});
+
+it('submits automatically at the deadline while the scratchpad is open', async () => {
+  await seedBankIfNeeded(db, [base], BANK_VERSION, 'prod');
+  const exam = await startExam({ mode: 'subject', counts: { [base.subject]: 1 }, durationSec: 60 });
+  const timer = vi.spyOn(window, 'setInterval');
+  const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  try {
+    await show('/exam/run');
+    await ready(() => expect(host.querySelector('.exam-timer')).not.toBeNull());
+    await act(async () => host.querySelector<HTMLButtonElement>('.exam-bar-tools button[aria-haspopup=dialog]')!.click());
+    const tick = timer.mock.calls.find(([, ms]) => ms === 1000)?.[0];
+    if (typeof tick !== 'function') throw new Error('Countdown interval missing');
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(exam.deadline + 3000);
+    try { await act(async () => tick()); }
+    finally { clock.mockRestore(); }
+    await ready(() => expect(host.querySelector('.report-list')).not.toBeNull());
+    expect((await db.attempts.get(exam.attemptId))?.finishedAt).toBe(exam.deadline);
+    expect(host.querySelector('.scratchpad-sheet')).toBeNull();
+  } finally { timer.mockRestore(); canvas.mockRestore(); }
+});
+
+describe('first launch and daily goal', () => {
+  function fresh() {
+    localStorage.removeItem('kankor-onboarding-complete');
+    localStorage.removeItem('kankor-dismiss-quick-diagnostic');
+  }
+
+  it('switches language live and keeps a one-tap Skip across a Home revisit', async () => {
+    fresh();
+    await show('/');
+    await ready(() => expect(host.querySelector('.onboarding-flow')).not.toBeNull());
+    expect(host.querySelector('.home-mission')).toBeNull();
+    await act(async () => host.querySelector<HTMLButtonElement>('.onboarding-languages [lang="ps-AF"]')!.click());
+    expect(document.documentElement.lang).toBe('ps-AF');
+    expect(document.documentElement.dir).toBe('rtl');
+    expect(host.querySelector('h1')?.textContent).toBe(t('onboarding.language'));
+    await act(async () => button(t('onboarding.skip')).click());
+    await ready(() => expect(host.querySelector('[data-mission=diagnostic]')).not.toBeNull());
+    expect(isOnboardingComplete()).toBe(true);
+    await act(async () => host.querySelector<HTMLAnchorElement>('.daily-goal-link')!.click());
+    await ready(() => expect(host.querySelector('#daily-goal')).not.toBeNull());
+    await act(async () => host.querySelector<HTMLAnchorElement>('a[href="/"]')!.click());
+    await ready(() => expect(host.querySelector('.home-mission')).not.toBeNull());
+    expect(host.querySelector('.onboarding-flow')).toBeNull();
+  });
+
+  it('persists the selected target and starts the diagnostic from the last welcome step', async () => {
+    fresh();
+    await seedBankIfNeeded(db, [base], BANK_VERSION, 'prod');
+    await show('/');
+    const welcome = () => host.querySelector('.onboarding-flow')!;
+    await ready(() => expect(welcome()).not.toBeNull());
+    await act(async () => button(t('common.continue'), welcome()).click());
+    expect(button(t('onboarding.skip'), welcome())).toBeDefined();
+    await act(async () => button('۲۰', welcome()).click());
+    await act(async () => button(t('common.continue'), welcome()).click());
+    expect(button(t('onboarding.skip'), welcome())).toBeDefined();
+    await act(async () => button(t('onboarding.startDiagnostic', { count: '۱۶' }), welcome()).click());
+    await ready(() => expect(host.querySelector('.study-question')).not.toBeNull());
+    expect(await getActiveExam()).toMatchObject({ mode: 'diagnostic' });
+    expect(getDailyTarget()).toBe(20);
+    expect(isOnboardingComplete()).toBe(true);
+  });
+
+  it('bypasses onboarding for a returning learner who already completed an exam', async () => {
+    fresh();
+    await seedBankIfNeeded(db, [base], BANK_VERSION, 'prod');
+    const active = await startExam({ mode: 'subject', counts: { [base.subject]: 1 }, durationSec: 60 });
+    await finishExam({ ...active, answers: { [base.id]: getCorrectIndex(base) } });
+    await show('/');
+    await ready(() => expect(host.querySelector('[data-mission=daily-practice]')).not.toBeNull());
+    expect(host.querySelector('.onboarding-flow')).toBeNull();
+    expect(host.querySelector('[role=progressbar]')?.getAttribute('aria-valuenow')).toBe('1');
+  });
+
+  it('bypasses onboarding for a saved plan and opens the first pending task for the local day', async () => {
+    fresh();
+    const dateIso = localStudyDate(Date.now());
+    const commitment = {
+      id: 'existing-plan', targetField: 'طب', targetProgramId: 'target-1', examDateIso: '2099-12-01',
+      dailyMinutes: 45, learnerStage: 'grade12', studyMode: 'independent', active: true,
+      createdAt: Date.now(), updatedAt: Date.now(),
+    } as const;
+    const task = {
+      id: 'today / next', commitmentId: commitment.id, dateIso, subject: base.subject,
+      activity: 'study_practice', title: 'درس بعدی', estMinutes: 15, status: 'pending', order: 2,
+    } as const;
+    await saveCommitmentAndPlan(commitment, [
+      { ...task, id: 'completed-first', title: 'درس تکمیل‌شده', status: 'done', order: 1 },
+      task,
+    ]);
+    await show('/');
+    await ready(() => expect(host.querySelector('[data-mission=planned-session]')).not.toBeNull());
+    expect(host.querySelector('.onboarding-flow')).toBeNull();
+    expect(host.querySelectorAll('.home-study .btn-primary')).toHaveLength(1);
+    await act(async () => host.querySelector<HTMLAnchorElement>('.home-study-primary')!.click());
+    await ready(() => {
+      const currentTask = host.querySelector('.plan-task-card[aria-current="true"]');
+      expect(currentTask?.textContent).toContain(task.title);
+      expect(document.activeElement).toBe(currentTask);
+    });
+  });
+
+  it('updates the daily target in Settings and counts a practice answer once despite repeat input', async () => {
+    await seedBankIfNeeded(db, [base], BANK_VERSION, 'prod');
+    await show('/settings');
+    await act(async () => button('۳۰').click());
+    expect(getDailyTarget()).toBe(30);
+    expect(button('۳۰').getAttribute('aria-pressed')).toBe('true');
+    await act(async () => host.querySelector<HTMLAnchorElement>('a[href="/"]')!.click());
+    await ready(() => expect(host.querySelector('[role=progressbar]')?.getAttribute('aria-valuemax')).toBe('30'));
+    await act(async () => host.querySelector<HTMLAnchorElement>('.home-study-primary')!.click());
+    await ready(() => expect(host.querySelector('.study-question')).not.toBeNull());
+    const option = host.querySelectorAll<HTMLButtonElement>('.option')[getCorrectIndex(base)];
+    await act(async () => { option.click(); option.click(); });
+    await act(async () => button(t('bank.finish')).click());
+    await ready(() => expect(host.querySelector('a[href="/"]')).not.toBeNull());
+    await act(async () => host.querySelector<HTMLAnchorElement>('a[href="/"]')!.click());
+    await ready(() => expect(host.querySelector('[role=progressbar]')?.getAttribute('aria-valuenow')).toBe('1'));
+  });
+});
+
+describe('focused study preferences and answer elimination', () => {
+  const options = () => [...host.querySelectorAll<HTMLButtonElement>('.question-view .option')];
+  const strikes = () => [...host.querySelectorAll<HTMLButtonElement>('.question-view .option-strike')];
+
+  it('unselects when striking a chosen answer, remembers marks across navigation, and clears memory on finish', async () => {
+    await seedBankIfNeeded(db, [base, { ...base, id: 'elimination-exam-second' }], BANK_VERSION, 'prod');
+    const active = await startExam({ mode: 'subject', counts: { [base.subject]: 2 }, durationSec: 180 });
+    const firstId = active.questionIds[0];
+    const marks = examOptionElimination(active.attemptId);
+    await show('/exam/run');
+    await ready(() => expect(strikes()).toHaveLength(4));
+    await act(async () => options()[0].click());
+    expect(options()[0].getAttribute('aria-pressed')).toBe('true');
+    await act(async () => strikes()[0].click());
+    expect(strikes()[0].getAttribute('aria-pressed')).toBe('true');
+    expect(options()[0].getAttribute('aria-pressed')).toBe('false');
+    expect(options()[0].className).toContain('option-eliminated');
+    await ready(async () => expect((await getActiveExam())?.answers[firstId]).toBeNull());
+    await key('ArrowLeft');
+    expect(strikes()[0].getAttribute('aria-pressed')).toBe('false');
+    await key('ArrowRight');
+    expect(strikes()[0].getAttribute('aria-pressed')).toBe('true');
+    await act(async () => options()[0].click());
+    expect(strikes()[0].getAttribute('aria-pressed')).toBe('false');
+    expect(options()[0].getAttribute('aria-pressed')).toBe('true');
+    await act(async () => strikes()[1].click());
+    expect(marks.get(firstId)).toEqual([1]);
+    await act(async () => button(t('runner.submitEarly')).click());
+    await act(async () => button(t('runner.confirmSubmit'), host.querySelector('dialog')!).click());
+    await ready(() => expect(host.querySelector('.report-list')).not.toBeNull());
+    expect(marks.get(firstId)).toEqual([]);
+  });
+
+  it('restores a marked practice choice on selection and hides elimination once graded', async () => {
+    await seedBankIfNeeded(db, [base], BANK_VERSION, 'prod');
+    await show('/bank?practice=1');
+    await ready(() => expect(strikes()).toHaveLength(4));
+    await act(async () => strikes()[getCorrectIndex(base)].click());
+    expect(options()[getCorrectIndex(base)].className).toContain('option-eliminated');
+    await act(async () => options()[getCorrectIndex(base)].click());
+    expect(strikes()).toHaveLength(0);
+    expect(options()[getCorrectIndex(base)].className).toContain('option-correct');
+    expect(host.querySelector('.explanation-callout')).not.toBeNull();
+    await act(async () => button(t('bank.finish')).click());
+    await act(async () => button(t('bank.startPractice')).click());
+    await ready(() => expect(strikes()).toHaveLength(4));
+    expect(strikes().every((button) => button.getAttribute('aria-pressed') === 'false')).toBe(true);
+  });
+
+  it('round-trips saved Sepia in v2 and preserves local theme on older and invalid backups', async () => {
+    try {
+      applyTheme('sepia');
+      const backup = await exportProgressBackup();
+      expect(backup).toMatchObject({ schemaVersion: 2, preferences: { theme: 'sepia' } });
+      applyTheme('dark');
+      await expect(importProgressBackup(JSON.stringify({ ...backup, preferences: { theme: 'ultraviolet' } }))).rejects.toThrow();
+      expect(getSavedTheme()).toBe('dark');
+      await importProgressBackup(JSON.stringify(backup));
+      expect(getSavedTheme()).toBe('sepia');
+      expect(document.documentElement.dataset.theme).toBe('sepia');
+      delete backup.preferences;
+      applyTheme('light');
+      await importProgressBackup(JSON.stringify(backup));
+      expect(getSavedTheme()).toBe('light');
+    } finally { localStorage.removeItem('kankor-theme'); }
+  });
+
+  it('lets learners disable swipe persistently in Settings', async () => {
+    try {
+      await show('/settings');
+      const toggle = host.querySelector<HTMLButtonElement>(`button[role=switch][aria-label="${t('settings.swipeNavigation')}"]`)!;
+      expect(toggle.getAttribute('aria-checked')).toBe('true');
+      await act(async () => toggle.click());
+      expect(toggle.getAttribute('aria-checked')).toBe('false');
+      expect(localStorage.getItem('kankor-swipe-navigation')).toBe('off');
+    } finally { localStorage.removeItem('kankor-swipe-navigation'); }
+  });
+});
+
+describe('retrying from a saved report', () => {
+  it('starts only the still-installed missed questions in original order without changing a different active exam', async () => {
+    const rows = ['correct', 'wrong', 'blank', 'removed'].map((id) => ({
+      ...base, id: `retry-${id}`, question: `Retry fixture ${id}`,
+    }));
+    await seedBankIfNeeded(db, rows, BANK_VERSION, 'prod');
+    const active = await startExam({ mode: 'subject', counts: { [base.subject]: rows.length }, durationSec: 180 });
+    const correct = getCorrectIndex(base);
+    const attempt = await finishExam({
+      ...active, answers: { 'retry-correct': correct, 'retry-wrong': (correct + 1) % 4 },
+    });
+    await db.questions.delete('retry-removed');
+    const other = await startExam({ mode: 'subject', counts: { [base.subject]: 1 }, durationSec: 180 });
+    const expected = active.questionIds.filter((id) => id === 'retry-wrong' || id === 'retry-blank');
+    await show(`/report/${attempt.id}`);
+    const retry = () => host.querySelector<HTMLAnchorElement>('.report-retry');
+    await ready(() => expect(retry()?.textContent).toBe(t('report.retryMissed', { count: '۲' })));
+    await act(async () => retry()!.click());
+    await ready(() => expect(host.querySelector('.study-counter')?.textContent).toBe('۱ / ۲'));
+    const stem = () => host.querySelector('.study-question .question-stem')?.textContent;
+    expect(stem()).toBe(rows.find(({ id }) => id === expected[0])?.question);
+    await act(async () => host.querySelector<HTMLButtonElement>('.study-question .option')!.click());
+    expect(host.querySelector('.explanation-callout')).not.toBeNull();
+    await act(async () => button(t('runner.next')).click());
+    expect(stem()).toBe(rows.find(({ id }) => id === expected[1])?.question);
+    await act(async () => { expect((await getActiveExam())?.attemptId).toBe(other.attemptId); });
+    await act(async () => { expect(await db.attempts.count()).toBe(1); });
+  });
+
+  it('shows a completion badge for a perfect result', async () => {
+    await seedBankIfNeeded(db, [base], BANK_VERSION, 'prod');
+    const active = await startExam({ mode: 'subject', counts: { [base.subject]: 1 }, durationSec: 60 });
+    const attempt = await finishExam({ ...active, answers: { [base.id]: getCorrectIndex(base) } });
+    await show(`/report/${attempt.id}`);
+    await ready(() => expect(host.querySelector('.report-perfect')?.textContent).toBe(t('report.perfect')));
+    expect(host.querySelector('.report-retry')).toBeNull();
+  });
+});
+
+describe('actionable empty states', () => {
+  const scrollIntoView = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollIntoView');
+  beforeEach(() => {
+    vi.stubGlobal('scrollTo', vi.fn());
+    Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', { configurable: true, value: vi.fn() });
+  });
+  afterEach(() => {
+    if (scrollIntoView) Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', scrollIntoView);
+    else Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
+  });
+
+  it.each([
+    ['/forms', 'forms.emptyTitle', '/settings#packs', 'common.settings'],
+    ['/review', 'empty.reviewTitle', '/bank?practice=1', 'bank.title'],
+    ['/stats', 'empty.statsTitle', '/exam?mode=diagnostic', 'exam.title'],
+    ['/plan', 'plan.personalPlan', '/plan/setup', 'planSetup.title'],
+    ['/bank?scope=recentMistakes', 'empty.bankMistakesTitle', '/exam', 'exam.title'],
+  ] as const)('shows localized guidance and a working primary destination on %s', async (path, title, target, nextTitle) => {
+    await show(path);
+    const empty = () => host.querySelector('.actionable-empty');
+    await ready(() => expect(empty()?.querySelector('h2')?.textContent).toBe(t(title)));
+    expect(empty()?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+    const primary = empty()!.querySelector<HTMLAnchorElement>('.btn-primary')!;
+    expect(primary.getAttribute('href')).toBe(target);
+    await act(async () => primary.click());
+    await ready(() => expect(host.querySelector('main h1')?.textContent).toBe(t(nextTitle)));
+    if (path === '/stats') {
+      expect(host.querySelector('.exam-mode[aria-pressed=true]')?.textContent).toContain(t('diagnostic.title'));
+    }
+  });
+
+  it('browses all questions from empty Saved and clears a debounced no-match search', async () => {
+    await seedBankIfNeeded(db, [base], BANK_VERSION, 'prod');
+    await show('/bank?scope=saved');
+    await ready(() => expect(host.querySelector('.actionable-empty h2')?.textContent).toBe(t('empty.bankSavedTitle')));
+    await act(async () => button(t('empty.bankBrowse')).click());
+    await ready(() => expect(host.querySelectorAll('.bank-row')).toHaveLength(1));
+
+    const input = host.querySelector<HTMLInputElement>('input[type=search]')!;
+    const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set!;
+    await act(async () => {
+      setValue.call(input, 'no matching question');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await ready(() => expect(host.querySelector('.actionable-empty h2')?.textContent).toBe(t('empty.bankResultsTitle')));
+    await act(async () => button(t('empty.bankClear')).click());
+    await ready(() => expect(host.querySelectorAll('.bank-row')).toHaveLength(1));
+    expect(host.querySelector<HTMLInputElement>('input[type=search]')?.value).toBe('');
+  });
+});
+
+it('guards a dirty exam from unload after a failed pause and stays until the save succeeds', async () => {
+  await seedBankIfNeeded(db, [base], BANK_VERSION, 'prod');
+  const active = await startExam({ mode: 'subject', counts: { [base.subject]: 1 }, durationSec: 180 });
+  await show('/exam/run');
+  await ready(() => expect(host.querySelector('.study-question')).not.toBeNull());
+  const clean = new Event('beforeunload', { cancelable: true });
+  expect(window.dispatchEvent(clean)).toBe(true);
+
+  await act(async () => { window.dispatchEvent(new Event('kankor:hardware-back')); });
+  const put = vi.spyOn(db.activeExam, 'put').mockRejectedValueOnce(new Error('Cannot save'));
+  try {
+    await act(async () => button(t('back.saveHome')).click());
+    await ready(() => expect(host.textContent).toContain(t('runner.saveError')));
+    expect(host.querySelector('.study-question')).not.toBeNull();
+    expect(window.dispatchEvent(new Event('beforeunload', { cancelable: true }))).toBe(false);
+  } finally { put.mockRestore(); }
+
+  await act(async () => { window.dispatchEvent(new Event('kankor:hardware-back')); });
+  await act(async () => button(t('back.saveHome')).click());
+  await ready(() => expect(host.querySelector('.home-study-primary')?.textContent).toBe(t('home.resumeExam')));
+  expect((await getActiveExam())?.attemptId).toBe(active.attemptId);
+  expect(window.dispatchEvent(new Event('beforeunload', { cancelable: true }))).toBe(true);
 });

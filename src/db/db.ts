@@ -1,4 +1,6 @@
 import Dexie, { type Table } from 'dexie';
+import type { QuestionBookmark } from './bookmarks';
+import type { QuestionReport } from './questionReports';
 import type { InstalledPackRecord } from '../data/packSchema';
 import type { PlanCommitment, PlanTask } from '../data/plannerSchema';
 import type {
@@ -29,6 +31,8 @@ export class KankorDB extends Dexie {
   commitments!: Table<PlanCommitment, string>;
   planTasks!: Table<PlanTask, string>;
   installedPacks!: Table<InstalledPackRecord, string>;
+  questionReports!: Table<QuestionReport, number>;
+  questionBookmarks!: Table<QuestionBookmark, string>;
 
   constructor() {
     super('kankor');
@@ -79,6 +83,12 @@ export class KankorDB extends Dexie {
       await tx.table<Question, string>('questions').toCollection().modify((question) => {
         if (question.source_type === undefined) question.source_type = 'bank';
       });
+    });
+    this.version(6).stores({
+      questionReports: '++id, questionId, packId, status, createdAt',
+    });
+    this.version(7).stores({
+      questionBookmarks: 'questionId, bookmarked, updatedAt',
     });
   }
 }

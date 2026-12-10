@@ -1,28 +1,29 @@
 import type { CurriculumNode, ExamBlueprint, Question, Subject, SubjectId } from './schema';
 import { ALL_QUESTIONS } from './bank';
 import { getCurriculumNode } from './curriculum';
+import { getSubjectVisual } from './subjectVisuals';
 
-/**
- * نگاشت اسم مضمون → آیکون. صرفاً تزئینی است (نه محتوای سؤال)، پس نقض
- * «هیچ فیلد را هاردکد نکن» نیست. مضمون‌های ناشناس آیکون پیش‌فرض می‌گیرند
- * تا بچ‌های بعدی با مضامین جدید بدون تغییر کد کار کنند.
- *
- * فقط نام‌های canonical اینجا می‌آیند؛ هم‌معنی‌ها (مثل «ریاضی») طبق ADR-008
- * تنها در `scripts/merge-batch.mjs` نُرمال می‌شوند و هرگز وارد بانک نمی‌شوند.
- */
-const ICONS: Record<string, string> = {
-  ریاضیات: '📐',
-  فزیک: '⚛️',
-  کیمیا: '🧪',
-  بیولوژی: '🧬',
-  دری: '📖',
-  پشتو: '📜',
-  انگلیسی: '🔤',
-  'علوم دینی': '🕌',
-  تاریخ: '🏛️',
-  جغرافیه: '🗺️',
-};
-const DEFAULT_ICON = '📘';
+// Rendering counts below reflect installed questions. These are the curriculum IDs.
+export const CANONICAL_SUBJECT_IDS = [
+  'ریاضیات', 'فزیک', 'کیمیا', 'بیولوژی', 'دری', 'پشتو', 'انگلیسی', 'علوم دینی', 'تاریخ', 'جغرافیه',
+] as const;
+export type CanonicalSubjectId = typeof CANONICAL_SUBJECT_IDS[number];
+
+export const BOOKLET_SUBJECTS = {
+  mathematics: ['ریاضیات'],
+  naturalSciences: ['فزیک', 'کیمیا', 'بیولوژی'],
+  socialSciences: ['تاریخ', 'جغرافیه', 'علوم دینی'],
+  languages: ['دری', 'پشتو', 'انگلیسی'],
+} as const satisfies Record<string, readonly CanonicalSubjectId[]>;
+
+export type BookletSection = keyof typeof BOOKLET_SUBJECTS;
+export const BOOKLET_SECTIONS = Object.keys(BOOKLET_SUBJECTS) as BookletSection[];
+const SECTION_BY_SUBJECT = new Map<SubjectId, BookletSection>(BOOKLET_SECTIONS.flatMap((section) =>
+  BOOKLET_SUBJECTS[section].map((subject) => [subject, section] as const)));
+
+export function bookletSectionFor(subject: SubjectId | undefined): BookletSection | 'other' {
+  return (subject && SECTION_BY_SUBJECT.get(subject)) || 'other';
+}
 
 export function countQuestionsBySubject(questions: readonly Question[]): Map<SubjectId, number> {
   const counts = new Map<SubjectId, number>();
@@ -70,7 +71,7 @@ export function computeSubjects(questions = ALL_QUESTIONS): Subject[] {
     .map(([id, fullExamCount]) => ({
       id,
       name: id,
-      icon: ICONS[id] ?? DEFAULT_ICON,
+      icon: getSubjectVisual(id).legacyIcon,
       fullExamCount,
     }))
     .sort((a, b) => a.id.localeCompare(b.id, 'fa'));
@@ -84,10 +85,12 @@ const SUBJECT_MAP: Record<SubjectId, Subject> = Object.fromEntries(
 
 /** اگر مضمونی در نقشه نبود (داده جدید)، یک ورودی پیش‌فرض بساز تا UI خطا ندهد */
 export function getSubject(id: SubjectId): Subject {
-  return SUBJECT_MAP[id] ?? { id, name: id, icon: DEFAULT_ICON, fullExamCount: 0 };
+  return Object.prototype.hasOwnProperty.call(SUBJECT_MAP, id)
+    ? SUBJECT_MAP[id] : { id, name: id, icon: getSubjectVisual(id).legacyIcon, fullExamCount: 0 };
 }
 
 export const FULL_EXAM_DURATION_SEC = 180 * 60;
+export const FULL_EXAM_MAX_QUESTIONS = 160;
 
 export const FULL_EXAM_TOTAL = SUBJECTS.reduce((sum, s) => sum + s.fullExamCount, 0);
 

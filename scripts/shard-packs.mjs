@@ -2,6 +2,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { sha256Sync } from '../src/lib/sha256.mjs';
 import { createDuplicateIndex, normalizeQuestion, replaceFile } from './merge-batch.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -39,12 +40,16 @@ export function shardQuestionsIntoPacks(subject, questions, { maxPerShard = 1000
     const shardIndex = shards.length + 1;
     const id = `${slug}-${String(shardIndex).padStart(3, '0')}`;
     const rows = questions.slice(offset, offset + maxPerShard);
+    // Integrity covers the exact published UTF-8 bytes, including the final LF.
+    const bytes = Buffer.from(serialize(rows), 'utf8');
     shards.push({
       meta: {
         id, subject, titleDari, titlePashto, version, shardIndex,
         questionCount: rows.length,
         verifiedCount: rows.filter(({ verified }) => verified === true).length,
-        sizeBytes: Buffer.byteLength(serialize(rows)),
+        sizeBytes: bytes.length,
+        byteSize: bytes.length,
+        sha256: sha256Sync(bytes),
         url: `packs/${id}.json`,
         bundled: false,
       },

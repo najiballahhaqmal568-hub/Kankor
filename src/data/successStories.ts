@@ -95,7 +95,7 @@ export const ENCOURAGEMENT_1405_STATS = {
   totalTakers: CUTOFFS_1405.stats.total_takers_general,
   passedPublicUni: CUTOFFS_1405.stats.passed_public_uni,
   passRatePct: CUTOFFS_1405.stats.pass_rate_pct,
-  // Official 1405 general results by score band, documented in FEATURE_SPEC_planner_prediction.md §8.
+  // Official 1405 general results by score band, documented in docs/internal/FEATURE_SPEC_planner_prediction.md §8.
   band150To180Count: 40_416,
   band150To180PassPct: 36.9,
   band320PlusPassPct: 85.5,

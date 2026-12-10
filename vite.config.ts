@@ -1,6 +1,7 @@
-import { existsSync, realpathSync, statSync } from 'node:fs';
+import { version } from './package.json';
+import { existsSync, readdirSync, realpathSync, rmSync, statSync } from 'node:fs';
 import { isAbsolute, relative, resolve } from 'node:path';
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import type { Plugin } from 'vite';
@@ -37,6 +38,22 @@ function storyPrivacyGate(): Plugin {
   };
 }
 
+// Capacitor copies dist after Vite writes it. Keep the catalog and base bank in slim APKs.
+function slimAndroidPacks(): Plugin {
+  return {
+    name: 'kankor-slim-android-packs',
+    apply: 'build',
+    writeBundle({ dir }) {
+      if (!dir) return;
+      const packs = resolve(dir, 'packs');
+      if (!existsSync(packs)) return;
+      for (const entry of readdirSync(packs)) {
+        if (entry !== 'manifest.json') rmSync(resolve(packs, entry), { recursive: true, force: true });
+      }
+    },
+  };
+}
+
 function manualChunks(id: string) {
   if (/\/node_modules\/(?:react|react-dom|react-router|react-router-dom|scheduler|@remix-run\/router)\//.test(id)) {
     return 'vendor-react';
@@ -49,14 +66,19 @@ function manualChunks(id: string) {
   if (id.includes('/src/data/locales/')) return 'locales';
 }
 
+const omitAndroidPacks = (mode: string) => mode === 'android' && process.env.KANKOR_SLIM_PACKS === '1';
+
 export default defineConfig(async ({ command, isPreview, mode }) => ({
   base: './',
   define: {
+    'import.meta.env.KANKOR_APP_VERSION': JSON.stringify(version),
+    'import.meta.env.KANKOR_SLIM_PACKS': JSON.stringify(omitAndroidPacks(mode)),
     'import.meta.env.KANKOR_WEB_PWA': JSON.stringify(command === 'build' && mode !== 'android'),
   },
   plugins: [
     react(),
     storyPrivacyGate(),
+    ...(omitAndroidPacks(mode) ? [slimAndroidPacks()] : []),
     ...(command === 'serve' && !isPreview && !process.env.VITEST
       ? [(await import(new URL('./scripts/factory-bridge.mjs', import.meta.url).href)).kankorDevFactoryBridge()]
       : []),
@@ -85,8 +107,9 @@ export default defineConfig(async ({ command, isPreview, mode }) => ({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,woff2,png,svg,json,jpg,jpeg,webp,avif,gif}'],
-        globIgnores: ['packs/**'],
+        globIgnores: ['packs/**', 'download.html'],
         navigateFallback: 'index.html',
+        navigateFallbackDenylist: [/\/download\.html(?:\?|$)/],
         cleanupOutdatedCaches: true,
       },
     }),
@@ -96,5 +119,6 @@ export default defineConfig(async ({ command, isPreview, mode }) => ({
   },
   test: {
     environment: 'node',
+    exclude: [...configDefaults.exclude, 'e2e/**'],
   },
 }));

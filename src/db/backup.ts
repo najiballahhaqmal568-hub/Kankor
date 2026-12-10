@@ -1,10 +1,23 @@
 import { BANK_VERSION } from '../data/bank';
 import type { PlanCommitment, PlanTask } from '../data/plannerSchema';
 import type { ActiveExam, AnswerRecord, Attempt, SrsCard } from '../data/schema';
+import { isMistakeTag } from '../data/schema';
 import { faNum } from '../lib/format';
 import { t, type AppLang, type TranslationKey } from '../lib/i18n';
 import { MIN_EASINESS } from '../logic/sm2';
+import { MAX_QUESTION_NOTE, type QuestionBookmark } from './bookmarks';
 import { db } from './db';
+import { clearExamOptionElimination } from '../lib/optionElimination';
+import { applyTheme, getSavedTheme, isTheme, type Theme } from '../lib/theme';
+import { clearExamScratch } from '../lib/examScratch';
+import { isChallengeId } from '../lib/weeklyChallenge';
+import { isStudyCount, isStudyDate, type StudyDay } from '../lib/dailyGoal';
+import { readStudyActivity, replaceStudyActivity } from './studyActivity';
+import { getMistakeReflections, isMistakeReflectionList, replaceMistakeReflections, type MistakeReflection } from '../lib/mistakeReflection';
+import { applyReadingPreferences, DEFAULT_READING, getReadingPreferences, isLineSpacing, type ReadingPreferences } from '../lib/readingPreferences';
+import {
+  DEFAULT_HAPTICS_ENABLED, DEFAULT_SOUND_ENABLED, getHapticsEnabled, getSoundEnabled, saveHapticsEnabled, saveSoundEnabled,
+} from '../lib/settings';
 
 export interface KankorBackupV1 {
   format: 'kankor-backup';
@@ -21,9 +34,13 @@ export interface KankorBackupV1 {
 
 export interface KankorBackupV2 extends Omit<KankorBackupV1, 'schemaVersion' | 'data'> {
   schemaVersion: 2;
+  preferences?: { theme?: Theme; hapticsEnabled?: boolean; soundEnabled?: boolean } & Partial<ReadingPreferences>;
   data: KankorBackupV1['data'] & {
     commitments: PlanCommitment[];
     planTasks: PlanTask[];
+    studyActivity?: StudyDay[];
+    questionBookmarks?: QuestionBookmark[];
+    mistakeReflections?: MistakeReflection[];
   };
 }
 
@@ -78,20 +95,22 @@ function shape(value: unknown, required: Fields, optional: Fields = {}): boolean
 const text: Check = (value) => typeof value === 'string' && value.trim().length > 0;
 const integer: Check = (value) => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 const seconds: Check = (value) => typeof value === 'number' && Number.isFinite(value) && value >= 0;
-const mode: Check = (value) => value === 'full' || value === 'subject' || value === 'custom' || value === 'form';
+const mode: Check = (value) => value === 'full' || value === 'subject' || value === 'custom' || value === 'form' || value === 'diagnostic' || value === 'weekly';
 const selection: Check = (value) => value === null || (typeof value === 'number' && integer(value) && value < 4);
 const arrayOf = (value: unknown, check: Check): boolean =>
   Array.isArray(value) && Array.from(value).every(check);
 const mapOf = (value: unknown, check: Check): boolean =>
   isRecord(value) && Object.entries(value).every(([key, item]) => text(key) && check(item));
 const ids: Check = (value) => arrayOf(value, text);
+const uniqueIds: Check = (value) => Array.isArray(value) && ids(value) && new Set(value).size === value.length;
 
 const blueprint: Check = (value) => isRecord(value) &&
-  (value.mode === 'form') === Object.prototype.hasOwnProperty.call(value, 'form') && shape(value, {
+  (value.mode === 'form') === Object.prototype.hasOwnProperty.call(value, 'form') &&
+  (value.mode === 'weekly') === Object.prototype.hasOwnProperty.call(value, 'challengeId') && shape(value, {
     mode,
     counts: (counts) => mapOf(counts, seconds),
     durationSec: seconds,
-  }, { form: (form) => shape(form, { id: text, title: text }) });
+  }, { form: (form) => shape(form, { id: text, title: text }), challengeId: isChallengeId });
 
 const subjectResult: Check = (value) => shape(value, {
   subject: text,
@@ -122,6 +141,7 @@ const legacyTables: Record<keyof KankorBackupV1['data'], TableShape> = {
       durationSec: integer, score: integer, total: integer,
       perSubject: (value: unknown) => arrayOf(value, subjectResult),
     },
+    optional: { challengeId: isChallengeId, flaggedQuestionIds: uniqueIds, fiftyFiftyQuestionIds: uniqueIds },
   },
   answers: {
     key: null,
@@ -130,6 +150,8 @@ const legacyTables: Record<keyof KankorBackupV1['data'], TableShape> = {
       attemptId: text, questionId: text, subject: text, selectedIndex: selection,
       correct: (value: unknown) => typeof value === 'boolean', timeSpentSec: integer,
     },
+    optional: { timeSpentMs: integer, topic: text, mistakeTag: isMistakeTag, mistakeTaggedAt: timestamp,
+      studyContext: oneOf('practice', 'review') },
   },
   srsCards: {
     key: 'questionId',
@@ -140,6 +162,7 @@ const legacyTables: Record<keyof KankorBackupV1['data'], TableShape> = {
       easiness: (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value >= MIN_EASINESS,
       lastQuality: (value: unknown) => typeof value === 'number' && integer(value) && value <= 5,
     },
+    optional: { lastMistakeAt: timestamp },
   },
   activeExam: {
     key: 'attemptId',
@@ -149,7 +172,13 @@ const legacyTables: Record<keyof KankorBackupV1['data'], TableShape> = {
       answers: (value: unknown) => mapOf(value, selection),
       flagged: ids, currentIndex: integer,
     },
-    optional: { questionTimes: (value) => mapOf(value, seconds) },
+    optional: {
+      challengeId: isChallengeId,
+      questionTimes: (value) => mapOf(value, seconds),
+      timeSpentMsByQuestion: (value) => mapOf(value, integer),
+      questionTimesMs: (value) => mapOf(value, integer),
+      fiftyFiftyQuestionIds: uniqueIds,
+    },
   },
 };
 
@@ -182,6 +211,22 @@ const plannerTables: Record<'commitments' | 'planTasks', TableShape> = {
   },
 };
 
+const isoTimestamp: Check = (value) => {
+  if (typeof value !== 'string') return false;
+  const time = Date.parse(value);
+  return Number.isFinite(time) && new Date(time).toISOString() === value;
+};
+
+const bookmarkTable: TableShape = {
+  key: 'questionId',
+  label: 'bookmarks.title',
+  fields: {
+    questionId: text, bookmarked: (value) => value === 0 || value === 1,
+    note: (value) => typeof value === 'string' && value === value.trim() && value.length <= MAX_QUESTION_NOTE,
+    createdAt: isoTimestamp, updatedAt: isoTimestamp,
+  },
+};
+
 export function validateBackupPayload(raw: unknown): KankorBackupV2 {
   if (!isRecord(raw) || (raw.schemaVersion !== 1 && raw.schemaVersion !== 2)) {
     throw new BackupValidationError('backup.invalidStructure');
@@ -192,17 +237,51 @@ export function validateBackupPayload(raw: unknown): KankorBackupV2 {
     schemaVersion: (value) => value === 1 || value === 2,
     exportedAt: integer,
     bankVersion: integer,
-    data: (value) => shape(value, Object.fromEntries(Object.keys(tables).map((table) => [table, Array.isArray]))),
-  })) {
+    data: (value) => shape(value,
+      Object.fromEntries(Object.keys(tables).map((table) => [table, Array.isArray])),
+      raw.schemaVersion === 2 ? {
+        studyActivity: (days) => arrayOf(days, (day) => shape(day, { dateIso: isStudyDate, count: isStudyCount })),
+        questionBookmarks: Array.isArray,
+        mistakeReflections: isMistakeReflectionList,
+      } : {},
+    ),
+  }, raw.schemaVersion === 2 ? { preferences: (value) => shape(value, {}, {
+    theme: isTheme, hapticsEnabled: (enabled) => typeof enabled === 'boolean', soundEnabled: (enabled) => typeof enabled === 'boolean',
+    highContrast: (enabled) => typeof enabled === 'boolean', lineSpacing: isLineSpacing,
+  }) } : {})) {
     throw new BackupValidationError('backup.invalidStructure');
   }
 
   const data = raw.data as Record<string, unknown[]>;
-  for (const [table, { key, label, fields, optional }] of Object.entries(tables)) {
+  const presentTables = data.questionBookmarks ? { ...tables, questionBookmarks: bookmarkTable } : tables;
+  for (const [table, { key, label, fields, optional }] of Object.entries(presentTables)) {
     const seen = new Set<unknown>();
     for (const [index, row] of data[table].entries()) {
       if (!isRecord(row) || !shape(row, fields, optional)) {
         throw new BackupValidationError('backup.invalidRecord', { label, index: index + 1 });
+      }
+      if (table === 'questionBookmarks' && row.bookmarked === 0 && row.note === '') {
+        throw new BackupValidationError('backup.invalidRecord', { label, index: index + 1 });
+      }
+      if (table === 'answers' && (('mistakeTag' in row && (row.correct || row.selectedIndex === null)) ||
+          (('mistakeTaggedAt' in row || 'studyContext' in row) && !('mistakeTag' in row)))) {
+        throw new BackupValidationError('backup.invalidRecord', { label, index: index + 1 });
+      }
+      if (isRecord(row.blueprint) && (row.mode === 'weekly' || row.blueprint.mode === 'weekly' || 'challengeId' in row) &&
+          (row.mode !== 'weekly' || row.blueprint.mode !== 'weekly' || row.challengeId !== row.blueprint.challengeId)) {
+        throw new BackupValidationError('backup.invalidRecord', { label, index: index + 1 });
+      }
+      if (Array.isArray(row.questionIds)) {
+        const questionIds = new Set(row.questionIds);
+        if (table === 'activeExam' && isRecord(row.questionTimesMs) &&
+            !Object.keys(row.questionTimesMs).every((id) => questionIds.has(id))) {
+          throw new BackupValidationError('backup.invalidRecord', { label, index: index + 1 });
+        }
+        for (const marked of [row.flaggedQuestionIds, row.fiftyFiftyQuestionIds]) {
+          if (Array.isArray(marked) && !marked.every((id) => questionIds.has(id))) {
+            throw new BackupValidationError('backup.invalidRecord', { label, index: index + 1 });
+          }
+        }
       }
       if (key !== null) {
         if (seen.has(row[key])) throw new BackupValidationError('backup.duplicateId', { label });
@@ -215,7 +294,10 @@ export function validateBackupPayload(raw: unknown): KankorBackupV2 {
   if (backup.schemaVersion === 1) {
     return { ...backup, schemaVersion: 2, data: { ...backup.data, commitments: [], planTasks: [] } };
   }
-  const { commitments, planTasks } = backup.data;
+  const { commitments, planTasks, studyActivity = [] } = backup.data;
+  if (new Set(studyActivity.map(({ dateIso }) => dateIso)).size !== studyActivity.length) {
+    throw new BackupValidationError('backup.duplicateId', { label: 'dailyGoal.activity' });
+  }
   if (commitments.filter(({ active }) => active).length > 1) {
     throw new BackupValidationError('backup.multipleActivePlans');
   }
@@ -226,26 +308,44 @@ export function validateBackupPayload(raw: unknown): KankorBackupV2 {
   return backup;
 }
 
-const progressTables = [db.attempts, db.answers, db.srsCards, db.activeExam, db.commitments, db.planTasks];
+const progressTables = [db.attempts, db.answers, db.srsCards, db.activeExam, db.commitments, db.planTasks, db.questionBookmarks];
 
 async function clearProgressTables(): Promise<void> {
   for (const table of progressTables) await table.clear();
 }
 
 export async function clearAllProgress(): Promise<void> {
-  await db.transaction('rw', progressTables, clearProgressTables);
+  await db.transaction('rw', [...progressTables, db.meta], async () => {
+    await clearProgressTables();
+    await replaceStudyActivity([]);
+  });
+  clearExamScratch();
+  clearExamOptionElimination();
+  replaceMistakeReflections([]);
 }
 
 export async function exportProgressBackup(): Promise<KankorBackupV2> {
-  const data = await db.transaction('r', progressTables, async () => ({
-    attempts: await db.attempts.toArray(),
-    answers: (await db.answers.toArray()).map(({ id: _id, ...answer }) => answer),
-    srsCards: await db.srsCards.toArray(),
-    activeExam: await db.activeExam.toArray(),
-    commitments: await db.commitments.toArray(),
-    planTasks: await db.planTasks.toArray(),
-  }));
-  return { format: 'kankor-backup', schemaVersion: 2, exportedAt: Date.now(), bankVersion: BANK_VERSION, data };
+  const data = await db.transaction('r', [...progressTables, db.meta], async () => {
+    const studyActivity = await readStudyActivity();
+    const questionBookmarks = await db.questionBookmarks.toArray();
+    return {
+      attempts: await db.attempts.toArray(),
+      answers: (await db.answers.toArray()).map(({ id: _id, ...answer }) => answer),
+      srsCards: await db.srsCards.toArray(),
+      activeExam: await db.activeExam.toArray(),
+      commitments: await db.commitments.toArray(),
+      planTasks: await db.planTasks.toArray(),
+      ...(studyActivity.length > 0 ? { studyActivity } : {}),
+      ...(questionBookmarks.length > 0 ? { questionBookmarks } : {}),
+    };
+  });
+  const theme = getSavedTheme();
+  const mistakeReflections = getMistakeReflections();
+  return {
+    format: 'kankor-backup', schemaVersion: 2, exportedAt: Date.now(), bankVersion: BANK_VERSION,
+    data: { ...data, ...(mistakeReflections.length > 0 && { mistakeReflections: [...mistakeReflections] }) },
+    preferences: { ...(theme && { theme }), hapticsEnabled: getHapticsEnabled(), soundEnabled: getSoundEnabled(), ...getReadingPreferences() },
+  };
 }
 
 export async function importProgressBackup(jsonText: string): Promise<void> {
@@ -255,8 +355,8 @@ export async function importProgressBackup(jsonText: string): Promise<void> {
   } catch {
     throw new BackupValidationError('backup.invalidJson');
   }
-  const { data } = validateBackupPayload(raw);
-  await db.transaction('rw', progressTables, async () => {
+  const { data, preferences } = validateBackupPayload(raw);
+  await db.transaction('rw', [...progressTables, db.meta], async () => {
     await clearProgressTables();
     await db.attempts.bulkAdd(data.attempts);
     await db.answers.bulkAdd(data.answers);
@@ -264,5 +364,15 @@ export async function importProgressBackup(jsonText: string): Promise<void> {
     await db.activeExam.bulkAdd(data.activeExam);
     await db.commitments.bulkAdd(data.commitments);
     await db.planTasks.bulkAdd(data.planTasks);
+    await db.questionBookmarks.bulkAdd(data.questionBookmarks ?? []);
+    await replaceStudyActivity(data.studyActivity ?? []);
   });
+  clearExamScratch();
+  clearExamOptionElimination();
+  replaceMistakeReflections(data.mistakeReflections ?? []);
+  if (preferences?.theme) applyTheme(preferences.theme);
+  saveHapticsEnabled(preferences?.hapticsEnabled ?? DEFAULT_HAPTICS_ENABLED);
+  saveSoundEnabled(preferences?.soundEnabled ?? DEFAULT_SOUND_ENABLED);
+  applyReadingPreferences({ highContrast: preferences?.highContrast ?? DEFAULT_READING.highContrast,
+    lineSpacing: preferences?.lineSpacing ?? DEFAULT_READING.lineSpacing });
 }

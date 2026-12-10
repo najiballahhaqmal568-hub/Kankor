@@ -5,3 +5,12 @@ dev-dist/
 .DS_Store
 coverage/
 dist-artifact/
+
+# Local factory credentials and resumable run artifacts
+.env.local
+.factory-cache/
+*.checkpoint.jsonl
+
+# Playwright results
+/playwright-report/
+/test-results/

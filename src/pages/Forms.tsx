@@ -1,3 +1,4 @@
+import EmptyState from '../components/EmptyState';
 import { useConfirmSheet } from '../components/ConfirmSheet';
 import { useId, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -60,14 +61,9 @@ export default function Forms() {
           <button type="button" className="btn" onClick={() => setRetry((value) => value + 1)}>{t('common.retry')}</button>
         </div>
       ) : forms.length === 0 ? (
-        <section className="card stack forms-empty" aria-labelledby="forms-empty-title">
-          <h2 id="forms-empty-title">{t('forms.emptyTitle')}</h2>
-          <p className="muted">{t('forms.emptyDescription')}</p>
-          <div className="row">
-            <Link to="/settings#packs" className="btn btn-primary">{t('packs.title')}</Link>
-            <Link to="/bank" className="btn">{t('bank.title')}</Link>
-          </div>
-        </section>
+        <EmptyState className="forms-empty" title={t('forms.emptyTitle')} guidance={t('forms.emptyDescription')}
+          primary={{ to: '/settings#packs', label: t('packs.title') }}
+          secondary={{ to: '/bank', label: t('bank.title') }} />
       ) : (
         <>
           <div className="form-filters">

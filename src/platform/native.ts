@@ -1,6 +1,6 @@
+import type { BackResult } from '../lib/backStack';
 import { App as CapacitorApp } from '@capacitor/app';
-import { Capacitor } from '@capacitor/core';
-import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { StatusBar, Style } from '@capacitor/status-bar';
 
 export function isNativePlatform(): boolean {
@@ -21,14 +21,12 @@ export function syncStatusBar(theme: 'dark' | 'light', color: string): Promise<v
   return statusBarUpdate;
 }
 
-export async function triggerHaptic(kind: 'selection' | 'success' | 'warning'): Promise<void> {
-  if (!isNativePlatform()) return;
-  try {
-    if (kind === 'warning') await Haptics.notification({ type: NotificationType.Warning });
-    else await Haptics.impact({ style: ImpactStyle.Light });
-  } catch {
-    // Haptics are optional on devices without vibration support.
-  }
+const KankorNative = registerPlugin<{ triggerHaptic(options: { kind: string }): Promise<void> }>('KankorNative');
+
+export function triggerAndroidHaptic(kind: string): boolean {
+  if (!isNativePlatform() || Capacitor.getPlatform() !== 'android' || !Capacitor.isPluginAvailable('KankorNative')) return false;
+  void KankorNative.triggerHaptic({ kind }).catch(() => undefined);
+  return true;
 }
 
 export function resolvePackUrl(path: string, baseUrl = import.meta.env.BASE_URL): string {
@@ -49,31 +47,31 @@ export function registerWebServiceWorker(baseUrl: string): void {
   else window.addEventListener('load', register, { once: true });
 }
 
-export const EXAM_BACK_EVENT = 'kankor:exam-back';
+export const HARDWARE_BACK_EVENT = 'kankor:hardware-back';
 
-export function listenForAndroidBack(getPathname: () => string, goBack: () => void): () => void {
-  if (!isNativePlatform() || Capacitor.getPlatform() !== 'android') return () => {};
-
-  let listening = true;
-  const registration = CapacitorApp.addListener('backButton', ({ canGoBack }) => {
-    if (!listening) return;
-    const dialogs = globalThis.document?.querySelectorAll('dialog[open][data-android-back-dialog]');
-    const dialog = dialogs?.[dialogs.length - 1];
-    if (dialog && !dialog.dispatchEvent(new Event('cancel', { cancelable: true }))) return;
-    if (getPathname() === '/exam/run' && !window.dispatchEvent(new Event(EXAM_BACK_EVENT, { cancelable: true }))) return;
-    if (getPathname() === '/' || !canGoBack) {
+export function listenForAndroidBack(handleBack: () => BackResult): () => void {
+  if (typeof window === 'undefined') return () => {};
+  const android = isNativePlatform() && Capacitor.getPlatform() === 'android';
+  function onBack() {
+    if (handleBack() === 'allowExit' && android) {
       void CapacitorApp.exitApp().catch((error: unknown) => {
         console.warn('Kankor could not exit Android.', error);
       });
-    } else {
-      goBack();
     }
+  }
+
+  window.addEventListener(HARDWARE_BACK_EVENT, onBack);
+  let listening = true;
+  const registration = android ? CapacitorApp.addListener('backButton', () => {
+    if (listening) window.dispatchEvent(new Event(HARDWARE_BACK_EVENT));
   }).catch((error: unknown) => {
     console.warn('Kankor Android back listener registration failed.', error);
-  });
+  }) : undefined;
+
   return () => {
     listening = false;
-    void registration.then((listener) => listener?.remove()).catch((error: unknown) => {
+    window.removeEventListener(HARDWARE_BACK_EVENT, onBack);
+    void registration?.then((listener) => listener?.remove()).catch((error: unknown) => {
       console.warn('Kankor Android back listener cleanup failed.', error);
     });
   };
