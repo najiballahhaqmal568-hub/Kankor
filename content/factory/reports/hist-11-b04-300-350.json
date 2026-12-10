@@ -1,0 +1,1787 @@
+{
+  "schemaVersion": 1,
+  "batchId": "hist-11-b04-300-350",
+  "subject": "تاریخ",
+  "sourceLabel": "بانک سؤالات تاریخ صنف ۱۱",
+  "createdAt": "2026-12-10T15:53:20.918Z",
+  "summary": {
+    "totalInput": 51,
+    "autoVerified": 21,
+    "tripleConsensus": 0,
+    "doubleBlind": 21,
+    "quarantined": 28,
+    "gateRejected": 2
+  },
+  "autoVerifiedItems": [
+    {
+      "id": "hist-11-b04-302",
+      "subject": "تاریخ",
+      "topic": "تحولات سیاسی منطقه در دورهٔ سلطنت‌های اسلامی",
+      "curriculum_node_id": "hist-11-regional-powers",
+      "difficulty": "آسان",
+      "question": "در دوران صفویان به همکاری کدام اشخاص توپ‌های جنگی و تفنگچه ساخته شد؟",
+      "options": [
+        {
+          "text": "آنتونی",
+          "correct": false,
+          "why_wrong": "ناقص است؛ زیرا برادرش رابرت شرلی نیز در ساخت توپ‌های جنگی و تفنگچه همکاری داشت."
+        },
+        {
+          "text": "رابرت شرلی",
+          "correct": false,
+          "why_wrong": "ناقص است؛ زیرا برادرش آنتونی نیز در این همکاری شریک بود."
+        },
+        {
+          "text": "شاه عباس اول",
+          "correct": false,
+          "why_wrong": "شاه عباس اول پادشاه صفوی بود، نه دو برادر انگلیسی همکار در ساخت این سلاح‌ها."
+        },
+        {
+          "text": "۱ و ۲ درست است",
+          "correct": true,
+          "why_correct": "طبق متن کتاب درسی، توپ‌های جنگی و تفنگچه به همکاری هر دو برادر انگلیسی، آنتونی و رابرت شرلی، ساخته شد."
+        }
+      ],
+      "explanation": "در دوران صفویان، ایران از دانش نظامی اروپاییان بهره برد و به همکاری دو برادر انگلیسی به نام‌های آنتونی و رابرت شرلی توپ‌های جنگی و تفنگچه ساخته شد.",
+      "chapter_ref": "درس بیست و سوم: ایران در قرون جدید",
+      "language": "dari",
+      "source": "بانک سؤالات تاریخ صنف ۱۱",
+      "source_type": "bank",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": null,
+        "pass1_index": 3,
+        "pass2_index": 3,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "به همکاری دو برادر انگلیسی به نامهای آنتونی (Antony) و رابرت شرلی (Rabertsherley) توپهای جنگی و تفنگچه ساخته شد.",
+        "pass1_page": "91",
+        "pass2_quote": "به همکاری دو برادر انگلیسی به نامهای آنتونی (Antony) و رابرت شرلی (Rabertsherley) توپهای جنگی و تفنگچه ساخته شد.",
+        "pass2_page": "91",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-10T15:53:20.918Z",
+        "tier": "double_blind"
+      }
+    },
+    {
+      "id": "hist-11-b04-303",
+      "subject": "تاریخ",
+      "topic": "تحولات سیاسی منطقه در دورهٔ سلطنت‌های اسلامی",
+      "curriculum_node_id": "hist-11-regional-powers",
+      "difficulty": "آسان",
+      "question": "پس از سقوط حکومت صفوی، کی‌ها به جای صفویان بر ایران مسلط شدند؟",
+      "options": [
+        {
+          "text": "ازبکان",
+          "correct": false,
+          "why_wrong": "در کتاب درسی، ازبکان جایگزین صفویان بر ایران معرفی نشده‌اند."
+        },
+        {
+          "text": "ترکان",
+          "correct": false,
+          "why_wrong": "طبق کتاب درسی، عثمانی‌ها تنها به بخش‌هایی از ایران تجاوز کردند و جایگزین دولت صفوی بر ایران نشدند."
+        },
+        {
+          "text": "افغان‌ها",
+          "correct": true,
+          "why_correct": "طبق متن کتاب درسی، پس از سقوط قدرت صفوی در اصفهان، افغان‌ها (هوتکیان) به جای صفویان بر ایران مسلط شدند."
+        },
+        {
+          "text": "هندی‌ها",
+          "correct": false,
+          "why_wrong": "هندی‌ها پس از سقوط حکومت صفوی بر ایران مسلط نشدند."
+        }
+      ],
+      "explanation": "طبق متن کتاب درسی، پس از فروپاشی قدرت صفویان در اصفهان، افغان‌ها (دولت هوتکی) به جای صفویان بر ایران مسلط شدند، هرچند حکمروایی آنان دیر نپایید.",
+      "chapter_ref": "درس بیست و سوم: ایران در قرون جدید",
+      "language": "dari",
+      "source": "بانک سؤالات تاریخ صنف ۱۱",
+      "source_type": "bank",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": null,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "پس از سقوط حکومت صفوی، افغانها به جای صفویان بر ایران مسلط شدند؛ اما مدت حکمروایی افغانها بر ایران طول زیادی نکشید؛",
+        "pass1_page": "92",
+        "pass2_quote": "پس از سقوط حکومت صفوی، افغانها به جای صفویان بر ایران مسلط شدند؛",
+        "pass2_page": "92",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-10T15:53:20.918Z",
+        "tier": "double_blind"
+      }
+    },
+    {
+      "id": "hist-11-b04-305",
+      "subject": "تاریخ",
+      "topic": "تحولات سیاسی منطقه در دورهٔ سلطنت‌های اسلامی",
+      "curriculum_node_id": "hist-11-regional-powers",
+      "difficulty": "آسان",
+      "question": "پس از قتل کدام شخص در سال ۱۷۴۷ م. ایران دچار پراگندگی و اختلافات داخلی گردید؟",
+      "options": [
+        {
+          "text": "اسماعیل",
+          "correct": false,
+          "why_wrong": "شاه اسماعیل صفوی در سال ۱۵۲۴ م. درگذشت و به واقعهٔ سال ۱۷۴۷ م. مربوط نیست."
+        },
+        {
+          "text": "نادر افشار",
+          "correct": true,
+          "why_correct": "طبق متن کتاب درسی، پس از قتل نادر افشار در سال ۱۷۴۷ م. (۱۱۶۰ ق.) ایران دچار پراکندگی‌ها و اختلافات داخلی شد."
+        },
+        {
+          "text": "شاه عباس اول",
+          "correct": false,
+          "why_wrong": "شاه عباس اول در سال ۱۶۲۹ م. وفات یافت نه در سال ۱۷۴۷ م."
+        },
+        {
+          "text": "شاه عباس دوم",
+          "correct": false,
+          "why_wrong": "شاه عباس دوم از پادشاهان صفوی قرن هفدهم بود و به سال ۱۷۴۷ م. ربطی ندارد."
+        }
+      ],
+      "explanation": "طبق متن کتاب درسی، پس از قتل نادر افشار در سال ۱۷۴۷ م. (۱۱۶۰ ق.) بنیان حکومت او از هم پاشید و ایران دچار پراکندگی‌ها و اختلافات داخلی گردید.",
+      "chapter_ref": "درس بیست و سوم: ایران در قرون جدید",
+      "language": "dari",
+      "source": "بانک سؤالات تاریخ صنف ۱۱",
+      "source_type": "bank",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": null,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "اما سالهای اخیر حکومت نادر افشار برای مردم ایران سالهای دشوار بود و پس از قتل وی در سال (۱۱۶۰ق. / ۱۷۴۷م.) ایران دچار پراکنده گیها و اختلافات داخلی گردید.",
+        "pass1_page": "92",
+        "pass2_quote": "اما سالهای اخیر حکومت نادر افشار برای مردم ایران سالهای دشوار بود و پس از قتل وی در سال (۱۱۶۰ق. / ۱۷۴۷م.) ایران دچار پراکنده گیها و اختلافات داخلی گردید.",
+        "pass2_page": "92",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-10T15:53:20.918Z",
+        "tier": "double_blind"
+      }
+    },
+    {
+      "id": "hist-11-b04-307",
+      "subject": "تاریخ",
+      "topic": "تحولات سیاسی منطقه در دورهٔ سلطنت‌های اسلامی",
+      "curriculum_node_id": "hist-11-regional-powers",
+      "difficulty": "آسان",
+      "question": "کدام یک از اشخاص ذیل خود را وکیل‌الرعایا خواند؟",
+      "options": [
+        {
+          "text": "اسماعیل",
+          "correct": false,
+          "why_wrong": "عنوان پادشاهی ظاهری برای شاه اسماعیل سوم صفوی گذاشته شد و لقب وکیل‌الرعایا از آنِ او نبود."
+        },
+        {
+          "text": "کریم خان",
+          "correct": true,
+          "why_correct": "طبق متن کتاب درسی، کریم خان زند پس از کنار زدن رقیبانش خود را «وکیل‌الرعایا» (وکیل یا نمایندهٔ مردم) خواند."
+        },
+        {
+          "text": "شاه عباس",
+          "correct": false,
+          "why_wrong": "در کتاب درسی لقب وکیل‌الرعایا به شاه عباس نسبت داده نشده است."
+        },
+        {
+          "text": "هیچ‌کدام",
+          "correct": false,
+          "why_wrong": "پاسخ درست (کریم خان) در گزینهٔ دوم موجود است."
+        }
+      ],
+      "explanation": "کریم خان زند پس از تصاحب اصفهان و برداشتن رقیبانش از سر راه، عنوان پادشاهی را ظاهراً برای شاه اسماعیل سوم صفوی گذاشت و خود را «وکیل‌الرعایا» خواند.",
+      "chapter_ref": "درس بیست و سوم: ایران در قرون جدید",
+      "language": "dari",
+      "source": "بانک سؤالات تاریخ صنف ۱۱",
+      "source_type": "bank",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": null,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "کریم خان همراه با افراد قبلیه خود و سپاهیان اش بعد از تصاحب شهر اصفهان طی یک سلسله نبردها، تمام رقیبان خود را از میان برداشت و خود را وکیل الرعایا (وکیل یا نماینده مردم) خواند",
+        "pass1_page": "93",
+        "pass2_quote": "کریم خان همراه با افراد قبلیه خود و سپاهیان اش بعد از تصاحب شهر اصفهان طی یک سلسله نبردها، تمام رقیبان خود را از میان برداشت و خود را وکیل الرعایا (وکیل یا نماینده مردم) خواند",
+        "pass2_page": "93",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-10T15:53:20.918Z",
+        "tier": "double_blind"
+      }
+    },
+    {
+      "id": "hist-11-b04-310",
+      "subject": "تاریخ",
+      "topic": "تحولات سیاسی منطقه در دورهٔ سلطنت‌های اسلامی",
+      "curriculum_node_id": "hist-11-regional-powers",
+      "difficulty": "آسان",
+      "question": "کریم خان زند در کدام سال وفات یافت؟",
+      "options": [
+        {
+          "text": "۱۷۸۹ م.",
+          "correct": false,
+          "why_wrong": "ده سال پس از سال وفات کریم خان زند در کتاب درسی است."
+        },
+        {
+          "text": "۱۷۹۷ م.",
+          "correct": false,
+          "why_wrong": "با تاریخ ذکرشده در کتاب درسی مطابقت ندارد."
+        },
+        {
+          "text": "۱۷۹۸ م.",
+          "correct": false,
+          "why_wrong": "پس از تاریخ ذکرشده برای مرگ کریم خان زند در کتاب درسی است."
+        },
+        {
+          "text": "۱۷۷۹ م.",
+          "correct": true,
+          "why_correct": "طبق متن کتاب درسی، کریم خان زند در سال ۱۷۷۹ م. (۱۱۹۳ ق.) وفات یافت."
+        }
+      ],
+      "explanation": "کریم خان زند در سال ۱۷۷۹ م. (۱۱۹۳ ق.) درگذشت و پس از مرگ او جنگ‌های داخلی در ایران از سر گرفته شد.",
+      "chapter_ref": "درس بیست و سوم: ایران در قرون جدید",
+      "language": "dari",
+      "source": "بانک سؤالات تاریخ صنف ۱۱",
+      "source_type": "bank",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": null,
+        "pass1_index": 3,
+        "pass2_index": 3,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "با مرگ کریم خان زند در سال (۱۱۹۳ق./۱۷۷۹م.)، جنگهای داخلی در ایران از سر گرفته شد.",
+        "pass1_page": "93",
+        "pass2_quote": "با مرگ کریم خان زند در سال (۱۱۹۳ق./۱۷۷۹م.)، جنگهای داخلی در ایران از سر گرفته شد.",
+        "pass2_page": "93",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-10T15:53:20.918Z",
+        "tier": "double_blind"
+      }
+    },
+    {
+      "id": "hist-11-b04-311",
+      "subject": "تاریخ",
+      "topic": "تحولات سیاسی منطقه در دورهٔ سلطنت‌های اسلامی",
+      "curriculum_node_id": "hist-11-regional-powers",
+      "difficulty": "آسان",
+      "question": "بعد از مرگ کریم خان زند کدام حکومت در ایران روی کار آمد؟",
+      "options": [
+        {
+          "text": "ساسانی‌ها",
+          "correct": false,
+          "why_wrong": "دولت ساسانی مربوط به دورهٔ پیش از اسلام و صدر اسلام بود نه پس از زندیه."
+        },
+        {
+          "text": "سامانی‌ها",
+          "correct": false,
+          "why_wrong": "سامانیان در قرون وسطی حکومت می‌کردند و ربطی به دورهٔ پس از کریم خان زند ندارند."
+        },
+        {
+          "text": "قاجار",
+          "correct": true,
+          "why_correct": "طبق متن کتاب درسی، پس از مرگ کریم خان زند و یک دوره جنگ داخلی، سرانجام قاجارها حکومت ایران را در اختیار گرفتند."
+        },
+        {
+          "text": "صفوی",
+          "correct": false,
+          "why_wrong": "حکومت صفوی پیش از افشاریان و زندیه در ایران فرمانروایی داشت."
+        }
+      ],
+      "explanation": "پس از مرگ کریم خان زند، قدرت بلافاصله به قاجارها منتقل نشد، بلکه نخست جنگ‌های داخلی در ایران از سر گرفته شد و سرانجام خاندان قاجار حکومت ایران را به دست گرفت.",
+      "chapter_ref": "درس بیست و سوم: ایران در قرون جدید",
+      "language": "dari",
+      "source": "بانک سؤالات تاریخ صنف ۱۱",
+      "source_type": "bank",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": null,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "با مرگ کریم خان زند در سال (۱۱۹۳ق./۱۷۷۹م.)، جنگهای داخلی در ایران از سر گرفته شد. سرانجام، یکی از طرف های قدرت در ایران که قاجار نامیده می شدند، حکومت آن کشور را در اختیار گرفتند.",
+        "pass1_page": "93",
+        "pass2_quote": "سرانجام، یکی از طرف های قدرت در ایران که قاجار نامیده می شدند، حکومت آن کشور را در اختیار گرفتند.",
+        "pass2_page": "93",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-10T15:53:20.918Z",
+        "tier": "double_blind"
+      }
+    },
+    {
+      "id": "hist-11-b04-315",
+      "subject": "تاریخ",
+      "topic": "تحولات سیاسی منطقه در دورهٔ سلطنت‌های اسلامی",
+      "curriculum_node_id": "hist-11-regional-powers",
+      "difficulty": "آسان",
+      "question": "در زمان گوپتاها کدام علوم بیشتر مورد توجه قرار می‌گرفت؟",
+      "options": [
+        {
+          "text": "ریاضی",
+          "correct": true,
+          "why_correct": "طبق متن کتاب درسی، در دوران گوپتاها علوم به‌خصوص ریاضی مورد توجه قرار گرفت."
+        },
+        {
+          "text": "فزیک",
+          "correct": false,
+          "why_wrong": "در متن درس به فزیک برای دورهٔ گوپتاها اشاره نشده است."
+        },
+        {
+          "text": "کیمیا",
+          "correct": false,
+          "why_wrong": "در کتاب درسی کیمیا برای این دوره ذکر نشده است."
+        },
+        {
+          "text": "نجوم",
+          "correct": false,
+          "why_wrong": "در شاهد کتاب درسی تنها علم ریاضی به‌طور مشخص نام برده شده است."
+        }
+      ],
+      "explanation": "در دوران سلسلهٔ گوپتا که از درخشان‌ترین دوره‌های فرهنگ هند به شمار می‌رود، علوم به‌خصوص علم ریاضی مورد توجه قرار گرفت.",
+      "chapter_ref": "درس بیست و چهارم: هند در قرون وسطی",
+      "language": "dari",
+      "source": "بانک سؤالات تاریخ صنف ۱۱",
+      "source_type": "bank",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": null,
+        "pass1_index": 0,
+        "pass2_index": 0,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "در این زمان علوم به خصوص ریاضی مورد توجه قرار گرفت.",
+        "pass1_page": "95",
+        "pass2_quote": "در اين زمان علوم به خصوص رياضى مورد توجه قرار گرفت.",
+        "pass2_page": "95",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-10T15:53:20.918Z",
+        "tier": "double_blind"
+      }
+    },
+    {
+      "id": "hist-11-b04-320",
+      "subject": "تاریخ",
+      "topic": "تحولات سیاسی منطقه در دورهٔ سلطنت‌های اسلامی",
+      "curriculum_node_id": "hist-11-regional-powers",
+      "difficulty": "آسان",
+      "question": "قطب‌الدین ایبک کدام شهر را به عنوان پایتخت انتخاب نمود؟",
+      "options": [
+        {
+          "text": "بمبئی",
+          "correct": false,
+          "why_wrong": "بمبئی پایتخت قطب‌الدین ایبک نبود."
+        },
+        {
+          "text": "مدراس",
+          "correct": false,
+          "why_wrong": "مدراس پایتخت قطب‌الدین ایبک نبود."
+        },
+        {
+          "text": "پنجاب",
+          "correct": false,
+          "why_wrong": "پنجاب یک ناحیه است نه شهر پایتخت قطب‌الدین ایبک."
+        },
+        {
+          "text": "دهلی",
+          "correct": true,
+          "why_correct": "طبق متن کتاب درسی، قطب‌الدین ایبک شهر دهلی را به عنوان پایتخت انتخاب نمود."
+        }
+      ],
+      "explanation": "قطب‌الدین ایبک پس از اعلام استقلال در هند، پایتخت را از لاهور به دهلی منتقل کرد و شهر دهلی را به عنوان پایتخت خود برگزید.",
+      "chapter_ref": "درس بیست و چهارم: هند در قرون وسطی",
+      "language": "dari",
+      "source": "بانک سؤالات تاریخ صنف ۱۱",
+      "source_type": "bank",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": null,
+        "pass1_index": 3,
+        "pass2_index": 3,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "ایبک خود را پادشاه مستقل هندوستان نامید. وی شهر دهلی را به عنوان پایتخت انتخاب نمود.",
+        "pass1_page": "96",
+        "pass2_quote": "ايبك خود را پادشاه مستقل هندوستان ناميد. وى شهر دهلى را به عنوان پايتخت انتخاب نمود.",
+        "pass2_page": "96",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-10T15:53:20.918Z",
+        "tier": "double_blind"
+      }
+    },
+    {
+      "id": "hist-11-b04-324",
+      "subject": "تاریخ",
+      "topic": "تحولات سیاسی منطقه در دورهٔ سلطنت‌های اسلامی",
+      "curriculum_node_id": "hist-11-regional-powers",
+      "difficulty": "آسان",
+      "question": "بابر تا سال ۱۵۲۶ م. چند بار به هندوستان هجوم برد؟",
+      "options": [
+        {
+          "text": "۴ بار",
+          "correct": false,
+          "why_wrong": "کمتر از تعداد حملات ذکرشده در کتاب درسی است."
+        },
+        {
+          "text": "۵ بار",
+          "correct": true,
+          "why_correct": "طبق متن کتاب درسی، بابر از سال ۱۵۱۹ م. تا سال ۱۵۲۶ م. پنج بار بر هندوستان هجوم برد."
+        },
+        {
+          "text": "۶ بار",
+          "correct": false,
+          "why_wrong": "بیشتر از تعداد ذکرشده در کتاب درسی است."
+        },
+        {
+          "text": "۷ بار",
+          "correct": false,
+          "why_wrong": "در کتاب درسی تعداد هجوم‌های بابر به هندوستان پنج بار ذکر شده نه هفت بار."
+        }
+      ],
+      "explanation": "بابر از سال ۱۵۱۹ م. حملات خود را به هندوستان آغاز کرد و تا سال ۱۵۲۶ م. پنج بار به آن سرزمین هجوم برد.",
+      "chapter_ref": "درس بیست و پنجم: هند در قرون جدید",
+      "language": "dari",
+      "source": "بانک سؤالات تاریخ صنف ۱۱",
+      "source_type": "bank",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": null,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "از سال (925 ق. 1519 م.) بر آن کشور حملات خویش را آغاز و تا سال (932 ق/ 1526 م) پنج بار، بر آن سرزمین هجوم برد",
+        "pass1_page": "97",
+        "pass2_quote": "از سال (925 ق. 1519 م.) بر آن كشور حملات خويش را آغاز و تا سال (932 ق/ 1526 م) پنج بار، بر آن سرزمين هجوم برد",
+        "pass2_page": "97",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-10T15:53:20.918Z",
+        "tier": "double_blind"
+      }
+    },
+    {
+      "id": "hist-11-b04-328",
+      "subject": "تاریخ",
+      "topic": "تحولات سیاسی منطقه در دورهٔ سلطنت‌های اسلامی",
+      "curriculum_node_id": "hist-11-regional-powers",
+      "difficulty": "آسان",
+      "question": "بابر در کدام شهر دفن گردیده است؟",
+      "options": [
+        {
+          "text": "مزار شریف",
+          "correct": false,
+          "why_wrong": "مزار شریف محل دفن بابر نیست."
+        },
+        {
+          "text": "کابل",
+          "correct": true,
+          "why_correct": "طبق متن کتاب درسی، جسد بابر مطابق وصیتش از هند به کابل انتقال یافت و در باغ بابر دفن شد."
+        },
+        {
+          "text": "غزنی",
+          "correct": false,
+          "why_wrong": "بابر در غزنی دفن نشده است."
+        },
+        {
+          "text": "قندهار",
+          "correct": false,
+          "why_wrong": "بابر در قندهار دفن نشده است."
+        }
+      ],
+      "explanation": "بابر پیش از فوت وصیت کرد که جسدش را در یکی از باغ‌های کابل دفن کنند و پس از مرگ، جسد او را از هند به کابل آوردند و در باغ بابر به خاک سپردند.",
+      "chapter_ref": "درس بیست و پنجم: هند در قرون جدید",
+      "language": "dari",
+      "source": "بانک سؤالات تاریخ صنف ۱۱",
+      "source_type": "bank",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": null,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "جسد او را از هند به کابل انتقال دادند و در باغی که همیشه دوست‌اش می‌داشت (باغ بابر) دفن نمودند.",
+        "pass1_page": "97",
+        "pass2_quote": "جسد او را از هند به كابل انتقال دادند و در باغى كه هميشه دوستاش مىداشت (باغ بابر) دفن نمودند.",
+        "pass2_page": "97",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-10T15:53:20.918Z",
+        "tier": "double_blind"
+      }
+    },
+    {
+      "id": "hist-11-b04-329",
+      "subject": "تاریخ",
+      "topic": "تحولات سیاسی منطقه در دورهٔ سلطنت‌های اسلامی",
+      "curriculum_node_id": "hist-11-regional-powers",
+      "difficulty": "آسان",
+      "question": "بعد از مرگ بابر چه کسی در هند به سلطنت رسید؟",
+      "options": [
+        {
+          "text": "جلال‌الدین",
+          "correct": false,
+          "why_wrong": "جلال‌الدین محمد اکبر پس از مرگ همایون به سلطنت رسید نه بلافاصله پس از بابر."
+        },
+        {
+          "text": "قطب‌الدین",
+          "correct": false,
+          "why_wrong": "قطب‌الدین ایبک از سلاطین دهلی در دورهٔ پیشین بود و ربطی به جانشینی بابر ندارد."
+        },
+        {
+          "text": "همایون",
+          "correct": true,
+          "why_correct": "طبق متن کتاب درسی، پس از وفات بابر، فرزندش همایون به سلطنت هند رسید."
+        },
+        {
+          "text": "شاه جهان",
+          "correct": false,
+          "why_wrong": "شاه جهان پس از جهانگیر به سلطنت رسید نه پس از بابر."
+        }
+      ],
+      "explanation": "پس از وفات بابر، فرزندش همایون بر تخت سلطنت هند نشست.",
+      "chapter_ref": "درس بیست و پنجم: هند در قرون جدید",
+      "language": "dari",
+      "source": "بانک سؤالات تاریخ صنف ۱۱",
+      "source_type": "bank",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": null,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "وقتی بابر وفات نمود، فرزندش همایون به سلطنت هند تکیه زد.",
+        "pass1_page": "98",
+        "pass2_quote": "وقتى بابر وفات نمود، فرزندش همايون به سلطنت هند تكيه زد.",
+        "pass2_page": "98",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-10T15:53:20.918Z",
+        "tier": "double_blind"
+      }
+    },
+    {
+      "id": "hist-11-b04-332",
+      "subject": "تاریخ",
+      "topic": "تحولات سیاسی منطقه در دورهٔ سلطنت‌های اسلامی",
+      "curriculum_node_id": "hist-11-regional-powers",
+      "difficulty": "آسان",
+      "question": "بعد از مرگ همایون، جلال‌الدین محمد اکبر در سن چند سالگی بر تخت هند نشست؟",
+      "options": [
+        {
+          "text": "۱۰ سالگی",
+          "correct": false,
+          "why_wrong": "کمتر از سن ذکرشده در کتاب درسی است."
+        },
+        {
+          "text": "۱۱ سالگی",
+          "correct": false,
+          "why_wrong": "کمتر از سن ذکرشده در کتاب درسی است."
+        },
+        {
+          "text": "۱۲ سالگی",
+          "correct": false,
+          "why_wrong": "یک سال کمتر از سن ذکرشده در کتاب درسی برای جلوس اکبر است."
+        },
+        {
+          "text": "۱۳ سالگی",
+          "correct": true,
+          "why_correct": "طبق متن کتاب درسی، جلال‌الدین محمد اکبر در سن ۱۳ سالگی پس از مرگ همایون بر تخت سلطنت هند نشست."
+        }
+      ],
+      "explanation": "پس از وفات همایون در سال ۱۵۵۶ م.، پسر ۱۳ ساله‌اش جلال‌الدین محمد اکبر بر تخت سلطنت هند نشست.",
+      "chapter_ref": "درس بیست و پنجم: هند در قرون جدید",
+      "language": "dari",
+      "source": "بانک سؤالات تاریخ صنف ۱۱",
+      "source_type": "bank",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": null,
+        "pass1_index": 3,
+        "pass2_index": 3,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "پس از او پسر 13 ساله اش، جلال‌الدین محمد اکبر بر تخت سلطنت هند نشست.",
+        "pass1_page": "98",
+        "pass2_quote": "پس از او پسر 13 ساله اش، جلالالدين محمد اكبر بر تخت سلطنت هند نشست.",
+        "pass2_page": "98",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-10T15:53:20.918Z",
+        "tier": "double_blind"
+      }
+    },
+    {
+      "id": "hist-11-b04-333",
+      "subject": "تاریخ",
+      "topic": "تحولات سیاسی منطقه در دورهٔ سلطنت‌های اسلامی",
+      "curriculum_node_id": "hist-11-regional-powers",
+      "difficulty": "آسان",
+      "question": "ابوالفضل علامی وزیر کدام یک از پادشاهان ذیل بود؟",
+      "options": [
+        {
+          "text": "همایون",
+          "correct": false,
+          "why_wrong": "ابوالفضل علامی وزیر پسر همایون (جلال‌الدین محمد اکبر) بود نه وزیر همایون."
+        },
+        {
+          "text": "بابر",
+          "correct": false,
+          "why_wrong": "ابوالفضل علامی وزیر جلال‌الدین اکبر بود نه وزیر بابر."
+        },
+        {
+          "text": "جلال‌الدین",
+          "correct": true,
+          "why_correct": "طبق متن کتاب درسی، ابوالفضل علامی وزیر دانشمند جلال‌الدین محمد اکبر بود."
+        },
+        {
+          "text": "هیچ‌کدام",
+          "correct": false,
+          "why_wrong": "پاسخ درست (جلال‌الدین) در گزینهٔ سوم موجود است."
+        }
+      ],
+      "explanation": "جلال‌الدین محمد اکبر به یاری وزیر دانشمندش ابوالفضل علامی، کشور هند را سر و سامان بخشید و منظم ساخت.",
+      "chapter_ref": "درس بیست و پنجم: هند در قرون جدید",
+      "language": "dari",
+      "source": "بانک سؤالات تاریخ صنف ۱۱",
+      "source_type": "bank",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": null,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "پس از او پسر 13 ساله اش، جلال‌الدین محمد اکبر بر تخت سلطنت هند نشست. اکبر مرد شجاع و یک سردار دلیر و خردمند بود. وی به یاری وزیر دانشمند اش ابوالفضل علامی کشور هند را سر و سامان بخشید و منظم ساخت",
+        "pass1_page": "98",
+        "pass2_quote": "اكبر مرد شجاع و يك سردار دلير و خردمند بود. وى به يارى وزير دانشمند اش ابوالفضل علامى كشور هند را سر و سامان بخشيد",
+        "pass2_page": "98",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-10T15:53:20.918Z",
+        "tier": "double_blind"
+      }
+    },
+    {
+      "id": "hist-11-b04-334",
+      "subject": "تاریخ",
+      "topic": "تحولات سیاسی منطقه در دورهٔ سلطنت‌های اسلامی",
+      "curriculum_node_id": "hist-11-regional-powers",
+      "difficulty": "آسان",
+      "question": "جلال‌الدین محمد اکبر چند سال سلطنت کرد؟",
+      "options": [
+        {
+          "text": "۳۰ سال",
+          "correct": false,
+          "why_wrong": "۳۰ سال در کتاب درسی مدت حکومت شاه جهان است نه اکبر."
+        },
+        {
+          "text": "۴۰ سال",
+          "correct": false,
+          "why_wrong": "کمتر از مدت ذکرشده در کتاب درسی است."
+        },
+        {
+          "text": "۵۰ سال",
+          "correct": true,
+          "why_correct": "طبق متن کتاب درسی، جلال‌الدین محمد اکبر پس از پنجاه سال سلطنت در سال ۱۶۰۵ م. وفات نمود."
+        },
+        {
+          "text": "۶۰ سال",
+          "correct": false,
+          "why_wrong": "بیشتر از مدت سلطنت اکبر در کتاب درسی است."
+        }
+      ],
+      "explanation": "طبق کتاب درسی، جلال‌الدین محمد اکبر از ۱۵۵۶ م. (۹۶۳ ق.) تا ۱۶۰۵ م. (۱۰۱۴ ق.) سلطنت کرد که در متن کتاب به‌صورت تقریبی «پنجاه سال» (معادل ۴۹ سال میلادی و ۵۱ سال قمری) بیان شده است.",
+      "chapter_ref": "درس بیست و پنجم: هند در قرون جدید",
+      "language": "dari",
+      "source": "بانک سؤالات تاریخ صنف ۱۱",
+      "source_type": "bank",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": null,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "اکبر سرانجام در سال (1014 ق. 1605م.) بعد از پنجاه سال سلطنت وفات نمود.",
+        "pass1_page": "98",
+        "pass2_quote": "اكبر سرانجام در سال (1014 ق. 1605م.) بعد از پنجاه سال سلطنت وفات نمود.",
+        "pass2_page": "98",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-10T15:53:20.918Z",
+        "tier": "double_blind"
+      }
+    },
+    {
+      "id": "hist-11-b04-335",
+      "subject": "تاریخ",
+      "topic": "تحولات سیاسی منطقه در دورهٔ سلطنت‌های اسلامی",
+      "curriculum_node_id": "hist-11-regional-powers",
+      "difficulty": "آسان",
+      "question": "بعد از جلال‌الدین محمد اکبر، چی کسی به عنوان جهانگیر به سلطنت رسید؟",
+      "options": [
+        {
+          "text": "سلیم",
+          "correct": true,
+          "why_correct": "طبق متن کتاب درسی، پس از اکبر فرزندش سلیم با عنوان «جهانگیر» پادشاه هندوستان شد."
+        },
+        {
+          "text": "سلیمان",
+          "correct": false,
+          "why_wrong": "در کتاب درسی نام پسر اکبر سلیم است نه سلیمان."
+        },
+        {
+          "text": "اورنگ زیب",
+          "correct": false,
+          "why_wrong": "اورنگ زیب پسر شاه جهان بود نه جانشین مستقیم اکبر."
+        },
+        {
+          "text": "هیچ‌کدام",
+          "correct": false,
+          "why_wrong": "پاسخ درست (سلیم) در گزینهٔ اول آمده است."
+        }
+      ],
+      "explanation": "پس از وفات اکبر، فرزندش سلیم که از مادر راجپوت به دنیا آمده بود، به عنوان جهانگیر به سلطنت هندوستان رسید.",
+      "chapter_ref": "درس بیست و پنجم: هند در قرون جدید",
+      "language": "dari",
+      "source": "بانک سؤالات تاریخ صنف ۱۱",
+      "source_type": "bank",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": null,
+        "pass1_index": 0,
+        "pass2_index": 0,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "پس از اکبر فرزندش سلیم به عنوان جهانگیر که از مادر راجپوت به دنیا آمده بود پادشاه هندوستان شد.",
+        "pass1_page": "99",
+        "pass2_quote": "پس از اكبر فرزندش سليم به عنوان جهانگير كه از مادر راجپوت به دنيا آمده بود پادشاه هندوستان شد.",
+        "pass2_page": "99",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-10T15:53:20.918Z",
+        "tier": "double_blind"
+      }
+    },
+    {
+      "id": "hist-11-b04-336",
+      "subject": "تاریخ",
+      "topic": "تحولات سیاسی منطقه در دورهٔ سلطنت‌های اسلامی",
+      "curriculum_node_id": "hist-11-regional-powers",
+      "difficulty": "آسان",
+      "question": "بعد از جهانگیر، پسرش شاه جهان مدت چند سال بر هند حکومت کرد؟",
+      "options": [
+        {
+          "text": "۲۰ سال",
+          "correct": false,
+          "why_wrong": "ده سال کمتر از مدت ذکرشده در کتاب درسی است."
+        },
+        {
+          "text": "۳۰ سال",
+          "correct": true,
+          "why_correct": "طبق متن کتاب درسی، شاه جهان مدت ۳۰ سال بر هند حکومت کرد."
+        },
+        {
+          "text": "۴۰ سال",
+          "correct": false,
+          "why_wrong": "ده سال بیشتر از مدت ذکرشده در کتاب درسی است."
+        },
+        {
+          "text": "۵۰ سال",
+          "correct": false,
+          "why_wrong": "۵۰ سال در کتاب درسی مدت سلطنت اکبر (و اورنگ زیب در صفحهٔ ۶۶) است نه شاه جهان."
+        }
+      ],
+      "explanation": "پس از جهانگیر، پسرش شاه جهان به سلطنت رسید و طبق کتاب درسی مدت ۳۰ سال بر هند حکومت کرد.",
+      "chapter_ref": "درس بیست و پنجم: هند در قرون جدید",
+      "language": "dari",
+      "source": "بانک سؤالات تاریخ صنف ۱۱",
+      "source_type": "bank",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": null,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "بعد از جهانگیر پسرش شاه جهان به سلطنت رسید. وی مدت 30 سی سال بر هند حکومت کرد.",
+        "pass1_page": "99",
+        "pass2_quote": "بعد از جهانگير پسرش شاه جهان به سلطنت رسيد. وى مدت 30 سى سال بر هند حكومت كرد.",
+        "pass2_page": "99",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-10T15:53:20.918Z",
+        "tier": "double_blind"
+      }
+    },
+    {
+      "id": "hist-11-b04-339",
+      "subject": "تاریخ",
+      "topic": "تحولات سیاسی منطقه در دورهٔ سلطنت‌های اسلامی",
+      "curriculum_node_id": "hist-11-regional-powers",
+      "difficulty": "آسان",
+      "question": "ضعف حکومت بابریان هند از زمان کدام پادشاه آغاز شد؟",
+      "options": [
+        {
+          "text": "اورنگ زیب",
+          "correct": true,
+          "why_correct": "طبق متن صریح صفحهٔ ۱۰۰ کتاب درسی، ضعف حکومت بابریان هند از روزگار اورنگ زیب آغاز شد."
+        },
+        {
+          "text": "جلال‌الدین",
+          "correct": false,
+          "why_wrong": "در زمان جلال‌الدین محمد اکبر، امپراتوری مغولان در هند به اوج قدرت رسید."
+        },
+        {
+          "text": "جهانگیر",
+          "correct": false,
+          "why_wrong": "در کتاب درسی آغاز ضعف بابریان به روزگار اورنگ زیب نسبت داده شده نه جهانگیر."
+        },
+        {
+          "text": "شاه جهان",
+          "correct": false,
+          "why_wrong": "در کتاب درسی آغاز ضعف حکومت بابریان از دورهٔ پسرش اورنگ زیب ذکر شده است."
+        }
+      ],
+      "explanation": "بر اساس متن کتاب درسی، ضعف حکومت بابریان هند از روزگار اورنگ زیب آغاز شد و در زمان جانشینان او ادامه یافت.",
+      "chapter_ref": "درس بیست و پنجم: هند در قرون جدید",
+      "language": "dari",
+      "source": "بانک سؤالات تاریخ صنف ۱۱",
+      "source_type": "bank",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": null,
+        "pass1_index": 0,
+        "pass2_index": 0,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "ضعف حکومت بابریان هند از روزگار اورنگ زیب آغاز شد.",
+        "pass1_page": "100",
+        "pass2_quote": "ضعف حكومت بابريان هند از روزگار اورنگ زيب آغاز شد.",
+        "pass2_page": "100",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-10T15:53:20.918Z",
+        "tier": "double_blind"
+      }
+    },
+    {
+      "id": "hist-11-b04-341",
+      "subject": "تاریخ",
+      "topic": "تحولات سیاسی منطقه در دورهٔ سلطنت‌های اسلامی",
+      "curriculum_node_id": "hist-11-regional-powers",
+      "difficulty": "آسان",
+      "question": "زبان رسمی دولت بابریان چی بود؟",
+      "options": [
+        {
+          "text": "پشتو",
+          "correct": false,
+          "why_wrong": "در کتاب درسی پشتو به عنوان زبان رسمی دولت بابریان هند ذکر نشده است."
+        },
+        {
+          "text": "دری",
+          "correct": true,
+          "why_correct": "طبق متن کتاب درسی، در عصر بابریان، زبان دری زبان رسمی دولتی هند قرار گرفت."
+        },
+        {
+          "text": "ترکی",
+          "correct": false,
+          "why_wrong": "در کتاب درسی زبان رسمی دولتی بابریان هند، دری ذکر شده نه ترکی."
+        },
+        {
+          "text": "۱ و ۳ درست است",
+          "correct": false,
+          "why_wrong": "نه پشتو و نه ترکی زبان رسمی دولت بابریان هند نبودند."
+        }
+      ],
+      "explanation": "طبق درس بیست و ششم کتاب درسی، در دورهٔ بابریان هند زبان دری به عنوان زبان رسمی دولتی آن کشور قرار گرفت.",
+      "chapter_ref": "درس بیست و ششم: علم، فرهنگ و هنر در دورهٔ بابری‌های هند",
+      "language": "dari",
+      "source": "بانک سؤالات تاریخ صنف ۱۱",
+      "source_type": "bank",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": null,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "در آن زمان قسمت مهم سرزمین هند تحت حکومت مسلمانان قرار داشت. دری، زبان رسمی دولتی آن کشور قرار گرفت.",
+        "pass1_page": "101",
+        "pass2_quote": "در آن زمان قسمت مهم سرزمين هند تحت حكومت مسلمانان قرار داشت. درى، زبان رسمى دولتى آن كشور قرار گرفت.",
+        "pass2_page": "101",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-10T15:53:20.918Z",
+        "tier": "double_blind"
+      }
+    },
+    {
+      "id": "hist-11-b04-342",
+      "subject": "تاریخ",
+      "topic": "تحولات سیاسی منطقه در دورهٔ سلطنت‌های اسلامی",
+      "curriculum_node_id": "hist-11-regional-powers",
+      "difficulty": "آسان",
+      "question": "به دستور کدام پادشاه بسیاری از کتاب‌های سانسکریت به زبان دری ترجمه شد؟",
+      "options": [
+        {
+          "text": "اورنگ زیب",
+          "correct": false,
+          "why_wrong": "در کتاب درسی این اقدام به جلال‌الدین اکبر نسبت داده شده نه به اورنگ زیب."
+        },
+        {
+          "text": "جهانگیر",
+          "correct": false,
+          "why_wrong": "دستور ترجمهٔ کتاب‌های سانسکریت به دری در کتاب درسی از آنِ پدرش اکبر شاه است."
+        },
+        {
+          "text": "شاه جهان",
+          "correct": false,
+          "why_wrong": "این اقدام فرهنگی در کتاب درسی به اکبر شاه نسبت داده شده نه به شاه جهان."
+        },
+        {
+          "text": "جلال‌الدین اکبر",
+          "correct": true,
+          "why_correct": "طبق متن کتاب درسی، به دستور اکبر شاه بسیاری از کتاب‌های سانسکریت به زبان دری ترجمه شد."
+        }
+      ],
+      "explanation": "طبق متن کتاب درسی، به دستور جلال‌الدین محمد اکبر بسیاری از کتاب‌های سانسکریت به زبان دری ترجمه شد که باعث ترویج بیشتر زبان دری در هند گردید.",
+      "chapter_ref": "درس بیست و ششم: علم، فرهنگ و هنر در دورهٔ بابری‌های هند",
+      "language": "dari",
+      "source": "بانک سؤالات تاریخ صنف ۱۱",
+      "source_type": "bank",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": null,
+        "pass1_index": 3,
+        "pass2_index": 3,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "به دستور اکبر شاه بسیاری از کتابهای سانسکریت به زبان دری ترجمه شد.",
+        "pass1_page": "101",
+        "pass2_quote": "به دستور اكبر شاه بسيارى از كتابهاى سانسكريت به زبان درى ترجمه شد.",
+        "pass2_page": "101",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-10T15:53:20.918Z",
+        "tier": "double_blind"
+      }
+    },
+    {
+      "id": "hist-11-b04-345",
+      "subject": "تاریخ",
+      "topic": "تحولات سیاسی منطقه در دورهٔ سلطنت‌های اسلامی",
+      "curriculum_node_id": "hist-11-regional-powers",
+      "difficulty": "آسان",
+      "question": "تاج محل در کدام شهر اعمار گردید؟",
+      "options": [
+        {
+          "text": "دهلی",
+          "correct": false,
+          "why_wrong": "طبق کتاب درسی، قلعهٔ سرخ شاه جهان در دهلی ساخته شد نه تاج محل."
+        },
+        {
+          "text": "بمبئی",
+          "correct": false,
+          "why_wrong": "در کتاب درسی محل تاج محل شهر آگره ذکر شده نه بمبئی."
+        },
+        {
+          "text": "مدراس",
+          "correct": false,
+          "why_wrong": "تاج محل در مدراس اعمار نشده است."
+        },
+        {
+          "text": "آگره",
+          "correct": true,
+          "why_correct": "طبق متن کتاب درسی، تاج محل در شهر آگره ساخته شد."
+        }
+      ],
+      "explanation": "طبق متن کتاب درسی، تاج محل از عمارات به‌یادماندنی دورهٔ بابریان هند است که در شهر آگره ساخته شد.",
+      "chapter_ref": "درس بیست و ششم: علم، فرهنگ و هنر در دورهٔ بابری‌های هند",
+      "language": "dari",
+      "source": "بانک سؤالات تاریخ صنف ۱۱",
+      "source_type": "bank",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": null,
+        "pass1_index": 3,
+        "pass2_index": 3,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "باغها، عمارات و قصرهای زیاد و به یاد ماندنی مثل تاج محل در شهر آگره، قصر اکبر در فاتح پور، قلعهٔ سرخ شاه جهان در دهلی و بناهای زیاد در شهرهای مختلف هندوستان ساخته شد؛",
+        "pass1_page": "101-102",
+        "pass2_quote": "باغها، عمارات و قصرهاى زياد و به ياد ماندنى مثل تاج محل در شهر آگره",
+        "pass2_page": "101",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-10T15:53:20.918Z",
+        "tier": "double_blind"
+      }
+    },
+    {
+      "id": "hist-11-b04-346",
+      "subject": "تاریخ",
+      "topic": "تحولات سیاسی منطقه در دورهٔ سلطنت‌های اسلامی",
+      "curriculum_node_id": "hist-11-regional-powers",
+      "difficulty": "آسان",
+      "question": "موسیقی بعد از کدام قرن در هندوستان شگوفا شد؟",
+      "options": [
+        {
+          "text": "یازدهم",
+          "correct": false,
+          "why_wrong": "در کتاب درسی قرن یازدهم برای شکوفایی موسیقی در هند ذکر نشده است."
+        },
+        {
+          "text": "دوازدهم",
+          "correct": false,
+          "why_wrong": "یک قرن پیش از زمان ذکرشده در کتاب درسی است."
+        },
+        {
+          "text": "سیزدهم",
+          "correct": true,
+          "why_correct": "طبق متن کتاب درسی، موسیقی بعد از قرن سیزدهم در هندوستان شکوفا شد."
+        },
+        {
+          "text": "چهاردهم",
+          "correct": false,
+          "why_wrong": "یک قرن پس از زمان ذکرشده در کتاب درسی است."
+        }
+      ],
+      "explanation": "بر اساس متن کتاب درسی، موسیقی بعد از قرن سیزدهم در هندوستان شکوفا شد و همهٔ پادشاهان مغول هند به‌جز اورنگ زیب مشوق موسیقی بودند.",
+      "chapter_ref": "درس بیست و ششم: علم، فرهنگ و هنر در دورهٔ بابری‌های هند",
+      "language": "dari",
+      "source": "بانک سؤالات تاریخ صنف ۱۱",
+      "source_type": "bank",
+      "verified": true,
+      "audit": {
+        "decision": "auto_verified",
+        "form_key_index": null,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "موسیقی نیز بعد از قرن سیزدهم در هندوستان شکوفا شد، تمامی پادشاهان مغول هند به جز از اورنگ زیب، مشوق موسیقی بودند.",
+        "pass1_page": "103",
+        "pass2_quote": "موسيقى نيز بعد از قرن سيزدهم در هندوستان شكوفا شد، تمامى پادشاهان مغول هند به جز از اورنگ زيب، مشوق موسيقى بودند.",
+        "pass2_page": "103",
+        "quarantine_reasons": [],
+        "verified_at": "2026-12-10T15:53:20.918Z",
+        "tier": "double_blind"
+      }
+    }
+  ],
+  "quarantinedItems": [
+    {
+      "id": "hist-11-b04-301",
+      "question": "از جمله پادشاهان مشهور سلسلهٔ صفوی کی بود؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "low",
+        "pass2_confidence": "low",
+        "pass1_quote": "از جمله پادشاهان مشهور سلسله صفوی، شاه عباس اول نام داشت. وی به یاری مشاوران و سپاهیان وفادار خود، تهداب حکومت صفوی را تقویه کرد؛",
+        "pass1_page": "91",
+        "pass2_quote": "از جمله پادشاهان مشهور سلسله صفوی، شاه عباس اول نام داشت.",
+        "pass2_page": "91",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass1_confidence_not_high",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T15:53:20.918Z"
+      },
+      "pass1_notes": "کلید قبلی بانک: شاخص 1. سؤال به‌طور کلی از «پادشاهان مشهور» می‌پرسد در حالی که اسماعیل صفوی (بنیان‌گذار سلسله در همین صفحه) نیز در گزینه‌ها حضور دارد؛ صرف تکرار عبارت کتاب وجه تمایز تاریخی روشنی میان گزینهٔ ۰ و ۱ ایجاد نمی‌کند و سؤال به بازنویسی نیاز دارد.",
+      "pass2_flaw_reason": "کاربرد عبارت «از جمله پادشاهان مشهور» در کنار آوردن «اسماعیل صفوی» به عنوان یکی از گزینه‌ها سبب ابهام و چندپاسخه شدن سؤال می‌شود، هرچند عبارت سؤال عیناً از جملهٔ مربوط به شاه عباس اول در ص ۹۱ گرفته شده است."
+    },
+    {
+      "id": "hist-11-b04-304",
+      "question": "تخت طاووس به دستور چی کسی ساخته شد؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "medium",
+        "pass2_confidence": "high",
+        "pass1_quote": "بعد به هند لشکر کشید و غنایم بی شماری به شمول تخت طاووس که به دستور شاه جهان و برای جلوس این پادشاه ساخته شده بود و الماس معروف کوه نور را غارت نموده و با خود به ایران برد.",
+        "pass1_page": "92",
+        "pass2_quote": "تخت طاووس که به دستور شاه جهان و برای جلوس این پادشاه ساخته شده بود",
+        "pass2_page": "92",
+        "quarantine_reasons": [
+          "pass1_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T15:53:20.918Z"
+      },
+      "pass1_notes": "کلید قبلی بانک: شاخص 1. شاهد تکمیلی دربارهٔ ساخت تخت طاووس به دستور شاه جهان در صفحهٔ ۹۹ نیز آمده است. در بافت پادشاهان بابری این سؤال، «جهانگیر» و «سلیم شاه» می‌توانند به یک شخص اشاره داشته باشند (صفحهٔ ۶۶ کتاب: «پسرش سلیم شاه با عنوان جهانگیر»)، گرچه «سلیم شاه» نام سلیم شاه سوری (صفحهٔ ۸۶) نیز هست؛ این هم‌پوشانی در گزینه‌های انحرافی، کیفیت ساختار گزینه‌ها را کاهش می‌دهد."
+    },
+    {
+      "id": "hist-11-b04-306",
+      "question": "فرماندهان نادر شاه کجا را برای حکومت خویش انتخاب کردند؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "medium",
+        "pass2_confidence": "medium",
+        "pass1_quote": "فرماندهان نادر شاه خراسان ایران را برای حکومت خویش انتخاب کردند",
+        "pass1_page": "92",
+        "pass2_quote": "فرماندهان نادر شاه خراسان ایران را برای حکومت خویش انتخاب کردند، بخش های دیگر ایران نیز به دست فرماندهان نظامی و رؤسای قبایل افتاد",
+        "pass2_page": "92",
+        "quarantine_reasons": [
+          "pass1_confidence_not_high",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T15:53:20.918Z"
+      },
+      "pass1_notes": "کلید قبلی بانک: شاخص 1. عبارت دقیق کتاب درسی «خراسان ایران» است، اما در گزینهٔ بانک به‌صورت کلی «ایران» آورده شده که گسترده‌تر از متن شاهد است."
+    },
+    {
+      "id": "hist-11-b04-308",
+      "question": "در کدام جنگ آزاد خان افغان‌ها را شکست داد و به آذربایجان مسلط شد؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "low",
+        "pass2_confidence": "low",
+        "pass1_quote": "کریم خان بعد از چندین نبرد بالآخره در جنگ «خشت» آزاد خان افغان را شکست داده و به آذربایجان هم مسلط گردید.",
+        "pass1_page": "93",
+        "pass2_quote": "کریم خان بعد از چندین نبرد بالآخره در جنگ «خشت» آزاد خان افغان را شکست داده و به آذربایجان هم مسلط گردید.",
+        "pass2_page": "93",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass1_confidence_not_high",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T15:53:20.918Z"
+      },
+      "pass1_notes": "کلید قبلی بانک: شاخص 1. بازیگران نبرد در صورت سؤال وارونه شده‌اند: شاهد کتاب درسی کریم خان زند را پیروز بر آزاد خان افغان معرفی می‌کند، اما در صورت سؤال بانک به اشتباه «آزاد خان افغان‌ها را شکست داد» آمده است؛ تا بازنویسی صورت سؤال، اعتماد low می‌ماند. دربارهٔ گزینهٔ ملازجرد، تاریخ این نبرد در صفحهٔ ۴۰ کتاب ۴۶۲ ق./ ۱۰۷۰ م. ثبت شده و در منابع تاریخی و بخش دیگر بانک ۱۰۷۱ م. آمده است؛ از ذکر تاریخ اختلافی در دلیل گزینه پرهیز شد.",
+      "pass2_flaw_reason": "صورت سؤال غلط و مخالف متن کتاب است؛ طبق ص ۹۳، کریم خان در جنگ «خشت» آزاد خان افغان را شکست داد و بر آذربایجان مسلط شد، نه این‌که آزاد خان افغان‌ها را شکست داده باشد."
+    },
+    {
+      "id": "hist-11-b04-309",
+      "question": "کریم خان زند کدام شهر را مرکز حکومت خویش انتخاب نمود؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "کریم خان شهر شیراز را به عنوان مرکز خویش انتخاب نمود.",
+        "pass1_page": "93",
+        "pass2_quote": "کریم خان شهر شیراز را به عنوان مرکز خویش انتخاب نمود.",
+        "pass2_page": "93",
+        "quarantine_reasons": [
+          "editorial_review"
+        ],
+        "verified_at": "2026-12-10T15:53:20.918Z",
+        "tier": "double_blind"
+      },
+      "editorial": {
+        "id": "hist-11-b04-309",
+        "reason": "شهر شیراز در هر دو پاس تأیید شده است. توضیح پاس اول می‌گوید عنوان پادشاهی به کریم خان سپرده شد. ایرانیکا تصریح می‌کند که او از پذیرفتن عنوان شاه خودداری کرد و عنوان وکیل را حفظ کرد. توضیح باید به گزینش شیراز محدود شود یا این تمایز را روشن کند.",
+        "sources": [
+          "https://www.iranicaonline.org/articles/karim-khan-zand"
+        ]
+      },
+      "pass1_notes": "کلید قبلی بانک: شاخص 1."
+    },
+    {
+      "id": "hist-11-b04-312",
+      "question": "تجارت انگلیس‌ها با ایران از کدام یک از بنادر زیر انجام می‌شد؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "low",
+        "pass2_confidence": "high",
+        "pass1_quote": "انگلستان در پی گسترش فعالیتهای استعماری خود با دولت زندیه قراردادی امضا کرد که به اساس آن اجازه تجارت را در بندر خلیج فارس به دست آورد.",
+        "pass1_page": "93-94",
+        "pass2_quote": "انگلستان در پی گسترش فعالیتهای استعماری خود با دولت زندیه قراردادی امضا کرد که به اساس آن اجازه تجارت را در بندر خلیج فارس به دست آورد.",
+        "pass2_page": "93",
+        "quarantine_reasons": [
+          "pass1_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T15:53:20.918Z"
+      },
+      "pass1_notes": "کلید قبلی بانک: شاخص 1. متن درس در صفحهٔ ۹۳ نام بندر مشخصی (مانند بندر بوشهر یا بندر عباس) را ذکر نکرده و به عبارت نادقیق «بندر خلیج فارس» بسنده کرده است که عیناً در سؤال ششم صفحهٔ ۹۴ نیز تکرار شده؛ چون «بندر خلیج فارس» نام یک بندر معین نیست، اعتماد low ثبت شد.",
+      "supplementalEvidence": {
+        "observation": "ایرانیکا بندر بوشهر را برای ایجاد مرکز تجارت کمپنی هند شرقی در ۱۷۶۵م نام می‌برد. بوشهر در گزینه‌ها نیست.",
+        "source": "https://www.iranicaonline.org/articles/karim-khan-zand"
+      }
+    },
+    {
+      "id": "hist-11-b04-313",
+      "question": "در قرون وسطی کشور وسیع هند توسط کدام سلسله اداره می‌شد؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "low",
+        "pass2_confidence": "low",
+        "pass1_quote": "در قرون وسطی کشور وسیع هند توسط سلسلهٔ گوپتا اداره می‌شد، این سلسله تا سال (550م.) در شمال هندوستان به حکومت خویش ادامه داد",
+        "pass1_page": "95",
+        "pass2_quote": "در قرون وسطى كشور وسيع هند توسط سلسلة گوپتا اداره مىشد، اين سلسله تا سال (550م.) در شمال هندوستان به حكومت خويش ادامه داد",
+        "pass2_page": "95",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass1_confidence_not_high",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T15:53:20.918Z"
+      },
+      "pass1_notes": "کلید قبلی بانک: شاخص 1. در همین صفحهٔ ۹۵ هم سلسلهٔ گوپتا (تا ۵۵۰ م. در شمال هندوستان و بقایای آن در جنوب) و هم تسلط سلطان محمود غزنوی (۹۹۸ تا ۱۰۳۰ م.، که نیز در محدودهٔ قرون وسطی است) مطرح شده‌اند؛ به دلیل نبود قید زمانی در صورت سؤال و وجود گزینهٔ «هر دو»، ابهام جدی وجود دارد و اعتماد low ثبت شد.",
+      "pass2_flaw_reason": "اگرچه جملهٔ اول ص ۹۵ عیناً از ادارهٔ هند توسط سلسلهٔ گوپتا سخن می‌گوید، اما در پاراگراف چهارم همان صفحه در درس «هند در قرون وسطی» آمده که غزنویان نیز بر هند حکومت کردند؛ لذا قرار دادن «غزنویان» و «هر دو» در گزینه‌ها ابهام ایجاد می‌کند."
+    },
+    {
+      "id": "hist-11-b04-314",
+      "question": "سلسلهٔ گوپتاها تا کدام سال در هندوستان حکومت کردند؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "medium",
+        "pass2_confidence": "high",
+        "pass1_quote": "این سلسله تا سال (550م.) در شمال هندوستان به حکومت خویش ادامه داد که از جمله درخشانترین دوران فرهنگ هند به شمار می‌رود.",
+        "pass1_page": "95",
+        "pass2_quote": "اين سلسله تا سال (550م.) در شمال هندوستان به حكومت خويش ادامه داد",
+        "pass2_page": "95",
+        "quarantine_reasons": [
+          "pass1_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T15:53:20.918Z"
+      },
+      "pass1_notes": "کلید قبلی بانک: شاخص 2. در شاهد صفحهٔ ۹۵ قید جغرافیایی «در شمال هندوستان» آمده و در ادامه ذکر شده که بقایای گوپتاها در جنوب هند نیز به حیات خود ادامه دادند؛ صورت سؤال این قید جغرافیایی را حذف کرده است."
+    },
+    {
+      "id": "hist-11-b04-316",
+      "question": "بابر در کدام سال وفات کرد؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 0,
+        "pass2_index": 0,
+        "pass1_confidence": "low",
+        "pass2_confidence": "high",
+        "pass1_quote": "بابر در سال ۹۳۵ ق./ ۱۵۲۹م. وفات کرد و مطابق وصیت اش در کابل به خاک سپرده شد.",
+        "pass1_page": "65",
+        "pass2_quote": "بابر در سال ۹۳۵ ق./ ۱۵۲۹م. وفات کرد و مطابق وصیت اش در کابل به خاک سپرده شد.",
+        "pass2_page": "65",
+        "quarantine_reasons": [
+          "pass1_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T15:53:20.918Z"
+      },
+      "pass1_notes": "کلید قبلی بانک: شاخص 0. هم‌مضمون با hist-11-b03-223 که به دلیل اختلاف میان تاریخ کتاب درسی (۱۵۲۹ م./ ۹۳۵ ق.) و تاریخ مشهور تاریخی وفات بابر (۱۵۳۰ م./ ۹۳۷ ق.) قرنطینه شده است؛ برای تطبیق حفظ شد و اعتماد low ثبت گردید.",
+      "sameQuestionAsPreviouslyQuarantined": "hist-11-b03-223"
+    },
+    {
+      "id": "hist-11-b04-317",
+      "question": "آخرین پادشاه سلسلهٔ مغولان چی نام داشت؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "low",
+        "pass2_confidence": "high",
+        "pass1_quote": "اورنگ زیب با لقب عالمگیر آخرین پادشاه از سلسلهٔ مغولان، پس از زندانی ساختن پدرش (شاه جهان) در سال (1069ق./ 1659م.) به سلطنت رسید.",
+        "pass1_page": "99",
+        "pass2_quote": "اورنگ زيب با لقب عالمگير آخرين پادشاه از سلسلة مغولان، پس از زندانى ساختن پدرش (شاه جهان) در سال (1069ق./ 1659م.) به سلطنت رسيد.",
+        "pass2_page": "99",
+        "quarantine_reasons": [
+          "pass1_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T15:53:20.918Z"
+      },
+      "pass1_notes": "کلید قبلی بانک: شاخص 2. صورت و گزینه‌های این سؤال عیناً با hist-11-b04-337 یکسان است و هر دو برای تطبیق با پاس دوم حفظ شدند. افزون بر این، باید میان «آخرین پادشاه بزرگ» (صفحهٔ ۹۷: شش پادشاه بزرگ گورکانی) و «آخرین پادشاه سلسله» تمایز گذاشت؛ صفحهٔ ۱۰۰ از جانشینان اورنگ‌زیب (شاه عالم اول و بهادرشاه اول) نام می‌برد و صورت فعلی قید «بزرگ» را ندارد. اعتماد تا رفع ایراد low می‌ماند."
+    },
+    {
+      "id": "hist-11-b04-318",
+      "question": "از جمله قدرتمندترین حکومت محلی بعد از زوال سلسلهٔ گوپتاها کدام حکومت بود؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "medium",
+        "pass2_confidence": "high",
+        "pass1_quote": "بعد از زوال سلسلهٔ گوپتا حکومتهای زیادی در شمال هند روی کار آمدند و در حدود هفتاد حکومت محلی کوچک در این ساحات، حکمروایی داشتند. این تجزیهٔ سیاسی چندین قرن دوام یافت. قدرتمند ترین این حکومتها یفتالیان بودند.",
+        "pass1_page": "95",
+        "pass2_quote": "در حدود هفتاد حكومت محلى كوچك در اين ساحات، حكمروايى داشتند. اين تجزية سياسى چندين قرن دوام يافت. قدرتمند ترين اين حكومتها يفتاليان بودند.",
+        "pass2_page": "95",
+        "quarantine_reasons": [
+          "pass1_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T15:53:20.918Z"
+      },
+      "pass1_notes": "کلید قبلی بانک: شاخص 2. از نظر ترتیب تاریخی (و نیز با توجه به صفحهٔ ۳ همین کتاب که افول دولت یفتلی را در نیمهٔ دوم قرن ششم میلادی ذکر می‌کند)، هجوم و قدرت‌گیری یفتالیان هم‌زمان با تضعیف و زوال گوپتاها بود نه پس از قرن‌ها تجزیهٔ سیاسی بعد از ۵۵۰ م.؛ اما متن صفحهٔ ۹۵ یفتالیان را قدرتمندترین حکومت پس از زوال گوپتا معرفی کرده است."
+    },
+    {
+      "id": "hist-11-b04-319",
+      "question": "مسلمانان برای نخستین بار در کدام سال وارد هندوستان شدند؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 3,
+        "pass2_index": 3,
+        "pass1_confidence": "low",
+        "pass2_confidence": "high",
+        "pass1_quote": "مسلمانان برای نخستین بار در سال(93 ق./ 711 م.) به هندوستان آمدند. آنان تا کنارههای رود سند را تصرف کردند.",
+        "pass1_page": "95",
+        "pass2_quote": "مسلمانان براى نخستين بار در سال (93 ق./ 711 م.) به هندوستان آمدند.",
+        "pass2_page": "95",
+        "quarantine_reasons": [
+          "pass1_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T15:53:20.918Z"
+      },
+      "pass1_notes": "کلید قبلی بانک: شاخص 3. سه ایراد وجود دارد: ۱) میان صفحهٔ ۸۱ (۹۰ ق./ ۷۱۲ م.) و صفحهٔ ۹۵ (۹۳ ق./ ۷۱۱ م.) کتاب درسی تعارض تاریخی هست؛ ۲) در فایل خام بانک، گزینهٔ سوم به دلیل خطای چاپی/اُسی‌آر به شکل «933)» بدون واحد «ق.» ثبت شده که به «۹۳ ق.» بازسازی شده است؛ ۳) قرار دادن معادل میلادی و قمری یک تاریخ واحد در دو گزینه و سپس ترکیب آن‌ها در گزینهٔ چهارم ساختار نامطلوبی دارد."
+    },
+    {
+      "id": "hist-11-b04-321",
+      "question": "حکومت قطب‌الدین در دهلی تا کدام قرن دوام کرد؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "low",
+        "pass2_confidence": "high",
+        "pass1_quote": "حکومتی که ایبک در دهلی به میان آورده بود تا مدتها در هند ادامه پیدا کرد، حتی هجوم و حملات تیمور گورکانی نتوانست آن حکومت را از پای درآورد و آنان تا (آواخر قرن دهم هجری/ شانزدهم میلادی) بر هند حکومت کردند.",
+        "pass1_page": "96",
+        "pass2_quote": "حكومتى كه ايبك در دهلى به ميان آورده بود تا مدتها در هند ادامه پيدا كرد، حتى هجوم و حملات تيمور گوركانى نتوانست آن حكومت را از پاى درآورد و آنان تا (آواخر قرن دهم هجرى/ شانزدهم ميلادى) بر هند حكومت كردند.",
+        "pass2_page": "96",
+        "quarantine_reasons": [
+          "pass1_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T15:53:20.918Z"
+      },
+      "pass1_notes": "کلید قبلی بانک: شاخص 1. تعارض آشکار درونی و تاریخی در کتاب درسی: پایان سلاطین دهلی و شکست ابراهیم لودی به دست بابر در سال ۱۵۲۶ م. (اوایل قرن شانزدهم میلادی، صفحات ۸۵ و ۹۷) رخ داد و حتی سوری‌ها در ۱۵۵۴/۱۵۵۵ م. (میانهٔ قرن شانزدهم) سقوط کردند و خاندان قطبیه نیز خیلی پیش‌تر به پایان رسید (صفحهٔ ۸۱: ۱۲۲۳–۱۳۱۰ م.)؛ اما صفحهٔ ۹۶ به اشتباه «اواخر قرن دهم هجری/ شانزدهم میلادی» را ثبت کرده است. اعتماد low می‌ماند."
+    },
+    {
+      "id": "hist-11-b04-322",
+      "question": "نخستین شخصی که سلسلهٔ بابری‌ها را در هندوستان بنیان‌گذاری کرد، چی نام داشت؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 3,
+        "pass2_index": 3,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "نخستین شخصی که سلسله بابریها را در هندوستان بنیانگذاری کرد ظهیرالدین محمد بابر نام داشت.",
+        "pass1_page": "97",
+        "pass2_quote": "نخستين شخصى كه سلسله بابرىها را در هندوستان بنيانگذارى كرد ظهيرالدينمحمدبابر نام داشت.",
+        "pass2_page": "97",
+        "quarantine_reasons": [
+          "editorial_review"
+        ],
+        "verified_at": "2026-12-10T15:53:20.918Z",
+        "tier": "double_blind"
+      },
+      "editorial": {
+        "id": "hist-11-b04-322",
+        "reason": "بنیان‌گذاری سلسله به دست بابر در هر دو پاس تأیید شده است. توضیح پاس اول شکست ابراهیم لودی را در دهلی قرار می‌دهد. محل نبرد پانی‌پت است، چنان‌که در سؤال منتشرشدهٔ hist-11-b03-080 و صفحهٔ ۸۵ کتاب آمده است.",
+        "relatedId": "hist-11-b03-080"
+      },
+      "pass1_notes": "کلید قبلی بانک: شاخص 3."
+    },
+    {
+      "id": "hist-11-b04-323",
+      "question": "بابریان در هند به کدام نام یاد می‌شوند؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "medium",
+        "pass2_confidence": "high",
+        "pass1_quote": "به همین دلیل است که در منابع تاریخی از بابریان، به نامهای گورکانیان و مغولان هند نیز یاد می‌شود.",
+        "pass1_page": "97",
+        "pass2_quote": "و به همين دليل است كه در منابع تاريخى از بابريان، بهنامهاى گوركانيان و مغولان هند نيز ياد مىشود.",
+        "pass2_page": "97",
+        "quarantine_reasons": [
+          "pass1_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T15:53:20.918Z"
+      },
+      "pass1_notes": "کلید قبلی بانک: شاخص 2. صورت سؤال با عبارت مفرد «کدام نام» آمده است در حالی که دو نام هم‌ارز همان سلسله در گزینه‌های مستقل قرار گرفته‌اند و پاسخ «هر دو» است؛ از نظر نگارشی «کدام نام‌ها» دقیق‌تر خواهد بود."
+    },
+    {
+      "id": "hist-11-b04-325",
+      "question": "با شکست لودی‌ها، دورهٔ جدیدی که در تاریخ هند آغاز شده بود چند سال طول کشید؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 0,
+        "pass2_index": 0,
+        "pass1_confidence": "medium",
+        "pass2_confidence": "high",
+        "pass1_quote": "با شکست لودیها یک دورهٔ جدیدی در تاریخ هند آغاز شد که مدت 181 سال طول کشید. در این مدت شش پادشاه بزرگ گورکانی (بابری یا مغولان) بر هند حکومت راندند.",
+        "pass1_page": "97",
+        "pass2_quote": "با شكست لودىها يك دورة جديدى در تاريخ هند آغاز شد كه مدت 181 سال طول كشيد.",
+        "pass2_page": "97",
+        "quarantine_reasons": [
+          "pass1_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T15:53:20.918Z"
+      },
+      "pass1_notes": "کلید قبلی بانک: شاخص 0. عدد ۱۸۱ سال (۱۵۲۶ تا ۱۷۰۷ م.) مشخصاً به دورهٔ شش پادشاه بزرگ گورکانی مربوط است نه تمام عمر سلسلهٔ بابری تا قرن نوزدهم؛ در صورت سؤال این دامنه به‌صراحت قید نشده است."
+    },
+    {
+      "id": "hist-11-b04-326",
+      "question": "در مدت ۱۸۱ سال چند پادشاه بزرگ گورکانی در هند حکومت کردند؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "medium",
+        "pass2_confidence": "high",
+        "pass1_quote": "با شکست لودیها یک دورهٔ جدیدی در تاریخ هند آغاز شد که مدت 181 سال طول کشید. در این مدت شش پادشاه بزرگ گورکانی (بابری یا مغولان) بر هند حکومت راندند.",
+        "pass1_page": "97",
+        "pass2_quote": "دراين مدت شش پادشاه بزرگ گوركانى (بابرى يا مغولان) بر هند حكومت راندند.",
+        "pass2_page": "97",
+        "quarantine_reasons": [
+          "pass1_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T15:53:20.918Z"
+      },
+      "pass1_notes": "کلید قبلی بانک: شاخص 2. در فایل پی‌دی‌اف خام بانک سؤالات، گزینهٔ سوم به دلیل خطای چاپی/اُسی‌آر روی علامت کلید به صورت «64» ثبت شده که با توجه به توالی گزینه‌ها (۴، ۵، ۶، ۷) و نبود شمارهٔ (۳) کنار آن، اصل آن عدد «۶» است."
+    },
+    {
+      "id": "hist-11-b04-327",
+      "question": "بابر در سن چند سالگی وفات نمود؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 3,
+        "pass2_index": 3,
+        "pass1_confidence": "low",
+        "pass2_confidence": "high",
+        "pass1_quote": "سرانجام بعد از چهار سال سلطنت در سن چهل و نه ساله‌گی وفات کرد، جسد او را از هند به کابل انتقال دادند",
+        "pass1_page": "97",
+        "pass2_quote": "سرانجام بعد از چهار سال سلطنت در سن چهل و نه سالهگى وفات كرد",
+        "pass2_page": "97",
+        "quarantine_reasons": [
+          "pass1_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T15:53:20.918Z"
+      },
+      "pass1_notes": "کلید قبلی بانک: شاخص 3. اختلاف سن قمری و میلادی: در منابع تاریخی، بابر از ۱۴۸۳ تا ۱۵۳۰ م. (۴۷ سال میلادی) و از ۸۸۸ تا ۹۳۷ ق. (۴۹ سال قمری) زیست. کتاب درسی بدون قید قمری، «چهل و نه ساله‌گی» را نوشته و در گزینه‌های سؤال هم «۴۷ سالگی» و هم «۴۹ سالگی» حضور دارند؛ به دلیل نبود قید تقویم، اعتماد low ثبت شد."
+    },
+    {
+      "id": "hist-11-b04-330",
+      "question": "همایون مدت چند سال در هند حکومت کرد؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 0,
+        "pass2_index": 0,
+        "pass1_confidence": "medium",
+        "pass2_confidence": "high",
+        "pass1_quote": "وقتی بابر وفات نمود، فرزندش همایون به سلطنت هند تکیه زد. همایون به مدت 10 سال بر هند حکومت نمود.",
+        "pass1_page": "98",
+        "pass2_quote": "همايون به مدت 10 سال بر هند حكومت نمود.",
+        "pass2_page": "98",
+        "quarantine_reasons": [
+          "pass1_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T15:53:20.918Z"
+      },
+      "pass1_notes": "کلید قبلی بانک: شاخص 0. مدت ۱۰ سال مربوط به دورهٔ نخست سلطنت همایون است و در همان صفحهٔ ۹۸ آمده که او در دورهٔ دوم فقط شش ماه بر تخت هند ماند؛ صورت سؤال این دو دوره را از هم جدا نکرده است."
+    },
+    {
+      "id": "hist-11-b04-331",
+      "question": "همایون بعد از چند سال دوری از حاکمیت دوباره به تخت هند جلوس نمود؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "low",
+        "pass2_confidence": "high",
+        "pass1_quote": "با کمک سپاهی از صفویان ایران پس از شانزده سال دوری از حاکمیت دوباره به تخت سلطنت هند جلوس نمود.",
+        "pass1_page": "98",
+        "pass2_quote": "و با كمك سپاهى از صفويان ايران پس از شانزده سال دورى از حاكميت دوباره به تخت سلطنت هند جلوس نمود.",
+        "pass2_page": "98",
+        "quarantine_reasons": [
+          "pass1_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T15:53:20.918Z"
+      },
+      "pass1_notes": "کلید قبلی بانک: شاخص 1. تعارض محاسباتی با تاریخ‌های خود کتاب: در صفحهٔ ۹۸ شکست همایون از شیرشاه سوری در ۱۵۴۰ م. و وفات او پس از شش ماه سلطنت دوم در ۱۵۵۶ م. ثبت شده (یعنی بازگشت به تخت در ۱۵۵۵ م. و فاصلهٔ ۱۵ ساله؛ همچنین صفحهٔ ۸۶ ورود او به هند را ۱۵۵۴ م. نوشته است)، اما کتاب در صفحهٔ ۹۸ «شانزده سال» ذکر کرده و هر دو عدد ۱۵ و ۱۶ در گزینه‌ها موجودند. اعتماد low ثبت شد."
+    },
+    {
+      "id": "hist-11-b04-338",
+      "question": "اورنگ زیب در سال ۱۶۵۹ م. با کدام لقب در هند به سلطنت رسید؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "اورنگ زیب با لقب عالمگیر آخرین پادشاه از سلسلهٔ مغولان، پس از زندانی ساختن پدرش (شاه جهان) در سال (1069ق./ 1659م.) به سلطنت رسید.",
+        "pass1_page": "99",
+        "pass2_quote": "اورنگ زيب با لقب عالمگير آخرين پادشاه از سلسلة مغولان، پس از زندانى ساختن پدرش (شاه جهان) در سال (1069ق./ 1659م.) به سلطنت رسيد.",
+        "pass2_page": "99",
+        "quarantine_reasons": [
+          "editorial_review"
+        ],
+        "verified_at": "2026-12-10T15:53:20.918Z",
+        "tier": "double_blind"
+      },
+      "editorial": {
+        "id": "hist-11-b04-338",
+        "reason": "دو پاس بر لقب «عالمگیر» توافق دارند. صورت سؤال ۱۶۵۹م را سال آغاز سلطنت می‌گیرد. پاس اول این سال را تاریخ تاج‌گذاری رسمی دوم می‌داند و بریتانیکا آغاز فرمانروایی اورنگ‌زیب را در ۱۶۵۸م ثبت کرده است. صورت سؤال و توضیح باید میان این دو رویداد تمایز بگذارند.",
+        "sources": [
+          "https://www.britannica.com/biography/Aurangzeb"
+        ]
+      },
+      "pass1_notes": "کلید قبلی بانک: شاخص 2. از نظر تاریخی، زندانی ساختن شاه جهان و آغاز سلطنت (تاج‌گذاری نخست) اورنگ‌زیب در ۱۶۵۸ م. و تاج‌گذاری رسمی دوم او در ۱۶۵۹ م. (۱۰۶۹ ق.) رخ داد؛ کتاب درسی سال ۱۶۵۹ م. را ثبت کرده و چون پرسش ناظر بر لقب او («عالمگیر») است، پاسخ کاملاً روشن و بی‌ابهام است."
+    },
+    {
+      "id": "hist-11-b04-340",
+      "question": "هند در کدام قرن رسماً تحت حمایهٔ بریتانیا قرار گرفت؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 0,
+        "pass2_index": 0,
+        "pass1_confidence": "medium",
+        "pass2_confidence": "high",
+        "pass1_quote": "در همین مدت کمپنی هند شرقی بریتانیا نیز در هند فرصت بیشتری برای فعالیت یافت و این کشور پهناور سرانجام در اوایل قرن نزدهم رسماً تحت حمایهٔ بریتانیا قرار گرفت.",
+        "pass1_page": "100",
+        "pass2_quote": "و اين كشور پهناور سرانجام در اوايل قرن نزدهم رسماً تحت حمايهٔ بريتانيا قرار گرفت.",
+        "pass2_page": "100",
+        "quarantine_reasons": [
+          "pass1_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T15:53:20.918Z"
+      },
+      "pass1_notes": "کلید قبلی بانک: شاخص 0. از نظر تاریخی باید میان تسلط و حمایت کمپنی هند شرقی بریتانیا (در اوایل قرن نزدهم) و حاکمیت مستقیم تاج‌وتخت بریتانیا (از ۱۸۵۸ م. در میانهٔ قرن نزدهم) تمایز گذاشت؛ متن صفحهٔ ۱۰۰ این دو مرحله را به شکل فشرده زیر عبارت «تحت حمایهٔ بریتانیا» و در بند بعدی «کمپنی هند شرقی بریتانیا ... آنان را تحت حمایت خویش قرار داد» بیان کرده است."
+    },
+    {
+      "id": "hist-11-b04-343",
+      "question": "لغو نمودن رسم غیرانسانی (ساتی) یعنی خودسوزی زنان هندو بعد از وفات شوهران‌شان توسط چی کسی صورت گرفت؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 3,
+        "pass2_index": 3,
+        "pass1_confidence": "medium",
+        "pass2_confidence": "high",
+        "pass1_quote": "از جمله اقدامات مؤثر اکبر لغو نمودن رسم غیر انسانی (ساتی)، یعنی خود سوزی زنان هندو بعد از مرگ شوهران شان بود.",
+        "pass1_page": "101",
+        "pass2_quote": "از جمله اقدامات مؤثر اكبر لغو نمودن رسم غير انسانى (ساتى)، يعنى خود سوزى زنان هندو بعد از مرگ شوهران شان بود.",
+        "pass2_page": "101",
+        "quarantine_reasons": [
+          "pass1_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T15:53:20.918Z"
+      },
+      "pass1_notes": "کلید قبلی بانک: شاخص 3. از نظر تاریخی، اقدام اکبر شاه در برابر ساتی عمدتاً ناظر بر منع ساتی اجباری و محدودسازی این رسم بود و لغو کامل و قانونی آن در سراسر هند قرن‌ها بعد صورت گرفت؛ اما کتاب درسی آن را به‌صورت مطلق «لغو نمودن رسم غیرانسانی (ساتی)» ذکر کرده است."
+    },
+    {
+      "id": "hist-11-b04-344",
+      "question": "در زمان بابریان کدام هنر مورد توجه قرار می‌گرفت؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "low",
+        "pass2_confidence": "low",
+        "pass1_quote": "هنر معماری در زمان بابریان نیز مورد توجه قرار گرفت و بیشتر ساختمانهای قوس دار و گنبدی با تالارهای وسیع پذیرایی که نمایانگر معماری خاص اسلامی بود رایج گردید.",
+        "pass1_page": "101",
+        "pass2_quote": "هنر معمارى در زمان بابريان نيز مورد توجه قرار گرفت و بيشتر ساختمانهاى قوس دار و گنبدى با تالارهاى وسيع پذيرايى",
+        "pass2_page": "101",
+        "quarantine_reasons": [
+          "pass2_flagged_ambiguity_or_flaw",
+          "pass1_confidence_not_high",
+          "pass2_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T15:53:20.918Z"
+      },
+      "pass1_notes": "کلید قبلی بانک: شاخص 2. در صفحات ۱۰۲ و ۱۰۳ همین درس، هنر نقاشی (ترویج مینیاتوری استاد بهزاد و وجود کارگاه نقاشی با بیش از یکصد نقاش در دربار اکبر) نیز به‌طور گسترده مطرح شده است و صورت سؤال وجه تمایزی میان معماری و نقاشی بیان نمی‌کند؛ سؤال دوپاسخه است و به بازنویسی نیاز دارد.",
+      "pass2_flaw_reason": "سؤال دو پاسخ درست دارد؛ زیرا بر اساس درس بیست و ششم (ص ۱۰۱ تا ۱۰۳)، هم هنر «معماری» و هم هنر «نقاشی» در زمان بابریان به شدت مورد توجه قرار می‌گرفتند."
+    },
+    {
+      "id": "hist-11-b04-347",
+      "question": "تانسن مشهورترین آوازخوان کدام سلسلهٔ ذیل می‌باشد؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 3,
+        "pass2_index": 3,
+        "pass1_confidence": "high",
+        "pass2_confidence": "high",
+        "pass1_quote": "مشهور ترین آواز خوان در این دوره به نام تانسن (Toncean) نام داشت. وی یکی از ورزیده ترین آواز خوانان دربار اکبر و پیشوای تمام آواز خوانهای هند شناخته می‌شد.",
+        "pass1_page": "103",
+        "pass2_quote": "مشهور ترين آواز خوان در اين دوره بهنام تانسن (Toncean) نام داشت. وى يكى از ورزيده ترين آواز خوانان دربار اكبر و پيشواى تمام آواز خوانهاى هند شناخته مى شد.",
+        "pass2_page": "103",
+        "quarantine_reasons": [
+          "editorial_review"
+        ],
+        "verified_at": "2026-12-10T15:53:20.918Z",
+        "tier": "double_blind"
+      },
+      "editorial": {
+        "id": "hist-11-b04-347",
+        "reason": "صفحهٔ ۹۷ کتاب در همین بافت «گورکانی‌ها»، «بابریان» و «مغولان هند» را نام‌های یک سلسله معرفی می‌کند. هر یک از سه گزینهٔ اول می‌تواند به سؤال مفرد «کدام سلسله» پاسخ دهد و گزینهٔ «همه» پاسخ‌های هم‌معنا را تکرار می‌کند."
+      },
+      "pass1_notes": "کلید قبلی بانک: شاخص 3. شاهد تکمیلی هم‌ارزی نام‌های «گورکانیان»، «بابریان» و «مغولان هند» برای این یک سلسله در صفحهٔ ۹۷ کتاب درسی آمده است."
+    },
+    {
+      "id": "hist-11-b04-348",
+      "question": "در کدام سال سرزمین چین دوباره وحدت یافت؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 2,
+        "pass2_index": 2,
+        "pass1_confidence": "medium",
+        "pass2_confidence": "high",
+        "pass1_quote": "در سال (618 م.) سرزمین چین، سر از نو وحدت یافت. این وحدت توسط یکی از سرداران جنگی و دلیر که به نام کائوتسو (Kaiotso) معروف است صورت گرفت",
+        "pass1_page": "105",
+        "pass2_quote": "در سال (618 م.) سرزمين چين، سر از نو وحدت يافت.",
+        "pass2_page": "105",
+        "quarantine_reasons": [
+          "pass1_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T15:53:20.918Z"
+      },
+      "pass1_notes": "کلید قبلی بانک: شاخص 2. سال ۶۱۸ م. در تاریخ چین سال بنیادگذاری امپراتوری تانگ توسط کائوتسو (لی یوان) است؛ کتاب درسی بدون اشاره به وحدت پیشین چین در دورهٔ سلسلهٔ سویی (۵۸۹ م.) و نیز بدون تفکیک تاریخ پایان جنگ‌های آغازین تانگ برای تحکیم کامل وحدت در سال‌های بعدی، ۶۱۸ م. را به‌طور مستقیم سال وحدت دوبارهٔ چین معرفی کرده است."
+    },
+    {
+      "id": "hist-11-b04-349",
+      "question": "وحدت چین توسط چی کسی صورت گرفت؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 0,
+        "pass2_index": 0,
+        "pass1_confidence": "medium",
+        "pass2_confidence": "high",
+        "pass1_quote": "در سال (618 م.) سرزمین چین، سر از نو وحدت یافت. این وحدت توسط یکی از سرداران جنگی و دلیر که به نام کائوتسو (Kaiotso) معروف است صورت گرفت",
+        "pass1_page": "105",
+        "pass2_quote": "اين وحدت توسط يكى از سرداران جنگى و دلير كه بهنام كائوتسو (Kaiotso) معروف است صورت گرفت",
+        "pass2_page": "105",
+        "quarantine_reasons": [
+          "pass1_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T15:53:20.918Z"
+      },
+      "pass1_notes": "کلید قبلی بانک: شاخص 0. منظور کتاب درسی در اینجا بنیادگذاری امپراتوری تانگ در سال ۶۱۸ م. توسط کائوتسو است؛ کتاب درسی از وحدت پیشین چین در دورهٔ سویی و نیز ادامهٔ نبردهای یکپارچه‌سازی در سال‌های نخست تانگ یاد نکرده است."
+    },
+    {
+      "id": "hist-11-b04-350",
+      "question": "امپراتوری تانگ مدت چند سال در چین حکومت کرد؟",
+      "audit": {
+        "decision": "quarantined",
+        "form_key_index": null,
+        "pass1_index": 1,
+        "pass2_index": 1,
+        "pass1_confidence": "medium",
+        "pass2_confidence": "high",
+        "pass1_quote": "امپراتوری تانگ قریب 288 سال بر سرزمین وسیع چین حکومت کرد.",
+        "pass1_page": "105",
+        "pass2_quote": "امپراتورى تانگ قريب 288 سال بر سرزمين وسيع چين حكومت كرد.",
+        "pass2_page": "105",
+        "quarantine_reasons": [
+          "pass1_confidence_not_high"
+        ],
+        "verified_at": "2026-12-10T15:53:20.918Z"
+      },
+      "pass1_notes": "کلید قبلی بانک: شاخص 1. کتاب درسی در صفحهٔ ۱۰۵ عدد تقریبی «قریب ۲۸۸ سال» را آورده که با بازهٔ تاریخی حکومت تانگ (۶۱۸ تا ۹۰۷ م. معادل ۲۸۹ سال) نزدیک است؛ اما در صفحهٔ ۱۰۷ بدون اشاره به دورهٔ میانی، جایگزینی تانگ با سونگ را در سال ۹۶۰ م. ثبت کرده که با تفاضل ۶۱۸ تا ۹۶۰ م. (۳۴۲ سال) هم‌خوانی ندارد. همچنین قید «قریب» در صورت سؤال نیامده است."
+    }
+  ],
+  "gateRejected": [
+    {
+      "index": 0,
+      "id": "hist-11-b04-300",
+      "reasons": [
+        "Gate #4 (exact_stem): hist-11-b03-100"
+      ]
+    },
+    {
+      "index": 37,
+      "id": "hist-11-b04-337",
+      "reasons": [
+        "Gate #4 (exact_stem): hist-11-b04-317"
+      ]
+    }
+  ],
+  "factorySummary": {
+    "totalInput": 51,
+    "autoVerified": 25,
+    "tripleConsensus": 0,
+    "doubleBlind": 25,
+    "quarantined": 24,
+    "gateRejected": 2
+  },
+  "comparison": {
+    "agreedSelections": 51,
+    "disagreeingSelectionIds": [],
+    "blindFlags": [
+      "hist-11-b04-301",
+      "hist-11-b04-308",
+      "hist-11-b04-313",
+      "hist-11-b04-344"
+    ]
+  },
+  "publication": {
+    "publishedCount": 21,
+    "excluded": [
+      {
+        "id": "hist-11-b04-309",
+        "reason": "شهر شیراز در هر دو پاس تأیید شده است. توضیح پاس اول می‌گوید عنوان پادشاهی به کریم خان سپرده شد. ایرانیکا تصریح می‌کند که او از پذیرفتن عنوان شاه خودداری کرد و عنوان وکیل را حفظ کرد. توضیح باید به گزینش شیراز محدود شود یا این تمایز را روشن کند.",
+        "sources": [
+          "https://www.iranicaonline.org/articles/karim-khan-zand"
+        ]
+      },
+      {
+        "id": "hist-11-b04-322",
+        "reason": "بنیان‌گذاری سلسله به دست بابر در هر دو پاس تأیید شده است. توضیح پاس اول شکست ابراهیم لودی را در دهلی قرار می‌دهد. محل نبرد پانی‌پت است، چنان‌که در سؤال منتشرشدهٔ hist-11-b03-080 و صفحهٔ ۸۵ کتاب آمده است.",
+        "relatedId": "hist-11-b03-080"
+      },
+      {
+        "id": "hist-11-b04-338",
+        "reason": "دو پاس بر لقب «عالمگیر» توافق دارند. صورت سؤال ۱۶۵۹م را سال آغاز سلطنت می‌گیرد. پاس اول این سال را تاریخ تاج‌گذاری رسمی دوم می‌داند و بریتانیکا آغاز فرمانروایی اورنگ‌زیب را در ۱۶۵۸م ثبت کرده است. صورت سؤال و توضیح باید میان این دو رویداد تمایز بگذارند.",
+        "sources": [
+          "https://www.britannica.com/biography/Aurangzeb"
+        ]
+      },
+      {
+        "id": "hist-11-b04-347",
+        "reason": "صفحهٔ ۹۷ کتاب در همین بافت «گورکانی‌ها»، «بابریان» و «مغولان هند» را نام‌های یک سلسله معرفی می‌کند. هر یک از سه گزینهٔ اول می‌تواند به سؤال مفرد «کدام سلسله» پاسخ دهد و گزینهٔ «همه» پاسخ‌های هم‌معنا را تکرار می‌کند."
+      }
+    ],
+    "packId": "history-001",
+    "packVersion": 9
+  }
+}

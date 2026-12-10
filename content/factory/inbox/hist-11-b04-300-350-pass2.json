@@ -1,0 +1,465 @@
+[
+  {
+    "id": "hist-11-b04-300",
+    "selected_index": 0,
+    "confidence": "high",
+    "textbook_quote": "تشکیل حکومت صفوی، توسط شاه اسماعیل صفوی در آغاز قرون جدید (۹۰۶ ق./ ۱۵۰۱م.) نقطه بسیار مهمی در تاریخ ایران به شمار میرود",
+    "textbook_page": "91",
+    "reasoning_short": "کتاب به صراحت سال تشکیل حکومت صفوی توسط شاه اسماعیل صفوی را ۱۵۰۱ میلادی ذکر کرده است.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-301",
+    "selected_index": 1,
+    "confidence": "low",
+    "textbook_quote": "از جمله پادشاهان مشهور سلسله صفوی، شاه عباس اول نام داشت.",
+    "textbook_page": "91",
+    "reasoning_short": "در متن کتاب عیناً شاه عباس اول «از جمله پادشاهان مشهور سلسله صفوی» معرفی شده است، اما اسماعیل صفوی نیز بنیان‌گذار و از پادشاهان مشهور این سلسله است.",
+    "ambiguous_or_flawed": true,
+    "flaw_reason": "کاربرد عبارت «از جمله پادشاهان مشهور» در کنار آوردن «اسماعیل صفوی» به عنوان یکی از گزینه‌ها سبب ابهام و چندپاسخه شدن سؤال می‌شود، هرچند عبارت سؤال عیناً از جملهٔ مربوط به شاه عباس اول در ص ۹۱ گرفته شده است."
+  },
+  {
+    "id": "hist-11-b04-302",
+    "selected_index": 3,
+    "confidence": "high",
+    "textbook_quote": "به همکاری دو برادر انگلیسی به نامهای آنتونی (Antony) و رابرت شرلی (Rabertsherley) توپهای جنگی و تفنگچه ساخته شد.",
+    "textbook_page": "91",
+    "reasoning_short": "توپ‌های جنگی و تفنگچه با همکاری هر دو برادر، آنتونی و رابرت شرلی، ساخته شد؛ پس گزینهٔ «۱ و ۲ درست است» صحیح است.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-303",
+    "selected_index": 2,
+    "confidence": "high",
+    "textbook_quote": "پس از سقوط حکومت صفوی، افغانها به جای صفویان بر ایران مسلط شدند؛",
+    "textbook_page": "92",
+    "reasoning_short": "بر اساس متن ص ۹۲، پس از سقوط حکومت صفوی، افغان‌ها به جای صفویان بر ایران مسلط شدند.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-304",
+    "selected_index": 1,
+    "confidence": "high",
+    "textbook_quote": "تخت طاووس که به دستور شاه جهان و برای جلوس این پادشاه ساخته شده بود",
+    "textbook_page": "92",
+    "reasoning_short": "در ص ۹۲ و همچنین ص ۹۹ تصریح شده است که تخت طاووس به دستور شاه جهان ساخته شد.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-305",
+    "selected_index": 1,
+    "confidence": "high",
+    "textbook_quote": "اما سالهای اخیر حکومت نادر افشار برای مردم ایران سالهای دشوار بود و پس از قتل وی در سال (۱۱۶۰ق. / ۱۷۴۷م.) ایران دچار پراکنده گیها و اختلافات داخلی گردید.",
+    "textbook_page": "92",
+    "reasoning_short": "کتاب به صراحت بیان می‌کند که پس از قتل نادر افشار در سال ۱۷۴۷ میلادی ایران دچار پراکندگی و اختلافات داخلی شد.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-306",
+    "selected_index": 1,
+    "confidence": "medium",
+    "textbook_quote": "فرماندهان نادر شاه خراسان ایران را برای حکومت خویش انتخاب کردند، بخش های دیگر ایران نیز به دست فرماندهان نظامی و رؤسای قبایل افتاد",
+    "textbook_page": "92",
+    "reasoning_short": "کتاب «خراسان ایران» و بخش‌های دیگر ایران را به عنوان محل حکومت فرماندهان نادرشاه ذکر کرده است و از میان گزینه‌ها فقط «ایران» مطابقت دارد.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-307",
+    "selected_index": 1,
+    "confidence": "high",
+    "textbook_quote": "کریم خان همراه با افراد قبلیه خود و سپاهیان اش بعد از تصاحب شهر اصفهان طی یک سلسله نبردها، تمام رقیبان خود را از میان برداشت و خود را وکیل الرعایا (وکیل یا نماینده مردم) خواند",
+    "textbook_page": "93",
+    "reasoning_short": "بر اساس متن کتاب، کریم خان زند خود را وکیل‌الرعایا خواند.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-308",
+    "selected_index": 1,
+    "confidence": "low",
+    "textbook_quote": "کریم خان بعد از چندین نبرد بالآخره در جنگ «خشت» آزاد خان افغان را شکست داده و به آذربایجان هم مسلط گردید.",
+    "textbook_page": "93",
+    "reasoning_short": "جنگ مورد نظر در کتاب «خشت» است، اما در صورت سؤال فاعل و مفعول جابه‌جا شده و برخلاف متن کتاب ادعا شده است که آزاد خان افغان‌ها را شکست داد.",
+    "ambiguous_or_flawed": true,
+    "flaw_reason": "صورت سؤال غلط و مخالف متن کتاب است؛ طبق ص ۹۳، کریم خان در جنگ «خشت» آزاد خان افغان را شکست داد و بر آذربایجان مسلط شد، نه این‌که آزاد خان افغان‌ها را شکست داده باشد."
+  },
+  {
+    "id": "hist-11-b04-309",
+    "selected_index": 1,
+    "confidence": "high",
+    "textbook_quote": "کریم خان شهر شیراز را به عنوان مرکز خویش انتخاب نمود.",
+    "textbook_page": "93",
+    "reasoning_short": "در ص ۹۳ تصریح شده که کریم خان شهر شیراز را به عنوان مرکز حکومت خود انتخاب نمود.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-310",
+    "selected_index": 3,
+    "confidence": "high",
+    "textbook_quote": "با مرگ کریم خان زند در سال (۱۱۹۳ق./۱۷۷۹م.)، جنگهای داخلی در ایران از سر گرفته شد.",
+    "textbook_page": "93",
+    "reasoning_short": "سال وفات کریم خان زند در متن کتاب ۱۷۷۹ میلادی ذکر شده است.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-311",
+    "selected_index": 2,
+    "confidence": "high",
+    "textbook_quote": "سرانجام، یکی از طرف های قدرت در ایران که قاجار نامیده می شدند، حکومت آن کشور را در اختیار گرفتند.",
+    "textbook_page": "93",
+    "reasoning_short": "بر اساس متن کتاب، پس از مرگ کریم خان زند و جنگ‌های داخلی، حکومت قاجار در ایران روی کار آمد.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-312",
+    "selected_index": 1,
+    "confidence": "high",
+    "textbook_quote": "انگلستان در پی گسترش فعالیتهای استعماری خود با دولت زندیه قراردادی امضا کرد که به اساس آن اجازه تجارت را در بندر خلیج فارس به دست آورد.",
+    "textbook_page": "93",
+    "reasoning_short": "طبق متن ص ۹۳ (و سؤال ششم ص ۹۴)، تجارت انگلیس‌ها با ایران در بندر خلیج فارس انجام می‌شد.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-313",
+    "selected_index": 1,
+    "confidence": "low",
+    "textbook_quote": "در قرون وسطى كشور وسيع هند توسط سلسلة گوپتا اداره مىشد، اين سلسله تا سال (550م.) در شمال هندوستان به حكومت خويش ادامه داد",
+    "textbook_page": "95",
+    "reasoning_short": "جملهٔ آغازین ص ۹۵ دقیقاً سلسلهٔ گوپتا را ذکر می‌کند، اما در ادامهٔ همان صفحه زیر عنوان «هند در قرون وسطی» به حکومت غزنویان بر هند نیز اشاره شده است.",
+    "ambiguous_or_flawed": true,
+    "flaw_reason": "اگرچه جملهٔ اول ص ۹۵ عیناً از ادارهٔ هند توسط سلسلهٔ گوپتا سخن می‌گوید، اما در پاراگراف چهارم همان صفحه در درس «هند در قرون وسطی» آمده که غزنویان نیز بر هند حکومت کردند؛ لذا قرار دادن «غزنویان» و «هر دو» در گزینه‌ها ابهام ایجاد می‌کند."
+  },
+  {
+    "id": "hist-11-b04-314",
+    "selected_index": 2,
+    "confidence": "high",
+    "textbook_quote": "اين سلسله تا سال (550م.) در شمال هندوستان به حكومت خويش ادامه داد",
+    "textbook_page": "95",
+    "reasoning_short": "کتاب به صراحت پایان حکومت سلسلهٔ گوپتا در شمال هندوستان را سال ۵۵۰ میلادی ذکر کرده است.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-315",
+    "selected_index": 0,
+    "confidence": "high",
+    "textbook_quote": "در اين زمان علوم به خصوص رياضى مورد توجه قرار گرفت.",
+    "textbook_page": "95",
+    "reasoning_short": "طبق ص ۹۵، در زمان سلسلهٔ گوپتا علم ریاضی بیش از دیگر علوم مورد توجه قرار گرفت.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-316",
+    "selected_index": 0,
+    "confidence": "high",
+    "textbook_quote": "بابر در سال ۹۳۵ ق./ ۱۵۲۹م. وفات کرد و مطابق وصیت اش در کابل به خاک سپرده شد.",
+    "textbook_page": "65",
+    "reasoning_short": "در ص ۶۵ کتاب درسی، سال وفات بابر ۱۵۲۹ میلادی ذکر شده است.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-317",
+    "selected_index": 2,
+    "confidence": "high",
+    "textbook_quote": "اورنگ زيب با لقب عالمگير آخرين پادشاه از سلسلة مغولان، پس از زندانى ساختن پدرش (شاه جهان) در سال (1069ق./ 1659م.) به سلطنت رسيد.",
+    "textbook_page": "99",
+    "reasoning_short": "کتاب در ص ۹۹ صریحاً اورنگ‌زیب را آخرین پادشاه از سلسلهٔ مغولان نامیده است (اگرچه در ص ۱۰۰ از جانشینان ضعیف او نیز یاد شده است).",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-318",
+    "selected_index": 2,
+    "confidence": "high",
+    "textbook_quote": "در حدود هفتاد حكومت محلى كوچك در اين ساحات، حكمروايى داشتند. اين تجزية سياسى چندين قرن دوام يافت. قدرتمند ترين اين حكومتها يفتاليان بودند.",
+    "textbook_page": "95",
+    "reasoning_short": "بر اساس ص ۹۵، قدرتمندترین حکومت محلی پس از زوال سلسلهٔ گوپتاها یفتالیان بودند.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-319",
+    "selected_index": 3,
+    "confidence": "high",
+    "textbook_quote": "مسلمانان براى نخستين بار در سال (93 ق./ 711 م.) به هندوستان آمدند.",
+    "textbook_page": "95",
+    "reasoning_short": "در ص ۹۵ هر دو تاریخ ۹۳ قمری و ۷۱۱ میلادی برای نخستین ورود مسلمانان به هندوستان آمده است؛ پس گزینهٔ «۲ و ۳ درست است» صحیح است.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-320",
+    "selected_index": 3,
+    "confidence": "high",
+    "textbook_quote": "ايبك خود را پادشاه مستقل هندوستان ناميد. وى شهر دهلى را به عنوان پايتخت انتخاب نمود.",
+    "textbook_page": "96",
+    "reasoning_short": "طبق ص ۹۶، قطب‌الدین ایبک شهر دهلی را به عنوان پایتخت خود انتخاب نمود.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-321",
+    "selected_index": 1,
+    "confidence": "high",
+    "textbook_quote": "حكومتى كه ايبك در دهلى به ميان آورده بود تا مدتها در هند ادامه پيدا كرد، حتى هجوم و حملات تيمور گوركانى نتوانست آن حكومت را از پاى درآورد و آنان تا (آواخر قرن دهم هجرى/ شانزدهم ميلادى) بر هند حكومت كردند.",
+    "textbook_page": "96",
+    "reasoning_short": "کتاب تصریح کرده که حکومت بنیان‌گذاری‌شده توسط ایبک در دهلی تا اواخر قرن شانزدهم میلادی دوام کرد.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-322",
+    "selected_index": 3,
+    "confidence": "high",
+    "textbook_quote": "نخستين شخصى كه سلسله بابرىها را در هندوستان بنيانگذارى كرد ظهيرالدينمحمدبابر نام داشت.",
+    "textbook_page": "97",
+    "reasoning_short": "بنیان‌گذار سلسلهٔ بابری‌ها در هندوستان ظهیرالدین محمد بابر بود.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-323",
+    "selected_index": 2,
+    "confidence": "high",
+    "textbook_quote": "و به همين دليل است كه در منابع تاريخى از بابريان، بهنامهاى گوركانيان و مغولان هند نيز ياد مىشود.",
+    "textbook_page": "97",
+    "reasoning_short": "طبق ص ۹۷، بابریان هند به هر دو نام گورکانیان و مغولان هند یاد می‌شوند.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-324",
+    "selected_index": 1,
+    "confidence": "high",
+    "textbook_quote": "از سال (925 ق. 1519 م.) بر آن كشور حملات خويش را آغاز و تا سال (932 ق/ 1526 م) پنج بار، بر آن سرزمين هجوم برد",
+    "textbook_page": "97",
+    "reasoning_short": "در ص ۹۷ آمده است که بابر تا سال ۱۵۲۶ میلادی پنج بار به هندوستان هجوم برد.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-325",
+    "selected_index": 0,
+    "confidence": "high",
+    "textbook_quote": "با شكست لودىها يك دورة جديدى در تاريخ هند آغاز شد كه مدت 181 سال طول كشيد.",
+    "textbook_page": "97",
+    "reasoning_short": "بر اساس متن کتاب، دورهٔ جدید آغازشده پس از شکست لودی‌ها ۱۸۱ سال طول کشید.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-326",
+    "selected_index": 2,
+    "confidence": "high",
+    "textbook_quote": "دراين مدت شش پادشاه بزرگ گوركانى (بابرى يا مغولان) بر هند حكومت راندند.",
+    "textbook_page": "97",
+    "reasoning_short": "کتاب به صراحت شمار پادشاهان بزرگ گورکانی در این مدت ۱۸۱ ساله را شش تن ذکر کرده است.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-327",
+    "selected_index": 3,
+    "confidence": "high",
+    "textbook_quote": "سرانجام بعد از چهار سال سلطنت در سن چهل و نه سالهگى وفات كرد",
+    "textbook_page": "97",
+    "reasoning_short": "طبق ص ۹۷، بابر در سن چهل‌ونه سالگی وفات کرد.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-328",
+    "selected_index": 1,
+    "confidence": "high",
+    "textbook_quote": "جسد او را از هند به كابل انتقال دادند و در باغى كه هميشه دوستاش مىداشت (باغ بابر) دفن نمودند.",
+    "textbook_page": "97",
+    "reasoning_short": "پیکر بابر مطابق وصیتش به کابل منتقل و در باغ بابر دفن شد.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-329",
+    "selected_index": 2,
+    "confidence": "high",
+    "textbook_quote": "وقتى بابر وفات نمود، فرزندش همايون به سلطنت هند تكيه زد.",
+    "textbook_page": "98",
+    "reasoning_short": "پس از وفات بابر، فرزندش همایون به سلطنت هند رسید.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-330",
+    "selected_index": 0,
+    "confidence": "high",
+    "textbook_quote": "همايون به مدت 10 سال بر هند حكومت نمود.",
+    "textbook_page": "98",
+    "reasoning_short": "متن ص ۹۸ به صراحت مدت حکومت همایون بر هند را ۱۰ سال بیان کرده است.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-331",
+    "selected_index": 1,
+    "confidence": "high",
+    "textbook_quote": "و با كمك سپاهى از صفويان ايران پس از شانزده سال دورى از حاكميت دوباره به تخت سلطنت هند جلوس نمود.",
+    "textbook_page": "98",
+    "reasoning_short": "طبق ص ۹۸، همایون پس از شانزده سال دوری از حاکمیت دوباره بر تخت هند نشست.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-332",
+    "selected_index": 3,
+    "confidence": "high",
+    "textbook_quote": "پس از او پسر 13 ساله اش، جلالالدين محمد اكبر بر تخت سلطنت هند نشست.",
+    "textbook_page": "98",
+    "reasoning_short": "جلال‌الدین محمد اکبر در سن ۱۳ سالگی پس از مرگ همایون به سلطنت رسید.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-333",
+    "selected_index": 2,
+    "confidence": "high",
+    "textbook_quote": "اكبر مرد شجاع و يك سردار دلير و خردمند بود. وى به يارى وزير دانشمند اش ابوالفضل علامى كشور هند را سر و سامان بخشيد",
+    "textbook_page": "98",
+    "reasoning_short": "ابوالفضل علامی وزیر دانشمند جلال‌الدین محمد اکبر بود.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-334",
+    "selected_index": 2,
+    "confidence": "high",
+    "textbook_quote": "اكبر سرانجام در سال (1014 ق. 1605م.) بعد از پنجاه سال سلطنت وفات نمود.",
+    "textbook_page": "98",
+    "reasoning_short": "بر اساس ص ۹۸، جلال‌الدین محمد اکبر پنجاه سال سلطنت کرد.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-335",
+    "selected_index": 0,
+    "confidence": "high",
+    "textbook_quote": "پس از اكبر فرزندش سليم به عنوان جهانگير كه از مادر راجپوت به دنيا آمده بود پادشاه هندوستان شد.",
+    "textbook_page": "99",
+    "reasoning_short": "پس از اکبر، پسرش سلیم با عنوان جهانگیر پادشاه هندوستان شد.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-336",
+    "selected_index": 1,
+    "confidence": "high",
+    "textbook_quote": "بعد از جهانگير پسرش شاه جهان به سلطنت رسيد. وى مدت 30 سى سال بر هند حكومت كرد.",
+    "textbook_page": "99",
+    "reasoning_short": "در ص ۹۹ به صراحت آمده که شاه جهان مدت ۳۰ سال بر هند حکومت کرد.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-337",
+    "selected_index": 2,
+    "confidence": "high",
+    "textbook_quote": "اورنگ زيب با لقب عالمگير آخرين پادشاه از سلسلة مغولان، پس از زندانى ساختن پدرش (شاه جهان) در سال (1069ق./ 1659م.) به سلطنت رسيد.",
+    "textbook_page": "99",
+    "reasoning_short": "در ص ۹۹ اورنگ‌زیب عیناً «آخرین پادشاه از سلسلهٔ مغولان» خوانده شده است (هرچند در ص ۱۰۰ به جانشینان ضعیف او نیز اشاره شده است).",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-338",
+    "selected_index": 2,
+    "confidence": "high",
+    "textbook_quote": "اورنگ زيب با لقب عالمگير آخرين پادشاه از سلسلة مغولان، پس از زندانى ساختن پدرش (شاه جهان) در سال (1069ق./ 1659م.) به سلطنت رسيد.",
+    "textbook_page": "99",
+    "reasoning_short": "اورنگ‌زیب در سال ۱۶۵۹ میلادی با لقب «عالمگیر» به سلطنت رسید.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-339",
+    "selected_index": 0,
+    "confidence": "high",
+    "textbook_quote": "ضعف حكومت بابريان هند از روزگار اورنگ زيب آغاز شد.",
+    "textbook_page": "100",
+    "reasoning_short": "کتاب به صراحت آغاز ضعف حکومت بابریان هند را از روزگار اورنگ‌زیب می‌داند.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-340",
+    "selected_index": 0,
+    "confidence": "high",
+    "textbook_quote": "و اين كشور پهناور سرانجام در اوايل قرن نزدهم رسماً تحت حمايهٔ بريتانيا قرار گرفت.",
+    "textbook_page": "100",
+    "reasoning_short": "بر اساس ص ۱۰۰، هند سرانجام در اوایل قرن نزدهم رسماً تحت حمایهٔ بریتانیا قرار گرفت.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-341",
+    "selected_index": 1,
+    "confidence": "high",
+    "textbook_quote": "در آن زمان قسمت مهم سرزمين هند تحت حكومت مسلمانان قرار داشت. درى، زبان رسمى دولتى آن كشور قرار گرفت.",
+    "textbook_page": "101",
+    "reasoning_short": "در عصر بابریان، زبان دری زبان رسمی دولتی آن کشور بود.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-342",
+    "selected_index": 3,
+    "confidence": "high",
+    "textbook_quote": "به دستور اكبر شاه بسيارى از كتابهاى سانسكريت به زبان درى ترجمه شد.",
+    "textbook_page": "101",
+    "reasoning_short": "ترجمهٔ بسیاری از کتاب‌های سانسکریت به زبان دری به دستور جلال‌الدین اکبر صورت گرفت.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-343",
+    "selected_index": 3,
+    "confidence": "high",
+    "textbook_quote": "از جمله اقدامات مؤثر اكبر لغو نمودن رسم غير انسانى (ساتى)، يعنى خود سوزى زنان هندو بعد از مرگ شوهران شان بود.",
+    "textbook_page": "101",
+    "reasoning_short": "طبق ص ۱۰۱، لغو رسم غیرانسانی ساتی از اقدامات مؤثر جلال‌الدین اکبر بود.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-344",
+    "selected_index": 2,
+    "confidence": "low",
+    "textbook_quote": "هنر معمارى در زمان بابريان نيز مورد توجه قرار گرفت و بيشتر ساختمانهاى قوس دار و گنبدى با تالارهاى وسيع پذيرايى",
+    "textbook_page": "101",
+    "reasoning_short": "عبارت سؤال نزدیک به جملهٔ ص ۱۰۱ دربارهٔ «هنر معماری» است، اما در ص ۱۰۲ و ۱۰۳ به توجه گسترده به «هنر نقاشی» و وجود کارگاه نقاشی با بیش از صد نقاش در دربار اکبر نیز تصریح شده است.",
+    "ambiguous_or_flawed": true,
+    "flaw_reason": "سؤال دو پاسخ درست دارد؛ زیرا بر اساس درس بیست و ششم (ص ۱۰۱ تا ۱۰۳)، هم هنر «معماری» و هم هنر «نقاشی» در زمان بابریان به شدت مورد توجه قرار می‌گرفتند."
+  },
+  {
+    "id": "hist-11-b04-345",
+    "selected_index": 3,
+    "confidence": "high",
+    "textbook_quote": "باغها، عمارات و قصرهاى زياد و به ياد ماندنى مثل تاج محل در شهر آگره",
+    "textbook_page": "101",
+    "reasoning_short": "طبق ص ۱۰۱، تاج محل در شهر آگره ساخته شده است.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-346",
+    "selected_index": 2,
+    "confidence": "high",
+    "textbook_quote": "موسيقى نيز بعد از قرن سيزدهم در هندوستان شكوفا شد، تمامى پادشاهان مغول هند به جز از اورنگ زيب، مشوق موسيقى بودند.",
+    "textbook_page": "103",
+    "reasoning_short": "در ص ۱۰۳ تصریح شده که موسیقی بعد از قرن سیزدهم در هندوستان شکوفا شد.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-347",
+    "selected_index": 3,
+    "confidence": "high",
+    "textbook_quote": "مشهور ترين آواز خوان در اين دوره بهنام تانسن (Toncean) نام داشت. وى يكى از ورزيده ترين آواز خوانان دربار اكبر و پيشواى تمام آواز خوانهاى هند شناخته مى شد.",
+    "textbook_page": "103",
+    "reasoning_short": "تانسن آوازخوان دربار اکبر از سلسلهٔ بابریان بود که در ص ۹۷ به نام‌های گورکانیان و مغولان هند نیز یاد شده‌اند؛ پس گزینهٔ «همه» درست است.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-348",
+    "selected_index": 2,
+    "confidence": "high",
+    "textbook_quote": "در سال (618 م.) سرزمين چين، سر از نو وحدت يافت.",
+    "textbook_page": "105",
+    "reasoning_short": "طبق ص ۱۰۵، سرزمین چین در سال ۶۱۸ میلادی سر از نو وحدت یافت.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-349",
+    "selected_index": 0,
+    "confidence": "high",
+    "textbook_quote": "اين وحدت توسط يكى از سرداران جنگى و دلير كه بهنام كائوتسو (Kaiotso) معروف است صورت گرفت",
+    "textbook_page": "105",
+    "reasoning_short": "در ص ۱۰۵ آمده است که وحدت چین توسط سرداری به نام کائوتسو صورت گرفت.",
+    "ambiguous_or_flawed": false
+  },
+  {
+    "id": "hist-11-b04-350",
+    "selected_index": 1,
+    "confidence": "high",
+    "textbook_quote": "امپراتورى تانگ قريب 288 سال بر سرزمين وسيع چين حكومت كرد.",
+    "textbook_page": "105",
+    "reasoning_short": "بر اساس متن ص ۱۰۵، امپراتوری تانگ قریب ۲۸۸ سال بر چین حکومت کرد.",
+    "ambiguous_or_flawed": false
+  }
+]

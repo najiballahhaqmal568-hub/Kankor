@@ -118,6 +118,16 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 - [x] Verified that the public shard matches the canonical source and preserves all 270 previous questions in order. The shard has 291 verified questions, with 86 in Grade 10 and 205 in Grade 11. All 391 tests passed across 18 files. Both production builds include the shard, and the web precache has 26 entries and excludes packs.
 - [x] Chromium at 320 px updated the installed History pack from v7 to v8, showed 205 Grade 11 questions, and confirmed a new question and its explanations were available in IndexedDB after an offline reload.
 
+## Grade 11 History batch 04, questions 300–350
+
+- [x] Prepared the Pass 1 review instructions and Pass 2 blind prompt in the shared `kankor-history-11` download folder. Verified all 51 IDs and four ordered options per question.
+- [x] Matched 300 to published question 100 and identified 316 as an alternate wording of previously quarantined question 223. Questions 317 and 337 have identical stems and options. Recorded historical and source issues for Pass 1.
+- [x] Received all 51 Pass 1 rows in chat. Recorded the answer indices and 25 high, 13 medium, and 13 low confidence judgments. Flagged 322, 338, and 347 for editorial review after Pass 2.
+- [x] Matched Pass 2 to all 51 IDs and reproduced the blind prompt byte for byte. Both passes selected the same option on all 51 rows. Pass 2 flagged 301, 308, 313, and 344. The factory accepted 25, quarantined 24, and rejected 300 and 337 as exact stem duplicates.
+- [x] Added 21 questions to `history-001` v9. Held 309, 322, 338, and 347 after editorial review. Both inputs, the final report, and all excluded rows are retained under `content/factory/`.
+- [x] Verified that the public shard matches the canonical source and preserves all 291 previous questions in order. The shard has 312 verified questions, with 86 in Grade 10 and 226 in Grade 11. All 391 tests passed across 18 files. Both production builds include the shard, and the web precache has 26 entries and excludes packs.
+- [x] Chromium at 320 px updated the installed History pack from v8 to v9, showed 226 Grade 11 questions, and confirmed a new question and its explanations were available in IndexedDB after an offline reload.
+
 ## Bank browsing by grade and subject
 
 - [x] The Bank opens with grade tiles, then shows subject tiles with live installed question counts for the selected grade and downloads available from the tiles.
@@ -176,7 +186,7 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Curriculum | 155 nodes |
 | Distinct bank topics | 44, down from 75 before remapping |
 | Ingest Gates #3 and #4 | Curriculum validation and normalized/near-duplicate stem checks active |
-| Dexie and external pack manifest | Schema v6, one downloadable History shard v8 (291 verified questions, 424,817 bytes), shard and manifest excluded from precache |
+| Dexie and external pack manifest | Schema v6, one downloadable History shard v9 (312 verified questions, 454,969 bytes), shard and manifest excluded from precache |
 | Wayfinder Ticket 004 | Closed |
 | `npm run test` | 391 passed across 18 files, 0 failures |
 | `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox lists 26 precache entries covering 23 unique assets and excludes `packs/**`. Production assets exclude DevFactory. |
