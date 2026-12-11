@@ -107,6 +107,27 @@ async function key(value: string, target: EventTarget = window) {
   await act(async () => target.dispatchEvent(new KeyboardEvent('keydown', { key: value, bubbles: true, cancelable: true })));
 }
 
+it('starts immediate practice for the precise subject and topic suggested by the weekly radar', async () => {
+  const otherTopic = ALL_QUESTIONS.find((question) => question.verified && question.subject === base.subject && question.topic !== base.topic)!;
+  await seedBankIfNeeded(db, [base, otherTopic], BANK_VERSION, 'prod');
+  let latestId = '';
+  for (let i = 0; i < 3; i++) {
+    const exam = await startExam({ mode: 'subject', counts: { [base.subject]: 1 }, durationSec: 60 });
+    const correct = getCorrectIndex(base);
+    const attempt = await finishExam({
+      ...exam, questionIds: [base.id], answers: { [base.id]: i === 0 ? correct : (correct + 1) % base.options.length },
+    });
+    latestId = attempt.id;
+  }
+  await show(`/report/${latestId}`);
+  const link = () => host.querySelector<HTMLAnchorElement>('.roi-priority a');
+  await ready(() => expect(link()).not.toBeNull());
+  const target = new URL(link()!.getAttribute('href')!, 'https://example.test');
+  expect(Object.fromEntries(target.searchParams)).toEqual({ subject: base.subject, topic: base.topic, practice: '1' });
+  await act(async () => link()!.click());
+  await ready(() => expect(host.querySelector('.study-question .question-stem')?.textContent).toBe(base.question));
+});
+
 function button(label: string, scope: ParentNode = host): HTMLButtonElement {
   const found = [...scope.querySelectorAll('button')].find((node) => node.textContent?.trim() === label);
   if (!found) throw new Error(`Button missing: ${label}`);
@@ -179,7 +200,10 @@ describe('installed form routes', () => {
     await key('1', sheet);
     expect(host.querySelector('.option-selected')).toBeNull();
     await act(async () => button(t('runner.confirmSubmit'), sheet).click());
-    await ready(() => expect(host.querySelector('.form-report-title')?.textContent).toBe(kabulForm.form_title));
+    await ready(() => {
+      expect(host.querySelector('.form-report-title')?.textContent).toBe(kabulForm.form_title);
+      expect(host.querySelector('.roi-card')?.textContent).toContain(t('roi.notEnough'));
+    });
     expect(validateBackupPayload(await exportProgressBackup()).data.attempts[0].blueprint).toEqual(exam?.blueprint);
   });
 

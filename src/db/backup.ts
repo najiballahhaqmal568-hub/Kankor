@@ -7,6 +7,7 @@ import { t, type AppLang, type TranslationKey } from '../lib/i18n';
 import { MIN_EASINESS } from '../logic/sm2';
 import { MAX_QUESTION_NOTE, type QuestionBookmark } from './bookmarks';
 import { db } from './db';
+import { getSavedChoices, replaceSavedChoices, sanitizeSavedChoices, type SavedChoice } from './savedChoices';
 import { PRACTICE_RECALL_SIZE } from './practiceRecall';
 import { clearExamOptionElimination } from '../lib/optionElimination';
 import { applyTheme, getSavedTheme, isTheme, type Theme } from '../lib/theme';
@@ -47,7 +48,7 @@ export interface KankorBackupV2 extends Omit<KankorBackupV1, 'schemaVersion' | '
 
 export interface KankorBackupV3 extends Omit<KankorBackupV2, 'schemaVersion' | 'data'> {
   schemaVersion: 3;
-  data: KankorBackupV2['data'] & { practiceRecalls: PracticeRecall[] };
+  data: KankorBackupV2['data'] & { practiceRecalls: PracticeRecall[]; savedChoices?: SavedChoice[] };
 }
 
 export class BackupValidationError extends Error {
@@ -265,6 +266,7 @@ export function validateBackupPayload(raw: unknown): KankorBackupV3 {
         studyActivity: (days) => arrayOf(days, (day) => shape(day, { dateIso: isStudyDate, count: isStudyCount })),
         questionBookmarks: Array.isArray,
         mistakeReflections: isMistakeReflectionList,
+        ...(schemaVersion === 3 && { savedChoices: () => true }),
       } : {},
     ),
   }, schemaVersion >= 2 ? { preferences: (value) => shape(value, {}, {
@@ -327,7 +329,12 @@ export function validateBackupPayload(raw: unknown): KankorBackupV3 {
   if (planTasks.some(({ commitmentId }) => !commitmentIds.has(commitmentId))) {
     throw new BackupValidationError('backup.missingTaskCommitment');
   }
-  return backup.schemaVersion === 3 ? backup : { ...backup, schemaVersion: 3, data: { ...backup.data, practiceRecalls: [] } };
+  if (backup.schemaVersion !== 3) {
+    return { ...backup, schemaVersion: 3, data: { ...backup.data, practiceRecalls: [] } };
+  }
+  const { savedChoices, ...progress } = backup.data;
+  const choices = sanitizeSavedChoices(savedChoices);
+  return { ...backup, data: choices.length ? { ...progress, savedChoices: choices } : progress };
 }
 
 const progressTables = [db.attempts, db.answers, db.srsCards, db.activeExam, db.commitments, db.planTasks, db.questionBookmarks, db.practiceRecalls];
@@ -340,6 +347,7 @@ export async function clearAllProgress(): Promise<void> {
   await db.transaction('rw', [...progressTables, db.meta], async () => {
     await clearProgressTables();
     await replaceStudyActivity([]);
+    await replaceSavedChoices([]);
   });
   clearExamScratch();
   clearExamOptionElimination();
@@ -350,6 +358,7 @@ export async function exportProgressBackup(): Promise<KankorBackupV3> {
   const data = await db.transaction('r', [...progressTables, db.meta], async () => {
     const studyActivity = await readStudyActivity();
     const questionBookmarks = await db.questionBookmarks.toArray();
+    const savedChoices = await getSavedChoices();
     return {
       attempts: await db.attempts.toArray(),
       answers: (await db.answers.toArray()).map(({ id: _id, ...answer }) => answer),
@@ -360,6 +369,7 @@ export async function exportProgressBackup(): Promise<KankorBackupV3> {
       practiceRecalls: await db.practiceRecalls.toArray(),
       ...(studyActivity.length > 0 ? { studyActivity } : {}),
       ...(questionBookmarks.length > 0 ? { questionBookmarks } : {}),
+      ...(savedChoices.length > 0 ? { savedChoices } : {}),
     };
   });
   const theme = getSavedTheme();
@@ -390,6 +400,7 @@ export async function importProgressBackup(jsonText: string): Promise<void> {
     await db.practiceRecalls.bulkAdd(data.practiceRecalls);
     await db.questionBookmarks.bulkAdd(data.questionBookmarks ?? []);
     await replaceStudyActivity(data.studyActivity ?? []);
+    await replaceSavedChoices(data.savedChoices);
   });
   clearExamScratch();
   clearExamOptionElimination();

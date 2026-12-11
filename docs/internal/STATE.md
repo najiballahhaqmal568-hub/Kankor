@@ -123,8 +123,8 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Ingest Gates #3 and #4 | Curriculum validation and normalized/near-duplicate stem checks active |
 | Dexie and external pack manifest | Dexie v8 and progress backup v3. Manifest schema 1 with SHA-256 and exact byte sizes. `history-001` v9 contains 312 questions in 454,969 bytes. The manifest and shard are excluded from precache. |
 | Wayfinder Ticket 004 | Closed |
-| `npm run test` | 607 passed across 50 files, 0 failures |
-| `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox lists 24 precache entries and excludes `packs/**` and `download.html`. Production assets exclude DevFactory. |
+| `npm run test` | 628 passed across 53 files, 0 failures |
+| `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox lists 25 precache entries and excludes `packs/**` and `download.html`. Production assets exclude DevFactory. |
 | `npm run cap:sync` | Default Android build and sync passed with 0 errors and 0 chunk-size warnings. The package check verified the landing page byte-for-byte, the History shard and SHA-256 manifest, and the absence of DevFactory and Workbox. Stage 2B separately verified slim packaging. |
 | `npm run test:e2e` | 18 Chromium smoke tests passed against the production preview at 320 px. |
 | Android Java compile | Gradle 8.11.1 `:app:compileDebugJavaWithJavac` passed on JDK 21 with Android SDK 35. The native toolchain reported existing `flatDir` warnings and a cloud metrics diagnostic. |
@@ -330,9 +330,16 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 - [x] Verified 607 Vitest tests across 50 files, 18 Chromium smoke tests at 320 px, and the production build with zero chunk-size warnings. The `/Kankor/` test verified Service Worker scope, landing-page navigation, History pack installation, and offline Grade 11 browsing.
 - [x] Practice recap keeps the original response's mistake tag and clears the same stored tag on a second tap. The follow-up passed 607 Vitest tests across 50 files and the production build with no chunk-size warnings.
 
+## Phase 2 — Offline choice simulator and weekly study radar
+
+- [x] Added a five-choice historical 1405 simulator linked from Home and the goal card. It reuses the 334 local programs, accepts a learner-entered what-if score, and explains annual variation and provincial quota limits.
+- [x] Saved ranked choices in Dexie v8 metadata. JSON backup v3 includes the optional list and restores older v1, v2, and v3 files safely.
+- [x] Added a seven-day study radar in Report. Ranked topics use recorded exam answers, mistake tags, and the Planner study strategy when configured. Each displayed priority opens immediate practice for its exact subject and topic. [ADR-051](DECISIONS.md#adr-051--شبیهساز-پنج-انتخاب-و-رادار-بازدهی-مطالعه)
+- [x] Passed 628 Vitest tests across 53 files, the production build, and all 18 Chromium smoke tests. At 320 px on the GitHub Pages base path, choice order survived an offline reload and the three comparison groups accounted for all 334 programs.
+
 **Next Recommended Action**
 
-1. Run the Dari and Pashto web PWA pilot on student devices, including offline study, lock-screen recovery, time analysis, and editing a mistake tag in practice recap. Verify the first official form against the source booklet before publishing it. [HANDOFF.md](HANDOFF.md)
+1. Run the Dari and Pashto web PWA pilot on student devices. Include offline choice editing and restore, the historical what-if comparison, radar-to-practice navigation, lock-screen recovery, and mistake tag editing. Verify the first official form against the source booklet before publishing it. [HANDOFF.md](HANDOFF.md)
 2. Reconcile the unpublished History candidates against the current v9 pack before submitting additional verified rows to the factory. [Factory guide](../../content/factory/PROMPTS.md)
 3. Configure the signing secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`. After CI passes on the launch commit, push the authorized `v1.0.0` tag and verify both signed APK downloads. [APK workflow](../../.github/workflows/android-apk.yml)
 4. If distributing packs through a CDN, set the Actions repository variable `VITE_PACKS_BASE_URL` to the HTTPS directory that serves the manifest and shards.

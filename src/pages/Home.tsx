@@ -17,6 +17,7 @@ import { getActiveCommitment, getTasksForDate } from '../db/planner';
 import { getDueCount } from '../db/reviewQueue';
 import { readStudyActivity } from '../db/studyActivity';
 import { localStudyDate, summarizeDailyGoal } from '../lib/dailyGoal';
+import { MAX_CHOICES } from '../logic/choiceSimulator';
 import { faNum, faPercent } from '../lib/format';
 import { useI18n, type TranslationKey } from '../lib/i18n';
 import { localizePlanTaskTitle } from '../lib/planCopy';
@@ -222,7 +223,10 @@ export default function Home() {
           </Link>}
         </nav>
         {context?.readiness && <StudyPriorityMap {...context.readiness} compact />}
-        {context?.plan && <GoalCard compact programId={context.plan.targetProgramId} onChangeGoal={() => navigate('/plan/setup')} />}
+        {context?.plan ? <GoalCard compact programId={context.plan.targetProgramId} onChangeGoal={() => navigate('/plan/setup')} />
+          : <Link className="quiet-link inset-row inset-group" to="/choices">
+            {t('choices.entry', { count: faNum(MAX_CHOICES) })}<span className="row-chevron" aria-hidden="true" />
+          </Link>}
         <StatsStrip labels={[t('home.dueToday'), t('home.studiedTotal'), t('home.accuracy')]}
           values={context === undefined ? undefined : [
             context ? faNum(context.due) : '—', context ? faNum(context.studied) : '—',

@@ -18,6 +18,7 @@ import { ConfirmSheetProvider } from './components/ConfirmSheet';
 
 const Plan = lazy(() => import('./pages/Plan'));
 const PlanSetup = lazy(() => import('./pages/PlanSetup'));
+const Choices = lazy(() => import('./pages/Choices'));
 const Stars = lazy(() => import('./pages/Stars'));
 const Stats = lazy(() => import('./pages/Stats'));
 const Forms = lazy(() => import('./pages/Forms'));
@@ -169,6 +170,7 @@ function AppShell({ exitHint }: { exitHint: boolean }) {
                 <Route path="/planner" element={<Plan />} />
                 <Route path="/stats" element={<Stats />} />
                 <Route path="/plan/setup" element={<PlanSetup />} />
+                <Route path="/choices" element={<Choices />} />
                 <Route path="/bank" element={<Bank />} />
                 <Route path="/forms" element={<Forms />} />
                 <Route path="/exam" element={<ExamSetup />} />

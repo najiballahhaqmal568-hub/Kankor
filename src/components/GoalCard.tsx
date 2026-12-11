@@ -1,9 +1,11 @@
 import { useI18n, type AppLang } from '../lib/i18n';
+import { Link } from 'react-router-dom';
 import { CUTOFFS_1405, getCutoffProgram } from '../data/cutoffs';
 import { titleDari } from '../data/locales/fa-AF';
 import { titlePashto } from '../data/locales/ps-AF';
 
 import { faNum } from '../lib/format';
+import { MAX_CHOICES } from '../logic/choiceSimulator';
 
 const fieldTitles: Record<AppLang, Readonly<Record<string, string>>> = { 'fa-AF': titleDari, 'ps-AF': titlePashto };
 
@@ -43,6 +45,8 @@ export default function GoalCard({ programId, compact = false, onChangeGoal }: P
         </>
       ) : <p className="muted">{t('goal.missingProgram')}</p>}
       <p className="goal-disclaimer small">{t('goal.cutoffDisclaimer')}</p>
+      <Link to={program ? `/choices?${new URLSearchParams({ program: program.id })}` : '/choices'}
+        className="btn small">{t('choices.entry', { count: faNum(MAX_CHOICES) })}</Link>
     </section>
   );
 }

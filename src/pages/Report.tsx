@@ -1,6 +1,7 @@
 import { useI18n } from '../lib/i18n';
 import MistakeCausePicker from '../components/MistakeCausePicker';
 import MistakeDnaCard from '../components/MistakeDnaCard';
+import StudyRoiCard from '../components/StudyRoiCard';
 import TimeAutopsyCard from '../components/TimeAutopsyCard';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -178,6 +179,7 @@ export default function Report() {
       {pace && <SpeedAccuracy pace={pace} available={new Set(questionsById.keys())} onReview={reviewQuestion} />}
       {autopsy.hasTimingData && <TimeAutopsyCard autopsy={autopsy} questions={reviewPositions} onReview={reviewQuestion} />}
       <MistakeDnaCard key={`dna-${attempt.id}`} dna={dna} />
+      <StudyRoiCard />
 
       {!diagnostic && weakest.length > 0 && (
         <section className="inset-group">
