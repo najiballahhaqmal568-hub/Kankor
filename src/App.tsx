@@ -22,6 +22,8 @@ const Choices = lazy(() => import('./pages/Choices'));
 const Duel = lazy(() => import('./pages/Duel'));
 const MasteryMap = lazy(() => import('./pages/MasteryMap'));
 const Survival = lazy(() => import('./pages/Survival'));
+const LessonBrief = lazy(() => import('./pages/LessonBrief'));
+const CheatSheets = lazy(() => import('./pages/CheatSheets'));
 const CalcClub = lazy(() => import('./pages/CalcClub'));
 const FamilyReport = lazy(() => import('./pages/FamilyReport'));
 const Sos = lazy(() => import('./pages/Sos'));
@@ -177,6 +179,8 @@ function AppShell({ exitHint }: { exitHint: boolean }) {
                 <Route path="/duel" element={<Duel />} />
                 <Route path="/mastery-map" element={<MasteryMap />} />
                 <Route path="/survival" element={<Survival />} />
+                <Route path="/lesson/:nodeId" element={<LessonBrief />} />
+                <Route path="/cheat-sheets" element={<CheatSheets />} />
                 <Route path="/calc-club" element={<CalcClub />} />
                 <Route path="/family-report" element={<FamilyReport />} />
                 <Route path="/sos" element={<Sos />} />

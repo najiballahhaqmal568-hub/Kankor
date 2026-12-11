@@ -7,6 +7,8 @@ import { activityLabels as dariActivities } from '../data/locales/fa-AF';
 import { activityLabels as pashtoActivities } from '../data/locales/ps-AF';
 import { localizePlanReason, localizePlanTaskTitle } from '../lib/planCopy';
 import { faNum } from '../lib/format';
+import LessonLink from './LessonLink';
+import { LESSON_BRIEFS } from '../data/lessonBriefs';
 import GradeLabel from './GradeLabel';
 
 interface Props {
@@ -53,6 +55,7 @@ export default function PlanTaskCard({ task, busy, focused, onToggle, subjectQue
       {node && <div className="small muted">{subjectLabel(task.subject)} <GradeLabel grade={node.grade} /></div>}
       {targetedReview && task.subject !== 'mixed' && <p className="small muted">{subjectLabel(task.subject)}</p>}
       {book && <p className="small muted">{faNum(book.edition)}{book.pages ? ` · ${faNum(book.pages)}` : ''}</p>}
+      {!historical && <LessonLink nodeId={node?.id} />}
       {historical ? (
         <p className="small">
           <strong>{t(task.status === 'rescheduled' ? 'task.moved' : 'task.dropped')}</strong>
@@ -63,6 +66,7 @@ export default function PlanTaskCard({ task, busy, focused, onToggle, subjectQue
         <div className="row">
           {(task.activity === 'srs_review' || formulaReview) && <Link className="btn" to="/review">{t('common.goToReview')}</Link>}
           {formulaReview && <p className="small muted">{t('task.calmReview')}</p>}
+          {formulaReview && LESSON_BRIEFS.length > 0 && <Link className="btn" to="/cheat-sheets">{t('lesson.sheets')}</Link>}
           {formulaReview && <Link className="btn" to="/survival">{t('survival.entry')}</Link>}
           {task.activity === 'simulation' && <Link className="btn" to="/exam">{t('task.goToExam')}</Link>}
           {targetedReview && <Link className="btn" to={subjectBankPath}>{t('task.goToBank')}</Link>}

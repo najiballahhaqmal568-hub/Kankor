@@ -1,7 +1,10 @@
 import { ContextBackLink } from '../components/ContextNavigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { LessonFormula } from '../components/LessonCards';
+import { briefText, getLessonBrief, getLessonFormula, lessonPath, lessonTitle } from '../data/lessonBriefs';
+import { getLessonStars } from '../db/lessonStars';
 import MathText from '../components/MathText';
 import PracticeSession from '../components/PracticeSession';
 import QuestionDiagram from '../components/QuestionDiagram';
@@ -20,6 +23,8 @@ import { buildVoicePlaylist } from '../logic/voiceNotes';
 
 export default function Survival() {
   const { t, lang, subjectLabel } = useI18n();
+  const { hash } = useLocation();
+  const stars = useLiveQuery(() => getLessonStars().catch(() => null), []);
   const [subject, setSubject] = useState('');
   const [run, setRun] = useState<Question[]>();
   const [shareStatus, setShareStatus] = useState<'copied' | 'shared' | 'manual'>();
@@ -36,6 +41,9 @@ export default function Survival() {
     try { return computeSurvivalBooklet(await loadStudyEvidence()); }
     catch { return null; }
   }, [day]);
+  useEffect(() => {
+    if (hash === '#lesson-stars' && stars?.length) document.getElementById('lesson-stars')?.focus();
+  }, [hash, stars?.length]);
   // Match the reading order of the booklet, including its subject and topic grouping.
   const readingOrder = useMemo(() => booklet ? [...booklet.bySubject.values()].flatMap((topics) =>
     [...topics.values()].flatMap((rows) => rows.map(({ question }) => question))) : [], [booklet]);
@@ -52,9 +60,21 @@ export default function Survival() {
   const shown = (booklet?.stubbornItems ?? []).filter(({ question }) => !filter || question.subject === filter);
   const top = booklet?.personalTraps[0];
 
+  const savedFormulas = (stars ?? []).flatMap(({ nodeId, formulaId }) => {
+    const lesson = getLessonBrief(nodeId);
+    const card = getLessonFormula(nodeId, formulaId);
+    return lesson && card ? [{ lesson, card }] : [];
+  });
+  const shareText = booklet ? [
+    formatSurvivalMarkdown(booklet, lang, filter || undefined),
+    ...(savedFormulas.length ? [`## ${t('lesson.savedFormulas')}`, ...savedFormulas.map(({ lesson, card }) =>
+      `- ${faNum(lessonTitle(lesson, lang))} · ${faNum(briefText(card.title, lang))}: ${faNum(card.expression)}\n  ${faNum(briefText(card.note, lang))}`,
+    )] : []),
+  ].join('\n\n') : '';
+
   async function share() {
     if (!booklet) return;
-    const { status } = await shareTextOrCopy({ title: title, text: formatSurvivalMarkdown(booklet, lang, filter || undefined) });
+    const { status } = await shareTextOrCopy({ title: title, text: shareText });
     setShareStatus(status === 'cancelled' ? undefined : status === 'unavailable' ? 'manual' : status);
   }
 
@@ -66,6 +86,21 @@ export default function Survival() {
       <div className="survival-interactive"><ContextBackLink to="/bank" label="context.backBank" /></div>
       <h1 className="page-title">{title}</h1>
       <p className="small muted guide-note">{t('survival.intro', { count: faNum(RECOVERY_STREAK, lang) })}</p>
+      {stars === null && <p role="alert" className="small">{t('lesson.starsLoadError')}</p>}
+      {savedFormulas.length > 0 && <section id="lesson-stars" tabIndex={-1}
+        className="inset-group group-content stack lesson-saved" aria-labelledby="lesson-saved-heading">
+        <h2 id="lesson-saved-heading">{t('lesson.savedFormulas')}</h2>
+        <ul className="quiet-list stack">
+          {savedFormulas.map(({ lesson, card }) => <li className="stack lesson-saved-card" key={lessonPath(lesson.nodeId, card.id)}>
+            <h3><MathText text={faNum(briefText(card.title, lang))} /></h3>
+            <p className="lesson-equation"><LessonFormula text={card.expression} /></p>
+            <p className="small muted"><MathText text={faNum(briefText(card.note, lang))} /></p>
+            <Link className="btn survival-interactive" to={lessonPath(lesson.nodeId, card.id)}>
+              {t('lesson.brief')} · <MathText text={faNum(lessonTitle(lesson, lang))} />
+            </Link>
+          </li>)}
+        </ul>
+      </section>}
       {booklet === undefined && <p role="status">{t('common.loading')}</p>}
       {booklet === null && <p role="alert">{t('memory.loadError')}</p>}
       {booklet && <>
@@ -78,7 +113,7 @@ export default function Survival() {
         {(shareStatus === 'copied' || shareStatus === 'shared') && <p className="small survival-interactive" role="status">{t(`share.${shareStatus}`)}</p>}
         {shareStatus === 'manual' && <label className="stack survival-interactive">
           <span>{t('survival.copyManually')}</span>
-          <textarea ref={manualText} readOnly rows={6} value={formatSurvivalMarkdown(booklet, lang, filter || undefined)} />
+          <textarea ref={manualText} readOnly rows={6} value={shareText} />
         </label>}
         {top && <section className="inset-group group-content stack survival-traps" aria-labelledby="survival-traps-heading">
           <h2 id="survival-traps-heading">{t('survival.traps')}</h2>
