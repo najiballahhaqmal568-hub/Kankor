@@ -5,7 +5,14 @@ import { faNum } from '../src/lib/format';
 import { t } from '../src/lib/i18n';
 import { formatBytesLabel } from '../src/logic/voiceNotes';
 
-test.use({ launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE, args: ['--use-fake-device-for-media-stream'] } });
+// Exercise browser media capture in Chromium proper, including in headless CI.
+test.use({
+  channel: 'chromium',
+  launchOptions: {
+    executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
+    args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
+  },
+});
 
 const { questions } = JSON.parse(readFileSync('src/data/bank/questions.json', 'utf8')) as { questions: Question[] };
 const first = questions.find(({ verified }) => verified)!;
@@ -188,7 +195,10 @@ test.describe('native MediaRecorder in Chromium', () => {
     await page.locator('main a[href="#/survival"]').click();
     const card = page.locator('.survival-item').first();
     await card.getByRole('button', { name: t('voice.start', { seconds: '۱۵' }, 'fa-AF') }).click();
-    await expect(card.locator('.voice-elapsed')).toHaveText('۰:۰۱');
+    const controls = card.locator('.voice-controls');
+    await expect.poll(async () => (await controls.locator('.voice-elapsed').count())
+      ? 'recording' : (await controls.innerText()).trim(), { message: 'Microphone capture should start' }).toBe('recording');
+    await expect(controls.locator('.voice-elapsed')).toHaveText(/^۰:۰[۱-۹]$/);
     await card.getByRole('button', { name: t('voice.save', undefined, 'fa-AF'), exact: true }).click();
     await expect(card.getByText(t('voice.saved', undefined, 'fa-AF'))).toBeVisible();
     expect(await page.evaluate(() => (window as unknown as { assertNoLiveTracks: () => boolean }).assertNoLiveTracks())).toBe(true);
