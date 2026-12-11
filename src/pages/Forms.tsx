@@ -63,7 +63,7 @@ export default function Forms() {
           <button type="button" className="btn" onClick={() => setRetry((value) => value + 1)}>{t('common.retry')}</button>
         </div>
       ) : forms.length === 0 ? (
-        <EmptyState className="forms-empty" title={t('forms.emptyTitle')} guidance={t('forms.emptyDescription')}
+        <EmptyState perforated className="forms-empty" title={t('forms.emptyTitle')} guidance={t('forms.emptyDescription')}
           primary={{ to: '/settings#packs', label: t('packs.title') }}
           secondary={{ to: '/bank', label: t('bank.title') }} />
       ) : (

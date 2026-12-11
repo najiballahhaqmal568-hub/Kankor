@@ -89,7 +89,10 @@ test('mobile duel works from an offline first visit through exact order, dual re
   await page.getByLabel('کد نتیجهٔ هم‌صنفی').fill(peer);
   await page.getByRole('button', { name: 'مقایسهٔ نتیجه‌ها' }).click();
   await expect(page.getByText('این دور هم‌صنفی‌تان پیش بود.', { exact: false })).toBeVisible();
-  await page.locator('.header-language-button').click();
+  const duelUrl = page.url();
+  await page.locator('.bottom-nav a[href="#/settings"]').click();
+  await page.locator('.language-options button[lang="ps-AF"]').click();
+  await page.goto(duelUrl);
   await expect(page.locator('html')).toHaveAttribute('lang', 'ps-AF');
   expect(await page.locator('html').evaluate((html) => html.scrollWidth)).toBeLessThanOrEqual(320);
   expect(errors).toEqual([]);

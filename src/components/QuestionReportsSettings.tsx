@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { clearSentReports, exportPendingReports, getQuestionReportCounts, syncPendingReports } from '../db/questionReports';
 import { faNum } from '../lib/format';
@@ -7,10 +7,11 @@ import { useConfirmSheet } from './ConfirmSheet';
 
 const endpoint = import.meta.env.VITE_REPORT_ENDPOINT?.trim();
 
+import SettingsDisclosure from './SettingsDisclosure';
+
 export default function QuestionReportsSettings() {
   const { t } = useI18n();
   const confirm = useConfirmSheet();
-  const titleId = useId();
   const counts = useLiveQuery(() => getQuestionReportCounts().catch(() => null), []);
   const running = useRef(false);
   const [busy, setBusy] = useState(false);
@@ -82,13 +83,12 @@ export default function QuestionReportsSettings() {
   }
 
   return (
-    <section className="inset-group settings-section stack" aria-labelledby={titleId}>
-      <h3 id={titleId}>{t('reports.title')}</h3>
+    <SettingsDisclosure label={t('reports.title')}>
       <p className="small muted">
         {counts ? t('reports.counts', { pending: faNum(counts.pending), sent: faNum(counts.sent) })
           : t(counts === null ? 'reports.readError' : 'common.loading')}
       </p>
-      <div className="row report-settings-actions">
+      <div className="settings-button-grid">
         <button className="btn small" type="button" disabled={busy || !counts?.pending} onClick={download}>{t('reports.download')}</button>
         <button className="btn small" type="button" disabled={busy || !counts?.pending} onClick={copy}>{t('reports.copy')}</button>
         {endpoint && (
@@ -108,6 +108,6 @@ export default function QuestionReportsSettings() {
         <textarea readOnly dir="ltr" rows={5} value={manualCopy} aria-label={t('reports.copy')}
           onFocus={(event) => event.currentTarget.select()} />
       )}
-    </section>
+    </SettingsDisclosure>
   );
 }

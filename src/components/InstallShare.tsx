@@ -5,6 +5,8 @@ import { usePwaInstall } from '../lib/pwaInstall';
 
 const DISMISS_KEY = 'kankor-dismiss-install';
 
+import SettingsDisclosure from './SettingsDisclosure';
+
 export default function InstallShare() {
   const { t } = useI18n();
   const { state, promptInstall } = usePwaInstall();
@@ -51,12 +53,11 @@ export default function InstallShare() {
   }
 
   return (
-    <section className="inset-group settings-section stack" aria-labelledby="install-share-title">
-      <h3 id="install-share-title">{t('install.title')}</h3>
+    <SettingsDisclosure label={t('install.title')}>
       {!dismissed && state !== 'hidden' && (
         <>
           {state === 'ios-hint' && <p className="small muted">{t('install.iosHint')}</p>}
-          <div className="row">
+          <div className="settings-button-grid">
             {state === 'prompt' && <button type="button" className="btn" onClick={install}>{t('install.action')}</button>}
             <button type="button" className="btn" onClick={dismiss}>{t('install.dismiss')}</button>
           </div>
@@ -66,6 +67,6 @@ export default function InstallShare() {
       {fallback && <textarea className="share-text" dir="auto" aria-label={t('install.shareText')}
         readOnly rows={3} value={fallback} onFocus={(event) => event.target.select()} />}
       <p className="small muted" role="status" hidden={!feedback}>{feedback && t(feedback)}</p>
-    </section>
+    </SettingsDisclosure>
   );
 }

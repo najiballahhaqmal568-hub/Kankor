@@ -26,7 +26,13 @@ export default function BankNavigation({ current, showCalculation = false }: {
       <ContextNavigation section="bank" current={current} stubbornCount={count} />
       {showCalculation && (
         <Link to="/calc-club" className="context-calc inset-group quiet-link inset-row">
-          <span className="context-calc-label">{t('context.calculation', { seconds: faNum(CALC_PACE_TARGET_SECONDS, lang) })}</span>
+          <span className="desk-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false">
+            <rect x="7" y="6" width="18" height="20" rx="3" /><path d="M11 11h10M11 17h4m-2-2v4m5 3h3m-3-4h3" />
+          </svg></span>
+          <strong className="context-calc-label">{t('context.calculationTitle')}</strong>
+          <bdi className="context-calc-time num-tabular" title={t('context.calculation', { seconds: faNum(CALC_PACE_TARGET_SECONDS, lang) })}>
+            {faNum(CALC_PACE_TARGET_SECONDS, lang)} {t('common.second')}
+          </bdi>
           <span className="row-chevron" aria-hidden="true" />
         </Link>
       )}

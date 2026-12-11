@@ -126,7 +126,7 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | `npm run test` | 699 passed across 72 files, 0 failures |
 | `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox precaches 32 entries. `packs/**` and `download.html` stay outside precache. Production assets exclude DevFactory. |
 | `npm run cap:sync` | Default Android build and sync passed with 0 errors and 0 chunk-size warnings. The package check verified the landing page byte-for-byte, the History shard and SHA-256 manifest, and the absence of DevFactory and Workbox. Stage 2B separately verified slim packaging. |
-| `npm run test:e2e` | 32 Chromium smoke tests passed against the production preview. Mobile scenarios use a 320 px viewport. |
+| `npm run test:e2e` | 33 Chromium smoke tests passed against the production preview. Mobile scenarios use a 320 px viewport. |
 | Android Java compile | Gradle 8.11.1 `:app:compileDebugJavaWithJavac` passed on JDK 21 with Android SDK 35. The native toolchain reported existing `flatDir` warnings and a cloud metrics diagnostic. |
 | Standalone download page | 8,341 UTF-8 bytes. Included in web and Android builds outside precache. |
 | Android APK workflow | All 3 workflows passed actionlint 1.7.7 and YAML validation. All 15 Bash steps passed syntax checks. The synchronized Android assets passed the CI packaging gate. The missing-secrets check exited 1 for a version tag and preserved the optional manual debug path. A signed APK and live release await real signing credentials and a version tag. |
@@ -396,9 +396,17 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 - [x] Preserved the historical public admissions note and provincial quota exclusion, both answer explanations, all routes, Dexie v9 and JSON backup v3. [ADR-060](DECISIONS.md#adr-060--زبان-ساده-و-قدمهای-روشن)
 - [x] Verified 699 Vitest tests across 72 files, the production build and 32 Chromium smoke tests. The new tests cover numbered guides offline at 320 px in Dari and Pashto with the battery-saving theme.
 
+## The Tactile Exam Desk
+
+- [x] Refined the header and four-tab dock, added the paper dossier and sized review batches, and displayed the local seven-day activity strip. Reused the current review route and scheduling.
+- [x] Added grade covers with installed counts, shared contextual segments, the printed Forms empty state, and Settings with theme previews, a live reading sample, accessible switches and progressive disclosures.
+- [x] Unified browser theme metadata and Android system bar colors with the active canvas. The Android web build and XML are checked. System bar appearance on a physical Android device is pending.
+- [x] Checked 96 combinations of Home, Bank, Forms and Settings at 320, 390 and 1280 px in Dari and Pashto with all four themes. At 320 px, the default Settings scroll height is over 50% shorter in both languages than at the start of the redesign.
+- [x] Passed 699 Vitest tests across 72 files and all 33 Chromium smoke tests, including the 15-card review cap and continuation. The production web and Android web asset builds passed without chunk-size warnings. The PWA precaches 32 entries.
+
 **Next Recommended Action**
 
-1. Run the Dari and Pashto field pilot on student Android devices. Verify the native microphone prompt, earphone playback and restoring a backup with a saved voice note. Verify the three-part Home, the plain-language guides at 320 px and sharing a friend match result, teacher JSON, family report and booklet with the installed share targets. Verify the first official form against the source booklet before publishing it. [HANDOFF.md](HANDOFF.md)
+1. Run the Dari and Pashto field pilot on student Android devices. Verify the native microphone prompt, earphone playback and restoring a backup with a saved voice note. Verify the new Home dossier, the four native system-bar palettes, the plain-language guides at 320 px and sharing a friend match result, teacher JSON, family report and booklet with the installed share targets. Verify the first official form against the source booklet before publishing it. [HANDOFF.md](HANDOFF.md)
 2. Reconcile the unpublished History candidates against the current v9 pack before submitting additional verified rows to the factory. [Factory guide](../../content/factory/PROMPTS.md)
 3. Configure the signing secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`. After CI passes on the launch commit, push the authorized `v1.0.0` tag and verify both signed APK downloads. [APK workflow](../../.github/workflows/android-apk.yml)
 4. If distributing packs through a CDN, set the Actions repository variable `VITE_PACKS_BASE_URL` to the HTTPS directory that serves the manifest and shards.

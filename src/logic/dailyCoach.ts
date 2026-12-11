@@ -2,6 +2,7 @@ import type { TranslationKey } from '../lib/i18n';
 import { REPAIR_MINUTES } from './masteryMap';
 
 export const STARTER_PRACTICE_COUNT = 10;
+export const SHORT_REVIEW_LIMIT = 15;
 
 export interface DailyCoachSnapshot {
   activeExam?: { answered: number; total: number };

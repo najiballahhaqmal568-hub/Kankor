@@ -7,6 +7,14 @@ const weeklyTitle = 'آزمون آزمایشی هفتگی';
 const weeklyCard = (page: Page) => page.getByRole('region', { name: weeklyTitle });
 const noOverflow = (page: Page) => expect(page.locator('html').evaluate((html) => html.scrollWidth)).resolves.toBeLessThanOrEqual(320);
 
+async function switchLanguageInSettings(page: Page, lang: 'fa-AF' | 'ps-AF') {
+  const returnTo = page.url();
+  await page.locator('.bottom-nav a[href="#/settings"]').click();
+  await page.locator(`.language-options button[lang="${lang}"]`).click();
+  await page.goto(returnTo);
+}
+
+
 async function finishCurrentExam(page: Page, option = 0) {
   await page.locator('.question-view .option').nth(option).click();
   await page.getByRole('button', { name: 'ثبت زودهنگام آزمون' }).click();
@@ -195,14 +203,17 @@ test('Settings backup export, reset and restore preserve weekly attempts', async
   await finishCurrentExam(page);
   const reportUrl = page.url();
   await page.getByRole('link', { name: 'تنظیمات', exact: true }).click();
+  await page.locator('.settings-advanced > summary').click();
+  await page.locator('summary').getByText('پشتیبان‌گیری و بازیابی', { exact: true }).click();
   const downloaded = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'دانلود نسخه پشتیبان (JSON)' }).click();
+  await page.getByRole('button', { name: 'ذخیرهٔ پشتیبان' }).click();
   const backupPath = await (await downloaded).path();
   const backup = JSON.parse(await readFile(backupPath, 'utf8'));
   expect(backup.schemaVersion).toBe(3);
   expect(backup.data.attempts).toEqual([expect.objectContaining({ mode: 'weekly', challengeId: expect.stringMatching(/^\d{4}-W\d{2}$/) })]);
 
   const reset = 'پاک‌کردن پیشرفت من';
+  await page.locator('summary').getByText(reset, { exact: true }).click();
   await page.getByRole('button', { name: reset, exact: true }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: reset, exact: true }).click();
   await expect(page.getByText('پیشرفت پاک شد.', { exact: true })).toBeVisible();
@@ -212,8 +223,10 @@ test('Settings backup export, reset and restore preserve weekly attempts', async
   await expect(weeklyCard(page).getByRole('button', { name: 'شروع آزمون هفتگی' })).toBeEnabled();
 
   await page.getByRole('link', { name: 'تنظیمات', exact: true }).click();
+  await page.locator('.settings-advanced > summary').click();
+  await page.locator('summary').getByText('پشتیبان‌گیری و بازیابی', { exact: true }).click();
   await page.locator('input[accept=".json,application/json"]').setInputFiles(backupPath);
-  await page.getByRole('alertdialog').getByRole('button', { name: 'بازیابی از فایل پشتیبان' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'بازیابی پشتیبان' }).click();
   await expect(page.getByText('پیشرفت شما از نسخهٔ پشتیبان بازیابی شد.', { exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'خانه', exact: true }).click();
   await page.locator('.home-action-row a[href="#/exam"]').click();
@@ -247,7 +260,8 @@ test('320px welcome and daily mission lead to practice, and Stats retains the da
   await expect(mission.locator('.btn-primary')).toHaveCount(1);
   await expect(mission).toHaveAttribute('data-mission', 'starter_practice');
   const goal = page.getByRole('progressbar', { name: 'هدف روزانهٔ مطالعه' });
-  await expect(goal).toHaveCount(0);
+  await expect(goal).toHaveAttribute('aria-valuenow', '0');
+  await expect(goal).toHaveAttribute('aria-valuemax', '10');
   await expect(page.locator('.home-weekly-momentum, .home-survival')).toHaveCount(0);
   await noOverflow(page);
   await page.getByRole('button', { name: 'تغییر به تم روشن', exact: true }).click();
@@ -283,7 +297,7 @@ test('320px Sepia persists and exam elimination, hidden timer and touch swipes c
   await noOverflow(page);
   await page.reload();
   await expect(sepia).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('meta[name=theme-color]')).toHaveAttribute('content', '#F4ECD8');
+  await expect(page.locator('meta[name=theme-color]')).toHaveAttribute('content', '#f4ecd8');
 
   await page.goto('/#/exam');
   await page.getByRole('button', { name: new RegExp(weeklyTitle) }).click();
@@ -695,13 +709,28 @@ test('320px outdoor contrast and relaxed reading spacing persist on reload in al
   const root = page.locator('html');
   const contrast = page.getByRole('switch', { name: 'تضاد بلند (فضای باز)' });
   const relaxed = page.getByRole('button', { name: 'بازتر', exact: true });
+  const specimen = page.locator('.reading-specimen-text');
+  await expect(specimen.locator('.math-inline')).toHaveText('x² - 9 = 0');
+  await expect(specimen.locator('.math-inline')).toHaveAttribute('dir', 'ltr');
+  const normalSize = await specimen.evaluate((node) => parseFloat(getComputedStyle(node).fontSize));
+  const normalSpacing = await specimen.evaluate((node) => getComputedStyle(node).lineHeight);
+  const specimenPanel = page.locator('.reading-specimen');
+  const normalBorder = await specimenPanel.evaluate((node) => getComputedStyle(node).borderBlockStartColor);
+  const large = page.getByRole('button', { name: 'بزرگ', exact: true });
+  await large.click();
+  expect(await specimen.evaluate((node) => parseFloat(getComputedStyle(node).fontSize))).toBeGreaterThan(normalSize);
+  await page.getByRole('button', { name: 'متوسط', exact: true }).click();
   await expect(contrast).toHaveAttribute('aria-checked', 'false');
   await contrast.click();
+  await expect(specimenPanel).not.toHaveCSS('border-block-start-color', normalBorder);
   await relaxed.click();
-  for (const [label, theme] of [['روشن', 'light'], ['تاریک', 'dark'], ['کاغذ گرم', 'sepia']]) {
+  await expect(specimen).not.toHaveCSS('line-height', normalSpacing);
+  for (const [label, theme] of [['روشن', 'light'], ['تاریک', 'dark'], ['کاغذ گرم', 'sepia'], ['حالت بی‌برقی (ذخیرهٔ باتری)', 'blackout']]) {
     await page.locator('.theme-options').getByRole('button', { name: label, exact: true }).click();
     await page.reload();
     await expect(root).toHaveAttribute('data-theme', theme);
+    const canvas = await root.evaluate((node) => getComputedStyle(node).getPropertyValue('--bg').trim());
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', canvas);
     await expect(root).toHaveAttribute('data-contrast', 'high');
     await expect(root).toHaveAttribute('data-line-spacing', 'relaxed');
     await expect(contrast).toHaveAttribute('aria-checked', 'true');
@@ -793,7 +822,7 @@ test('320px mastery repair and survival proof work offline in Dari and Pashto', 
   await page.locator('.study-bar').getByRole('button', { name: /پایان تمرین/ }).click();
   await expect(action).toHaveCount(0);
   await expect(page.getByText('پاسخ‌ها ثبت شدند و پیشرفت درس‌ها به‌روز شد.')).toBeVisible();
-  await page.locator('.header-language-button').click();
+  await switchLanguageInSettings(page, 'ps-AF');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ps-AF');
   await expect(page.getByRole('heading', { name: /د نصاب د درسونو پرمختګ/ })).toBeVisible();
   await noOverflow(page);
@@ -808,7 +837,7 @@ test('320px mastery repair and survival proof work offline in Dari and Pashto', 
   await expect(card.locator('.explanation-callout')).toContainText(stubborn.explanation);
   await expect(card.locator('.is-wrong-selected')).toContainText(stubborn.options[lastWrong].why_wrong!);
   await noOverflow(page);
-  await page.locator('.header-language-button').click();
+  await switchLanguageInSettings(page, 'fa-AF');
   await expect(page.getByRole('heading', { name: 'دفترچهٔ اشتباهات من' })).toBeVisible();
   await page.evaluate(() => {
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined });
@@ -836,4 +865,51 @@ test('320px mastery repair and survival proof work offline in Dari and Pashto', 
   await page.reload();
   await expect(page.getByText(/فعلاً سؤالی در دفترچه نیست/)).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test('the daily dossier caps a large due queue at fifteen, then offers the remaining cards', async ({ page }) => {
+  await page.goto('/#/bank?view=all');
+  await expect(page.locator('.bank-results li').first()).toBeVisible();
+  await page.evaluate(() => new Promise<void>((resolve, reject) => {
+    const open = indexedDB.open('kankor');
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const database = open.result;
+      const tx = database.transaction(['questions', 'srsCards', 'meta'], 'readwrite');
+      const now = new Date();
+      const date = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((value) => String(value).padStart(2, '0')).join('-');
+      tx.objectStore('meta').put({ key: 'answered-day:' + date, value: 1 });
+      const cursor = tx.objectStore('questions').openCursor();
+      let queued = 0;
+      cursor.onsuccess = () => {
+        const current = cursor.result;
+        if (!current || queued === 16) return;
+        const question = current.value as Question;
+        if (question.verified) {
+          tx.objectStore('srsCards').put({ questionId: question.id, subject: question.subject, easiness: 2.5,
+            dueDate: now.getTime() - 1000, intervalDays: 1, repetitions: 1, lastQuality: 4, addedAt: now.getTime() });
+          queued++;
+        }
+        current.continue();
+      };
+      tx.oncomplete = () => { database.close(); resolve(); };
+      tx.onerror = () => { database.close(); reject(tx.error); };
+    };
+  }));
+  await page.goto('/#/');
+  const mission = page.getByRole('region', { name: 'کار امروز' });
+  await expect(mission.getByText('۱۶ سؤال در صف مرور امروز')).toBeVisible();
+  await expect(mission.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1');
+  await mission.getByRole('link', { name: 'شروع مرور کوتاه (۱۵ سؤال)' }).click();
+  await expect(page).toHaveURL(/#\/review\?batch=short$/);
+  for (let count = 0; count < 15; count++) {
+    await page.locator('.question-view .option').first().click();
+    await page.locator('.review-rating').last().click();
+  }
+  await expect(page.getByRole('heading', { name: 'مرور کوتاه کامل شد' })).toBeVisible();
+  await expect(page.getByText('۱ سؤال در صف مرور امروز')).toBeVisible();
+  await page.getByRole('button', { name: 'ادامهٔ مرور' }).click();
+  await expect(page).toHaveURL(/#\/review$/);
+  await expect(page.locator('.question-view')).toBeVisible();
+  await noOverflow(page);
 });

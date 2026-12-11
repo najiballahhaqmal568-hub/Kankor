@@ -13,6 +13,9 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:windowBackground">@color/kankor_canvas</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:enforceStatusBarContrast">false</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
         <item name="android:statusBarColor">@color/kankor_canvas</item>
         <item name="android:navigationBarColor">@color/kankor_canvas</item>
         <item name="android:windowLightStatusBar">@bool/kankor_light_canvas</item>
@@ -24,6 +27,9 @@
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/kankor_canvas</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/kankor_splash_mark</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:enforceStatusBarContrast">false</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
         <item name="android:statusBarColor">@color/kankor_canvas</item>
         <item name="android:navigationBarColor">@color/kankor_canvas</item>
         <item name="android:windowLightStatusBar">@bool/kankor_light_canvas</item>

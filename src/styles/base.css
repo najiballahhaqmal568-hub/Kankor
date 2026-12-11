@@ -6,7 +6,7 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  font-size: 17px;
+  font-size: 16px;
   background-color: var(--bg);
   background-image: var(--paper-grain);
   scrollbar-gutter: stable;
@@ -15,7 +15,7 @@ html {
 
 @media (max-width: 55.999rem) {
   html {
-    scroll-padding-block-end: calc(var(--nav-height) + var(--space-2));
+    scroll-padding-block-end: calc(var(--nav-height) + var(--space-4));
   }
 }
 

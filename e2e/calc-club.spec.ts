@@ -31,7 +31,8 @@ for (const [lang, theme, category] of [
     await expect(page.locator('.bottom-nav a')).toHaveCount(4);
     await expect(page.locator('main a[href="#/calc-club"]')).toHaveCount(0);
     await page.locator('.bottom-nav a[href="#/bank"]').click();
-    await expect(page.locator('main a[href="#/calc-club"]')).toContainText(translate('context.calculation', { seconds: '۶۰' }));
+    await expect(page.locator('.context-calc-label')).toHaveText(translate('context.calculationTitle'));
+    await expect(page.locator('.context-calc-time')).toHaveText(`۶۰ ${translate('common.second')}`);
     await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
     await context.setOffline(true);
     await page.locator('main a[href="#/calc-club"]').click();

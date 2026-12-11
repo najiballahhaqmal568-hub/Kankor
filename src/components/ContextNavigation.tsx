@@ -27,12 +27,12 @@ export default function ContextNavigation({ section, current, stubbornCount }: {
   const links: readonly (readonly [string, TranslationKey])[] = section === 'bank' ? BANK_LINKS
     : section === 'forms' ? FORM_LINKS : PLAN_LINKS;
   return (
-    <nav className="context-navigation" data-section={section} aria-label={t(`context.nav.${section}`)}>
+    <nav className="context-navigation segmented-control" data-section={section} aria-label={t(`context.nav.${section}`)}>
       {links.map(([href, label]) => (
         <Link key={href} to={href} aria-current={current === href ? 'page' : undefined}>
-          {t(label, { year: faNum(CUTOFFS_1405.year, lang), count: faNum(MAX_CHOICES, lang) })}
+          <span>{t(label, { year: faNum(CUTOFFS_1405.year, lang), count: faNum(MAX_CHOICES, lang) })}</span>
           {href === '/survival' && !!stubbornCount && <bdi className="context-count num-tabular"
-            aria-label={t('context.stubbornCount', { count: faNum(stubbornCount, lang) })}>{faNum(stubbornCount, lang)}</bdi>}
+            aria-label={t('context.stubbornCount', { count: faNum(stubbornCount, lang) })}>{faNum(Math.min(stubbornCount, 99), lang)}{stubbornCount > 99 ? '+' : ''}</bdi>}
         </Link>
       ))}
     </nav>

@@ -64,6 +64,9 @@ for (const lang of ['fa-AF', 'ps-AF'] as const) {
 
     const bottom = (route: string) => page.locator(`.bottom-nav a[href="#${route}"]`);
     const section = (name: string) => page.locator(`.context-navigation[data-section="${name}"]`);
+    const checkSegments = (name: string) => expect(section(name).locator('a').evaluateAll((links) =>
+      links.every((link) => link.getBoundingClientRect().height === 44 && link.scrollWidth === link.clientWidth),
+    )).resolves.toBe(true);
     const link = (route: string) => page.locator(`main a[href="#${route}"]`);
     await bottom('/').click();
     await expect(page.getByRole('region', { name: translate('surface.today') }).locator('.btn-primary')).toHaveCount(1);
@@ -72,7 +75,7 @@ for (const lang of ['fa-AF', 'ps-AF'] as const) {
     await expect(page.locator('.home-survival')).toHaveCount(0);
     await fits();
 
-    await page.locator('.home-goal a').click();
+    await page.locator('.home-goal a[href="#/plan"]').click();
     await expect(page).toHaveURL(/#\/plan$/);
     await expect(section('plan').locator('a[aria-current="page"]')).toHaveAttribute('href', '#/plan');
     await section('plan').locator('a[href="#/choices"]').click();
@@ -83,6 +86,7 @@ for (const lang of ['fa-AF', 'ps-AF'] as const) {
 
     await bottom('/bank').click();
     await expect(section('bank').locator('a[aria-current="page"]')).toHaveAttribute('href', '#/bank');
+    await checkSegments('bank');
     await expect(section('bank').locator('.context-count')).toHaveCount(0);
     await section('bank').locator('a[href="#/mastery-map"]').click();
     await expect(page).toHaveURL(/#\/mastery-map$/);
@@ -101,6 +105,7 @@ for (const lang of ['fa-AF', 'ps-AF'] as const) {
     await bottom('/forms').click();
     await section('forms').locator('a[href="#/duel"]').click();
     await expect(section('forms').locator('a[aria-current="page"]')).toHaveAttribute('href', '#/duel');
+    await checkSegments('forms');
     await fits();
     await section('forms').locator('a[href="#/forms"]').click();
     await expect(page).toHaveURL(/#\/forms$/);

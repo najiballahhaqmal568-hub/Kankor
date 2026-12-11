@@ -157,6 +157,8 @@ for (const lang of ['fa-AF', 'ps-AF'] as const) {
     await expect.poll(activeUrls).toBe(0);
 
     await page.locator('.bottom-nav a[href="#/settings"]').click();
+    await page.locator('.settings-advanced > summary').click();
+    await page.locator('summary').getByText(translate('voice.storage'), { exact: true }).click();
     const storage = page.locator('.voice-storage');
     await expect(storage.locator('.voice-storage-summary')).toHaveText(translate('voice.summary', { count: '۱', size: formatBytesLabel(bytes, lang) }));
     await expect(storage.getByText(translate('voice.localOnly'))).toBeVisible();

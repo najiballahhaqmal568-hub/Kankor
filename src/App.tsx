@@ -1,4 +1,4 @@
-import { t as translate, useI18n, type TranslationKey } from './lib/i18n';
+import { useI18n, type TranslationKey } from './lib/i18n';
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import Home from './pages/Home';
@@ -8,7 +8,7 @@ import ExamRunner from './pages/ExamRunner';
 import Report from './pages/Report';
 import Review from './pages/Review';
 import Settings from './pages/Settings';
-import { applyTheme, useTheme } from './lib/theme';
+import { applyTheme, isLightTheme, useTheme } from './lib/theme';
 import { FocusedStudyContext } from './lib/focusedStudy';
 import { listenForAndroidBack } from './platform/native';
 import { haptics } from './lib/haptics';
@@ -58,6 +58,13 @@ const tabPaths: Record<string, string> = {
   '/settings': 'M3 7h6m5 0h7M3 17h11m5 0h2 M9 4h5v6H9z M14 14h5v6h-5z',
 };
 
+const tabFills: Record<string, string> = {
+  '/': 'M3 10 12 3l9 7v10h-6v-7H9v7H3z',
+  '/bank': 'M12 6c3-2 7-2 10-1v14c-3-1-7-1-10 1z',
+  '/forms': 'M15 3v5h4v13H5V3z',
+  '/settings': 'M9 4h5v6H9z M14 14h5v6h-5z',
+};
+
 function Navigation({ mobile }: { mobile?: boolean }) {
   const { t } = useI18n();
   const { pathname } = useLocation();
@@ -71,6 +78,7 @@ function Navigation({ mobile }: { mobile?: boolean }) {
             }
           }}>
           {mobile && <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path className="dock-icon-fill" d={tabFills[to]} />
             <path d={tabPaths[to]} />
           </svg>}
           {t(mobile && shortLabel ? shortLabel : label)}
@@ -81,7 +89,7 @@ function Navigation({ mobile }: { mobile?: boolean }) {
 }
 
 function AppShell({ exitHint }: { exitHint: boolean }) {
-  const { lang, setLang, t } = useI18n();
+  const { t } = useI18n();
   const theme = useTheme();
   const [focusedStudy, setFocusedStudy] = useState(false);
   const { pathname, search } = useLocation();
@@ -121,39 +129,29 @@ function AppShell({ exitHint }: { exitHint: boolean }) {
     };
   }, [routeSurface, search, studySurface]);
 
-  const nextLang = lang === 'fa-AF' ? 'ps-AF' : 'fa-AF';
-  const dariName = translate('app.dari', undefined, 'fa-AF');
-  const pashtoName = translate('app.pashto', undefined, 'ps-AF');
-  const nextLanguageName = nextLang === 'fa-AF' ? dariName : pashtoName;
   const documentTitle = t('app.documentTitle');
   useEffect(() => { document.title = documentTitle; }, [documentTitle]);
 
-  const toggleTheme = () => {
-    applyTheme(theme === 'dark' ? 'light' : 'dark');
-  };
+  const nextTheme = isLightTheme(theme) ? 'dark' : 'light';
 
   return (
     <div className={`app-shell${focusedStudy ? ' app-shell-focused' : ''}${studySurface ? ' app-shell-study' : ''}`}
       data-survival={pathname === '/survival' || undefined} data-family-report={pathname === '/family-report' || undefined}>
       {!studySurface && <header ref={header} className="app-header" data-scrolled={scrolled}>
-        <NavLink to="/" end className="brand">{t('app.brand')}</NavLink>
+        <NavLink to="/" end className="brand">
+          <svg className="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+            <path d="M12 7c-2-2-5-2.5-8-2v13c3-.5 6 0 8 2 2-2 5-2.5 8-2V5c-3-.5-6 0-8 2Zm0 0v13M7 9h2m6 0h2M7 12h2" />
+          </svg>
+          {t('app.brand')}
+        </NavLink>
         {!focusedStudy && <Navigation />}
         <div className="header-actions">
           <button
             type="button"
-            className="btn header-icon-button header-language-button"
-            onClick={() => setLang(nextLang)}
-            aria-label={t('app.switchTo', { language: nextLanguageName })}
-          >
-            <span lang="fa-AF" data-current={lang === 'fa-AF'}>{dariName}</span>
-            <span aria-hidden="true">/</span>
-            <span lang="ps-AF" data-current={lang === 'ps-AF'}>{pashtoName}</span>
-          </button>
-          <button
-            type="button"
             className="btn header-icon-button"
-            onClick={toggleTheme}
-            aria-label={t(theme === 'dark' ? 'app.lightTheme' : 'app.darkTheme')}
+            onClick={() => applyTheme(nextTheme)}
+            aria-label={t(nextTheme === 'light' ? 'app.lightTheme' : 'app.darkTheme')}
           >
             <span className="theme-icon" aria-hidden="true" />
           </button>
@@ -198,7 +196,10 @@ function AppShell({ exitHint }: { exitHint: boolean }) {
         </FocusedStudyContext.Provider>
       </main>
 
-      {!focusedStudy && <Navigation mobile />}
+      {!focusedStudy && <>
+        <div className="dock-feather" aria-hidden="true" />
+        <Navigation mobile />
+      </>}
       <div className="back-exit-notice" role="status">
         {exitHint && <span>{t('back.exitHint')}</span>}
       </div>

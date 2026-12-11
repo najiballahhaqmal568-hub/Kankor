@@ -16,6 +16,9 @@ export function syncStatusBar(theme: 'dark' | 'light', color: string): Promise<v
     await Promise.allSettled([
       StatusBar.setStyle({ style: theme === 'light' ? Style.Light : Style.Dark }),
       StatusBar.setBackgroundColor({ color }),
+      ...(Capacitor.isPluginAvailable('KankorNative')
+        ? [KankorNative.setNavigationBarAppearance({ color, darkIcons: theme === 'light' })]
+        : []),
     ]);
   }).catch(() => undefined);
   return statusBarUpdate;
@@ -30,6 +33,7 @@ interface AndroidShareOptions {
 }
 
 const KankorNative = registerPlugin<{
+  setNavigationBarAppearance(options: { color: string; darkIcons: boolean }): Promise<void>;
   triggerHaptic(options: { kind: string }): Promise<void>;
   share(options: AndroidShareOptions): Promise<void>;
 }>('KankorNative');
