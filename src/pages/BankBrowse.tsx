@@ -26,7 +26,10 @@ export function BankGrades() {
           </li>
         ))}
       </ul>
-      <Link to="/bank?view=all" className="btn bank-alternate-link">{t('bank.allQuestions')}</Link>
+      <div className="row">
+        <Link to="/bank?view=all" className="btn">{t('bank.allQuestions')}</Link>
+        <Link to="/calc-club" className="btn">{t('calc.entry')}</Link>
+      </div>
     </div>
   );
 }

@@ -240,13 +240,17 @@ describe('Bank sources', () => {
     expect(host.querySelectorAll('.form-badge')).toHaveLength(2);
 
     await act(async () => button(t('bank.title'), group).click());
-    await ready(() => expect(host.textContent).toContain(t('bank.matchCount', { count: '۲۲' })));
-    expect(host.querySelectorAll('.bank-results li')).toHaveLength(20);
-    expect(host.querySelectorAll('.form-badge')).toHaveLength(0);
+    await ready(() => {
+      expect(host.textContent).toContain(t('bank.matchCount', { count: '۲۲' }));
+      expect(host.querySelectorAll('.bank-results li')).toHaveLength(20);
+      expect(host.querySelectorAll('.form-badge')).toHaveLength(0);
+    });
     await act(async () => button(t('forms.title'), group).click());
-    await ready(() => expect(host.textContent).toContain(t('bank.matchCount', { count: '۲' })));
-    expect(host.querySelectorAll('.form-badge')).toHaveLength(2);
-    expect(host.querySelector('.form-badge')?.textContent).toBe(kabulForm.form_title);
+    await ready(() => {
+      expect(host.textContent).toContain(t('bank.matchCount', { count: '۲' }));
+      expect(host.querySelectorAll('.form-badge')).toHaveLength(2);
+      expect(host.querySelector('.form-badge')?.textContent).toBe(kabulForm.form_title);
+    });
     await act(async () => button(t('common.all'), group).click());
     await ready(() => expect(host.textContent).toContain(t('bank.matchCount', { count: '۲۴' })));
     expect(button(t('common.all'), group).getAttribute('aria-pressed')).toBe('true');
@@ -483,8 +487,8 @@ describe('focused study surfaces', () => {
     expect(home.querySelector('[role="progressbar"]')?.getAttribute('aria-valuemax')).toBe('15');
     expect(primary()?.getAttribute('href')).toBe('/bank?practice=1&count=15');
     expect([...home.querySelectorAll('nav .inset-row')].map(link => link.getAttribute('href')))
-      .toEqual(['/bank', '/forms', '/exam', '/planner', '/stats', '/mastery-map', '/survival', '/plan/setup']);
-    expect(home.querySelectorAll('nav .quiet-meta')).toHaveLength(7);
+      .toEqual(['/bank', '/forms', '/exam', '/planner', '/stats', '/mastery-map', '/survival', '/calc-club', '/plan/setup']);
+    expect(home.querySelectorAll('nav .quiet-meta')).toHaveLength(8);
   });
 
   it('keeps the correct explanation and a chosen-answer fallback for legacy options', async () => {

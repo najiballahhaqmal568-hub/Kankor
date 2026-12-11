@@ -1,0 +1,25 @@
+export const CALC_CATEGORIES = [
+  'decimal_roots', 'powers_of_ten', 'logs_exponents', 'trig_angles', 'units_chem', 'fast_percent_digits',
+] as const;
+export type CalcCategory = typeof CALC_CATEGORIES[number];
+
+export const CALC_ROUND_SIZE = 10;
+
+export interface CalcClubRecord {
+  category: CalcCategory;
+  correct: number;
+  elapsedMs: number;
+}
+
+export function isCalcClubRecord(value: unknown): value is CalcClubRecord {
+  if (!value || typeof value !== 'object') return false;
+  const { category, correct, elapsedMs } = value as Record<string, unknown>;
+  return CALC_CATEGORIES.some((candidate) => candidate === category) &&
+    typeof correct === 'number' && Number.isSafeInteger(correct) && correct >= 0 && correct <= CALC_ROUND_SIZE &&
+    typeof elapsedMs === 'number' && Number.isSafeInteger(elapsedMs) && elapsedMs >= 0;
+}
+
+export function isCalcClubRecordList(value: unknown): value is CalcClubRecord[] {
+  return Array.isArray(value) && value.length <= CALC_CATEGORIES.length &&
+    Array.from(value).every(isCalcClubRecord) && new Set(value.map(({ category }) => category)).size === value.length;
+}

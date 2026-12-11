@@ -330,6 +330,7 @@ function BankPractice({ initialFilters, formId, autoPractice, practiceCount, rec
           {t(gradeScope ? 'bank.changeSubject' : 'bank.browseByGrade')}
         </Link>}
       </div>
+      {!formId && <div className="row"><Link to="/calc-club" className="btn">{t('calc.entry')}</Link></div>}
       {formId && (
         <div className="row spread">
           <span className="chip form-title" dir="auto">{result?.items[0]?.form_title ?? t('bank.formScope')}</span>

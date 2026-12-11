@@ -35,6 +35,7 @@ const shortcuts: readonly [path: string, label: TranslationKey, description: Tra
   ['/stats', 'home.stats', 'home.shortcutStats'],
   ['/mastery-map', 'mastery.entry', 'mastery.shortcut'],
   ['/survival', 'survival.entry', 'survival.shortcut'],
+  ['/calc-club', 'calc.entry', 'calc.entryDescription'],
 ];
 
 const DISMISS_DIAGNOSTIC_KEY = 'kankor-dismiss-quick-diagnostic';
