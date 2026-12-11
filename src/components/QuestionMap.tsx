@@ -103,6 +103,7 @@ export default memo(function QuestionMap({ questions, answers, flaggedIds, fifty
             {layouts.map((value) => <button key={value} type="button" aria-pressed={layout === value}
               onClick={() => setLayout(value)}>{t(`study.mapLayout.${value}`)}</button>)}
           </div>
+          <p className="small muted guide-note">{t('study.bookletReason')}</p>
           <div className="segmented-control study-segments map-filters" role="group" aria-label={t('study.mapFilters')}>
             {filters.filter((value) => value !== 'fiftyFifty' || hasFiftyFifty).map((value) => (
               <button type="button" key={value} ref={value === 'all' ? firstFilter : undefined}

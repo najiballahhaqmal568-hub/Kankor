@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useConfirmSheet } from '../components/ConfirmSheet';
+import StepGuide from '../components/StepGuide';
 import SharedExamCode from '../components/SharedExamCode';
 import { db } from '../db/db';
 import { getActiveExam, SharedExamUnavailableError, startDuelExam, startTeacherExam } from '../db/examSession';
@@ -182,6 +183,9 @@ export default function Duel() {
       <p>{t(error === 'unavailable' ? 'duel.unavailable' : 'exam.startError')}</p>
       {error === 'unavailable' && <Link className="btn" to="/settings#packs">{t('packs.title')}</Link>}
     </div>}
+    {tab === 'duel'
+      ? <StepGuide reason="duel.guide" steps={['duel.guide.code', 'duel.guide.send', 'duel.guide.compare']} />
+      : <StepGuide reason="teacher.guide" steps={['teacher.guide.select', 'teacher.guide.send', 'teacher.guide.solve']} />}
     {questions === undefined ? <p role="status">{t('common.loading')}</p> : questions === null ? <p role="alert">{t('bank.loadError')}</p>
       : tab === 'duel' ? <DuelChallenge questions={questions} launch={launch} busy={busy} />
         : <TeacherPackPanel questions={questions} busy={busy} onStart={(pack) => launch((expected) => startTeacherExam(pack, expected))} />}

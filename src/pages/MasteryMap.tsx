@@ -11,7 +11,7 @@ import { loadStudyEvidence } from '../db/studyEvidence';
 import { faDate, faNum, faPercent } from '../lib/format';
 import { useI18n } from '../lib/i18n';
 import { useLocalStudyDay } from '../lib/useLocalStudyDay';
-import { computeMasteryMap, MASTERY_STATUSES, REPAIR_MINUTES, selectRepairQuestions, type MasteryStatus } from '../logic/masteryMap';
+import { computeMasteryMap, MASTERY_STATUSES, REPAIR_LIMIT, REPAIR_MINUTES, selectRepairQuestions, type MasteryStatus } from '../logic/masteryMap';
 
 const STATUS_SIGNS: Record<MasteryStatus, string> = {
   mastered: '✓', rusting: '↻', fragile: '◐', unstarted: '○', no_content: '–',
@@ -85,7 +85,7 @@ export default function MasteryMap() {
           <button type="button" className="btn btn-primary" onClick={() => start(repair, true)}>
             {t('mastery.repairAll', { minutes: faNum(REPAIR_MINUTES), count: faNum(repair.length) })}
           </button>
-          <p className="small muted">{t('mastery.repairHint')}</p>
+          <p className="small muted">{t('mastery.repairHint', { count: faNum(REPAIR_LIMIT, lang) })}</p>
         </section>}
         <div className="choice-filters">
           <label><span>{t('common.subject')}</span><select value={subject} onChange={(event) => setSubject(event.target.value)}>

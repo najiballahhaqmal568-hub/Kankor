@@ -10,7 +10,7 @@ import { faDuration, faNum, faPercent } from '../lib/format';
 import { useI18n } from '../lib/i18n';
 import { useLocalStudyDay } from '../lib/useLocalStudyDay';
 import { computeMasteryMap } from '../logic/masteryMap';
-import { computeSosSnapshot, type SosProof } from '../logic/sosCalm';
+import { computeSosSnapshot, SOS_QUESTION_LIMIT, type SosProof } from '../logic/sosCalm';
 
 const BREATH_SECONDS = 30;
 const IN_SECONDS = 4;
@@ -56,7 +56,7 @@ function Breathing({ onNext }: { onNext: () => void }) {
 
   return (
     <section className="inset-group group-content stack sos-breath" aria-labelledby="sos-breath-heading">
-      <h2 id="sos-breath-heading">{t('sos.breathTitle')}</h2>
+      <h2 id="sos-breath-heading" className="guide-step-heading">{t('guide.stepTitle', { step: faNum(1, lang), title: t('sos.breathTitle') })}</h2>
       {startedAt !== undefined ? <>
         <p role="status">{t(phase)}</p>
         <progress value={elapsed} max={BREATH_SECONDS} aria-label={t('sos.progress')}
@@ -95,9 +95,12 @@ export default function Sos() {
     <div className="reading-list stack sos-page">
       <ContextBackLink to="/" label="context.backHome" />
       <h1 className="page-title">{t('sos.title')}</h1>
+      <p className="small muted guide-note">{t('sos.guide', { count: faNum(SOS_QUESTION_LIMIT, lang) })}</p>
       <Breathing onNext={() => proofsHeading.current?.focus()} />
       <section className="inset-group group-content stack" aria-labelledby="sos-proof-heading">
-        <h2 id="sos-proof-heading" tabIndex={-1} ref={proofsHeading}>{t('sos.proofTitle')}</h2>
+        <h2 id="sos-proof-heading" className="guide-step-heading" tabIndex={-1} ref={proofsHeading}>
+          {t('guide.stepTitle', { step: faNum(2, lang), title: t('sos.proofTitle') })}
+        </h2>
         {snapshot === undefined && <p role="status">{t('common.loading')}</p>}
         {snapshot === null && <p role="alert">{t('memory.loadError')}</p>}
         {snapshot && (snapshot.proofs.length
@@ -105,7 +108,12 @@ export default function Sos() {
           : <p>{snapshot.questions.length ? t('sos.fresh', { count: faNum(snapshot.questions.length, lang) }) : t('sos.noProof')}</p>)}
       </section>
       {snapshot && <section className="inset-group group-content stack" aria-labelledby="sos-practice-heading">
-        <h2 id="sos-practice-heading">{t('sos.practiceTitle')}</h2>
+        <h2 id="sos-practice-heading" className="guide-step-heading">
+          {t('guide.stepTitle', {
+            step: faNum(3, lang),
+            title: snapshot.questions.length ? t('sos.practiceStep', { count: faNum(snapshot.questions.length, lang) }) : t('sos.practiceTitle'),
+          })}
+        </h2>
         {finished && <p role="status">{t('sos.practiceDone')}</p>}
         {snapshot.questions.length ? <>
           <p>{t('sos.practiceIntro')}</p>

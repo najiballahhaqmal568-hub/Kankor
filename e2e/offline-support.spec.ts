@@ -149,7 +149,7 @@ for (const lang of ['fa-AF', 'ps-AF'] as const) {
       await expect(stage).toHaveText(translate('sos.breathDone'));
     } else {
       await page.getByRole('button', { name: translate('sos.breathSkip') }).click();
-      await expect(page.getByRole('heading', { name: translate('sos.proofTitle') })).toBeFocused();
+      await expect(page.getByRole('heading', { name: translate('guide.stepTitle', { step: faNum(2, lang), title: translate('sos.proofTitle') }) })).toBeFocused();
     }
     await fits();
 

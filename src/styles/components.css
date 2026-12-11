@@ -3370,3 +3370,39 @@
 
 .context-calc-label { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media print { .family-back { display: none; } }
+
+.guide-note, .guide-step-heading {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.guide-note { margin-block: 0; }
+.step-guide {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--space-2);
+}
+.step-guide-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.step-guide-list li {
+  display: flex;
+  align-items: flex-start;
+  min-inline-size: 0;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background: var(--surface);
+  color: var(--text-2);
+  border-radius: var(--radius-badge);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+.step-guide-number {
+  flex: none;
+  color: var(--text);
+  font-weight: 700;
+}

@@ -154,7 +154,7 @@ export default function QuestionView({
 
       {revealed && (
         <div className="explanations">
-          {solutionOnly && <p className="small muted" role="status" tabIndex={-1} ref={solutionNotice}>{t('hint.solutionOnly')}</p>}
+          {solutionOnly && <p className="small muted" role="status" tabIndex={-1} ref={solutionNotice}>{t('guide.stepTitle', { step: faNum(3, lang), title: t('hint.solutionOnly') })}</p>}
           <div className="row spread explanation-heading">
             <h4>{t('question.textbookExplanation')}</h4>
             {textbook && <span className="textbook-tag small num-tabular">{textbook}</span>}

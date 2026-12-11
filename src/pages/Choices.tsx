@@ -15,7 +15,7 @@ const SEARCH_PAGE_SIZE = 12;
 const HISTORY_ID = 'choices-history-note';
 
 export default function Choices() {
-  const { t, fieldLabel } = useI18n();
+  const { t, lang, fieldLabel } = useI18n();
   const [params] = useSearchParams();
   const goalProgram = getCutoffProgram(params.get('program') ?? '');
   const saved = useLiveQuery(() => getSavedChoices().catch(() => null), []);
@@ -27,7 +27,8 @@ export default function Choices() {
   const [saveError, setSaveError] = useState(false);
 
   const programs = CUTOFFS_1405.programs;
-  const year = faNum(CUTOFFS_1405.year);
+  const year = faNum(CUTOFFS_1405.year, lang);
+  const limit = faNum(MAX_CHOICES, lang);
   const selected = (saved ?? []).flatMap(({ programId }) => {
     const program = getCutoffProgram(programId);
     return program ? [program] : [];
@@ -52,12 +53,15 @@ export default function Choices() {
 
   return (
     <div className="reading-list stack choice-simulator">
-      <h1 className="page-title">{t('choices.title', { count: faNum(MAX_CHOICES), year })}</h1>
+      <h1 className="page-title">{t('choices.title', { count: limit, year })}</h1>
       <ContextNavigation section="plan" current="/choices" />
+      <p className="small muted guide-note">{t('choices.guide', { count: limit })}</p>
       <p className="goal-disclaimer choice-history small" id={HISTORY_ID}>{t('choices.historyNote', { year })}</p>
 
       <section className="inset-group group-content stack" aria-labelledby="choices-selected" aria-describedby={HISTORY_ID}>
-        <h2 id="choices-selected">{t('choices.savedTitle')}</h2>
+        <h2 id="choices-selected" className="guide-step-heading">
+          {t('guide.stepTitle', { step: faNum(1, lang), title: t('choices.savedTitle', { count: limit }) })}
+        </h2>
         {saved === undefined && <p role="status">{t('common.loading')}</p>}
         {(saved === null || saveError) && <p role="alert">{t(saved === null ? 'choices.loadError' : 'choices.saveError')}</p>}
         {saved && <p className="small muted num-tabular" role="status">
@@ -102,7 +106,9 @@ export default function Choices() {
       </section>
 
       <section className="inset-group group-content stack" aria-labelledby="choices-risk" aria-describedby={HISTORY_ID}>
-        <h2 id="choices-risk">{t('choices.riskTitle')}</h2>
+        <h2 id="choices-risk" className="guide-step-heading">
+          {t('guide.stepTitle', { step: faNum(2, lang), title: t('choices.riskTitle') })}
+        </h2>
         <p className="choice-risk-badge" data-risk={portfolio.safetyLevel}>{t(`choices.risk.${portfolio.safetyLevel}`)}</p>
         <p className="small muted">{t(`choices.riskExplanation.${portfolio.safetyLevel}`)}</p>
         {portfolio.minCutoff !== undefined && portfolio.maxCutoff !== undefined && <p className="small num-tabular">
@@ -127,7 +133,9 @@ export default function Choices() {
       </section>
 
       <section className="inset-group group-content stack" aria-labelledby="choices-what-if" aria-describedby={HISTORY_ID}>
-        <h2 id="choices-what-if">{t('choices.whatIfTitle')}</h2>
+        <h2 id="choices-what-if" className="guide-step-heading">
+          {t('guide.stepTitle', { step: faNum(3, lang), title: t('choices.whatIfTitle') })}
+        </h2>
         <p className="small muted">{t('choices.whatIfHint')}</p>
         <label className="choice-score-control">
           <span>{t('choices.score')} <bdi className="num-tabular">{faNum(sliderValue)}</bdi></span>

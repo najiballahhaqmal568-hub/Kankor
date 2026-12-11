@@ -29,6 +29,14 @@ describe('offline dictionaries', () => {
     expect(dari.faAF['goal.cutoffDisclaimer']).toBe(CUTOFF_DISCLAIMER_DARI);
   });
 
+  it('keeps internal labels out of the learner copy and formats step numbers in both languages', () => {
+    const internalLabels = /\b(?:DNA|ROI|SOS|Blackout|OMR)\b|دوئل|کالبدشکافی|زنگ‌زدگی|نردبان سرنخ|کتابچهٔ بقا/i;
+    for (const [lang, messages] of [['fa-AF', dari.faAF], ['ps-AF', pashto.psAF]] as const) {
+      expect(Object.values(messages).filter((value) => internalLabels.test(value))).toEqual([]);
+      expect(t('guide.stepTitle', { step: faNum(2, lang), title: t('hint.concept', undefined, lang) }, lang)).toContain('۲');
+    }
+  });
+
   it('labels every canonical subject, difficulty, and cutoff field in both locales', () => {
     const subjects = [...new Set(ALL_CURRICULUM_NODES.map(({ subject }) => subject))];
     const difficulties = ['آسان', 'متوسط', 'دشوار'];

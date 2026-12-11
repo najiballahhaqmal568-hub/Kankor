@@ -15,7 +15,7 @@ import { faNum, faPercent } from '../lib/format';
 import { useI18n } from '../lib/i18n';
 import { shareTextOrCopy } from '../lib/shareHelper';
 import { useLocalStudyDay } from '../lib/useLocalStudyDay';
-import { computeSurvivalBooklet, formatSurvivalMarkdown, RECOVERY_STREAK, SURVIVAL_HOURS } from '../logic/survivalBooklet';
+import { computeSurvivalBooklet, formatSurvivalMarkdown, RECOVERY_STREAK } from '../logic/survivalBooklet';
 import { buildVoicePlaylist } from '../logic/voiceNotes';
 
 export default function Survival() {
@@ -47,7 +47,7 @@ export default function Survival() {
     const note = notes.get(question.id);
     return note ? [[question.id, { question, note }] as const] : [];
   }))) : [];
-  const title = t('survival.title', { hours: faNum(SURVIVAL_HOURS) });
+  const title = t('survival.title');
   const filter = booklet?.bySubject.has(subject) ? subject : '';
   const shown = (booklet?.stubbornItems ?? []).filter(({ question }) => !filter || question.subject === filter);
   const top = booklet?.personalTraps[0];
@@ -65,10 +65,10 @@ export default function Survival() {
     <div className="reading-list stack memory-page survival-page">
       <div className="survival-interactive"><ContextBackLink to="/bank" label="context.backBank" /></div>
       <h1 className="page-title">{title}</h1>
+      <p className="small muted guide-note">{t('survival.intro', { count: faNum(RECOVERY_STREAK, lang) })}</p>
       {booklet === undefined && <p role="status">{t('common.loading')}</p>}
       {booklet === null && <p role="alert">{t('memory.loadError')}</p>}
       {booklet && <>
-        <p className="small muted">{t('survival.intro')}</p>
         {notes === null && <p className="voice-controls small muted" role="alert">{t('voice.loadError')}</p>}
         {playlist.length > 0 && <VoicePlaylist items={playlist} />}
         <div className="row survival-toolbar">

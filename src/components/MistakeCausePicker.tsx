@@ -34,8 +34,9 @@ export default function MistakeCausePicker({ answer }: { answer: AnswerRecord })
   }
 
   return (
-    <div className="mistake-picker" role="group" aria-labelledby={heading}>
+    <div className="mistake-picker" role="group" aria-labelledby={heading} aria-describedby={`${heading}-guide`}>
       <p className="small muted" id={heading}>{t('dna.prompt')}</p>
+      <p className="small muted guide-note" id={`${heading}-guide`}>{t('dna.guide')}</p>
       <div className="mistake-cause-options">
         {MISTAKE_TAGS.map((tag) => (
           <button key={tag} type="button" className="chip chip-btn"

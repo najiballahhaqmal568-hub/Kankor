@@ -16,9 +16,9 @@ async function openQuestionOffline(page: Page) {
 }
 
 async function openHints(page: Page) {
-  await page.getByRole('button', { name: 'دیدن سرنخ مفهومی' }).click();
-  await expect(page.locator('.hint-ladder')).toContainText('راهنمای مبحث');
-  await page.getByRole('button', { name: 'حذف ۲ گزینهٔ غلط' }).click();
+  await page.getByRole('button', { name: 'قدم ۱: یادآوری درس' }).click();
+  await expect(page.locator('.hint-ladder')).toContainText('یادآوری درس');
+  await page.getByRole('button', { name: 'قدم ۲: خط زدن ۲ جواب غلط' }).click();
   await expect(page.locator('.question-view .option:disabled')).toHaveCount(2);
 }
 
@@ -46,9 +46,9 @@ async function hasInk(canvas: ReturnType<Page['locator']>) {
 
 test('offline practice and review preserve both explanations, draw locally, and reschedule assisted recall early', async ({ page }) => {
   const question = await openQuestionOffline(page);
-  const trigger = page.getByRole('button', { name: 'مسودهٔ سؤال' });
+  const trigger = page.getByRole('button', { name: 'صفحهٔ چرک‌نویس' });
   await trigger.click();
-  const sheet = page.getByRole('dialog', { name: 'مسودهٔ سؤال' });
+  const sheet = page.getByRole('dialog', { name: 'صفحهٔ چرک‌نویس' });
   await sheet.getByRole('button', { name: 'نیمه‌شفاف' }).click();
   const canvas = sheet.locator('canvas');
   await expect(canvas).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
@@ -67,7 +67,7 @@ test('offline practice and review preserve both explanations, draw locally, and 
   await expect(trigger).toBeFocused();
   await trigger.click();
   expect(await hasInk(canvas)).toBe(true);
-  await sheet.getByRole('button', { name: 'پاک‌کردن مسوده' }).click();
+  await sheet.getByRole('button', { name: 'پاک‌کردن چرک‌نویس' }).click();
   expect(await hasInk(canvas)).toBe(false);
   await page.keyboard.press('Escape');
 
@@ -85,7 +85,7 @@ test('offline practice and review preserve both explanations, draw locally, and 
   await page.goto('/#/review');
   await openHints(page);
   await page.locator('.question-view .option').nth(question.options.findIndex(({ correct }) => correct)).click();
-  await expect(page.getByText('با کمک سرنخ پاسخ دادید.', { exact: false })).toBeVisible();
+  await expect(page.getByText('با راهنمایی جواب دادی.', { exact: false })).toBeVisible();
   const next = page.locator('.review-rating');
   await expect(next).toContainText('۱ روز');
   await next.click();
@@ -97,7 +97,7 @@ test('offline practice and review preserve both explanations, draw locally, and 
 test('seeing the full solution does not record an answer or start a scored recap', async ({ page }) => {
   await openQuestionOffline(page);
   await openHints(page);
-  await page.getByRole('button', { name: 'دیدن حل کامل' }).click();
+  await page.getByRole('button', { name: 'قدم ۳: دیدن حل کامل' }).click();
   await expect(page.getByText('پاسخی برای این سؤال ثبت نشد.', { exact: false })).toBeVisible();
   await expect(page.locator('.explanation-callout')).toBeVisible();
   await expect(page.locator('.other-explanations li')).toHaveCount(3);

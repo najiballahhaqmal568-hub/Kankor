@@ -135,6 +135,7 @@ export default function ExamSetup() {
           <p className="small muted num-tabular">
             {t('exam.fullDetails', { count: faNum(fullTotal), duration: faDuration(full.durationSec, lang) })}
           </p>
+          <p className="small muted guide-note">{t('study.bookletReason')}</p>
         </button>
         <button
           className="quiet-link inset-row exam-mode"
