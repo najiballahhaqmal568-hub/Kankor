@@ -50,6 +50,7 @@ test('320px RTL weekly exam works offline with scratchpad, timing, and PNG fallb
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await page.getByRole('button', { name: 'رد شدن', exact: true }).click();
+  await page.locator('.home-more summary').click();
   const start = weeklyCard(page).getByRole('button', { name: 'شروع آزمون هفتگی' });
   await expect(start).toBeEnabled();
   await context.setOffline(true);
@@ -205,6 +206,7 @@ test('Settings backup export, reset and restore preserve weekly attempts', async
   await page.getByRole('alertdialog').getByRole('button', { name: reset, exact: true }).click();
   await expect(page.getByText('پیشرفت پاک شد.', { exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'خانه', exact: true }).click();
+  await page.locator('.home-more summary').click();
   await expect(weeklyCard(page).getByRole('button', { name: 'شروع آزمون هفتگی' })).toBeEnabled();
 
   await page.getByRole('link', { name: 'تنظیمات', exact: true }).click();
@@ -212,6 +214,7 @@ test('Settings backup export, reset and restore preserve weekly attempts', async
   await page.getByRole('alertdialog').getByRole('button', { name: 'بازیابی از فایل پشتیبان' }).click();
   await expect(page.getByText('پیشرفت شما از نسخهٔ پشتیبان بازیابی شد.', { exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'خانه', exact: true }).click();
+  await page.locator('.home-more summary').click();
   await weeklyCard(page).getByRole('link', { name: /کارنامهٔ این هفته/ }).click();
   await expect(page).toHaveURL(reportUrl);
   await expect(page.getByRole('heading', { name: weeklyTitle })).toBeVisible();
@@ -233,9 +236,9 @@ test('320px welcome, daily mission and goal ring reflect a completed practice se
   await welcome.getByRole('button', { name: 'ورود به خانه', exact: true }).click();
   await expect(welcome).toHaveCount(0);
 
-  const mission = page.getByRole('region', { name: 'مأموریت امروز' });
+  const mission = page.getByRole('region', { name: 'قدم هوشمند امروز' });
   await expect(mission.locator('.btn-primary')).toHaveCount(1);
-  await expect(mission).toHaveAttribute('data-mission', 'diagnostic');
+  await expect(mission).toHaveAttribute('data-mission', 'starter_practice');
   const goal = page.getByRole('progressbar', { name: 'هدف روزانهٔ مطالعه' });
   await expect(goal).toHaveAttribute('aria-valuenow', '0');
   await expect(goal).toHaveAttribute('aria-valuemax', '10');
@@ -244,8 +247,7 @@ test('320px welcome, daily mission and goal ring reflect a completed practice se
   await expect(goal).toBeVisible();
   await noOverflow(page);
 
-  await mission.getByRole('button', { name: 'فعلاً پنهان کن' }).click();
-  await mission.getByRole('link', { name: 'شروع تمرین امروز' }).click();
+  await mission.getByRole('link', { name: 'شروع تمرین ۱۰ سؤاله' }).click();
   await expect(page.locator('.study-counter')).toHaveText('۱ / ۱۰');
   for (let index = 0; index < 10; index++) {
     await page.locator('.study-question .option').first().click();
@@ -715,7 +717,9 @@ test('320px mastery repair and survival proof work offline in Dari and Pashto', 
   await page.getByRole('button', { name: 'رد شدن', exact: true }).click();
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   const data = JSON.parse(await readFile('src/data/bank/questions.json', 'utf8')) as { questions: Question[] };
-  const [repairQuestion] = data.questions.filter(({ verified }) => verified);
+  const installed = data.questions.filter(({ verified }) => verified);
+  const repairQuestion = installed.find(({ curriculum_node_id }) =>
+    installed.filter((row) => row.curriculum_node_id === curriculum_node_id).length === 1)!;
   const stubborn = data.questions.find((item) => item.verified && item.curriculum_node_id !== repairQuestion.curriculum_node_id)!;
   const correct = stubborn.options.findIndex(({ correct }) => correct);
   const [firstWrong, lastWrong] = stubborn.options.flatMap(({ correct }, index) => correct ? [] : [index]);
@@ -746,7 +750,26 @@ test('320px mastery repair and survival proof work offline in Dari and Pashto', 
   }, { repairQuestion, stubborn, firstWrong, lastWrong });
 
   await context.setOffline(true);
-  await page.getByRole('link', { name: /نقشهٔ فتح نصاب/ }).click();
+  await page.reload();
+  const mission = page.getByRole('region', { name: 'قدم هوشمند امروز' });
+  await expect(mission).toHaveAttribute('data-mission', 'due_review');
+  await page.evaluate((id) => new Promise<void>((resolve, reject) => {
+    const open = indexedDB.open('kankor');
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const database = open.result;
+      const tx = database.transaction('srsCards', 'readwrite');
+      tx.objectStore('srsCards').delete(id);
+      tx.oncomplete = () => { database.close(); resolve(); };
+      tx.onerror = () => { database.close(); reject(tx.error); };
+    };
+  }), repairQuestion.id);
+  await page.reload();
+  await expect(mission).toHaveAttribute('data-mission', 'repair_rust');
+  await mission.getByRole('link').click();
+  await expect(page.locator('.question-stem')).toContainText(repairQuestion.question);
+  await noOverflow(page);
+  await page.locator('.study-bar').getByRole('button', { name: /پایان تمرین/ }).click();
   const action = page.getByRole('button', { name: /مأموریت ترمیم ۳ دقیقه‌ای/ });
   await expect(page.getByRole('heading', { name: /نقشهٔ فتح ۱۵۵ گرهٔ نصاب/ })).toBeVisible();
   await noOverflow(page);
@@ -773,8 +796,12 @@ test('320px mastery repair and survival proof work offline in Dari and Pashto', 
   await noOverflow(page);
   await page.locator('.header-language-button').click();
   await expect(page.getByRole('heading', { name: 'کتابچهٔ بقای ۲۴ ساعت آخر' })).toBeVisible();
-  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined }));
-  await page.getByRole('button', { name: 'کپی متن کتابچه' }).click();
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined });
+    Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
+    document.execCommand = () => false;
+  });
+  await page.getByRole('button', { name: 'فرستادن متن کتابچه' }).click();
   await expect(page.locator('textarea')).toHaveValue(/کتابچهٔ بقای ۲۴ ساعت آخر/);
   await page.evaluate(() => { window.print = () => { document.documentElement.dataset.printRequested = 'true'; }; });
   await page.getByRole('button', { name: 'چاپ / ذخیره به PDF' }).click();

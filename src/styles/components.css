@@ -328,7 +328,7 @@
   margin-block-end: var(--space-4);
 }
 
-:is(.page-title, .group-heading, .home-mission h2, .home-secondary h2, .goal-card h2, .actionable-empty h2) {
+:is(.page-title, .group-heading, .home-mission h2, .goal-card h2, .actionable-empty h2) {
   text-wrap: balance;
 }
 
@@ -2539,7 +2539,6 @@
 .daily-goal-options button { min-block-size: 44px; }
 
 .home-welcome .page-title { margin-block-end: 0; }
-.home-welcome p { margin-block: 0 var(--space-2); }
 
 .daily-goal-summary {
   position: relative;
@@ -2575,18 +2574,8 @@
   box-shadow: var(--shadow-elevated);
 }
 
-.home-mission :is(h2, p), .home-secondary > h2 { margin: 0; }
-.home-mission-dismiss {
-  align-self: center;
-  padding-inline: var(--space-2);
-  border-color: transparent;
-  background: transparent;
-  color: var(--text-2);
-  font-size: 0.875rem;
-}
-.home-mission-heading { min-block-size: var(--tap-target); }
+.home-mission :is(h2, p) { margin: 0; }
 .home-mission-copy { min-block-size: 3.4em; }
-.home-secondary > h2 { font-size: 1rem; color: var(--text-2); }
 .weekly-card .row { min-block-size: var(--tap-target); }
 .plan-task-card[aria-current='true'], #daily-goal { scroll-margin-block-start: calc(var(--header-height) + var(--space-4)); }
 .plan-task-card[aria-current='true']:focus { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
@@ -3178,8 +3167,6 @@
   overflow-wrap: anywhere;
 }
 
-.home-calm-link { align-self: start; }
-
 .family-sheet {
   border-block-start: var(--space-1) solid var(--accent);
   gap: var(--space-4);
@@ -3273,3 +3260,11 @@
 .shared-exam-code { font-family: ui-monospace, monospace; text-align: start; unicode-bidi: isolate; max-inline-size: 100%; }
 .shared-exam-actions { flex-wrap: wrap; }
 .shared-exam-actions > button { min-inline-size: var(--tap-target); }
+
+.home-tool-groups { gap: var(--space-3); }
+.home-tools { gap: var(--space-1); min-inline-size: 0; }
+.home-tools h2 { font-size: 1rem; margin-block: 0; padding-inline: var(--space-2); color: var(--text-2); }
+.home-tools .inset-row { min-block-size: var(--tap-target); }
+.home-tools .inset-row span:first-child, .home-study-primary, .home-more summary { overflow-wrap: anywhere; }
+.home-more summary { display: list-item; cursor: pointer; }
+.home-more .group-content { min-inline-size: 0; }

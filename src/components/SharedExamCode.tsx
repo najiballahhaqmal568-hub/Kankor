@@ -1,28 +1,21 @@
 import { useId, useState } from 'react';
 import { useI18n } from '../lib/i18n';
-import { tryShare } from '../lib/appShare';
+import { copyShareText, shareTextOrCopy } from '../lib/shareHelper';
 
 export default function SharedExamCode({ label, code, message = code, long = false }: {
   label: string; code: string; message?: string; long?: boolean;
 }) {
   const { t } = useI18n();
   const fieldId = useId();
-  const [notice, setNotice] = useState<'copied' | 'copyManually'>();
-  const [manualText, setManualText] = useState(false);
+  const [notice, setNotice] = useState<'copied' | 'shared' | 'unavailable'>();
 
   async function copy() {
-    try {
-      await navigator.clipboard.writeText(message);
-      setNotice('copied');
-      setManualText(false);
-    } catch {
-      setNotice('copyManually');
-      setManualText(true);
-    }
+    setNotice(await copyShareText(message));
   }
 
   async function share() {
-    if (await tryShare({ text: message }) === 'unavailable') await copy();
+    const { status } = await shareTextOrCopy({ title: label, text: message });
+    setNotice(status === 'cancelled' ? undefined : status);
   }
 
   return <div className="stack">
@@ -35,8 +28,8 @@ export default function SharedExamCode({ label, code, message = code, long = fal
       <button type="button" className="btn" onClick={() => void copy()}>{t('duel.copy')}</button>
       <button type="button" className="btn" onClick={() => void share()}>{t('duel.share')}</button>
     </div>
-    {notice && <p className="small muted" role="status">{t(`duel.${notice}`)}</p>}
-    {manualText && message !== code && <label className="stack shared-exam-field">
+    {notice && <p className="small muted" role="status">{t(notice === 'unavailable' ? 'duel.copyManually' : `share.${notice}`)}</p>}
+    {notice === 'unavailable' && message !== code && <label className="stack shared-exam-field">
       <span>{t('duel.message')}</span>
       <textarea dir="rtl" readOnly value={message} rows={4} />
     </label>}

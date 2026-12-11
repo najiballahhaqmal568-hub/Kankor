@@ -36,11 +36,12 @@ interface StudyPriority extends TopicEvidence {
   reasonKey: ReasonKey;
 }
 
-export function computeStudyRoi({ answers, questionsById, fieldStrategy, minAttempts = 3 }: {
+export function computeStudyRoi({ answers, questionsById, fieldStrategy, minAttempts = 3, eligibleTopics }: {
   answers: readonly StudyAnswer[];
   questionsById?: ReadonlyMap<string, Pick<Question, 'subject' | 'topic'>>;
   fieldStrategy?: Pick<FieldWeightProfile, 'field' | 'weights'>;
   minAttempts?: number;
+  eligibleTopics?: ReadonlySet<string>;
 }) {
   const groups = new Map<string, { subject: SubjectId; topic: string; attempts: number; wrong: StudyAnswer[] }>();
   for (const answer of answers) {
@@ -49,6 +50,7 @@ export function computeStudyRoi({ answers, questionsById, fieldStrategy, minAtte
     const topic = answer.topic?.trim() || question?.topic;
     if (!subject || !topic) continue;
     const key = JSON.stringify([subject, topic]);
+    if (eligibleTopics && !eligibleTopics.has(key)) continue;
     const entry = groups.get(key) ?? { subject, topic, attempts: 0, wrong: [] };
     entry.attempts++;
     if (!answer.isCorrect) entry.wrong.push(answer);
@@ -93,6 +95,7 @@ export function computeStudyRoi({ answers, questionsById, fieldStrategy, minAtte
     hasEnoughData: priorities.length + maintenanceTopics.length > 0,
     usedFieldStrategy: fieldStrategy !== undefined, targetFieldName: fieldStrategy?.field,
     topPriorities: priorities.slice(0, 5), lowSampleTopics, maintenanceTopics,
+    bestQuickWin: priorities.find(({ missionType }) => missionType === 'quick_win'),
     quickWinCount: priorities.length - deepStudyCount, deepStudyCount,
   };
 }

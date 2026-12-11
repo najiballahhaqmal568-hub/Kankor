@@ -4,7 +4,7 @@ import { computeStudyRoi, STUDY_WINDOW_DAYS } from '../logic/studyRoi';
 import { db } from './db';
 import { getActiveCommitment } from './planner';
 
-export async function loadStudyRoi(now = Date.now()) {
+export async function loadStudyRoi(now = Date.now(), eligibleTopics?: ReadonlySet<string>) {
   const start = new Date(now);
   start.setHours(0, 0, 0, 0);
   start.setDate(start.getDate() - (STUDY_WINDOW_DAYS - 1));
@@ -21,7 +21,7 @@ export async function loadStudyRoi(now = Date.now()) {
     const profile = targetField ? getFieldWeightProfile(targetField) : undefined;
     return computeStudyRoi({
       answers: answers.map((row) => ({ ...row, isCorrect: row.correct })),
-      questionsById,
+      questionsById, eligibleTopics,
       fieldStrategy: profile?.field === targetField ? profile : undefined,
     });
   });

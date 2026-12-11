@@ -504,8 +504,8 @@ npm run test && npm run build
 هست و وب منتشرش نکرده. **این دقیقاً همان دلیلی است که ADR-012 پیش‌بینی را به v0.4 برد.**
 
 ### د) بدهی فنی کوچک
-- شمارش مضامین از بانک در سه جا تکرار شده (`computeSubjects` در subjects.ts،
-  `AVAILABLE` در ExamSetup.tsx، memo سختی در Bank.tsx) — یک `facets(questions)` مشترک بهتر است.
+- [x] شمار مضمون، مبحث، سختی و منبع در [computeQuestionFacets](../../src/data/facets.ts)
+  یک‌جا شد. تنظیم آزمون و بانک از یک نتیجهٔ مشترک استفاده می‌کنند. [ADR-057](DECISIONS.md#adr-057--قدم-هوشمند-امروز-اشتراک-آفلاین-و-فیلترهای-مشترک)
 
 ---
 

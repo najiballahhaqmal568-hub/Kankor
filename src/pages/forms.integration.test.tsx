@@ -66,7 +66,6 @@ beforeEach(async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   setLang('fa-AF');
   localStorage.setItem('kankor-onboarding-complete', '1');
-  localStorage.setItem('kankor-dismiss-quick-diagnostic', '1');
   await db.open();
   host = document.createElement('div');
   document.body.append(host);
@@ -76,7 +75,7 @@ beforeEach(async () => {
 afterEach(async () => {
   await act(async () => root.unmount());
   host.remove();
-  for (const key of ['kankor-onboarding-complete', 'kankor-daily-target', 'kankor-dismiss-quick-diagnostic']) {
+  for (const key of ['kankor-onboarding-complete', 'kankor-daily-target']) {
     localStorage.removeItem(key);
   }
   vi.unstubAllGlobals();
@@ -445,6 +444,8 @@ describe('practice results and follow-up', () => {
       await ready(() => expect(host.querySelector('.practice-recall a')?.textContent).toBe(t('recall.start')));
 
       const openRecall = async () => {
+        const more = host.querySelector<HTMLDetailsElement>('.home-more')!;
+        if (!more.open) await act(async () => more.querySelector('summary')!.click());
         await act(async () => host.querySelector<HTMLAnchorElement>('.practice-recall a')!.click());
         await ready(() => expect(host.querySelector('.question-stem')).not.toBeNull());
       };
@@ -479,18 +480,18 @@ describe('focused study surfaces', () => {
     return host.querySelector<HTMLAnchorElement>('.home-study-primary');
   }
 
-  it('shows one mission, the daily ring and secondary shortcuts and stats on Home', async () => {
+  it('shows one coaching action, the daily ring and the three groups on Home', async () => {
+    await seedBankIfNeeded(db, [base], BANK_VERSION, 'prod');
     await show('/');
-    await ready(() => expect(primary()?.textContent).toBe(t('mission.practice')));
+    await ready(() => expect(primary()?.getAttribute('href')).toBe('/bank?practice=1&count=10'));
     const home = host.querySelector('.home-study')!;
     expect(home.querySelector('section h1')?.textContent).toBe(t('app.brand'));
     expect(home.querySelectorAll('dl.inset-group dd')).toHaveLength(3);
     expect(home.querySelectorAll('.btn-primary')).toHaveLength(1);
     expect(home.querySelector('[role="progressbar"]')?.getAttribute('aria-valuemax')).toBe('15');
-    expect(primary()?.getAttribute('href')).toBe('/bank?practice=1&count=15');
-    expect([...home.querySelectorAll('nav .inset-row')].map(link => link.getAttribute('href')))
-      .toEqual(['/bank', '/forms', '/exam', '/duel', '/planner', '/stats', '/mastery-map', '/survival', '/calc-club', '/family-report', '/plan/setup']);
-    expect(home.querySelectorAll('nav .quiet-meta')).toHaveLength(10);
+    expect(home.querySelectorAll('.home-tools nav')).toHaveLength(3);
+    expect([...home.querySelectorAll('.home-tools .inset-row')].map(link => link.getAttribute('href')))
+      .toEqual(['/mastery-map', '/survival', '/calc-club', '/planner', '/choices', '/family-report', '/duel', '/sos']);
   });
 
   it('keeps the correct explanation and a chosen-answer fallback for legacy options', async () => {
@@ -518,7 +519,7 @@ describe('focused study surfaces', () => {
     };
     await seedBankIfNeeded(db, [question], BANK_VERSION, 'prod');
     await show('/');
-    await ready(() => expect(primary()?.textContent).toBe(t('mission.practice')));
+    await ready(() => expect(primary()?.getAttribute('href')).toBe('/bank?practice=1&count=10'));
     await act(async () => primary()!.click());
     await ready(() => expect(host.querySelector('.question-stem')).not.toBeNull());
     expect(host.querySelector('.bottom-nav')).toBeNull();
@@ -538,11 +539,27 @@ describe('focused study surfaces', () => {
     expect(details.getAttribute('aria-hidden')).toBe('true');
   });
 
+  it('uses the installed topic from the weekly ROI and opens focused practice', async () => {
+    await seedBankIfNeeded(db, [base], BANK_VERSION, 'prod');
+    const correct = getCorrectIndex(base);
+    for (const index of [correct, (correct + 1) % base.options.length, correct]) {
+      const active = await startExam({ mode: 'subject', counts: { [base.subject]: 1 }, durationSec: 60 });
+      await finishExam({ ...active, answers: { [base.id]: index } });
+    }
+    await db.srsCards.update(base.id, { dueDate: Date.now() + 86_400_000 });
+    await show('/');
+    await ready(() => expect(host.querySelector('[data-mission=quick_win_roi]')).not.toBeNull());
+    expect(primary()?.textContent).toContain(base.topic);
+    expect(host.querySelector('.home-study .plain-stats dd')?.textContent).toBe('۳');
+    await act(async () => primary()!.click());
+    await ready(() => expect(host.querySelector('.question-stem')?.textContent).toContain(base.question));
+  });
+
   it('starts due review with one tap when there is no timed exam', async () => {
     await seedBankIfNeeded(db, [base], BANK_VERSION, 'prod');
     await enqueueManualReview(base.id, base.subject);
     await show('/');
-    await ready(() => expect(primary()?.textContent).toBe(t('mission.review')));
+    await ready(() => expect(primary()?.textContent).toBe(t('coach.review', { count: '۱' })));
     await act(async () => primary()!.click());
     await ready(() => expect(host.querySelector('.question-view')).not.toBeNull());
     expect(host.querySelector('.bottom-nav')).toBeNull();
@@ -688,7 +705,7 @@ describe('confirmation and first-run preferences', () => {
     setLang(lang);
     await show('/');
     await ready(() => expect(host.querySelector('.home-study-primary')).not.toBeNull());
-    expect(host.querySelector('.home-study .plain-stats div:last-child dd')?.textContent).toBe('—');
+    expect(host.querySelector('.home-study .plain-stats div:last-child dd')?.textContent).toBe('۰');
     const stats = host.querySelector<HTMLAnchorElement>('.home-study nav a[href="/stats"]')!;
     await act(async () => stats.click());
     await ready(() => expect(host.textContent).toContain(t('stats.startFirst')));
@@ -911,12 +928,11 @@ it('loads the Dev Factory quarantine, shows evidence and SVG, and saves an expli
 });
 
 describe('quick diagnostic, timing, and render isolation', () => {
-  it('starts from Home in one tap, shows priorities in Report and Home, and launches targeted practice', async () => {
+  it('starts a diagnostic from Exam Setup, shows priorities in Report and Home, and launches targeted practice', async () => {
     await seedBankIfNeeded(db, [base, { ...base, id: 'diagnostic-second' }], BANK_VERSION, 'prod');
-    localStorage.removeItem('kankor-dismiss-quick-diagnostic');
-    await show('/');
-    await ready(() => expect(host.querySelector('[data-mission=diagnostic]')).not.toBeNull());
-    await act(async () => button(t('diagnostic.start')).click());
+    await show('/exam?mode=diagnostic');
+    await ready(() => expect(button(t('common.startExam')).disabled).toBe(false));
+    await act(async () => button(t('common.startExam')).click());
     await ready(() => expect(host.querySelector('.study-question')).not.toBeNull());
     expect(await getActiveExam()).toMatchObject({ mode: 'diagnostic', blueprint: { mode: 'diagnostic', durationSec: 135 } });
     await act(async () => button(t('runner.submitEarly')).click());
@@ -932,25 +948,6 @@ describe('quick diagnostic, timing, and render isolation', () => {
     await act(async () => { expect(await db.attempts.count()).toBe(1); });
   });
 
-  it('persists dismissal on Home and keeps the diagnostic preset in Exam Setup', async () => {
-    await seedBankIfNeeded(db, [base], BANK_VERSION, 'prod');
-    localStorage.removeItem('kankor-dismiss-quick-diagnostic');
-    try {
-      await show('/');
-      await ready(() => expect(host.querySelector('[data-mission=diagnostic]')).not.toBeNull());
-      await act(async () => button(t('diagnostic.dismiss')).click());
-      expect(host.querySelector('[data-mission=diagnostic]')).toBeNull();
-      expect(localStorage.getItem('kankor-dismiss-quick-diagnostic')).toBe('1');
-      await act(async () => host.querySelector<HTMLAnchorElement>('.home-study a[href="/exam"]')!.click());
-      const preset = [...host.querySelectorAll<HTMLButtonElement>('.exam-modes button')].find((item) =>
-        item.textContent?.includes(t('diagnostic.title')))!;
-      expect(preset).toBeDefined();
-      await act(async () => preset.click());
-      await ready(() => expect(button(t('common.startExam')).disabled).toBe(false));
-      await act(async () => button(t('common.startExam')).click());
-      await ready(() => expect(host.querySelector('.study-counter')?.textContent).toBe('۱ / ۱'));
-    } finally { localStorage.removeItem('kankor-dismiss-quick-diagnostic'); }
-  });
 
   it('counts scratch work and repeat visits, excludes hidden time, and jumps from pace to the explanation', async () => {
     await seedBankIfNeeded(db, [base, { ...base, id: 'paced-second' }], BANK_VERSION, 'prod');
@@ -1166,7 +1163,6 @@ it('submits automatically at the deadline while the scratchpad is open', async (
 describe('first launch and daily goal', () => {
   function fresh() {
     localStorage.removeItem('kankor-onboarding-complete');
-    localStorage.removeItem('kankor-dismiss-quick-diagnostic');
   }
 
   it('switches language live and keeps a one-tap Skip across a Home revisit', async () => {
@@ -1179,7 +1175,7 @@ describe('first launch and daily goal', () => {
     expect(document.documentElement.dir).toBe('rtl');
     expect(host.querySelector('h1')?.textContent).toBe(t('onboarding.language'));
     await act(async () => button(t('onboarding.skip')).click());
-    await ready(() => expect(host.querySelector('[data-mission=diagnostic]')).not.toBeNull());
+    await ready(() => expect(host.querySelector('[data-mission=starter_practice]')).not.toBeNull());
     expect(isOnboardingComplete()).toBe(true);
     await act(async () => host.querySelector<HTMLAnchorElement>('.daily-goal-link')!.click());
     await ready(() => expect(host.querySelector('#daily-goal')).not.toBeNull());
@@ -1212,7 +1208,7 @@ describe('first launch and daily goal', () => {
     const active = await startExam({ mode: 'subject', counts: { [base.subject]: 1 }, durationSec: 60 });
     await finishExam({ ...active, answers: { [base.id]: getCorrectIndex(base) } });
     await show('/');
-    await ready(() => expect(host.querySelector('[data-mission=daily-practice]')).not.toBeNull());
+    await ready(() => expect(host.querySelector('[data-mission=starter_practice]')).not.toBeNull());
     expect(host.querySelector('.onboarding-flow')).toBeNull();
     expect(host.querySelector('[role=progressbar]')?.getAttribute('aria-valuenow')).toBe('1');
   });
@@ -1234,7 +1230,7 @@ describe('first launch and daily goal', () => {
       task,
     ]);
     await show('/');
-    await ready(() => expect(host.querySelector('[data-mission=planned-session]')).not.toBeNull());
+    await ready(() => expect(host.querySelector('[data-mission=today_plan]')).not.toBeNull());
     expect(host.querySelector('.onboarding-flow')).toBeNull();
     expect(host.querySelectorAll('.home-study .btn-primary')).toHaveLength(1);
     await act(async () => host.querySelector<HTMLAnchorElement>('.home-study-primary')!.click());

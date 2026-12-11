@@ -1,5 +1,6 @@
 import Dexie from 'dexie';
 import { ALL_CURRICULUM_NODES, CURRICULUM_GRADES, getCurriculumByGrade, getCurriculumNode } from '../data/curriculum';
+import { compareCurriculumTopics, computeQuestionFacets } from '../data/facets';
 import type { Difficulty, ExamBlueprint, GradeLevel, Question, QuestionSourceType, SubjectId } from '../data/schema';
 import { FULL_EXAM_DURATION_SEC, FULL_EXAM_MAX_QUESTIONS } from '../data/subjects';
 import { buildDiagnosticBlueprintFromCounts } from '../logic/planner';
@@ -229,57 +230,35 @@ export function samplePracticeQuestions(
   });
 }
 
-export function getBankFilterOptions(
-  subject: SubjectId | 'all', database = db, sourceType: QuestionSourceFilter = 'all', formId?: string, grade?: GradeLevel,
-): Promise<{
-  topics: string[];
-  difficulties: string[];
-}> {
-  const questions = database.questions;
-  return database.transaction('r', questions, async () => {
-    if (grade || sourceType !== 'all' || formId) {
-      const topics: TopicNodes = new Map();
-      const difficulties = new Set<string>();
-      await matchingQuestions({ subject, sourceType, formId, grade }, database).each((question) => {
-        addQuestionTopic(topics, question);
-        difficulties.add(question.difficulty);
-      });
-      return {
-        topics: subject === 'all' ? [...topics.keys()].sort((a, b) => a.localeCompare(b, 'fa')) : sortTopics(topics),
-        difficulties: [...difficulties].sort(),
-      };
-    }
-    if (subject === 'all') {
-      const [topics, difficulties] = await Promise.all([
-        questions.orderBy('topic').uniqueKeys(),
-        questions.orderBy('difficulty').uniqueKeys(),
-      ]);
-      return {
-        topics: topics.map(String).sort((a, b) => a.localeCompare(b, 'fa')),
-        difficulties: difficulties.map(String),
-      };
-    }
-
-    const [topics, difficulties] = await Promise.all([
-      getDistinctTopicsForSubject(subject, database),
-      questions.where('[subject+difficulty]')
-        .between([subject, Dexie.minKey], [subject, Dexie.maxKey]).uniqueKeys(),
-    ]);
-    return {
-      topics,
-      difficulties: difficulties.flatMap((key) =>
-        Array.isArray(key) && typeof key[1] === 'string' ? [key[1]] : []),
-    };
-  });
+export async function getQuestionFacets(
+  database = db, sourceType: QuestionSourceFilter = 'all', formId?: string, grade?: GradeLevel,
+) {
+  return computeQuestionFacets(await matchingQuestions({ sourceType, formId, grade }, database).toArray());
 }
 
-export function getQuestionCountsBySubject(
+export function facetSubjectCounts({ subjects: counts }: Awaited<ReturnType<typeof getQuestionFacets>>) {
+  // Retain zero counts and curriculum ordering for exam blueprints and subject controls.
+  return Object.fromEntries([...new Set([...subjects, ...counts.keys()])].map((id) => [id, counts.get(id) ?? 0]));
+}
+
+export function facetFilterOptions(
+  facets: Awaited<ReturnType<typeof getQuestionFacets>>, subject: SubjectId | 'all',
+) {
+  const scope = subject === 'all' ? facets : facets.bySubject.get(subject);
+  return { topics: [...(scope?.topics.keys() ?? [])], difficulties: [...(scope?.difficulties.keys() ?? [])].sort() };
+}
+
+export async function getBankFilterOptions(
+  subject: SubjectId | 'all', database = db, sourceType: QuestionSourceFilter = 'all', formId?: string, grade?: GradeLevel,
+) {
+  const facets = computeQuestionFacets(await matchingQuestions({ subject, sourceType, formId, grade }, database).toArray());
+  return facetFilterOptions(facets, subject);
+}
+
+export async function getQuestionCountsBySubject(
   database = db, sourceType: QuestionSourceFilter = 'all', formId?: string, grade?: GradeLevel,
 ): Promise<Record<SubjectId, number>> {
-  const questions = database.questions;
-  return database.transaction('r', questions, async () => Object.fromEntries(await Promise.all(
-    subjects.map(async (subject) => [subject, await matchingQuestions({ subject, sourceType, formId, grade }, database).count()]),
-  )));
+  return facetSubjectCounts(await getQuestionFacets(database, sourceType, formId, grade));
 }
 
 export function getTotalQuestionCount(database = db, sourceType: QuestionSourceFilter = 'all'): Promise<number> {
@@ -329,54 +308,20 @@ export async function getQuestionsByFormId(formId: string, database = db): Promi
   return questions.sort((a, b) => (a.form_question_number ?? Infinity) - (b.form_question_number ?? Infinity) || a.id.localeCompare(b.id));
 }
 
-type TopicNodes = Map<string, ReturnType<typeof getCurriculumNode>>;
-
-function addTopic(topics: TopicNodes, title: string, node: ReturnType<typeof getCurriculumNode>) {
-  if (!topics.has(title)) topics.set(title, node);
-  else if (topics.get(title) !== node) topics.set(title, undefined);
-}
-
-function addQuestionTopic(topics: TopicNodes, { subject, topic, curriculum_node_id }: Question) {
-  const node = getCurriculumNode(curriculum_node_id);
-  addTopic(topics, topic, node?.subject === subject && node.title === topic ? node : undefined);
-}
-
-function sortTopics(topics: TopicNodes): string[] {
-  return [...topics.keys()].sort((a, b) => {
-    const first = topics.get(a);
-    const second = topics.get(b);
-    if (first && second) return first.grade - second.grade || first.order - second.order || a.localeCompare(b, 'fa');
-    if (first) return -1;
-    if (second) return 1;
-    return a.localeCompare(b, 'fa');
-  });
-}
-
-export async function getDistinctTopicsForSubject(subject: SubjectId, database = db): Promise<string[]> {
+export function getDistinctTopicsForSubject(subject: SubjectId, database = db): Promise<string[]> {
   const questions = database.questions;
-  const topics = await database.transaction('r', questions, async () => {
+  return database.transaction('r', questions, async () => {
     const mapped = questions.where('[subject+curriculum_node_id]')
       .between([subject, Dexie.minKey], [subject, Dexie.maxKey]);
+    const nodes = (await mapped.uniqueKeys()).map((key) =>
+      Array.isArray(key) && typeof key[1] === 'string' ? getCurriculumNode(key[1]) : undefined);
     const bySubject = questions.where('subject').equals(subject);
-    const keys = await mapped.uniqueKeys();
-    const nodes = keys.map((key) =>
-      Array.isArray(key) && typeof key[1] === 'string' ? getCurriculumNode(key[1]) : undefined,
-    );
-
-    // Canonical rows use the curriculum title. Old rows can lack a curriculum key.
-    const found: TopicNodes = new Map();
-
-    if (nodes.every((node) => node?.subject === subject) &&
-        await mapped.count() === await bySubject.count()) {
-      for (const node of nodes) {
-        if (node) addTopic(found, node.title, node);
-      }
-    } else {
-      await bySubject.each((question) => addQuestionTopic(found, question));
+    if (nodes.every((node) => node?.subject === subject) && await mapped.count() === await bySubject.count()) {
+      return [...new Set(nodes.sort((a, b) => compareCurriculumTopics(a?.title ?? '', b?.title ?? '', a, b))
+        .flatMap((node) => node ? [node.title] : []))];
     }
-    return found;
+    return facetFilterOptions(computeQuestionFacets(await bySubject.toArray()), subject).topics;
   });
-  return sortTopics(topics);
 }
 
 export function buildExamFromDb(blueprint: ExamBlueprint, database = db): Promise<Question[]> {

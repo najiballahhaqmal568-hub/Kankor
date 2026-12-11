@@ -1,6 +1,6 @@
-import type { CurriculumNode, ExamBlueprint, Question, Subject, SubjectId } from './schema';
+import type { ExamBlueprint, Question, Subject, SubjectId } from './schema';
 import { ALL_QUESTIONS } from './bank';
-import { getCurriculumNode } from './curriculum';
+import { computeQuestionFacets } from './facets';
 import { getSubjectVisual } from './subjectVisuals';
 
 // Rendering counts below reflect installed questions. These are the curriculum IDs.
@@ -26,38 +26,14 @@ export function bookletSectionFor(subject: SubjectId | undefined): BookletSectio
 }
 
 export function countQuestionsBySubject(questions: readonly Question[]): Map<SubjectId, number> {
-  const counts = new Map<SubjectId, number>();
-  for (const q of questions) {
-    counts.set(q.subject, (counts.get(q.subject) ?? 0) + 1);
-  }
-  return counts;
+  return computeQuestionFacets(questions).subjects;
 }
 
 export function getBankFacets(questions: readonly Question[]) {
-  const topicNodes = new Map<string, CurriculumNode | undefined>();
-  const difficulties = new Set<string>();
-  const singleSubject = questions.every(({ subject }) => subject === questions[0]?.subject);
-
-  for (const { topic, difficulty, subject, curriculum_node_id } of questions) {
-    const node = getCurriculumNode(curriculum_node_id);
-    const matchingNode = node?.subject === subject && node.title === topic ? node : undefined;
-    if (!topicNodes.has(topic)) topicNodes.set(topic, matchingNode);
-    else if (topicNodes.get(topic) !== matchingNode) topicNodes.set(topic, undefined);
-    difficulties.add(difficulty);
-  }
-
-  const topics = [...topicNodes.keys()].sort((a, b) => {
-    if (singleSubject) {
-      const first = topicNodes.get(a);
-      const second = topicNodes.get(b);
-      if (first && second) return first.grade - second.grade || first.order - second.order || a.localeCompare(b, 'fa');
-      if (first) return -1;
-      if (second) return 1;
-    }
-    return a.localeCompare(b, 'fa');
-  });
-
-  return { topics, difficulties: [...difficulties], topicNodes };
+  const { topics, difficulties, bySubject } = computeQuestionFacets(questions);
+  const ordered = bySubject.size === 1 ? bySubject.values().next().value?.topics ?? topics : topics;
+  return { topics: [...ordered.keys()], difficulties: [...difficulties.keys()],
+    topicNodes: new Map([...ordered].map(([title, { node }]) => [title, node])) };
 }
 
 /**
@@ -66,15 +42,14 @@ export function getBankFacets(questions: readonly Question[]) {
  * fullExamCount برابر تعداد سؤال موجود در بانک فعلی است.
  */
 export function computeSubjects(questions = ALL_QUESTIONS): Subject[] {
-  const counts = countQuestionsBySubject(questions);
+  const { subjects: counts } = computeQuestionFacets(questions);
   return Array.from(counts.entries())
     .map(([id, fullExamCount]) => ({
       id,
       name: id,
       icon: getSubjectVisual(id).legacyIcon,
       fullExamCount,
-    }))
-    .sort((a, b) => a.id.localeCompare(b.id, 'fa'));
+    }));
 }
 
 export const SUBJECTS: Subject[] = computeSubjects();

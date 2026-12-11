@@ -5,7 +5,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { getCurriculumBySubject, getCurriculumNode } from '../data/curriculum';
 import {
-  getBankFilterOptions, getQuestionCountsBySubject, queryQuestionsPage, samplePracticeQuestions, type QuestionSourceFilter,
+  facetFilterOptions, facetSubjectCounts, getQuestionFacets, queryQuestionsPage, samplePracticeQuestions, type QuestionSourceFilter,
 } from '../db/questionQueries';
 import { isMistakeTag, type Question, type SubjectId } from '../data/schema';
 import SubjectBadge from '../components/SubjectBadge';
@@ -204,13 +204,12 @@ function BankPractice({ initialFilters, formId, autoPractice, practiceCount, rec
   const seenInSeries = useRef(new Set(recallSession?.task.questionIds));
   const autoStarted = useRef(false);
 
-  const counted = useLiveQuery(async () => ({
-    sourceType, result: await getQuestionCountsBySubject(undefined, sourceType, formId, grade).catch(() => null),
-  }), [sourceType, formId, grade, queryVersion]);
-  const counts = counted?.sourceType === sourceType ? counted.result : undefined;
-  const facets = useLiveQuery(async () => ({
-    subject, sourceType, result: await getBankFilterOptions(subject, undefined, sourceType, formId, grade).catch(() => null),
-  }), [subject, sourceType, formId, grade, queryVersion]);
+  const facetKey = JSON.stringify([sourceType, formId, grade, queryVersion]);
+  const queriedFacets = useLiveQuery(async () => ({
+    key: facetKey, result: await getQuestionFacets(undefined, sourceType, formId, grade).catch(() => null),
+  }), [facetKey]);
+  const facets = queriedFacets?.key === facetKey ? queriedFacets.result : undefined;
+  const counts = useMemo(() => facets ? facetSubjectCounts(facets) : facets, [facets]);
   const filter = { subject, topic, difficulty, grade, sourceType, formId, search, scope, group, cause: scope === 'recentMistakes' ? cause : undefined };
   const queryKey = JSON.stringify([filter, page, queryVersion]);
   const queried = useLiveQuery(async () => ({
@@ -220,7 +219,7 @@ function BankPractice({ initialFilters, formId, autoPractice, practiceCount, rec
   const result = queried?.key === queryKey ? queried.result : undefined;
   const resultLabel = result ? t('bank.matchCount', { count: faNum(result.totalCount) }) : undefined;
   useAnnouncement(!practice && (!autoPractice || autoStarted.current || result?.totalCount === 0) &&
-    counts !== null && facets?.result !== null ? resultLabel : undefined, JSON.stringify(filter));
+    counts !== null ? resultLabel : undefined, JSON.stringify(filter));
   const shownIds = useMemo(() => result?.items.map(({ id }) => id) ?? [], [result]);
   const bookmarks = useLiveQuery(async () => ({
     ids: shownIds,
@@ -236,7 +235,7 @@ function BankPractice({ initialFilters, formId, autoPractice, practiceCount, rec
     const members: readonly string[] | undefined = group && DIAGNOSTIC_GROUPS[group];
     return Object.keys(counts ?? {}).filter((id) => !members || members.includes(id)).sort((a, b) => a.localeCompare(b, 'fa'));
   }, [counts, group]);
-  const activeFacets = facets?.subject === subject && facets.sourceType === sourceType ? facets.result : undefined;
+  const activeFacets = useMemo(() => facets ? facetFilterOptions(facets, subject) : facets, [facets, subject]);
   const { topics, difficulties } = activeFacets ?? { topics: [], difficulties: [] };
   const topicOptions = topic !== 'all' && !topics.includes(topic) ? [...topics, topic] : topics;
   const difficultyOptions = difficulty !== 'all' && !difficulties.includes(difficulty) ? [...difficulties, difficulty] : difficulties;

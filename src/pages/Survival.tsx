@@ -9,6 +9,7 @@ import { getCorrectIndex, type Question } from '../data/schema';
 import { loadStudyEvidence } from '../db/studyEvidence';
 import { faNum, faPercent } from '../lib/format';
 import { useI18n } from '../lib/i18n';
+import { shareTextOrCopy } from '../lib/shareHelper';
 import { useLocalStudyDay } from '../lib/useLocalStudyDay';
 import { computeSurvivalBooklet, formatSurvivalMarkdown, RECOVERY_STREAK, SURVIVAL_HOURS } from '../logic/survivalBooklet';
 
@@ -16,15 +17,15 @@ export default function Survival() {
   const { t, lang, subjectLabel } = useI18n();
   const [subject, setSubject] = useState('');
   const [run, setRun] = useState<Question[]>();
-  const [copyStatus, setCopyStatus] = useState<'copied' | 'manual'>();
+  const [shareStatus, setShareStatus] = useState<'copied' | 'shared' | 'manual'>();
   const [updated, setUpdated] = useState(false);
   const manualText = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
-    if (copyStatus === 'manual') {
+    if (shareStatus === 'manual') {
       manualText.current?.focus();
       manualText.current?.select();
     }
-  }, [copyStatus]);
+  }, [shareStatus]);
   const day = useLocalStudyDay();
   const booklet = useLiveQuery(async () => {
     try { return computeSurvivalBooklet(await loadStudyEvidence()); }
@@ -35,12 +36,10 @@ export default function Survival() {
   const shown = (booklet?.stubbornItems ?? []).filter(({ question }) => !filter || question.subject === filter);
   const top = booklet?.personalTraps[0];
 
-  async function copyBooklet() {
+  async function share() {
     if (!booklet) return;
-    try {
-      await navigator.clipboard.writeText(formatSurvivalMarkdown(booklet, lang, filter || undefined));
-      setCopyStatus('copied');
-    } catch { setCopyStatus('manual'); }
+    const { status } = await shareTextOrCopy({ title: title, text: formatSurvivalMarkdown(booklet, lang, filter || undefined) });
+    setShareStatus(status === 'cancelled' ? undefined : status === 'unavailable' ? 'manual' : status);
   }
 
   if (run) return <PracticeSession questions={run} title={t('survival.proof')}
@@ -55,10 +54,10 @@ export default function Survival() {
         <p className="small muted">{t('survival.intro')}</p>
         <div className="row survival-toolbar">
           <button type="button" className="btn" onClick={() => window.print()}>{t('survival.print')}</button>
-          <button type="button" className="btn" onClick={() => void copyBooklet()}>{t('survival.copy')}</button>
+          <button type="button" className="btn" onClick={() => void share()}>{t('share.survival')}</button>
         </div>
-        {copyStatus === 'copied' && <p className="small survival-interactive" role="status">{t('survival.copied')}</p>}
-        {copyStatus === 'manual' && <label className="stack survival-interactive">
+        {(shareStatus === 'copied' || shareStatus === 'shared') && <p className="small survival-interactive" role="status">{t(`share.${shareStatus}`)}</p>}
+        {shareStatus === 'manual' && <label className="stack survival-interactive">
           <span>{t('survival.copyManually')}</span>
           <textarea ref={manualText} readOnly rows={6} value={formatSurvivalMarkdown(booklet, lang, filter || undefined)} />
         </label>}
@@ -81,13 +80,13 @@ export default function Survival() {
             <div className="choice-filters survival-interactive">
               <label><span>{t('common.subject')}</span><select value={filter} onChange={(event) => {
                 setSubject(event.target.value);
-                setCopyStatus(undefined);
+                setShareStatus(undefined);
               }}>
                 <option value="">{t('common.all')}</option>
                 {[...booklet.bySubject.keys()].map((id) => <option value={id} key={id}>{subjectLabel(id)}</option>)}
               </select></label>
               <button type="button" className="btn btn-primary" onClick={() => {
-                setCopyStatus(undefined);
+                setShareStatus(undefined);
                 setUpdated(false);
                 setRun(shown.map(({ question }) => question));
               }}>{t('survival.proof')}</button>

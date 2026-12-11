@@ -48,6 +48,7 @@ for (const lang of ['fa-AF', 'ps-AF'] as const) {
     const root = page.locator('html');
     const fits = () => expect(root.evaluate((html) => html.scrollWidth)).resolves.toBeLessThanOrEqual(320);
     await context.setOffline(true);
+    await page.evaluate(() => Object.defineProperty(navigator, 'share', { configurable: true, value: undefined }));
     await page.locator('.bottom-nav a[href="#/settings"]').click();
     const blackout = page.getByRole('button', { name: translate('settings.blackout'), exact: true });
     await blackout.click();
@@ -61,6 +62,18 @@ for (const lang of ['fa-AF', 'ps-AF'] as const) {
     await expect(blackout).toHaveAttribute('aria-pressed', 'true');
     await expect(root).toHaveCSS('background-color', 'rgb(0, 0, 0)');
 
+    await page.locator('.bottom-nav a[href="#/"]').click();
+    await expect(page.getByRole('region', { name: translate('coach.heading') }).locator('.btn-primary')).toHaveCount(1);
+    await expect(page.locator('.home-tools')).toHaveCount(3);
+    await expect(page.locator('.home-tools a')).toHaveCount(8);
+    await fits();
+    for (const route of ['/mastery-map', '/survival', '/calc-club', '/planner', '/choices', '/duel', '/sos']) {
+      await page.locator(`.home-tools a[href="#${route}"]`).click();
+      await expect(page).toHaveURL(new RegExp(`#${route}$`));
+      await expect(page.locator('main h1')).toBeVisible();
+      await fits();
+      await page.locator('.bottom-nav a[href="#/"]').click();
+    }
     await page.getByRole('link', { name: translate('family.title'), exact: true }).click();
     await expect(page).toHaveURL(/#\/family-report$/);
     await expect(page.getByRole('heading', { name: translate('family.title') })).toBeVisible();
@@ -70,8 +83,9 @@ for (const lang of ['fa-AF', 'ps-AF'] as const) {
     await expect(page.locator('.family-metrics dd').nth(3)).toHaveText('۱۰۰٪');
     await expect(page.locator('.family-trend')).toHaveCount(0);
     await expect(page.locator('.family-subjects li')).toHaveCount(1);
-    await page.getByRole('button', { name: translate('family.copy') }).click();
-    await expect(page.locator('.family-actions [role="status"]')).toHaveText(translate('family.copied'));
+    await page.evaluate(() => Object.defineProperty(navigator, 'share', { configurable: true, value: undefined }));
+    await page.getByRole('button', { name: translate('share.family') }).click();
+    await expect(page.locator('.family-actions [role="status"]')).toHaveText(translate('share.copied'));
     const copied = await page.evaluate(() => navigator.clipboard.readText());
     expect(copied).toContain(translate('family.title'));
     expect(copied).toContain(translate('family.source'));

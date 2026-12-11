@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import GradeLabel from '../components/GradeLabel';
 import PracticeSession from '../components/PracticeSession';
 import SubjectBadge from '../components/SubjectBadge';
@@ -18,6 +18,7 @@ const STATUS_SIGNS: Record<MasteryStatus, string> = {
 
 export default function MasteryMap() {
   const { t, lang, subjectLabel } = useI18n();
+  const [params, setParams] = useSearchParams();
   const [subject, setSubject] = useState('');
   const [status, setStatus] = useState('');
   const [run, setRun] = useState<{ questions: Question[]; repair: boolean }>();
@@ -31,6 +32,16 @@ export default function MasteryMap() {
   }, [day]);
   const title = t('mastery.title', { count: faNum(ALL_CURRICULUM_NODES.length) });
   const repairTitle = t('mastery.repairTitle', { minutes: faNum(REPAIR_MINUTES) });
+
+  useEffect(() => {
+    if (!params.has('repair') || !model) return;
+    const { questions, answers, srsCards, nowMs } = model.evidence;
+    const repair = model.map.rustingCount ? selectRepairQuestions(null, questions, answers, srsCards, nowMs) : [];
+    if (repair.length) setRun({ questions: repair, repair: true });
+    const next = new URLSearchParams(params);
+    next.delete('repair');
+    setParams(next, { replace: true });
+  }, [model, params, setParams]);
 
   function start(questions: Question[], repair: boolean) {
     if (!questions.length) return;

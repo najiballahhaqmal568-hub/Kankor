@@ -49,12 +49,17 @@ async function finishWrong(page: Page, question: Question) {
 test('mobile duel works from an offline first visit through exact order, dual review and peer comparison', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.addInitScript(() => Object.defineProperty(navigator, 'share', { configurable: true, value: undefined }));
   await openOffline(page);
   await page.getByRole('combobox', { name: 'تعداد سؤال', exact: true }).selectOption('0');
   await page.getByRole('button', { name: 'ساخت کد چالش' }).click();
   const outgoing = page.getByLabel('کد چالش', { exact: true });
   await expect(outgoing).toHaveAttribute('dir', 'ltr');
   const code = await outgoing.inputValue();
+  await page.locator('.shared-exam-actions button').last().click();
+  await expect(page.getByText('متن کپی شد.')).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(code);
   const decoded = decodeDuelCode(code);
   if (!decoded.ok) throw new Error('Duel failed to decode');
   const bank = await verifiedBank();
@@ -76,6 +81,9 @@ test('mobile duel works from an offline first visit through exact order, dual re
   const result = page.getByLabel('کد نتیجهٔ شما', { exact: true });
   await expect(result).toHaveValue(/^R5-[A-Z0-9]{5}-[A-Z0-9]{4}$/);
   await expect(result).toHaveAttribute('dir', 'ltr');
+  await page.locator('#duel-result-heading + p + .stack .shared-exam-actions button').last().click();
+  await expect(page.getByText('متن کپی شد.')).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(await result.inputValue());
   const peer = encodeDuelResultCode({ seed: decoded.payload.seed, total: resolved.requestedCount, correct: 1, elapsedSec: 60 });
   await page.getByLabel('کد نتیجهٔ هم‌صنفی').fill(peer);
   await page.getByRole('button', { name: 'مقایسهٔ نتیجه‌ها' }).click();

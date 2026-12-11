@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
-  buildFullExamBlueprintFromCounts, FULL_EXAM_MAX_QUESTIONS, getQuestionCountsBySubject, getQuickDiagnosticBlueprint,
+  buildFullExamBlueprintFromCounts, FULL_EXAM_MAX_QUESTIONS, facetSubjectCounts, getQuestionFacets, getQuickDiagnosticBlueprint,
 } from '../db/questionQueries';
 import type { ExamBlueprint, ExamMode, SubjectId } from '../data/schema';
 import { getActiveExam, startExam } from '../db/examSession';
@@ -42,7 +42,8 @@ export default function ExamSetup() {
 
   const quick = useLiveQuery(() => mode === 'diagnostic'
     ? getQuickDiagnosticBlueprint().catch(() => null) : Promise.resolve(undefined), [mode]);
-  const counts = useLiveQuery(() => getQuestionCountsBySubject().catch(() => null), []);
+  const facets = useLiveQuery(() => getQuestionFacets().catch(() => null), []);
+  const counts = useMemo(() => facets ? facetSubjectCounts(facets) : facets, [facets]);
   const subjects = Object.keys(counts ?? {}).filter((id) => counts![id] > 0);
   const selectedSubject = subjects.includes(subject) ? subject : subjects[0] ?? '';
   const full = useMemo(() => buildFullExamBlueprintFromCounts(counts ?? {}), [counts]);

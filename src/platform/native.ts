@@ -21,7 +21,28 @@ export function syncStatusBar(theme: 'dark' | 'light', color: string): Promise<v
   return statusBarUpdate;
 }
 
-const KankorNative = registerPlugin<{ triggerHaptic(options: { kind: string }): Promise<void> }>('KankorNative');
+interface AndroidShareOptions {
+  title?: string;
+  text?: string;
+  fileName?: string;
+  content?: string;
+  mimeType?: string;
+}
+
+const KankorNative = registerPlugin<{
+  triggerHaptic(options: { kind: string }): Promise<void>;
+  share(options: AndroidShareOptions): Promise<void>;
+}>('KankorNative');
+
+export async function shareOnAndroid(options: AndroidShareOptions): Promise<boolean> {
+  if (!isNativePlatform() || Capacitor.getPlatform() !== 'android' || !Capacitor.isPluginAvailable('KankorNative')) return false;
+  try {
+    await KankorNative.share(options);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 export function triggerAndroidHaptic(kind: string): boolean {
   if (!isNativePlatform() || Capacitor.getPlatform() !== 'android' || !Capacitor.isPluginAvailable('KankorNative')) return false;

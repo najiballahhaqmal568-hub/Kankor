@@ -9,6 +9,7 @@ import { getActiveCommitment } from '../db/planner';
 import { loadStudyEvidence } from '../db/studyEvidence';
 import { faDuration, faNum, faPercent } from '../lib/format';
 import { useI18n } from '../lib/i18n';
+import { shareTextOrCopy } from '../lib/shareHelper';
 import { useLocalStudyDay } from '../lib/useLocalStudyDay';
 import { computeFamilyReport, familyCalcBest, familyReportRange, familyReportTrend, formatFamilyReportText } from '../logic/familyReport';
 import { computeMasteryMap } from '../logic/masteryMap';
@@ -16,14 +17,14 @@ import { computeMasteryMap } from '../logic/masteryMap';
 export default function FamilyReport() {
   const { t, lang, fieldLabel, subjectLabel } = useI18n();
   const day = useLocalStudyDay();
-  const [copyState, setCopyState] = useState<'copied' | 'manual'>();
+  const [shareState, setShareState] = useState<'copied' | 'shared' | 'manual'>();
   const manual = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
-    if (copyState === 'manual') {
+    if (shareState === 'manual') {
       manual.current?.focus();
       manual.current?.select();
     }
-  }, [copyState]);
+  }, [shareState]);
 
   const model = useLiveQuery(async () => {
     try {
@@ -40,11 +41,9 @@ export default function FamilyReport() {
   const goal = model?.goal;
   const goalTitle = goal ? getCutoffProgram(goal.targetProgramId)?.program || fieldLabel(goal.targetField) : undefined;
   const reportText = report ? formatFamilyReportText(report, lang, goalTitle) : '';
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(reportText);
-      setCopyState('copied');
-    } catch { setCopyState('manual'); }
+  async function share() {
+    const { status } = await shareTextOrCopy({ title: t('family.title'), text: reportText });
+    setShareState(status === 'cancelled' ? undefined : status === 'unavailable' ? 'manual' : status);
   }
 
   return (
@@ -96,12 +95,12 @@ export default function FamilyReport() {
       </article>
       {report && <div className="stack family-actions">
         <div className="row">
-          <button type="button" className="btn btn-primary" onClick={() => void copy()}>{t('family.copy')}</button>
+          <button type="button" className="btn btn-primary" onClick={() => void share()}>{t('share.family')}</button>
           <button type="button" className="btn" onClick={() => window.print()}>{t('family.print')}</button>
           {!report.hasActivity && <Link className="btn" to="/bank">{t('common.practiceQuestions')}</Link>}
         </div>
-        {copyState === 'copied' && <p className="small muted" role="status">{t('family.copied')}</p>}
-        {copyState === 'manual' && <label className="stack">
+        {(shareState === 'copied' || shareState === 'shared') && <p className="small muted" role="status">{t(`share.${shareState}`)}</p>}
+        {shareState === 'manual' && <label className="stack">
           <span>{t('family.manual')}</span><textarea rows={7} readOnly ref={manual} value={reportText} />
         </label>}
       </div>}

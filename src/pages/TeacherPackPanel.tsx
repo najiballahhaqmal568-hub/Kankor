@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import MathText from '../components/MathText';
 import SharedExamCode from '../components/SharedExamCode';
 import type { Question } from '../data/schema';
-import { downloadFile, tryShare } from '../lib/appShare';
+import { shareFileOrDownload, type ShareStatus } from '../lib/shareHelper';
 import { faDate, faDuration, faNum } from '../lib/format';
 import { useI18n } from '../lib/i18n';
 import { normalizeSearchText } from '../lib/searchNormalize';
@@ -72,9 +72,13 @@ export default function TeacherPackPanel({ questions, busy, onStart }: {
     });
   }
 
+  const [shareStatus, setShareStatus] = useState<{ pack: TeacherExamPack; status: ShareStatus }>();
+
   async function shareFile(value: TeacherExamPack) {
-    const file = new File([JSON.stringify(value, null, 2)], FILE_NAME, { type: 'application/json' });
-    if (await tryShare({ files: [file] }) === 'unavailable') downloadFile(file, FILE_NAME);
+    const { status } = await shareFileOrDownload({
+      title: value.title, fileName: FILE_NAME, content: JSON.stringify(value, null, 2), mimeType: 'application/json',
+    });
+    setShareStatus({ pack: value, status });
   }
 
   return <>
@@ -113,6 +117,9 @@ export default function TeacherPackPanel({ questions, busy, onStart }: {
         onClick={() => void onStart(pack)}>{t('common.startExam')}</button>}
       <SharedExamCode key={packCode} label={t('teacher.packCode')} code={packCode} long />
       <button className="btn" type="button" onClick={() => void shareFile(pack)}>{t('teacher.shareFile')}</button>
+      {shareStatus?.pack === pack && shareStatus.status !== 'cancelled' && <p className="small muted" role="status">
+        {t(shareStatus.status === 'unavailable' ? 'share.fileError' : `share.${shareStatus.status}`)}
+      </p>}
     </section>}
 
     <section className="inset-group group-content stack" aria-labelledby="teacher-create">
