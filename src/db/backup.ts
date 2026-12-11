@@ -1,4 +1,5 @@
 import { BANK_VERSION } from '../data/bank';
+import { isCalcClubRecordList, type CalcClubRecord } from '../data/calcClub';
 import type { PlanCommitment, PlanTask } from '../data/plannerSchema';
 import type { ActiveExam, AnswerRecord, Attempt, PracticeRecall, SrsCard } from '../data/schema';
 import { isMistakeTag } from '../data/schema';
@@ -7,6 +8,7 @@ import { t, type AppLang, type TranslationKey } from '../lib/i18n';
 import { MIN_EASINESS } from '../logic/sm2';
 import { MAX_QUESTION_NOTE, type QuestionBookmark } from './bookmarks';
 import { db } from './db';
+import { getCalcClubRecords, replaceCalcClubRecords } from './calcClubRecords';
 import { getSavedChoices, replaceSavedChoices, sanitizeSavedChoices, type SavedChoice } from './savedChoices';
 import { PRACTICE_RECALL_SIZE } from './practiceRecall';
 import { clearExamOptionElimination } from '../lib/optionElimination';
@@ -48,7 +50,7 @@ export interface KankorBackupV2 extends Omit<KankorBackupV1, 'schemaVersion' | '
 
 export interface KankorBackupV3 extends Omit<KankorBackupV2, 'schemaVersion' | 'data'> {
   schemaVersion: 3;
-  data: KankorBackupV2['data'] & { practiceRecalls: PracticeRecall[]; savedChoices?: SavedChoice[] };
+  data: KankorBackupV2['data'] & { practiceRecalls: PracticeRecall[]; savedChoices?: SavedChoice[]; calcClubRecords?: CalcClubRecord[] };
 }
 
 export class BackupValidationError extends Error {
@@ -266,7 +268,7 @@ export function validateBackupPayload(raw: unknown): KankorBackupV3 {
         studyActivity: (days) => arrayOf(days, (day) => shape(day, { dateIso: isStudyDate, count: isStudyCount })),
         questionBookmarks: Array.isArray,
         mistakeReflections: isMistakeReflectionList,
-        ...(schemaVersion === 3 && { savedChoices: () => true }),
+        ...(schemaVersion === 3 && { savedChoices: () => true, calcClubRecords: isCalcClubRecordList }),
       } : {},
     ),
   }, schemaVersion >= 2 ? { preferences: (value) => shape(value, {}, {
@@ -350,6 +352,7 @@ export async function clearAllProgress(): Promise<void> {
     await clearProgressTables();
     await replaceStudyActivity([]);
     await replaceSavedChoices([]);
+    await replaceCalcClubRecords([]);
   });
   clearExamScratch();
   clearExamOptionElimination();
@@ -361,6 +364,7 @@ export async function exportProgressBackup(): Promise<KankorBackupV3> {
     const studyActivity = await readStudyActivity();
     const questionBookmarks = await db.questionBookmarks.toArray();
     const savedChoices = await getSavedChoices();
+    const calcClubRecords = await getCalcClubRecords();
     return {
       attempts: await db.attempts.toArray(),
       answers: (await db.answers.toArray()).map(({ id: _id, ...answer }) => answer),
@@ -372,6 +376,7 @@ export async function exportProgressBackup(): Promise<KankorBackupV3> {
       ...(studyActivity.length > 0 ? { studyActivity } : {}),
       ...(questionBookmarks.length > 0 ? { questionBookmarks } : {}),
       ...(savedChoices.length > 0 ? { savedChoices } : {}),
+      ...(calcClubRecords.length > 0 ? { calcClubRecords } : {}),
     };
   });
   const theme = getSavedTheme();
@@ -403,6 +408,7 @@ export async function importProgressBackup(jsonText: string): Promise<void> {
     await db.questionBookmarks.bulkAdd(data.questionBookmarks ?? []);
     await replaceStudyActivity(data.studyActivity ?? []);
     await replaceSavedChoices(data.savedChoices);
+    await replaceCalcClubRecords(data.calcClubRecords ?? []);
   });
   clearExamScratch();
   clearExamOptionElimination();

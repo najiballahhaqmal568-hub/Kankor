@@ -21,6 +21,7 @@ const PlanSetup = lazy(() => import('./pages/PlanSetup'));
 const Choices = lazy(() => import('./pages/Choices'));
 const MasteryMap = lazy(() => import('./pages/MasteryMap'));
 const Survival = lazy(() => import('./pages/Survival'));
+const CalcClub = lazy(() => import('./pages/CalcClub'));
 const Stars = lazy(() => import('./pages/Stars'));
 const Stats = lazy(() => import('./pages/Stats'));
 const Forms = lazy(() => import('./pages/Forms'));
@@ -84,7 +85,7 @@ function AppShell({ exitHint }: { exitHint: boolean }) {
   const header = useRef<HTMLElement>(null);
   const [routeSurface, setRouteSurface] = useState<HTMLDivElement | null>(null);
   const [scrolled, setScrolled] = useState(false);
-  const studySurface = focusedStudy && (pathname === '/bank' || pathname === '/exam/run');
+  const studySurface = focusedStudy && (pathname === '/bank' || pathname === '/exam/run' || pathname === '/calc-club');
   useLayoutEffect(() => {
     const headerElement = header.current;
     if (!headerElement) return;
@@ -176,6 +177,7 @@ function AppShell({ exitHint }: { exitHint: boolean }) {
                 <Route path="/choices" element={<Choices />} />
                 <Route path="/mastery-map" element={<MasteryMap />} />
                 <Route path="/survival" element={<Survival />} />
+                <Route path="/calc-club" element={<CalcClub />} />
                 <Route path="/bank" element={<Bank />} />
                 <Route path="/forms" element={<Forms />} />
                 <Route path="/exam" element={<ExamSetup />} />

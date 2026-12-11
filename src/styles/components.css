@@ -1338,10 +1338,6 @@
   margin-block-end: var(--space-2);
 }
 
-.bank-alternate-link {
-  align-self: flex-start;
-}
-
 .practice-result .page-title { scroll-margin-block-start: 72px; }
 
 .practice-result [data-kind='correct'] { --practice-tone: var(--correct); }
@@ -3067,3 +3063,93 @@
   .survival-page :is(h1, h2, h3, h4, h5) { break-after: avoid-page; }
   .survival-page :is(.survival-traps, .survival-item) { break-inside: avoid-page; page-break-inside: avoid; }
 }
+
+/* Calculator-free study */
+.calc-club h1,
+.calc-club h2,
+.calc-club p,
+.calc-question h2,
+.calc-question p,
+.calc-feedback h3 {
+  margin: 0;
+}
+
+.calc-club > header,
+.calc-question,
+.calc-feedback {
+  gap: var(--space-3);
+}
+
+.calc-club h2,
+.calc-question h2 {
+  font-size: var(--fs-lg);
+}
+
+.calc-categories,
+.calc-traps {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.calc-categories {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-2);
+}
+
+.calc-category {
+  display: grid;
+  gap: var(--space-1);
+  align-content: center;
+  inline-size: 100%;
+  min-block-size: var(--dock-target);
+  block-size: 100%;
+  padding: var(--space-3) var(--space-4);
+  color: var(--text);
+  text-align: start;
+  cursor: pointer;
+}
+
+.calc-category:hover { border-color: var(--accent-ink); }
+
+.calc-expression {
+  max-inline-size: 100%;
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-group);
+  background: var(--surface);
+  color: var(--accent-ink);
+  text-align: center;
+  font-size: calc(var(--fs-xl) * var(--study-font-scale));
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.calc-options .option {
+  inline-size: 100%;
+  min-block-size: var(--tap-target);
+}
+
+.calc-options .option-text { font-size: calc(var(--fs-base) * var(--study-font-scale)); }
+.calc-clock { white-space: nowrap; color: var(--accent-ink); }
+.calc-session .study-dock-inner { grid-template-columns: minmax(0, 1fr); }
+
+.calc-feedback,
+.calc-feedback p,
+.calc-traps {
+  overflow-wrap: anywhere;
+}
+
+.calc-feedback .explanation-callout,
+.calc-feedback .is-wrong-selected {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.calc-feedback h3 { font-size: var(--fs-base); }
+.calc-feedback summary { cursor: pointer; min-block-size: var(--tap-target); }
+.calc-traps li { padding-block: var(--space-2); }
+.calc-traps li + li { border-block-start: 1px solid var(--border); }
+.calc-results { margin: 0; }
+.calc-new-record { color: var(--correct); font-weight: 700; }
