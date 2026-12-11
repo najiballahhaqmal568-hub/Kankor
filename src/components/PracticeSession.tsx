@@ -1,8 +1,8 @@
 import { useReducer, useRef, useState } from 'react';
 import { getCorrectIndex, type PracticeRecall, type Question } from '../data/schema';
 import { recordStudyAnswer } from '../db/studyActivity';
-import { completePracticeRecall, saveRecallAnswer } from '../db/practiceRecall';
-import { createStudyAnswerSession, studyMistakeAnswer } from '../db/mistakeAnswers';
+import { completePracticeRecall, recordRecallResponse } from '../db/practiceRecall';
+import { createStudyAnswerSession, recordStudyResponse, studyMistakeAnswer } from '../db/mistakeAnswers';
 import { useFocusedStudy } from '../lib/focusedStudy';
 import { useI18n } from '../lib/i18n';
 import { createOptionElimination } from '../lib/optionElimination';
@@ -19,12 +19,14 @@ import { faNum } from '../lib/format';
 import type { PracticeRun } from '../logic/practiceResult';
 import { StudyBar, StudyDock, useStudyShortcuts, useStudyStart } from './StudyControls';
 
-export default function PracticeSession({ questions, onEnd, retry = false, recall, onLeaveRecall }: {
+export default function PracticeSession({ questions, onEnd, retry = false, recall, onLeaveRecall, title, repair = false }: {
   questions: readonly Question[];
   onEnd: (run: PracticeRun) => void;
   retry?: boolean;
   recall?: PracticeRecall;
   onLeaveRecall?: () => void;
+  title?: string;
+  repair?: boolean;
 }) {
   const { t } = useI18n();
   const [elimination] = useState(createOptionElimination);
@@ -47,6 +49,9 @@ export default function PracticeSession({ questions, onEnd, retry = false, recal
   const [progressError, setProgressError] = useState(false);
   const [recallError, setRecallError] = useState(false);
   const [savingRecall, setSavingRecall] = useState(false);
+  const [savingAnswer, setSavingAnswer] = useState(false);
+  const [answerError, setAnswerError] = useState(false);
+  const answerLock = useRef(false);
   const recallLock = useRef(false);
   const { ids, pending, errors, addToReview, addWrongToReview } = useReviewQueueActions();
 
@@ -56,32 +61,34 @@ export default function PracticeSession({ questions, onEnd, retry = false, recal
   const pSelected = answers.get(q.id) ?? null;
   const isFlagged = flagged.has(q.id);
   const answer = async (i: number) => {
-    if (i < 0 || i >= q.options.length || answered.current.has(q.id) || recallLock.current) return;
-    if (recall) {
-      recallLock.current = true;
-      setSavingRecall(true);
-      setRecallError(false);
-      try {
-        const saved = await saveRecallAnswer(recall, q.id, i);
+    if (i < 0 || i >= q.options.length || answered.current.has(q.id) || recallLock.current || answerLock.current) return;
+    answerLock.current = true;
+    setSavingAnswer(true);
+    setAnswerError(false);
+    const now = Date.now();
+    const play = prepareMicroAudio();
+    try {
+      if (recall) {
+        setRecallError(false);
+        const saved = await recordRecallResponse(recall, sessionId, q, i, now);
         if (saved === undefined) { onLeaveRecall?.(); return; }
         i = saved;
-      } catch {
-        setRecallError(true);
-        return;
-      } finally {
-        recallLock.current = false;
-        setSavingRecall(false);
-      }
+      } else await recordStudyResponse(studyMistakeAnswer(sessionId, q, i, 'practice'), now, repair);
+    } catch {
+      setAnswerError(true);
+      return;
+    } finally {
+      answerLock.current = false;
+      setSavingAnswer(false);
     }
     elimination.restore(q.id, i);
     answered.current.set(q.id, i);
     setAnswers(new Map(answered.current));
     const cue = i === getCorrectIndex(q) ? 'correct' : 'wrong';
-    const play = prepareMicroAudio();
     haptics(cue);
     play?.(cue);
     await Promise.all([
-      recordStudyAnswer(Date.now(), getDailyTarget()).then((goalReached) => {
+      recordStudyAnswer(now, getDailyTarget()).then((goalReached) => {
         if (goalReached) { haptics('celebrate'); play?.('celebrate'); }
       }).catch(() => setProgressError(true)),
       cue === 'wrong' ? addWrongToReview(q) : Promise.resolve(),
@@ -98,13 +105,13 @@ export default function PracticeSession({ questions, onEnd, retry = false, recal
     });
   };
   const previous = () => {
-    if (pIndex === 0) return;
+    if (pIndex === 0 || answerLock.current) return;
     study.turn(-1);
     setPIndex(pIndex - 1);
   };
   const last = pIndex === questions.length - 1;
   const endPractice = async () => {
-    if (recallLock.current) return;
+    if (recallLock.current || answerLock.current) return;
     if (recall) {
       if (answered.current.size !== questions.length) { onLeaveRecall?.(); return; }
       recallLock.current = true;
@@ -125,7 +132,7 @@ export default function PracticeSession({ questions, onEnd, retry = false, recal
       durationSec: Math.round((performance.now() - startedAt) / 1000) });
   };
   const next = () => {
-    if (pSelected == null || recallLock.current) return;
+    if (pSelected == null || recallLock.current || answerLock.current) return;
     if (last) void endPractice();
     else {
       study.turn(1);
@@ -133,13 +140,14 @@ export default function PracticeSession({ questions, onEnd, retry = false, recal
     }
   };
 
-  useStudyShortcuts(!savingRecall, { answer, previous, next, flag: toggleFlag });
+  const saving = savingRecall || savingAnswer;
+  useStudyShortcuts(!saving, { answer, previous, next, flag: toggleFlag });
 
   const reviewError = errors.get(q.id);
   return (
     <div className="study-session" ref={study.ref}>
       <StudyBar index={pIndex} total={questions.length} completed={answers.size}
-        exit={<button type="button" className="btn small" disabled={savingRecall} onClick={() => {
+        exit={<button type="button" className="btn small" disabled={saving} onClick={() => {
           if (recall) onLeaveRecall?.();
           else void endPractice();
         }}>{t(recall ? 'recall.finishLater' : 'bank.endPractice')}</button>}
@@ -148,10 +156,11 @@ export default function PracticeSession({ questions, onEnd, retry = false, recal
         </button>}
       />
       <div className="study-reading stack">
-        {retry && <h1 className="study-form-title">{t('report.retryTitle')}</h1>}
+        {(title || retry) && <h1 className="study-form-title">{title ?? t('report.retryTitle')}</h1>}
         {progressError && <p className="small muted" role="status">{t('dailyGoal.saveError')}</p>}
+        {answerError && <p className="small muted" role="alert">{t('memory.answerSaveError')}</p>}
         <SwipeQuestion key={q.id} questionRef={study.questionRef} direction={study.direction}
-          disabled={!swipeEnabled || questions.length < 2 || savingRecall}
+          disabled={!swipeEnabled || questions.length < 2 || saving}
           onNext={!last && pSelected !== null ? next : undefined} onPrevious={pIndex > 0 ? previous : undefined}>
           <QuestionView
             allowReporting
@@ -159,7 +168,7 @@ export default function PracticeSession({ questions, onEnd, retry = false, recal
             question={q}
             selected={pSelected}
             revealed={pSelected != null}
-            onSelect={savingRecall ? undefined : answer}
+            onSelect={saving ? undefined : answer}
             eliminated={elimination.get(q.id)}
             onToggleEliminated={(i) => {
               if (elimination.toggle(q.id, i, answered.current.has(q.id))) refreshEliminated();
@@ -176,8 +185,8 @@ export default function PracticeSession({ questions, onEnd, retry = false, recal
         {recallError && <p className="small muted" role="alert">{t('recall.saveError')}</p>}
       </div>
       <StudyDock>
-        <button type="button" className="btn" disabled={pIndex === 0 || savingRecall} onClick={previous}>{t('runner.previous')}</button>
-        <button type="button" className="btn btn-primary" disabled={pSelected === null || savingRecall} onClick={next}>
+        <button type="button" className="btn" disabled={pIndex === 0 || saving} onClick={previous}>{t('runner.previous')}</button>
+        <button type="button" className="btn btn-primary" disabled={pSelected === null || saving} onClick={next}>
           {t(last ? 'bank.finish' : 'runner.next')}
         </button>
       </StudyDock>

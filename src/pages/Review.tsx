@@ -6,7 +6,7 @@ import LiveQuestionBookmarkNote from '../components/QuestionBookmarkNote';
 import { formatSm2Interval } from '../lib/sm2Interval';
 import QuestionView from '../components/QuestionView';
 import MistakeCausePicker from '../components/MistakeCausePicker';
-import { createStudyAnswerSession, studyMistakeAnswer } from '../db/mistakeAnswers';
+import { createStudyAnswerSession, recordStudyResponse, studyMistakeAnswer } from '../db/mistakeAnswers';
 import type { Question, SrsCard, SubjectId } from '../data/schema';
 import { getCorrectIndex } from '../data/schema';
 import { db } from '../db/db';
@@ -16,7 +16,7 @@ import { useI18n } from '../lib/i18n';
 import { useFocusedStudy } from '../lib/focusedStudy';
 import { countDueBySubject, filterDueCardsBySubject, previewSm2Intervals } from '../logic/sm2';
 import { haptics } from '../lib/haptics';
-import { playMicroAudio, prepareMicroAudio } from '../lib/microAudio';
+import { prepareMicroAudio } from '../lib/microAudio';
 import { getDailyTarget } from '../lib/settings';
 
 interface ReviewCardProps {
@@ -31,6 +31,8 @@ function ReviewCard({ question, card, onGrade, saving, saveError }: ReviewCardPr
   const { lang, t } = useI18n();
   const [selected, setSelected] = useState<number | null>(null);
   const [sessionId] = useState(createStudyAnswerSession);
+  const [savingAnswer, setSavingAnswer] = useState(false);
+  const [answerError, setAnswerError] = useState(false);
   const selectedRef = useRef(false);
   const correctIndex = getCorrectIndex(question);
   const correct = selected === correctIndex;
@@ -51,19 +53,31 @@ function ReviewCard({ question, card, onGrade, saving, saveError }: ReviewCardPr
           revealed={selected != null}
           mistakeFeedback={selected != null && !correct &&
             <MistakeCausePicker answer={studyMistakeAnswer(sessionId, question, selected, 'review')} />}
-          onSelect={(index) => {
+          onSelect={savingAnswer ? undefined : async (index) => {
             if (selectedRef.current) return;
             selectedRef.current = true;
-            setSelected(index);
-            const cue = index === correctIndex ? 'correct' : 'wrong';
-            haptics(cue);
-            playMicroAudio(cue);
+            setSavingAnswer(true);
+            setAnswerError(false);
+            const play = prepareMicroAudio();
+            try {
+              await recordStudyResponse(studyMistakeAnswer(sessionId, question, index, 'review'));
+              setSelected(index);
+              const cue = index === correctIndex ? 'correct' : 'wrong';
+              haptics(cue);
+              play?.(cue);
+            } catch {
+              selectedRef.current = false;
+              setAnswerError(true);
+            } finally {
+              setSavingAnswer(false);
+            }
           }}
         />
         <LiveQuestionBookmarkNote questionId={question.id} />
       </div>
 
       {saveError && <p className="card" role="alert">{t('review.saveError')}</p>}
+      {answerError && <p className="card" role="alert">{t('memory.answerSaveError')}</p>}
 
       {selected == null ? (
         <p className="small muted">{t('review.chooseAnswer')}</p>

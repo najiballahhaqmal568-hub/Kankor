@@ -19,6 +19,8 @@ import { ConfirmSheetProvider } from './components/ConfirmSheet';
 const Plan = lazy(() => import('./pages/Plan'));
 const PlanSetup = lazy(() => import('./pages/PlanSetup'));
 const Choices = lazy(() => import('./pages/Choices'));
+const MasteryMap = lazy(() => import('./pages/MasteryMap'));
+const Survival = lazy(() => import('./pages/Survival'));
 const Stars = lazy(() => import('./pages/Stars'));
 const Stats = lazy(() => import('./pages/Stats'));
 const Forms = lazy(() => import('./pages/Forms'));
@@ -129,7 +131,8 @@ function AppShell({ exitHint }: { exitHint: boolean }) {
   };
 
   return (
-    <div className={`app-shell${focusedStudy ? ' app-shell-focused' : ''}${studySurface ? ' app-shell-study' : ''}`}>
+    <div className={`app-shell${focusedStudy ? ' app-shell-focused' : ''}${studySurface ? ' app-shell-study' : ''}`}
+      data-survival={pathname === '/survival' || undefined}>
       {!studySurface && <header ref={header} className="app-header" data-scrolled={scrolled}>
         <NavLink to="/" end className="brand">{t('app.brand')}</NavLink>
         {!focusedStudy && <Navigation />}
@@ -171,6 +174,8 @@ function AppShell({ exitHint }: { exitHint: boolean }) {
                 <Route path="/stats" element={<Stats />} />
                 <Route path="/plan/setup" element={<PlanSetup />} />
                 <Route path="/choices" element={<Choices />} />
+                <Route path="/mastery-map" element={<MasteryMap />} />
+                <Route path="/survival" element={<Survival />} />
                 <Route path="/bank" element={<Bank />} />
                 <Route path="/forms" element={<Forms />} />
                 <Route path="/exam" element={<ExamSetup />} />

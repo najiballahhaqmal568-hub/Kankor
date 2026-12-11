@@ -705,3 +705,93 @@ test('320px outdoor contrast and relaxed reading spacing persist on reload in al
   expect(readingRatio).toBeCloseTo(2);
   await noOverflow(page);
 });
+
+test('320px mastery repair and survival proof work offline in Dari and Pashto', async ({ page, context }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'رد شدن', exact: true }).click();
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  const data = JSON.parse(await readFile('src/data/bank/questions.json', 'utf8')) as { questions: Question[] };
+  const [repairQuestion] = data.questions.filter(({ verified }) => verified);
+  const stubborn = data.questions.find((item) => item.verified && item.curriculum_node_id !== repairQuestion.curriculum_node_id)!;
+  const correct = stubborn.options.findIndex(({ correct }) => correct);
+  const [firstWrong, lastWrong] = stubborn.options.flatMap(({ correct }, index) => correct ? [] : [index]);
+  await page.evaluate(async ({ repairQuestion, stubborn, firstWrong, lastWrong }) => {
+    await new Promise<void>((resolve, reject) => {
+      const open = indexedDB.open('kankor');
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const database = open.result;
+        const tx = database.transaction(['answers', 'srsCards'], 'readwrite');
+        const now = Date.now();
+        const day = 86_400_000;
+        const write = (q: Question, attemptId: string, selectedIndex: number, daysAgo: number) => {
+          tx.objectStore('answers').add({ attemptId, questionId: q.id, subject: q.subject, selectedIndex,
+            correct: q.options[selectedIndex].correct, timeSpentSec: 0, answeredAt: now - daysAgo * day, studyContext: 'practice' });
+        };
+        const right = repairQuestion.options.findIndex(({ correct }) => correct);
+        write(repairQuestion, 'mastery-before-1', right, 25);
+        write(repairQuestion, 'mastery-before-2', right, 24);
+        write(stubborn, 'stubborn-before-1', firstWrong, 7);
+        write(stubborn, 'stubborn-before-2', lastWrong, 6);
+        tx.objectStore('srsCards').put({ questionId: repairQuestion.id, subject: repairQuestion.subject, easiness: 2.5,
+          dueDate: now - day * 8, intervalDays: 6, repetitions: 2, lastQuality: 4, addedAt: now - day * 30 });
+        tx.oncomplete = () => { database.close(); resolve(); };
+        tx.onerror = () => { database.close(); reject(tx.error); };
+      };
+    });
+  }, { repairQuestion, stubborn, firstWrong, lastWrong });
+
+  await context.setOffline(true);
+  await page.getByRole('link', { name: /نقشهٔ فتح نصاب/ }).click();
+  const action = page.getByRole('button', { name: /مأموریت ترمیم ۳ دقیقه‌ای/ });
+  await expect(page.getByRole('heading', { name: /نقشهٔ فتح ۱۵۵ گرهٔ نصاب/ })).toBeVisible();
+  await noOverflow(page);
+  await page.getByLabel('وضعیت گره').selectOption('rusting');
+  await expect(page.locator('.mastery-node')).toHaveCount(1);
+  await action.click();
+  await expect(page.locator('.question-stem')).toContainText(repairQuestion.question);
+  await page.locator('.study-question .option').nth(repairQuestion.options.findIndex(({ correct }) => correct)).click();
+  await expect(page.locator('.option-correct')).toBeVisible();
+  await page.locator('.study-bar').getByRole('button', { name: /پایان تمرین/ }).click();
+  await expect(action).toHaveCount(0);
+  await expect(page.getByText('پاسخ‌ها ثبت شدند و نقشه به‌روز شد.')).toBeVisible();
+  await page.locator('.header-language-button').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ps-AF');
+  await expect(page.getByRole('heading', { name: /برخو د برلاسۍ نقشه/ })).toBeVisible();
+  await noOverflow(page);
+
+  await page.goto('/#/survival');
+  await expect(page.getByRole('heading', { name: /د وروستیو ۲۴ ساعتونو/ })).toBeVisible();
+  const card = page.locator('.survival-item');
+  await expect(card).toHaveCount(1);
+  await expect(card.locator('.explanation-callout')).toContainText(stubborn.explanation);
+  await expect(card.locator('.is-wrong-selected')).toContainText(stubborn.options[lastWrong].why_wrong!);
+  await noOverflow(page);
+  await page.locator('.header-language-button').click();
+  await expect(page.getByRole('heading', { name: 'کتابچهٔ بقای ۲۴ ساعت آخر' })).toBeVisible();
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined }));
+  await page.getByRole('button', { name: 'کپی متن کتابچه' }).click();
+  await expect(page.locator('textarea')).toHaveValue(/کتابچهٔ بقای ۲۴ ساعت آخر/);
+  await page.evaluate(() => { window.print = () => { document.documentElement.dataset.printRequested = 'true'; }; });
+  await page.getByRole('button', { name: 'چاپ / ذخیره به PDF' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-print-requested', 'true');
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('.app-header')).toBeHidden();
+  await expect(page.locator('.survival-toolbar')).toBeHidden();
+  await expect(card).toBeVisible();
+  await page.emulateMedia({ media: 'screen' });
+  for (let i = 0; i < 2; i++) {
+    await page.getByRole('button', { name: 'آزمون اثبات تسلط', exact: true }).click();
+    await expect(page.locator('.study-question .question-stem')).toContainText(stubborn.question);
+    await page.locator('.study-question .option').nth(correct).click();
+    await page.locator('.study-dock .btn-primary').click();
+    await expect(page.getByRole('heading', { name: 'کتابچهٔ بقای ۲۴ ساعت آخر' })).toBeVisible();
+  }
+  await expect(card).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByText(/فعلاً سؤال سرسختی در کتابچه نیست/)).toBeVisible();
+  expect(errors).toEqual([]);
+});

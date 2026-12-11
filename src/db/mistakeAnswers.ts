@@ -1,6 +1,7 @@
 import { db } from './db';
 import { isMistakeTag, type AnswerRecord, type MistakeTag, type Question } from '../data/schema';
 import { computeMistakeDna } from '../logic/mistakeAnalytics';
+import { reviewCard } from '../logic/sm2';
 import type { MistakeReflection, StudyMistakeReflection } from '../lib/mistakeReflection';
 
 export function isWrongAnswer(answer: AnswerRecord): boolean {
@@ -24,6 +25,22 @@ export function getMistakeAnswer(attemptId: string, questionId: string) {
   return db.answers.where('attemptId').equals(attemptId).and((row) => row.questionId === questionId).first();
 }
 
+export function recordStudyResponse(answer: AnswerRecord, now = Date.now(), repair = false) {
+  return db.transaction('rw', repair ? [db.answers, db.srsCards] : [db.answers], async () => {
+    const saved = await getMistakeAnswer(answer.attemptId, answer.questionId);
+    if (saved?.answeredAt !== undefined) return;
+    await db.answers.put({ ...saved, ...answer, answeredAt: now });
+    if (repair && answer.correct) {
+      const card = await db.srsCards.get(answer.questionId);
+      if (card && card.dueDate <= now) {
+        const updated = { ...card, ...reviewCard(card, 4, now) };
+        delete updated.lastMistakeAt;
+        await db.srsCards.put(updated);
+      }
+    }
+  });
+}
+
 export function toggleAnswerMistakeTag(answer: AnswerRecord, tag: MistakeTag, now = Date.now()) {
   return db.transaction('rw', db.answers, async () => {
     const saved = await getMistakeAnswer(answer.attemptId, answer.questionId);
@@ -35,7 +52,7 @@ export function toggleAnswerMistakeTag(answer: AnswerRecord, tag: MistakeTag, no
       return;
     }
     if (saved.mistakeTag === tag) {
-      if (saved.studyContext) await db.answers.delete(saved.id!);
+      if (saved.studyContext && saved.answeredAt === undefined) await db.answers.delete(saved.id!);
       else {
         delete saved.mistakeTag;
         delete saved.mistakeTaggedAt;

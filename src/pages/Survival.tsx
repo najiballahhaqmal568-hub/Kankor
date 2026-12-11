@@ -1,0 +1,135 @@
+import { useEffect, useRef, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { Link } from 'react-router-dom';
+import MathText from '../components/MathText';
+import PracticeSession from '../components/PracticeSession';
+import QuestionDiagram from '../components/QuestionDiagram';
+import SubjectBadge from '../components/SubjectBadge';
+import { getCorrectIndex, type Question } from '../data/schema';
+import { loadStudyEvidence } from '../db/studyEvidence';
+import { faNum, faPercent } from '../lib/format';
+import { useI18n } from '../lib/i18n';
+import { useLocalStudyDay } from '../lib/useLocalStudyDay';
+import { computeSurvivalBooklet, formatSurvivalMarkdown, RECOVERY_STREAK, SURVIVAL_HOURS } from '../logic/survivalBooklet';
+
+export default function Survival() {
+  const { t, lang, subjectLabel } = useI18n();
+  const [subject, setSubject] = useState('');
+  const [run, setRun] = useState<Question[]>();
+  const [copyStatus, setCopyStatus] = useState<'copied' | 'manual'>();
+  const [updated, setUpdated] = useState(false);
+  const manualText = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (copyStatus === 'manual') {
+      manualText.current?.focus();
+      manualText.current?.select();
+    }
+  }, [copyStatus]);
+  const day = useLocalStudyDay();
+  const booklet = useLiveQuery(async () => {
+    try { return computeSurvivalBooklet(await loadStudyEvidence()); }
+    catch { return null; }
+  }, [day]);
+  const title = t('survival.title', { hours: faNum(SURVIVAL_HOURS) });
+  const filter = booklet?.bySubject.has(subject) ? subject : '';
+  const shown = (booklet?.stubbornItems ?? []).filter(({ question }) => !filter || question.subject === filter);
+  const top = booklet?.personalTraps[0];
+
+  async function copyBooklet() {
+    if (!booklet) return;
+    try {
+      await navigator.clipboard.writeText(formatSurvivalMarkdown(booklet, lang, filter || undefined));
+      setCopyStatus('copied');
+    } catch { setCopyStatus('manual'); }
+  }
+
+  if (run) return <PracticeSession questions={run} title={t('survival.proof')}
+    onEnd={({ answers }) => { setUpdated(answers.size > 0); setRun(undefined); }} />;
+
+  return (
+    <div className="reading-list stack memory-page survival-page">
+      <h1 className="page-title">{title}</h1>
+      {booklet === undefined && <p role="status">{t('common.loading')}</p>}
+      {booklet === null && <p role="alert">{t('memory.loadError')}</p>}
+      {booklet && <>
+        <p className="small muted">{t('survival.intro')}</p>
+        <div className="row survival-toolbar">
+          <button type="button" className="btn" onClick={() => window.print()}>{t('survival.print')}</button>
+          <button type="button" className="btn" onClick={() => void copyBooklet()}>{t('survival.copy')}</button>
+        </div>
+        {copyStatus === 'copied' && <p className="small survival-interactive" role="status">{t('survival.copied')}</p>}
+        {copyStatus === 'manual' && <label className="stack survival-interactive">
+          <span>{t('survival.copyManually')}</span>
+          <textarea ref={manualText} readOnly rows={6} value={formatSurvivalMarkdown(booklet, lang, filter || undefined)} />
+        </label>}
+        {top && <section className="inset-group group-content stack survival-traps" aria-labelledby="survival-traps-heading">
+          <h2 id="survival-traps-heading">{t('survival.traps')}</h2>
+          <ul className="dna-breakdown">
+            {booklet.personalTraps.map(({ tag, share }) => <li className="row spread" key={tag}>
+              <span>{t(`mistake.cause.${tag}`)}</span><bdi className="num-tabular">{faPercent(share, lang)}</bdi>
+            </li>)}
+          </ul>
+          <p className="small mistake-insight">{t(`dna.advice.${top.tag}`)}</p>
+        </section>}
+        <section className="stack" aria-labelledby="survival-questions-heading">
+          <h2 id="survival-questions-heading">{t('survival.stubborn')}</h2>
+          {updated && <p className="small muted survival-interactive" role="status">{t('survival.updated')}</p>}
+          {shown.length === 0 ? <div className="inset-group group-content stack">
+            <p>{t('survival.empty', { count: faNum(RECOVERY_STREAK) })}</p>
+            <Link className="btn survival-interactive" to="/bank">{t('common.practiceQuestions')}</Link>
+          </div> : <>
+            <div className="choice-filters survival-interactive">
+              <label><span>{t('common.subject')}</span><select value={filter} onChange={(event) => {
+                setSubject(event.target.value);
+                setCopyStatus(undefined);
+              }}>
+                <option value="">{t('common.all')}</option>
+                {[...booklet.bySubject.keys()].map((id) => <option value={id} key={id}>{subjectLabel(id)}</option>)}
+              </select></label>
+              <button type="button" className="btn btn-primary" onClick={() => {
+                setCopyStatus(undefined);
+                setUpdated(false);
+                setRun(shown.map(({ question }) => question));
+              }}>{t('survival.proof')}</button>
+            </div>
+            <p className="small muted survival-interactive">{t('survival.proofHint', { count: faNum(RECOVERY_STREAK) })}</p>
+            {[...booklet.bySubject].map(([id, topics]) => (!filter || filter === id) && (
+              <section key={id} className="stack survival-subject" aria-label={subjectLabel(id)}>
+                <h3><SubjectBadge subject={id} variant="inline" /></h3>
+                {[...topics].map(([topic, items]) => <div key={topic} className="stack survival-topic">
+                  <h4>{topic}</h4>
+                  {items.map(({ question, explanation, lastWrongOptionIndex, selectedWhyWrong, mistakeTag, wrongCount }) => {
+                    const correct = question.options[getCorrectIndex(question)];
+                    const previous = question.options[lastWrongOptionIndex];
+                    const contentLang = question.language === 'dari' ? 'fa-AF' : undefined;
+                    const diagram = question.diagram && <QuestionDiagram diagram={question.diagram} lang={contentLang} />;
+                    return <article className="inset-group group-content stack survival-item" key={question.id}>
+                      <div className="row small muted num-tabular">
+                        <span>{t('survival.wrongCount', { count: faNum(wrongCount) })}</span>
+                        {mistakeTag && <span>{t(`mistake.cause.${mistakeTag}`)}</span>}
+                      </div>
+                      {question.chapter_ref && <p className="small muted"><MathText text={question.chapter_ref} /></p>}
+                      {question.diagram?.placement === 'above-stem' && diagram}
+                      <h5 className="question-stem" lang={contentLang}><MathText text={question.question} /></h5>
+                      {question.diagram?.placement !== 'above-stem' && diagram}
+                      <div className="explanation-callout">
+                        <strong><MathText text={t('survival.correctOption', { option: correct?.text ?? '' })} /></strong>
+                        <p lang={contentLang}><MathText text={explanation} /></p>
+                      </div>
+                      <div className="explanation is-wrong-selected">
+                        <strong><MathText text={previous ? t('survival.lastWrongOption', { option: previous.text }) : t('question.wrongExplanation')} /></strong>
+                        <p lang={selectedWhyWrong?.trim() ? contentLang : undefined}>
+                          <MathText text={selectedWhyWrong?.trim() ? selectedWhyWrong : t('question.noWrongReason')} />
+                        </p>
+                      </div>
+                    </article>;
+                  })}
+                </div>)}
+              </section>
+            ))}
+          </>}
+        </section>
+      </>}
+    </div>
+  );
+}

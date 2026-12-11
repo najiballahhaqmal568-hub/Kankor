@@ -63,6 +63,7 @@ export default function PlanTaskCard({ task, busy, focused, onToggle, subjectQue
         <div className="row">
           {(task.activity === 'srs_review' || formulaReview) && <Link className="btn" to="/review">{t('common.goToReview')}</Link>}
           {formulaReview && <p className="small muted">{t('task.calmReview')}</p>}
+          {formulaReview && <Link className="btn" to="/survival">{t('survival.entry')}</Link>}
           {task.activity === 'simulation' && <Link className="btn" to="/exam">{t('task.goToExam')}</Link>}
           {targetedReview && <Link className="btn" to={subjectBankPath}>{t('task.goToBank')}</Link>}
           {chapterPractice && node && hasBank && (

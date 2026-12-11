@@ -147,7 +147,9 @@ export interface AnswerRecord {
   timeSpentMs?: number;
   mistakeTag?: MistakeTag;
   mistakeTaggedAt?: number;
-  /** Tagged practice and review answers use a local session ID in attemptId. */
+  /** Time of a recorded practice or review response. Exam times come from the parent attempt. */
+  answeredAt?: number;
+  /** Practice and review answers use a local session ID in attemptId. */
   studyContext?: 'practice' | 'review';
   /** Topic snapshot for reports after a pack is removed. */
   topic?: string;

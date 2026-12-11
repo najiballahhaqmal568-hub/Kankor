@@ -1,6 +1,7 @@
 import { getCurriculumNode } from '../data/curriculum';
 import type { PracticeRecall, Question } from '../data/schema';
 import { db } from './db';
+import { recordStudyResponse, studyMistakeAnswer } from './mistakeAnswers';
 import { samplePracticeQuestions, type QuestionSourceFilter } from './questionQueries';
 
 export const PRACTICE_RECALL_SIZE = 3;
@@ -73,6 +74,14 @@ export async function saveRecallAnswer(task: PracticeRecall, questionId: string,
     current.selections[index] = answer;
     await db.practiceRecalls.put(current);
     return answer;
+  });
+}
+
+export function recordRecallResponse(task: PracticeRecall, sessionId: string, question: Question, answer: number, now: number) {
+  return db.transaction('rw', [db.practiceRecalls, db.answers], async () => {
+    const selected = await saveRecallAnswer(task, question.id, answer);
+    if (selected !== undefined) await recordStudyResponse(studyMistakeAnswer(sessionId, question, selected, 'practice'), now);
+    return selected;
   });
 }
 

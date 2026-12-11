@@ -307,3 +307,10 @@
     --modal-backdrop: var(--bg);
   }
 }
+
+:root {
+  --print-paper: #fff;
+  --print-ink: #171717;
+  --print-border: #b6b6b6;
+  --print-wrong: #8d282e;
+}

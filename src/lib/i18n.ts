@@ -75,15 +75,19 @@ function displayLabel(map: Readonly<Record<string, string>>, value: string): str
   return Object.prototype.hasOwnProperty.call(map, value) ? map[value] : value;
 }
 
+export function subjectLabel(id: SubjectId, lang: AppLang = getLang()): string {
+  return displayLabel(labels[lang].subjectLabels, id);
+}
+
 export function useI18n() {
   const lang = useSyncExternalStore(subscribeLang, getLang, () => DEFAULT_LANG);
-  const { subjectLabels, difficultyLabels, fieldLabels } = labels[lang];
+  const { difficultyLabels, fieldLabels } = labels[lang];
 
   return {
     lang,
     setLang,
     t: (key: TranslationKey, vars?: Variables) => t(key, vars, lang),
-    subjectLabel: (id: SubjectId) => displayLabel(subjectLabels, id),
+    subjectLabel: (id: SubjectId) => subjectLabel(id, lang),
     difficultyLabel: (diff: Difficulty) => displayLabel(difficultyLabels, diff),
     fieldLabel: (field: string) => displayLabel(fieldLabels, field),
   };

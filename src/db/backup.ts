@@ -157,7 +157,7 @@ const legacyTables: Record<keyof KankorBackupV1['data'], TableShape> = {
       attemptId: text, questionId: text, subject: text, selectedIndex: selection,
       correct: (value: unknown) => typeof value === 'boolean', timeSpentSec: integer,
     },
-    optional: { timeSpentMs: integer, topic: text, mistakeTag: isMistakeTag, mistakeTaggedAt: timestamp,
+    optional: { timeSpentMs: integer, topic: text, mistakeTag: isMistakeTag, mistakeTaggedAt: timestamp, answeredAt: timestamp,
       studyContext: oneOf('practice', 'review') },
   },
   srsCards: {
@@ -288,7 +288,9 @@ export function validateBackupPayload(raw: unknown): KankorBackupV3 {
         throw new BackupValidationError('backup.invalidRecord', { label, index: index + 1 });
       }
       if (table === 'answers' && (('mistakeTag' in row && (row.correct || row.selectedIndex === null)) ||
-          (('mistakeTaggedAt' in row || 'studyContext' in row) && !('mistakeTag' in row)))) {
+          ('mistakeTaggedAt' in row && !('mistakeTag' in row)) ||
+          ('studyContext' in row && !('mistakeTag' in row) && !('answeredAt' in row)) ||
+          ('answeredAt' in row && row.selectedIndex === null))) {
         throw new BackupValidationError('backup.invalidRecord', { label, index: index + 1 });
       }
       if (isRecord(row.blueprint) && (row.mode === 'weekly' || row.blueprint.mode === 'weekly' || 'challengeId' in row) &&

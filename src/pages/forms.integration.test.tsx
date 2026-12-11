@@ -107,6 +107,11 @@ async function key(value: string, target: EventTarget = window) {
   await act(async () => target.dispatchEvent(new KeyboardEvent('keydown', { key: value, bubbles: true, cancelable: true })));
 }
 
+async function choosePracticeAnswer(option: HTMLButtonElement) {
+  await act(async () => option.click());
+  await ready(() => expect(host.querySelector('.explanation-callout')).not.toBeNull());
+}
+
 it('starts immediate practice for the precise subject and topic suggested by the weekly radar', async () => {
   const otherTopic = ALL_QUESTIONS.find((question) => question.verified && question.subject === base.subject && question.topic !== base.topic)!;
   await seedBankIfNeeded(db, [base, otherTopic], BANK_VERSION, 'prod');
@@ -216,7 +221,7 @@ describe('installed form routes', () => {
     await ready(() => expect(host.querySelector('.question-stem')?.textContent).toBe(first.question));
     expect(host.querySelector('.study-counter')?.textContent).toBe('۱ / ۱');
     const wrong = (getCorrectIndex(first) + 1) % 4;
-    await act(async () => host.querySelectorAll<HTMLButtonElement>('button.option')[wrong].click());
+    await choosePracticeAnswer(host.querySelectorAll<HTMLButtonElement>('button.option')[wrong]);
     expect(host.querySelector('.explanation-callout')?.textContent).toContain(first.explanation);
     expect(host.querySelector('.is-wrong-selected')?.textContent).toContain(first.options[wrong].why_wrong);
   });
@@ -319,7 +324,7 @@ describe('practice results and follow-up', () => {
   async function pick(question: Question, correct: boolean) {
     const key = getCorrectIndex(question);
     const choices = host.querySelectorAll<HTMLButtonElement>('.study-question .option');
-    await act(async () => choices[correct ? key : (key + 1) % choices.length].click());
+    await choosePracticeAnswer(choices[correct ? key : (key + 1) % choices.length]);
   }
 
   it('identifies lesson strengths and gaps and compares the same questions in a retest', async () => {
@@ -356,7 +361,10 @@ describe('practice results and follow-up', () => {
     await ready(() => expect(tag.getAttribute('aria-pressed')).toBe('true'));
     await act(async () => tag.click());
     await ready(() => expect(tag.getAttribute('aria-pressed')).toBe('false'));
-    expect(await db.answers.where('questionId').equals(wrong.id).count()).toBe(0);
+    const saved = await db.answers.where('questionId').equals(wrong.id).toArray();
+    expect(saved).toHaveLength(1);
+    expect(saved[0]).toMatchObject({ correct: false, answeredAt: expect.any(Number) });
+    expect(saved[0].mistakeTag).toBeUndefined();
 
     await act(async () => button(t('practice.retry', { count: '۱' })).click());
     await ready(() => expect(host.querySelector('.question-stem')?.textContent).toBe(wrong.question));
@@ -475,19 +483,17 @@ describe('focused study surfaces', () => {
     expect(home.querySelector('[role="progressbar"]')?.getAttribute('aria-valuemax')).toBe('15');
     expect(primary()?.getAttribute('href')).toBe('/bank?practice=1&count=15');
     expect([...home.querySelectorAll('nav .inset-row')].map(link => link.getAttribute('href')))
-      .toEqual(['/bank', '/forms', '/exam', '/planner', '/stats', '/plan/setup']);
-    expect(home.querySelectorAll('nav .quiet-meta')).toHaveLength(5);
+      .toEqual(['/bank', '/forms', '/exam', '/planner', '/stats', '/mastery-map', '/survival', '/plan/setup']);
+    expect(home.querySelectorAll('nav .quiet-meta')).toHaveLength(7);
   });
 
   it('keeps the correct explanation and a chosen-answer fallback for legacy options', async () => {
     const legacy = { ...base, options: base.options.map(({ why_wrong, ...option }) => option) };
     await seedBankIfNeeded(db, [legacy], BANK_VERSION, 'prod');
-    await show('/');
-    await ready(() => expect(primary()).not.toBeNull());
-    await act(async () => primary()!.click());
+    await show('/bank?practice=1');
     await ready(() => expect(host.querySelectorAll('.option')).toHaveLength(4));
     const wrong = (getCorrectIndex(base) + 1) % 4;
-    await act(async () => host.querySelectorAll<HTMLButtonElement>('.option')[wrong].click());
+    await choosePracticeAnswer(host.querySelectorAll<HTMLButtonElement>('.option')[wrong]);
     expect(host.querySelector('.explanation-callout')?.textContent).toContain(base.explanation);
     expect(host.querySelector('.is-wrong-selected')?.textContent).toContain(t('question.noWrongReason'));
     expect(host.querySelector('.disclosure-button')).toBeNull();
@@ -510,7 +516,7 @@ describe('focused study surfaces', () => {
     await act(async () => primary()!.click());
     await ready(() => expect(host.querySelector('.question-stem')).not.toBeNull());
     expect(host.querySelector('.bottom-nav')).toBeNull();
-    await act(async () => host.querySelectorAll<HTMLButtonElement>('.option')[wrong].click());
+    await choosePracticeAnswer(host.querySelectorAll<HTMLButtonElement>('.option')[wrong]);
     expect(host.querySelector('.explanation-callout')?.textContent).toContain(question.explanation);
     expect(host.querySelector('.is-wrong-selected')?.textContent).toContain('دلیل گزینهٔ انتخاب‌شده');
     const toggle = button(t('question.showOtherReasons'));
@@ -1043,7 +1049,7 @@ describe('quick diagnostic, timing, and render isolation', () => {
     const calculation = button(t('mistake.cause.calculation'), picker);
     await act(async () => calculation.click());
     await ready(() => expect(calculation.getAttribute('aria-pressed')).toBe('true'));
-    expect(host.querySelector('.dna-card')?.textContent).toContain(t('dna.tagged', { tagged: '۱', total: '۲' }));
+    await ready(() => expect(host.querySelector('.dna-card')?.textContent).toContain(t('dna.tagged', { tagged: '۱', total: '۲' })));
     await act(async () => button(t('dna.scope.history')).click());
     await ready(() => expect(host.querySelector('.dna-card')?.textContent).toContain(t('dna.tagged', { tagged: '۱', total: '۲' })));
     await act(async () => calculation.click());
@@ -1245,6 +1251,7 @@ describe('first launch and daily goal', () => {
     await ready(() => expect(host.querySelector('.study-question')).not.toBeNull());
     const option = host.querySelectorAll<HTMLButtonElement>('.option')[getCorrectIndex(base)];
     await act(async () => { option.click(); option.click(); });
+    await ready(() => expect(button(t('bank.finish')).disabled).toBe(false));
     await act(async () => button(t('bank.finish')).click());
     await ready(() => expect(host.querySelector('a[href="/"]')).not.toBeNull());
     await act(async () => host.querySelector<HTMLAnchorElement>('a[href="/"]')!.click());
@@ -1291,7 +1298,7 @@ describe('focused study preferences and answer elimination', () => {
     await ready(() => expect(strikes()).toHaveLength(4));
     await act(async () => strikes()[getCorrectIndex(base)].click());
     expect(options()[getCorrectIndex(base)].className).toContain('option-eliminated');
-    await act(async () => options()[getCorrectIndex(base)].click());
+    await choosePracticeAnswer(options()[getCorrectIndex(base)]);
     expect(strikes()).toHaveLength(0);
     expect(options()[getCorrectIndex(base)].className).toContain('option-correct');
     expect(host.querySelector('.explanation-callout')).not.toBeNull();
@@ -1353,7 +1360,7 @@ describe('retrying from a saved report', () => {
     await ready(() => expect(host.querySelector('.study-counter')?.textContent).toBe('۱ / ۲'));
     const stem = () => host.querySelector('.study-question .question-stem')?.textContent;
     expect(stem()).toBe(rows.find(({ id }) => id === expected[0])?.question);
-    await act(async () => host.querySelector<HTMLButtonElement>('.study-question .option')!.click());
+    await choosePracticeAnswer(host.querySelector<HTMLButtonElement>('.study-question .option')!);
     expect(host.querySelector('.explanation-callout')).not.toBeNull();
     await act(async () => button(t('runner.next')).click());
     expect(stem()).toBe(rows.find(({ id }) => id === expected[1])?.question);

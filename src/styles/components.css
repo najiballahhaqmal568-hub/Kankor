@@ -3003,3 +3003,67 @@
 .roi-priorities:empty { display: none; }
 .roi-priority { padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-group); }
 .roi-priority .btn { justify-self: start; min-block-size: var(--tap-target); }
+
+.memory-page { overflow-wrap: anywhere; }
+.memory-page :is(h2, h3, h4, h5, p) { margin-block: 0; }
+.memory-link { text-decoration: underline; text-underline-offset: .15em; }
+.memory-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+  gap: var(--space-2);
+  margin-block: 0;
+}
+.memory-metrics > div { background: var(--surface-2); border-radius: var(--radius-sm); padding: var(--space-2); }
+.memory-metrics dt { color: var(--text-2); font-size: var(--fs-sm); }
+.memory-metrics dd { margin-inline-start: 0; font-weight: 700; }
+.mastery-action { border-inline-start: .2rem solid var(--warning); }
+.mastery-node { border-block-start: 1px solid var(--border); }
+.mastery-node summary { min-block-size: var(--tap-target); cursor: pointer; padding-block: var(--space-2); }
+.mastery-node-title { font-weight: 700; }
+.mastery-node-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); padding-block-start: var(--space-1); }
+.mastery-node-detail { padding-block: var(--space-2); }
+.mastery-node-detail .btn { align-self: start; }
+.mastery-status {
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  border-radius: var(--radius-pill);
+  padding-inline: var(--space-2);
+}
+.mastery-status[data-mastery='mastered'] { color: var(--correct); background: var(--correct-bg); }
+.mastery-status[data-mastery='rusting'] { color: var(--warning); background: var(--warning-bg); }
+.survival-toolbar { flex-wrap: wrap; }
+.survival-toolbar .btn { flex: 1 1 10rem; }
+.survival-item .question-stem { font-size: var(--fs-base); }
+.survival-item .explanation p,
+.survival-item .explanation-callout p { margin-block-start: var(--space-1); }
+
+@media print {
+  html { background: var(--print-paper); color-scheme: light; }
+  .app-shell[data-survival] {
+    background: var(--print-paper);
+    color: var(--print-ink);
+    color-scheme: light;
+    min-block-size: 0;
+  }
+  .app-shell[data-survival] :is(.app-header, .bottom-nav, .back-exit-notice),
+  .survival-page :is(.survival-toolbar, .survival-interactive, dialog) { display: none; }
+  .app-shell[data-survival] :is(.app-main, .route-surface, .survival-page) {
+    max-inline-size: none;
+    padding: 0;
+    margin: 0;
+    box-shadow: none;
+    animation: none;
+    overflow: visible;
+  }
+  .survival-page :is(.inset-group, .explanation, .explanation-callout, .mistake-insight, .diagram-trigger) {
+    background: var(--print-paper);
+    color: var(--print-ink);
+    box-shadow: none;
+    border-color: var(--print-border);
+  }
+  .survival-page :is(.muted, .subject-badge) { color: var(--print-ink); }
+  .survival-page .is-wrong-selected { border-inline-start: .2rem solid var(--print-wrong); }
+  .survival-page :is(h1, h2, h3, h4, h5) { break-after: avoid-page; }
+  .survival-page :is(.survival-traps, .survival-item) { break-inside: avoid-page; page-break-inside: avoid; }
+}

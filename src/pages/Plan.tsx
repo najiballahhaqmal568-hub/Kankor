@@ -178,6 +178,7 @@ function PlanDashboard({ planner, todayIso }: { planner: ActivePlan; todayIso: s
           {attempts === undefined && <p className="muted" role="status">{t('plan.reportsLoading')}</p>}
           {attempts === null && <p className="plan-error" role="alert">{t('plan.reportsReadError')}</p>}
           <p className="small muted">{t('plan.calmFinalDay')}</p>
+          <Link className="btn" to="/survival">{t('survival.entry')}</Link>
           <div className="row">
             <button type="button" className="btn btn-primary" disabled={!recommendation || applying || pendingIds.size > 0}
               onClick={activateFinalMonth}>
