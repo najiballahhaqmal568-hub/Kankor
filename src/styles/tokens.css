@@ -65,6 +65,30 @@
   --flag: #d2a35c;
 }
 
+:root[data-theme='blackout'] {
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: #0b0d0c;
+  --surface-2: #141816;
+  --text: #dedfd9;
+  --text-2: #b4bdb6;
+  --text-3: #939c95;
+  --border: #363e39;
+  --border-strong: #666f69;
+  --paper-divider: var(--border);
+  --glass-bg: var(--surface);
+  --glass-filter: none;
+  --glass-edge: var(--border);
+  --glass-shadow: none;
+  --shadow-xs: none;
+  --shadow-card: none;
+  --shadow-elevated: none;
+  --shadow-sheet: none;
+  --segment-active: var(--surface-2);
+  --skeleton-base: var(--surface-2);
+  --skeleton-highlight: var(--surface-2);
+}
+
 :root[data-theme='light'] {
   color-scheme: light;
   --glass-bg: rgb(255 255 255 / 78%);

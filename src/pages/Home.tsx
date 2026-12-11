@@ -36,6 +36,7 @@ const shortcuts: readonly [path: string, label: TranslationKey, description: Tra
   ['/mastery-map', 'mastery.entry', 'mastery.shortcut'],
   ['/survival', 'survival.entry', 'survival.shortcut'],
   ['/calc-club', 'calc.entry', 'calc.entryDescription'],
+  ['/family-report', 'family.title', 'family.shortcut'],
 ];
 
 const DISMISS_DIAGNOSTIC_KEY = 'kankor-dismiss-quick-diagnostic';
@@ -203,6 +204,7 @@ export default function Home() {
           </Skeleton>}
       </section>
 
+      <Link className="btn home-calm-link" to="/sos">{t('sos.entry')}</Link>
       <RecallShelf />
 
       <section className="home-secondary stack" aria-labelledby="home-secondary-heading">

@@ -8,7 +8,7 @@ import ExamRunner from './pages/ExamRunner';
 import Report from './pages/Report';
 import Review from './pages/Review';
 import Settings from './pages/Settings';
-import { applyTheme, getTheme, subscribeTheme, type Theme } from './lib/theme';
+import { applyTheme, useTheme } from './lib/theme';
 import { FocusedStudyContext } from './lib/focusedStudy';
 import { listenForAndroidBack } from './platform/native';
 import { haptics } from './lib/haptics';
@@ -22,6 +22,8 @@ const Choices = lazy(() => import('./pages/Choices'));
 const MasteryMap = lazy(() => import('./pages/MasteryMap'));
 const Survival = lazy(() => import('./pages/Survival'));
 const CalcClub = lazy(() => import('./pages/CalcClub'));
+const FamilyReport = lazy(() => import('./pages/FamilyReport'));
+const Sos = lazy(() => import('./pages/Sos'));
 const Stars = lazy(() => import('./pages/Stars'));
 const Stats = lazy(() => import('./pages/Stats'));
 const Forms = lazy(() => import('./pages/Forms'));
@@ -79,13 +81,13 @@ function Navigation({ mobile }: { mobile?: boolean }) {
 
 function AppShell({ exitHint }: { exitHint: boolean }) {
   const { lang, setLang, t } = useI18n();
-  const [theme, setTheme] = useState<Theme>(getTheme);
+  const theme = useTheme();
   const [focusedStudy, setFocusedStudy] = useState(false);
   const { pathname, search } = useLocation();
   const header = useRef<HTMLElement>(null);
   const [routeSurface, setRouteSurface] = useState<HTMLDivElement | null>(null);
   const [scrolled, setScrolled] = useState(false);
-  const studySurface = focusedStudy && (pathname === '/bank' || pathname === '/exam/run' || pathname === '/calc-club');
+  const studySurface = focusedStudy && (pathname === '/bank' || pathname === '/exam/run' || pathname === '/calc-club' || pathname === '/sos');
   useLayoutEffect(() => {
     const headerElement = header.current;
     if (!headerElement) return;
@@ -117,7 +119,6 @@ function AppShell({ exitHint }: { exitHint: boolean }) {
       observer.disconnect();
     };
   }, [routeSurface, search, studySurface]);
-  useEffect(() => subscribeTheme(setTheme), []);
 
   const nextLang = lang === 'fa-AF' ? 'ps-AF' : 'fa-AF';
   const dariName = translate('app.dari', undefined, 'fa-AF');
@@ -127,13 +128,12 @@ function AppShell({ exitHint }: { exitHint: boolean }) {
   useEffect(() => { document.title = documentTitle; }, [documentTitle]);
 
   const toggleTheme = () => {
-    const next: Theme = theme === 'dark' ? 'light' : 'dark';
-    applyTheme(next);
+    applyTheme(theme === 'dark' ? 'light' : 'dark');
   };
 
   return (
     <div className={`app-shell${focusedStudy ? ' app-shell-focused' : ''}${studySurface ? ' app-shell-study' : ''}`}
-      data-survival={pathname === '/survival' || undefined}>
+      data-survival={pathname === '/survival' || undefined} data-family-report={pathname === '/family-report' || undefined}>
       {!studySurface && <header ref={header} className="app-header" data-scrolled={scrolled}>
         <NavLink to="/" end className="brand">{t('app.brand')}</NavLink>
         {!focusedStudy && <Navigation />}
@@ -178,6 +178,8 @@ function AppShell({ exitHint }: { exitHint: boolean }) {
                 <Route path="/mastery-map" element={<MasteryMap />} />
                 <Route path="/survival" element={<Survival />} />
                 <Route path="/calc-club" element={<CalcClub />} />
+                <Route path="/family-report" element={<FamilyReport />} />
+                <Route path="/sos" element={<Sos />} />
                 <Route path="/bank" element={<Bank />} />
                 <Route path="/forms" element={<Forms />} />
                 <Route path="/exam" element={<ExamSetup />} />

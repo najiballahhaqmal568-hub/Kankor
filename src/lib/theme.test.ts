@@ -55,11 +55,44 @@ it('round-trips contrast and spacing through backup v2 and supplies defaults for
   }
 });
 
-it('keeps Sepia text and essential control edges at WCAG AA contrast', () => {
+it('round-trips Blackout and keeps v1, v2 and v3 theme preferences readable', async () => {
+  await db.open();
+  const meta = document.createElement('meta');
+  meta.name = 'theme-color';
+  document.head.append(meta);
+  try {
+    applyTheme('blackout');
+    expect(getSavedTheme()).toBe('blackout');
+    expect(meta.content).toBe('#000000');
+    const backup = await exportProgressBackup();
+    expect(backup).toMatchObject({ schemaVersion: 3, preferences: { theme: 'blackout' } });
+    applyTheme('light');
+    await importProgressBackup(JSON.stringify(backup));
+    expect(document.documentElement.dataset.theme).toBe('blackout');
+    const { practiceRecalls: _recalls, commitments, planTasks, ...data } = backup.data;
+    await importProgressBackup(JSON.stringify({ ...backup, schemaVersion: 2, data: { ...data, commitments, planTasks },
+      preferences: { theme: 'sepia' } }));
+    expect(getTheme()).toBe('sepia');
+    const { preferences: _preferences, ...envelope } = backup;
+    await importProgressBackup(JSON.stringify({ ...envelope, schemaVersion: 1, data }));
+    expect(getTheme()).toBe('sepia');
+    await importProgressBackup(JSON.stringify({ ...backup, preferences: { theme: 'dark' } }));
+    expect(getTheme()).toBe('dark');
+    await expect(importProgressBackup(JSON.stringify({ ...backup, preferences: { theme: 'unknown' } }))).rejects.toThrow();
+    expect(getTheme()).toBe('dark');
+  } finally {
+    localStorage.removeItem('kankor-theme');
+    meta.remove();
+    await db.delete();
+  }
+});
+
+it.each(['sepia', 'blackout'])('keeps %s text and essential control edges at WCAG AA contrast', (theme) => {
   const css = readFileSync('src/styles/tokens.css', 'utf8');
-  const block = css.match(/:root\[data-theme='sepia'\]\s*\{([^}]+)\}/)?.[1];
+  const block = css.match(new RegExp(`:root\\[data-theme='${theme}'\\]\\s*\\{([^}]+)\\}`))?.[1];
   expect(block).toBeDefined();
-  const colors = new Map(Array.from(block!.matchAll(/(--[\w-]+):\s*#([0-9a-f]{6});/gi), ([, key, value]) => [key, value]));
+  const defaults = css.match(/:root\[data-theme='dark'\]\s*\{([^}]+)\}/)?.[1] ?? '';
+  const colors = new Map(Array.from((defaults + block).matchAll(/(--[\w-]+):\s*#([0-9a-f]{6});/gi), ([, key, value]) => [key, value]));
   function luminance(token: string) {
     const hex = colors.get(`--${token}`);
     if (!hex) throw new Error(`Missing color ${token}`);
