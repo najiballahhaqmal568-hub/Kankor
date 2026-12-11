@@ -1,6 +1,7 @@
 import Dexie, { type Table } from 'dexie';
 import type { QuestionBookmark } from './bookmarks';
 import type { QuestionReport } from './questionReports';
+import type { VoiceNoteRecord } from '../logic/voiceNotes';
 import type { InstalledPackRecord } from '../data/packSchema';
 import type { PlanCommitment, PlanTask } from '../data/plannerSchema';
 import type {
@@ -35,6 +36,7 @@ export class KankorDB extends Dexie {
   practiceRecalls!: Table<PracticeRecall, string>;
   questionReports!: Table<QuestionReport, number>;
   questionBookmarks!: Table<QuestionBookmark, string>;
+  voiceNotes!: Table<VoiceNoteRecord, string>;
 
   constructor() {
     super('kankor');
@@ -97,6 +99,9 @@ export class KankorDB extends Dexie {
     this.version(8).stores({
       practiceRecalls: 'id, dueAt',
       questionReports: '++id, questionId, packId, status, createdAt',
+    });
+    this.version(9).stores({
+      voiceNotes: '&questionId, updatedAt',
     });
   }
 }

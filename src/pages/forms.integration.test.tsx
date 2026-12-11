@@ -346,6 +346,7 @@ describe('practice results and follow-up', () => {
       const current = rows.find((question) => question.question === host.querySelector('.question-stem')?.textContent)!;
       await pick(current, current !== wrong);
       if (current === wrong) {
+        await ready(() => expect(host.querySelector('.study-question .mistake-picker + .voice-controls')).not.toBeNull());
         const tag = button(t('mistake.cause.calculation'));
         await act(async () => tag.click());
         await ready(() => expect(tag.getAttribute('aria-pressed')).toBe('true'));
@@ -1048,6 +1049,7 @@ describe('quick diagnostic, timing, and render isolation', () => {
     const picker = host.querySelector('.report-question-body .mistake-picker')!;
     expect(picker.previousElementSibling?.classList.contains('is-wrong-selected')).toBe(true);
     expect(picker.previousElementSibling?.previousElementSibling?.classList.contains('explanation-callout')).toBe(true);
+    await ready(() => expect(picker.nextElementSibling?.classList.contains('voice-controls')).toBe(true));
     expect(picker.querySelectorAll('button')).toHaveLength(5);
     const calculation = button(t('mistake.cause.calculation'), picker);
     await act(async () => calculation.click());

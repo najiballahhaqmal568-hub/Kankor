@@ -130,7 +130,7 @@ afterAll(async () => {
 });
 
 describe('Dexie schema and seeding', () => {
-  it.each([1, 2])('upgrades v%s to v8 and preserves all progress and meta records', async (version) => {
+  it.each([1, 2])('upgrades v%s to the current schema and preserves all progress and meta records', async (version) => {
     const legacy = new Dexie(db.name);
     legacy.version(version).stores({
       questions: 'id, subject, topic, difficulty',
@@ -152,7 +152,7 @@ describe('Dexie schema and seeding', () => {
     }
 
     await db.open();
-    expect(db.verno).toBe(8);
+    expect(db.verno).toBe(9);
     expect(db.answers.schema.indexes.map(({ name }) => name)).toEqual(['attemptId', 'questionId', 'subject']);
     expect(await db.attempts.toArray()).toEqual([progress.attempt]);
     expect(await db.answers.toArray()).toEqual([progress.answer]);
@@ -175,7 +175,7 @@ describe('Dexie schema and seeding', () => {
     finally { legacy.close(); }
 
     await db.open();
-    expect(db.verno).toBe(8);
+    expect(db.verno).toBe(9);
     expect(await db.practiceRecalls.get(recall.id)).toEqual(recall);
     expect(await db.questionReports.count()).toBe(0);
     expect(await db.questionBookmarks.count()).toBe(0);
@@ -195,7 +195,7 @@ describe('Dexie schema and seeding', () => {
     finally { legacy.close(); }
 
     await db.open();
-    expect(db.verno).toBe(8);
+    expect(db.verno).toBe(9);
     expect(await db.questionBookmarks.get(question.id)).toEqual(bookmark);
     expect(await db.practiceRecalls.count()).toBe(0);
   });
@@ -290,7 +290,7 @@ describe('Dexie pack ownership and upgrades', () => {
     }
 
     await db.open();
-    expect(db.verno).toBe(8);
+    expect(db.verno).toBe(9);
     expect(await db.questions.get(question.id)).toEqual({ ...question, packId: 'core', source_type: 'bank' });
     expect(await db.questions.get(packQuestion.id)).toEqual({ ...packQuestion, packId: packMeta.id, source_type: 'bank' });
     expect(await db.questions.where('[subject+difficulty]').equals([question.subject, question.difficulty]).count()).toBe(1);
@@ -333,7 +333,7 @@ describe('Dexie pack ownership and upgrades', () => {
     }
 
     await db.open();
-    expect(db.verno).toBe(8);
+    expect(db.verno).toBe(9);
     expect(await db.questions.get(question.id)).toEqual({ ...question, packId: 'core', source_type: 'bank' });
     expect(await db.questions.get(oldPack.id)).toEqual({ ...oldPack, source_type: 'bank' });
     expect(await db.questions.where('exam_year').equals(1403).toArray()).toEqual([oldForm]);
@@ -1324,7 +1324,7 @@ describe('offline question reports', () => {
     }
 
     await db.open();
-    expect(db.verno).toBe(8);
+    expect(db.verno).toBe(9);
     for (const [tableName, row] of Object.entries(fixtures)) {
       expect(await db.table(tableName).toArray()).toEqual([row]);
       expect(db.table(tableName).schema.indexes.map(({ name }) => name)).toEqual(

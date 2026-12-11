@@ -12,6 +12,7 @@ import { haptics } from '../lib/haptics';
 import { useAnnouncer } from './LiveAnnouncer';
 import { selectEliminatedOptionIndices } from '../logic/hintLadder';
 import HintLadder, { type HintControls } from './HintLadder';
+import VoiceNoteControl from './VoiceNoteControl';
 
 interface Props {
   question: Question;
@@ -174,6 +175,7 @@ export default function QuestionView({
             </div>
           )}
           {wasWrong && mistakeFeedback}
+          {wasWrong && <VoiceNoteControl key={question.id} questionId={question.id} />}
           {otherReasons.length > 0 && (
             <div className="other-explanations">
               {!solutionOnly && <button type="button" className="disclosure-button"

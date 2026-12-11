@@ -16,6 +16,7 @@ import { clearPlanDraft } from '../lib/planDraft';
 import { useConfirmSheet } from '../components/ConfirmSheet';
 import PackManager from '../components/PackManager';
 import QuestionReportsSettings from '../components/QuestionReportsSettings';
+import VoiceNotesSettings from '../components/VoiceNotesSettings';
 import { BANK_VERSION } from '../data/bank';
 import { faNum } from '../lib/format';
 
@@ -94,7 +95,7 @@ export default function Settings() {
 
   const clearProgress = async () => {
     if (busyRef.current || !await confirm({
-      title: t('settings.resetTitle'), description: t('settings.resetConfirm'),
+      title: t('settings.resetTitle'), description: `${t('settings.resetConfirm')} ${t('voice.keepOnReset')}`,
       confirmLabel: t('settings.clearProgress'), variant: 'destructive',
     })) return;
     void runProgressAction(async () => {
@@ -183,10 +184,12 @@ export default function Settings() {
       <InstallShare />
       <PackManager />
       <QuestionReportsSettings />
+      <VoiceNotesSettings />
 
       <div className="inset-group settings-section stack">
         <h3>{t('settings.backupRestore')}</h3>
         <p className="small muted">{t('settings.backupContents')}</p>
+        <p className="small muted">{t('voice.localOnly')}</p>
         <button className="btn" onClick={downloadBackup} disabled={busy}>
           {t('settings.downloadBackup')}
         </button>

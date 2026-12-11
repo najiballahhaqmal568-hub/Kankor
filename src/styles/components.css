@@ -3268,3 +3268,63 @@
 .home-tools .inset-row span:first-child, .home-study-primary, .home-more summary { overflow-wrap: anywhere; }
 .home-more summary { display: list-item; cursor: pointer; }
 .home-more .group-content { min-inline-size: 0; }
+
+/* Device-local voice notes */
+.voice-controls {
+  border-block-start: 1px solid var(--border);
+  padding-block-start: var(--space-2);
+  margin-block-start: var(--space-2);
+  gap: var(--space-2);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.voice-controls p,
+.voice-playlist p,
+.voice-storage p {
+  margin: 0;
+}
+
+.voice-controls .row,
+.voice-playlist .row,
+.voice-storage .row {
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.voice-controls .btn,
+.voice-playlist .btn,
+.voice-storage .btn {
+  min-block-size: var(--tap-target);
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.voice-start {
+  align-self: start;
+  text-align: start;
+}
+
+.voice-elapsed {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.voice-playlist {
+  border-inline-start: var(--space-1) solid var(--accent);
+  overflow-wrap: anywhere;
+}
+
+.voice-controls [role='alert'],
+.voice-playlist [role='alert'],
+.voice-storage [role='alert'] {
+  color: var(--wrong);
+}
+
+@media print {
+  .voice-controls,
+  .voice-playlist {
+    display: none;
+  }
+}
