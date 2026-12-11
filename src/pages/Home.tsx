@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import DailyGoalRing from '../components/DailyGoalRing';
 import OnboardingFlow from '../components/OnboardingFlow';
 import Skeleton, { SkeletonBar } from '../components/Skeleton';
 import { CUTOFFS_1405, getCutoffProgram } from '../data/cutoffs';
@@ -12,14 +13,14 @@ import { getDueCount } from '../db/reviewQueue';
 import { readStudyActivity } from '../db/studyActivity';
 import { loadStudyEvidence } from '../db/studyEvidence';
 import { loadStudyRoi } from '../db/studyRoi';
-import { localStudyDate } from '../lib/dailyGoal';
-import { faNum } from '../lib/format';
+import { localStudyDate, summarizeDailyGoal } from '../lib/dailyGoal';
+import { faDate, faNum } from '../lib/format';
 import { useI18n } from '../lib/i18n';
 import { localizePlanTaskTitle } from '../lib/planCopy';
 import { readPlanDraft } from '../lib/planDraft';
-import { completeOnboarding, isOnboardingComplete } from '../lib/settings';
+import { completeOnboarding, isOnboardingComplete, useDailyTarget } from '../lib/settings';
 import { useLocalStudyDay } from '../lib/useLocalStudyDay';
-import { pickNextBestAction } from '../logic/dailyCoach';
+import { pickNextBestAction, SHORT_REVIEW_LIMIT } from '../logic/dailyCoach';
 import { getFinalMonthProgress } from '../logic/finalMonth';
 import { computeHomeSurfaceState } from '../logic/homeSurface';
 import { computeMasteryMap } from '../logic/masteryMap';
@@ -43,9 +44,19 @@ async function readHome(today: string) {
       if (answered > 0) activity.push({ dateIso: localStudyDate(attempt.finishedAt), count: answered });
     }
     const saturday = shiftDate(today, -((new Date(now).getDay() + 1) % 7));
-    const totalAnswers = activity.reduce((count, { count: solved }) => count + solved, 0);
-    const weeklySolvedCount = activity.reduce((count, day) =>
-      day.dateIso >= saturday && day.dateIso <= today ? count + day.count : count, 0);
+    const countsByDay = new Map<string, number>();
+    let totalAnswers = 0;
+    for (const { dateIso, count } of activity) {
+      totalAnswers += count;
+      if (dateIso >= saturday && dateIso <= today) {
+        countsByDay.set(dateIso, (countsByDay.get(dateIso) ?? 0) + count);
+      }
+    }
+    const week = Array.from({ length: 7 }, (_, index) => {
+      const dateIso = shiftDate(saturday, index);
+      return { dateIso, count: countsByDay.get(dateIso) ?? 0 };
+    });
+    const weeklySolvedCount = week.reduce((total, { count }) => total + count, 0);
     const upcoming = plan && plan.examDateIso >= today ? getTimeBand(today, plan.examDateIso) : undefined;
     const finalDayTasks = plan && upcoming?.band === 'final_month'
       ? await getTasksForDate(plan.id, shiftDate(plan.examDateIso, -1)) : undefined;
@@ -61,7 +72,7 @@ async function readHome(today: string) {
       await db.practiceRecalls.count());
     return {
       active, due, plan, todayTask, hasHistory, rustingNodesCount: mastery.rustingCount, quickWin: roi?.bestQuickWin,
-      weeklySolvedCount, surface, hasPracticeQuestions: evidence.questions.length > 0,
+      activity, week, weeklySolvedCount, surface, hasPracticeQuestions: evidence.questions.length > 0,
     };
   });
 }
@@ -71,6 +82,7 @@ export default function Home() {
   const [welcomed, setWelcomed] = useState(isOnboardingComplete);
   const homeHeading = useRef<HTMLHeadingElement>(null);
   const focusHome = useRef(false);
+  const target = useDailyTarget();
   const now = useLocalStudyDay();
   const today = localStudyDate(now);
   const context = useLiveQuery(() => readHome(today).catch(() => null), [today]);
@@ -116,25 +128,69 @@ export default function Home() {
   const plan = context?.plan;
   const program = plan && getCutoffProgram(plan.targetProgramId);
   const year = faNum(CUTOFFS_1405.year, lang);
+  const progress = context && summarizeDailyGoal(context.activity, target, now);
+  const shortReview = mission?.kind === 'due_review' && context && context.due > SHORT_REVIEW_LIMIT;
+  // Approximate half a minute per question for short study batches.
+  const estimatedMinutes = context && mission?.kind === 'due_review'
+    ? Math.ceil(Math.min(context.due, SHORT_REVIEW_LIMIT) / 2)
+    : mission?.kind === 'starter_practice' && typeof mission.params?.count === 'number'
+      ? Math.ceil(mission.params.count / 2)
+      : mission?.kind === 'repair_rust' ? mission.params?.minutes : undefined;
+  const peak = Math.max(1, ...(context?.week.map(({ count }) => count) ?? []));
 
   return (
     <div className="home-study home-surface stack">
       <section className="inset-group group-content stack home-mission" aria-labelledby="mission-heading" data-mission={mission?.kind}>
-        <h1 id="mission-heading" tabIndex={-1} ref={homeHeading}>{t('surface.today')}</h1>
+        <div className="home-mission-header">
+          <div className="home-mission-title">
+            <h1 id="mission-heading" tabIndex={-1} ref={homeHeading}>{t('surface.today')}</h1>
+            {typeof estimatedMinutes === 'number' && <span className="mission-time num-tabular">
+              {t('surface.missionTime', { minutes: faNum(estimatedMinutes, lang) })}
+            </span>}
+          </div>
+          {progress ? <DailyGoalRing compact progress={progress} />
+            : <span className="skeleton-ring home-dial-placeholder" aria-hidden="true" />}
+        </div>
         {mission ? (
           <>
             <p className="muted num-tabular home-mission-copy">{t(
-              firstDay && context.hasPracticeQuestions ? 'surface.firstPractice' : mission.subtitle, params,
+              shortReview ? 'surface.reviewQueue'
+                : firstDay && context.hasPracticeQuestions ? 'surface.firstPractice' : mission.subtitle, params,
             )}</p>
-            <Link className="btn btn-primary home-study-primary" to={mission.to}>{t(mission.title, params)}</Link>
+            <Link className="btn btn-primary home-study-primary" to={shortReview ? '/review?batch=short' : mission.to}>
+              {shortReview ? t('surface.shortReview', { count: faNum(SHORT_REVIEW_LIMIT, lang) }) : t(mission.title, params)}
+            </Link>
           </>
         ) : context === null
           ? <p className="muted" role="alert">{t('mission.loadError')}</p>
           : <Skeleton className="home-mission-placeholder stack">
-            <div className="home-mission-copy" aria-hidden="true"><SkeletonBar width="88%" shimmer /><br />
-              <SkeletonBar width="57%" /></div>
+            <div className="home-mission-copy home-mission-copy-placeholder" aria-hidden="true">
+              <SkeletonBar width="88%" shimmer />
+              <SkeletonBar width="57%" />
+            </div>
             <SkeletonBar className="skeleton-control home-study-primary" />
           </Skeleton>}
+      </section>
+
+      <section className="home-quiet-actions stack" aria-label={t('surface.actions')}>
+        <div className="home-action-row">
+          <Link className="inset-group home-action" to="/exam">
+            <span className="desk-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false">
+              <circle cx="16" cy="18" r="10" /><path d="M13 3h6m-3 0v5m8 2 2-2M16 12v6l4-3" />
+              <path className="desk-illustration-fill" d="M16 18v-9a9 9 0 0 1 7 3z" />
+            </svg></span>
+            <strong>{t('surface.quickExam')}</strong>
+            <span className="quiet-meta">{t('surface.examActionHint')}</span>
+          </Link>
+          <Link className="inset-group home-action" to="/sos">
+            <span className="desk-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false">
+              <circle className="calm-action-ring" cx="16" cy="16" r="12" />
+              <circle cx="16" cy="16" r="8" /><circle className="desk-illustration-fill" cx="16" cy="16" r="3" />
+            </svg></span>
+            <strong>{t('surface.calm')}</strong>
+            <span className="quiet-meta">{t('surface.calmActionHint')}</span>
+          </Link>
+        </div>
       </section>
 
       <section className="inset-group home-goal" aria-labelledby="home-goal-heading">
@@ -142,30 +198,44 @@ export default function Home() {
           <div className="home-goal-copy stack">
             <h2 id="home-goal-heading">{t('surface.goal')}</h2>
             <span>{program?.program ?? (plan ? fieldLabel(plan.targetField) : t('surface.setGoal'))}</span>
-            {program && <span className="quiet-meta num-tabular">
+            {program && <span className="quiet-meta num-tabular home-cutoff">
               {t('surface.cutoff', { year, score: faNum(program.cutoff, lang) })}
             </span>}
+          </div>
+          <span className="row-chevron" aria-hidden="true" />
+        </Link>
+        <Link to="/stats" className="quiet-link inset-row home-weekly">
+          <div className="home-goal-copy stack">
+            <strong>{t('home.stats')}</strong>
             {context?.surface.showWeeklyMomentum && (
               <span className="quiet-meta num-tabular home-weekly-momentum">
                 {t('surface.weekly', { count: faNum(context.weeklySolvedCount, lang) })}
               </span>
             )}
           </div>
+          {context?.surface.showWeeklyMomentum && <svg className="home-week-bars" width="73" height="28"
+            viewBox="0 0 73 28" role="img" aria-label={t('surface.weeklyStrip')} aria-describedby="home-week-bars-details">
+            <desc id="home-week-bars-details">{context.week.map(({ dateIso, count }) => t('surface.weekDay', {
+              day: faDate(new Date(dateIso + 'T12:00:00').getTime(), { weekday: 'long' }, lang),
+              count: faNum(count, lang),
+            })).join(' · ')}</desc>
+            {context.week.map(({ dateIso, count }, index) => {
+              const height = count === 0 ? 3 : 7 + Math.round(19 * count / peak);
+              return <rect key={dateIso} x={(6 - index) * 11} y={28 - height} width="7" height={height}
+                rx="2" data-active={count > 0} data-today={dateIso === today} />;
+            })}
+          </svg>}
           <span className="row-chevron" aria-hidden="true" />
         </Link>
       </section>
 
-      <section className="home-quiet-actions stack" aria-label={t('surface.actions')}>
-        <div className="home-action-row">
-          <Link className="btn" to="/exam">{t('surface.quickExam')}</Link>
-          <Link className="btn" to="/sos">{t('surface.calm')}</Link>
-        </div>
-        {context?.surface.showSurvivalShortcutOnHome && (
+      {context?.surface.showSurvivalShortcutOnHome && (
+        <section className="home-quiet-actions stack">
           <Link className="quiet-link inset-row inset-group home-survival" to="/survival">
             {t('survival.entry')}<span className="row-chevron" aria-hidden="true" />
           </Link>
-        )}
-      </section>
+        </section>
+      )}
     </div>
   );
 }

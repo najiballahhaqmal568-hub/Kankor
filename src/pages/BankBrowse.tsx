@@ -15,24 +15,39 @@ import { isNativePlatform } from '../platform/native';
 import RecallShelf from './RecallShelf';
 
 export function BankGrades() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const gradeCounts = useLiveQuery(() => Promise.all(CURRICULUM_GRADES.map(async (grade) => {
+    const counts = await getQuestionCountsBySubject(undefined, 'bank', undefined, grade);
+    return Object.values(counts).reduce((total, count) => total + count, 0);
+  })).catch(() => undefined), []);
   return (
     <div className="reading-list stack">
       <h1 className="page-title">{t('bank.title')}</h1>
       <BankNavigation current="/bank" showCalculation />
       <h2 className="bank-choice-heading">{t('bank.chooseGrade')}</h2>
       <ul className="bank-tile-grid bank-grade-grid">
-        {CURRICULUM_GRADES.map((grade) => (
+        {CURRICULUM_GRADES.map((grade, index) => (
           <li key={grade}>
             <Link to={gradeBankPath(grade)} className="bank-tile bank-grade-tile">
-              {t('common.gradeNumber', { grade: faNum(grade) })}
+              <bdi className="bank-grade-numeral num-tabular" aria-hidden="true">{faNum(grade, lang)}</bdi>
+              <strong>{t('common.gradeNumber', { grade: faNum(grade, lang) })}</strong>
+              <span className="bank-grade-count quiet-meta">
+                {gradeCounts && t('packs.count', { count: faNum(gradeCounts[index], lang) })}
+              </span>
             </Link>
           </li>
         ))}
+        <li className="bank-all-tile">
+          <Link to="/bank?view=all" className="bank-tile quiet-link inset-row">
+            <span className="desk-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false">
+              <circle cx="13.5" cy="13.5" r="6.5" /><path d="m18.5 18.5 6 6M10 13.5h7" />
+            </svg></span>
+            <strong>{t('bank.allQuestions')}</strong>
+            <span className="subject-dot-strip" aria-hidden="true"><i /><i /><i /><i /></span>
+            <span className="row-chevron" aria-hidden="true" />
+          </Link>
+        </li>
       </ul>
-      <div className="row">
-        <Link to="/bank?view=all" className="btn">{t('bank.allQuestions')}</Link>
-      </div>
       <RecallShelf />
     </div>
   );

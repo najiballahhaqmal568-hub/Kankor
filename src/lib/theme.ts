@@ -21,13 +21,19 @@ export function useTheme() {
   return useSyncExternalStore(subscribeTheme, getTheme, getTheme);
 }
 
+export function isLightTheme(theme: Theme): boolean {
+  return theme === 'light' || theme === 'sepia';
+}
+
 export function applyTheme(theme: Theme) {
   saveThemePreference(theme);
-  const color = COLORS[theme];
+  let color = COLORS[theme];
   if (typeof document !== 'undefined') {
-    document.documentElement.dataset.theme = theme;
+    const root = document.documentElement;
+    root.dataset.theme = theme;
+    color = getComputedStyle(root).getPropertyValue('--bg').trim() || color;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
   }
-  void syncStatusBar(theme === 'dark' || theme === 'blackout' ? 'dark' : 'light', color);
+  void syncStatusBar(isLightTheme(theme) ? 'light' : 'dark', color);
   for (const listener of listeners) listener(theme);
 }

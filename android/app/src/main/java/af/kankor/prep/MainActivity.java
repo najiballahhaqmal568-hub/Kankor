@@ -2,12 +2,15 @@ package af.kankor.prep;
 
 import android.content.ClipData;
 import android.content.Intent;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.HapticFeedbackConstants;
+import android.view.Window;
 import android.webkit.WebView;
 import androidx.core.content.FileProvider;
+import androidx.core.view.WindowCompat;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -96,6 +99,24 @@ public class MainActivity extends BridgeActivity {
                 stream.write(bytes);
             }
             return FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", file);
+        }
+
+        @PluginMethod
+        @SuppressWarnings("deprecation")
+        public void setNavigationBarAppearance(PluginCall call) {
+            String color = call.getString("color");
+            if (color == null || !color.matches("#[0-9a-fA-F]{6}")) {
+                call.reject("Expected a six-digit canvas color");
+                return;
+            }
+            boolean darkIcons = Boolean.TRUE.equals(call.getBoolean("darkIcons"));
+            getActivity().runOnUiThread(() -> {
+                Window window = getActivity().getWindow();
+                window.setNavigationBarColor(Color.parseColor(color));
+                WindowCompat.getInsetsController(window, window.getDecorView())
+                    .setAppearanceLightNavigationBars(darkIcons);
+                call.resolve();
+            });
         }
 
         private static int feedbackFor(String kind) {

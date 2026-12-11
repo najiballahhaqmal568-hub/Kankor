@@ -193,8 +193,8 @@ export default function PackManager() {
 
   return (
     <section ref={section} id="packs" className="inset-group settings-section stack" aria-labelledby="packs-title">
-      <h2 id="packs-title">{t('packs.title')}</h2>
-      <div className="row">
+      <div className="pack-heading">
+        <h2 id="packs-title">{t('packs.title')}</h2>
         <button type="button" className="btn" disabled={!installed || !!action} onClick={() => fileInput.current?.click()}>
           {t('packs.import')}
         </button>

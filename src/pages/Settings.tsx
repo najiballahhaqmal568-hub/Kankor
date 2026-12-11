@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useI18n, t as translate, type AppLang, type TranslationKey } from '../lib/i18n';
-import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
 import DailyGoalChoices from '../components/DailyGoalChoices';
 import {
   completeOnboarding, saveDailyTarget, saveHapticsEnabled, saveSoundEnabled, saveSwipeNavigation,
@@ -8,9 +8,11 @@ import {
 } from '../lib/settings';
 import { playMicroAudio } from '../lib/microAudio';
 import InstallShare from '../components/InstallShare';
+import MathText from '../components/MathText';
+import SettingsDisclosure from '../components/SettingsDisclosure';
 import ReadingSize from '../components/ReadingSize';
 import { applyReadingPreferences, useReadingPreferences } from '../lib/readingPreferences';
-import { applyTheme, THEMES, useTheme } from '../lib/theme';
+import { applyTheme, useTheme, type Theme } from '../lib/theme';
 import { BackupValidationError, clearAllProgress, exportProgressBackup, importProgressBackup } from '../db/backup';
 import { clearPlanDraft } from '../lib/planDraft';
 import { useConfirmSheet } from '../components/ConfirmSheet';
@@ -20,6 +22,7 @@ import VoiceNotesSettings from '../components/VoiceNotesSettings';
 import { BANK_VERSION } from '../data/bank';
 import { faNum } from '../lib/format';
 
+const THEME_PREVIEWS = ['light', 'dark', 'sepia', 'blackout'] as const satisfies readonly Theme[];
 const LANGUAGES = ['fa-AF', 'ps-AF'] as const satisfies readonly AppLang[];
 
 export default function Settings() {
@@ -108,15 +111,7 @@ export default function Settings() {
   return (
     <div className="reading-list settings-list stack">
       <h1 className="page-title">{t('common.settings')}</h1>
-      <Link to="/family-report" className="inset-group quiet-link inset-row">
-        {t('family.title')}<span className="row-chevron" aria-hidden="true" />
-      </Link>
-
-      <Link to="/stats" className="inset-group quiet-link inset-row">
-        {t('home.stats')}<span className="row-chevron" aria-hidden="true" />
-      </Link>
-
-      <section className="inset-group settings-section row spread" aria-labelledby="app-language">
+      <section className="inset-group settings-section settings-language row spread" aria-labelledby="app-language">
         <h3 id="app-language">{t('settings.appLanguage')}</h3>
         <div className="segmented-control language-options" role="group" aria-labelledby="app-language">
           {LANGUAGES.map((option) => (
@@ -137,20 +132,28 @@ export default function Settings() {
         <h3>{t('settings.appearance')}</h3>
         <div className="settings-theme">
           <span id="settings-theme-label">{t('settings.theme')}</span>
-          <div className="segmented-control theme-options" role="group" aria-labelledby="settings-theme-label">
-            {THEMES.map((choice) => (
-              <button type="button" key={choice} aria-pressed={theme === choice} onClick={() => applyTheme(choice)}>
-                {t(`settings.${choice}`)}
+          <div className="theme-options" role="group" aria-labelledby="settings-theme-label">
+            {THEME_PREVIEWS.map((choice) => (
+              <button type="button" className="theme-choice" key={choice} aria-pressed={theme === choice}
+                aria-label={t(`settings.${choice}`)} onClick={() => applyTheme(choice)}>
+                <span className="theme-miniature" data-theme-preview={choice} aria-hidden="true">
+                  <i className="theme-miniature-header" /><i className="theme-miniature-paper" /><i className="theme-miniature-action" />
+                </span>
+                <span className="theme-choice-caption">
+                  <strong>{t(choice === 'blackout' ? 'settings.blackoutShort' : `settings.${choice}`)}</strong>
+                  {choice === 'blackout' && <small>{t('settings.batterySaver')}</small>}
+                </span>
+                <span className="theme-check" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" focusable="false"><path d="m4 8 2.5 2.5L12 5" /></svg>
+                </span>
               </button>
             ))}
           </div>
         </div>
-        <div className="row spread settings-row">
+        <div className="settings-row reading-spacing">
           <span>{t('settings.fontSize')}</span>
           <ReadingSize />
         </div>
-        <InteractionSwitch label="settings.highContrast" description="settings.highContrastDescription"
-          enabled={reading.highContrast} onChange={(highContrast) => applyReadingPreferences({ ...reading, highContrast })} />
         <div className="settings-row reading-spacing">
           <span id="reading-spacing-label">{t('settings.lineSpacing')}</span>
           <div className="segmented-control" role="group" aria-labelledby="reading-spacing-label">
@@ -162,9 +165,15 @@ export default function Settings() {
             ))}
           </div>
         </div>
+        <div className="reading-specimen">
+          <span className="quiet-meta">{t('settings.readingSpecimen')}</span>
+          <p className="reading-specimen-text"><MathText text={t('settings.readingSample')} /></p>
+        </div>
+        <InteractionSwitch label="settings.highContrast" description="settings.highContrastDescription"
+          enabled={reading.highContrast} onChange={(highContrast) => applyReadingPreferences({ ...reading, highContrast })} />
       </div>
 
-      <section className="inset-group settings-section stack" aria-labelledby="interaction-preferences">
+      <section className="inset-group settings-section settings-controls stack" aria-labelledby="interaction-preferences">
         <h3 id="interaction-preferences">{t('settings.interactions')}</h3>
         <InteractionSwitch label="settings.swipeNavigation" enabled={swipeEnabled} onChange={saveSwipeNavigation} />
         <InteractionSwitch label="settings.haptics" description="settings.hapticsDescription"
@@ -174,60 +183,63 @@ export default function Settings() {
             saveSoundEnabled(enabled);
             if (enabled) playMicroAudio('toggle');
           }} />
+        <div className="settings-daily-goal stack">
+          <h3 id="daily-goal" ref={dailyGoalHeading} tabIndex={-1}>{t('dailyGoal.title')}</h3>
+          <p className="small muted">{t('dailyGoal.settingsDescription')}</p>
+          <DailyGoalChoices value={target} onChange={(choice) => {
+            saveDailyTarget(choice);
+            completeOnboarding();
+          }} />
+        </div>
       </section>
 
-      <section className="inset-group settings-section stack" aria-labelledby="daily-goal">
-        <h3 id="daily-goal" ref={dailyGoalHeading} tabIndex={-1}>{t('dailyGoal.title')}</h3>
-        <p className="small muted">{t('dailyGoal.settingsDescription')}</p>
-        <DailyGoalChoices value={target} onChange={(choice) => {
-          saveDailyTarget(choice);
-          completeOnboarding();
-        }} />
-      </section>
-
-      <InstallShare />
       <PackManager />
-      <QuestionReportsSettings />
-      <VoiceNotesSettings />
 
-      <div className="inset-group settings-section stack">
-        <h3>{t('settings.backupRestore')}</h3>
-        <p className="small muted">{t('settings.backupContents')}</p>
-        <p className="small muted">{t('voice.localOnly')}</p>
-        <button className="btn" onClick={downloadBackup} disabled={busy}>
-          {t('settings.downloadBackup')}
-        </button>
-        <button className="btn" onClick={() => backupInput.current?.click()} disabled={busy}>
-          {t('settings.restoreBackup')}
-        </button>
-        <input ref={backupInput} type="file" accept=".json,application/json" onChange={restoreBackup} hidden />
-      </div>
-
-      <div className="inset-group settings-section">
-        <h3>{t('settings.data')}</h3>
+      <section className="inset-group settings-section settings-about stack" aria-labelledby="settings-about">
+        <h3 id="settings-about">{t('settings.about')}</h3>
+        <Link to="/family-report" className="quiet-link inset-row">
+          {t('family.title')}<span className="row-chevron" aria-hidden="true" />
+        </Link>
+        <div className="settings-about-links">
+          <Link to="/stats" className="quiet-link inset-row">
+            {t('home.stats')}<span className="row-chevron" aria-hidden="true" />
+          </Link>
+          <Link to="/stars" className="quiet-link inset-row">
+            {t('stars.title')}<span className="row-chevron" aria-hidden="true" />
+          </Link>
+        </div>
         <p className="small muted">
-          {t('settings.localData')}
+          {t('settings.description')} · {t('settings.bankVersion', { version: faNum(BANK_VERSION, lang) })}
         </p>
-        <button className="btn btn-destructive" onClick={clearProgress} disabled={busy}>
-          {t('settings.clearProgress')}
-        </button>
-      </div>
+        <InstallShare />
+      </section>
 
-      {feedback && (
-        <p className="inset-group settings-section" role={feedback.ok ? 'status' : 'alert'}>
-          {feedback.message instanceof BackupValidationError ? feedback.message.localizedMessage(lang) : t(feedback.message)}
-        </p>
-      )}
-
-      <div className="inset-group settings-section">
-        <h3>{t('settings.about')}</h3>
-        <p className="small muted">
-          {t('settings.description')}
-          <br />
-          {t('settings.bankVersion', { version: faNum(BANK_VERSION) })}
-        </p>
-        <Link to="/stars" className="quiet-link">{t('stars.title')}<span className="row-chevron" aria-hidden="true" /></Link>
-      </div>
+      <details className="inset-group settings-section settings-advanced">
+        <summary>{t('settings.advanced')}<span className="row-chevron" aria-hidden="true" /></summary>
+        <SettingsDisclosure label={t('settings.backupRestore')}>
+          <p className="small muted">{t('settings.backupContents')} {t('voice.localOnly')}</p>
+          <div className="settings-button-grid">
+            <button type="button" className="btn" onClick={downloadBackup} disabled={busy}>{t('settings.downloadBackup')}</button>
+            <button type="button" className="btn" onClick={() => backupInput.current?.click()} disabled={busy}>
+              {t('settings.restoreBackup')}
+            </button>
+          </div>
+          <input ref={backupInput} type="file" accept=".json,application/json" onChange={restoreBackup} hidden />
+        </SettingsDisclosure>
+        <VoiceNotesSettings />
+        <QuestionReportsSettings />
+        <SettingsDisclosure label={t('settings.clearProgress')}>
+          <p className="small muted">{t('settings.localData')}</p>
+          <button type="button" className="btn btn-destructive" onClick={clearProgress} disabled={busy}>
+            {t('settings.clearProgress')}
+          </button>
+        </SettingsDisclosure>
+        {feedback && (
+          <p className="settings-feedback" role={feedback.ok ? 'status' : 'alert'}>
+            {feedback.message instanceof BackupValidationError ? feedback.message.localizedMessage(lang) : t(feedback.message)}
+          </p>
+        )}
+      </details>
     </div>
   );
 }
@@ -236,12 +248,13 @@ function InteractionSwitch({ label, description, enabled, onChange }: {
   label: TranslationKey; description?: TranslationKey; enabled: boolean; onChange: (enabled: boolean) => void;
 }) {
   const { t } = useI18n();
-  return <div className="interaction-control">
-    <button type="button" className="btn swipe-preference" role="switch" aria-checked={enabled}
-      aria-label={t(label)} aria-describedby={description} onClick={() => onChange(!enabled)}>
-      <span>{t(label)}</span>
-      <strong aria-hidden="true">{t(enabled ? 'settings.swipeOn' : 'settings.swipeOff')}</strong>
-    </button>
-    {description && <p className="small muted" id={description}>{t(description)}</p>}
-  </div>;
+  const descriptionId = useId();
+  return <button type="button" className="interaction-control" role="switch" aria-checked={enabled}
+    aria-label={t(label)} aria-describedby={description ? descriptionId : undefined} onClick={() => onChange(!enabled)}>
+    <span className="interaction-copy">
+      <strong>{t(label)}</strong>
+      {description && <small id={descriptionId} className="muted">{t(description)}</small>}
+    </span>
+    <span className="switch-track" aria-hidden="true"><span className="switch-thumb" /></span>
+  </button>;
 }

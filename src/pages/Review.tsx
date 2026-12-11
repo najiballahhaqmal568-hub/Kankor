@@ -20,6 +20,7 @@ import { prepareMicroAudio } from '../lib/microAudio';
 import { getDailyTarget } from '../lib/settings';
 import { adjustSm2QualityForHint, type HintLevel } from '../logic/hintLadder';
 import { ScratchpadControl } from '../components/Scratchpad';
+import { SHORT_REVIEW_LIMIT } from '../logic/dailyCoach';
 import type { ScratchPages } from '../logic/scratchpad';
 
 interface ReviewCardProps {
@@ -167,6 +168,15 @@ export default function Review() {
     });
   }
 
+  function continueReview() {
+    setParams((current) => {
+      const next = new URLSearchParams(current);
+      next.delete('batch');
+      next.delete('subject');
+      return next;
+    }, { replace: true });
+  }
+
   async function grade(card: SrsCard, quality: number, assistance?: 'hint' | 'solution') {
     const { questionId } = card;
     if (gradingRef.current || reviewedIds.has(questionId)) return;
@@ -202,7 +212,10 @@ export default function Review() {
   const dueCounts = countDueBySubject(allDueCards);
   const subjects = Object.keys(dueCounts).sort((a, b) => subjectLabel(a).localeCompare(subjectLabel(b), lang));
   const queue = filterDueCardsBySubject(allDueCards, selectedSubject);
-  const card = queue[0];
+  const shortBatch = params.get('batch') === 'short';
+  const reviewedCount = reviewedIds.size;
+  const batchDone = shortBatch && reviewedCount >= SHORT_REVIEW_LIMIT;
+  const card = batchDone ? undefined : queue[0];
   const questionId = card?.questionId;
   const loadedQuestion = useLiveQuery(async () => ({
     id: questionId,
@@ -220,7 +233,9 @@ export default function Review() {
   if (!cards || (questionId && !question)) return <p className="muted">{t('common.loading')}</p>;
 
   const subjectTotal = filterDueCardsBySubject(cards, selectedSubject).length;
-  const reviewedCount = reviewedIds.size;
+  const position = shortBatch
+    ? { current: reviewedCount + 1, total: Math.min(cards.length, SHORT_REVIEW_LIMIT) }
+    : { current: subjectTotal - queue.length + 1, total: subjectTotal };
 
   return (
     <div className="stack">
@@ -228,12 +243,12 @@ export default function Review() {
         <h1 className="page-title" style={{ margin: 0 }}>{t('review.title')}</h1>
         {question && (
           <span className="chip">
-            {t('common.position', { current: faNum(subjectTotal - queue.length + 1), total: faNum(subjectTotal) })}
+            {t('common.position', { current: faNum(position.current), total: faNum(position.total) })}
           </span>
         )}
       </div>
 
-      {allDueCards.length > 0 && (
+      {!batchDone && allDueCards.length > 0 && (
         <div className="filter-group" role="group" aria-label={t('review.filterBySubject')}>
           <button
             type="button"
@@ -260,7 +275,13 @@ export default function Review() {
       )}
 
       {scheduleChanged && <p className="small muted" role="status">{t('review.scheduleChanged')}</p>}
-      {question && card ? (
+      {batchDone ? (
+        <EmptyState title={t('review.batchDone')}
+          guidance={allDueCards.length ? t('surface.reviewQueue', { count: faNum(allDueCards.length) })
+            : t('review.done', { count: faNum(reviewedCount) })}
+          primary={{ label: t('app.home'), to: '/' }}
+          secondary={allDueCards.length ? { label: t('review.continueQueue'), onClick: continueReview } : undefined} />
+      ) : question && card ? (
         <ReviewCard
           key={JSON.stringify([selectedSubject, question.id])}
           question={question}

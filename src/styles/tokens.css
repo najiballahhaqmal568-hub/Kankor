@@ -1,5 +1,7 @@
 /* Exam paper and ink. Dark remains the default until a preference is applied. */
 :root,
+[data-theme-preview='dark'],
+[data-theme-preview='blackout'],
 :root[data-theme='dark'] {
   --scratch-sheet-tint: rgb(28 28 30 / 82%);
   --scratch-backdrop-tint: rgb(0 0 0 / 16%);
@@ -67,6 +69,7 @@
   --flag: #d2a35c;
 }
 
+[data-theme-preview='blackout'],
 :root[data-theme='blackout'] {
   --scratch-sheet-tint: rgb(0 0 0 / 82%);
   color-scheme: dark;
@@ -92,6 +95,7 @@
   --skeleton-highlight: var(--surface-2);
 }
 
+[data-theme-preview='light'],
 :root[data-theme='light'] {
   --scratch-sheet-tint: rgb(255 255 255 / 84%);
   color-scheme: light;
@@ -158,6 +162,7 @@
   --flag: #c27803;
 }
 
+[data-theme-preview='sepia'],
 :root[data-theme='sepia'] {
   --scratch-sheet-tint: rgb(244 236 216 / 84%);
   color-scheme: light;
@@ -257,6 +262,8 @@
   --line-height-reading: 1.85;
   --word-spacing-reading: 0.025em;
   --study-font-scale: 1;
+  --study-text-base: 17px;
+  --ease-switch: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   --font-family: 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif;
   --font-num: var(--font-family);

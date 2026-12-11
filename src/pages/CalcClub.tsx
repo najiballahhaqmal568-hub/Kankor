@@ -157,7 +157,7 @@ export default function CalcClub() {
             <bdi>{time(elapsed)}</bdi>
           </span></div>} />
         <div className="study-reading stack">
-          <div className="study-question calc-question stack" key={question.id} ref={study.questionRef} tabIndex={-1}
+          <div className="study-question question-view calc-question stack" key={question.id} ref={study.questionRef} tabIndex={-1}
             data-turn={study.direction}>
             <p className="muted small">{t(`calc.category.${question.category}`)}</p>
             <h2>{t(question.promptKey)}</h2>

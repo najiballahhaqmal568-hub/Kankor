@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { clearAllVoiceNotes, getVoiceNotesStorageSummary } from '../db/voiceNotes';
 import { faNum } from '../lib/format';
@@ -6,9 +6,10 @@ import { useI18n } from '../lib/i18n';
 import { formatBytesLabel } from '../logic/voiceNotes';
 import { useConfirmSheet } from './ConfirmSheet';
 
+import SettingsDisclosure from './SettingsDisclosure';
+
 export default function VoiceNotesSettings() {
   const { t, lang } = useI18n();
-  const id = useId();
   const confirm = useConfirmSheet();
   const [armed, setArmed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -37,8 +38,7 @@ export default function VoiceNotesSettings() {
   }
 
   return (
-    <section className="inset-group settings-section stack voice-storage" aria-labelledby={id}>
-      <h3 id={id}>{t('voice.storage')}</h3>
+    <SettingsDisclosure label={t('voice.storage')} className="voice-storage">
       <p className="small muted">{t('voice.localOnly')}</p>
       {summary === undefined && <p role="status">{t('common.loading')}</p>}
       {summary === null && <p role="alert">{t('voice.loadError')}</p>}
@@ -47,7 +47,7 @@ export default function VoiceNotesSettings() {
       </p>}
       {!!summary?.count && (armed ? <div className="stack">
         <p>{t('voice.clearConfirm')}</p>
-        <div className="row">
+        <div className="settings-button-grid">
           <button type="button" className="btn" disabled={busy} onClick={() => setArmed(false)}>{t('common.cancel')}</button>
           <button type="button" className="btn btn-destructive" disabled={busy} onClick={() => void clear()}>
             {t('voice.clearContinue')}
@@ -58,6 +58,6 @@ export default function VoiceNotesSettings() {
         setResult(undefined);
       }}>{t('voice.clearAll')}</button>)}
       {result && <p role={result === 'success' ? 'status' : 'alert'}>{t(result === 'success' ? 'voice.clearDone' : 'voice.clearError')}</p>}
-    </section>
+    </SettingsDisclosure>
   );
 }

@@ -3,11 +3,11 @@ import type { DailyGoalProgress } from '../lib/dailyGoal';
 import { faNum } from '../lib/format';
 import { useI18n } from '../lib/i18n';
 
-export default function DailyGoalRing({ progress }: { progress: DailyGoalProgress }) {
+export default function DailyGoalRing({ progress, compact = false }: { progress: DailyGoalProgress; compact?: boolean }) {
   const { t } = useI18n();
   const { todayAnsweredCount, dailyTarget, progressRatio, goalMet, currentStreakDays, streakStatus } = progress;
   return (
-    <div className="daily-goal-summary">
+    <div className={compact ? "daily-goal-summary daily-goal-compact" : "daily-goal-summary"}>
       <div className="daily-goal-ring" role="progressbar" aria-label={t('dailyGoal.title')}
         aria-valuemin={0} aria-valuemax={dailyTarget} aria-valuenow={Math.min(todayAnsweredCount, dailyTarget)}
         aria-valuetext={t('dailyGoal.progress', { count: faNum(todayAnsweredCount), target: faNum(dailyTarget) })}>
@@ -18,7 +18,7 @@ export default function DailyGoalRing({ progress }: { progress: DailyGoalProgres
         </svg>
         <bdi className="num-tabular">{faNum(todayAnsweredCount)}/{faNum(dailyTarget)}</bdi>
       </div>
-      <div className="daily-goal-status">
+      {!compact && <div className="daily-goal-status">
         <Link className="daily-goal-link" to="/settings#daily-goal">{t('dailyGoal.title')}</Link>
         {goalMet && <span className="small">{t('dailyGoal.met')}</span>}
         <span className="chip daily-streak num-tabular">
@@ -26,7 +26,7 @@ export default function DailyGoalRing({ progress }: { progress: DailyGoalProgres
             count: faNum(currentStreakDays),
           })}
         </span>
-      </div>
+      </div>}
     </div>
   );
 }
