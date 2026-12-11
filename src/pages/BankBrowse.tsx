@@ -22,8 +22,7 @@ export function BankGrades() {
   })).catch(() => undefined), []);
   return (
     <div className="reading-list stack">
-      <h1 className="page-title">{t('bank.title')}</h1>
-      <BankNavigation current="/bank" showCalculation />
+      <BankNavigation current="/bank" showCalculation heading={<h1 className="page-title">{t('bank.title')}</h1>} />
       <h2 className="bank-choice-heading">{t('bank.chooseGrade')}</h2>
       <ul className="bank-tile-grid bank-grade-grid">
         {CURRICULUM_GRADES.map((grade, index) => (
@@ -122,11 +121,12 @@ export function BankSubjects({ grade }: { grade: GradeLevel }) {
 
   return (
     <div className="reading-list stack">
-      <div className="row spread bank-browse-header">
-        <h1 className="page-title">{t('common.gradeNumber', { grade: faNum(grade) })}</h1>
-        <Link to="/bank" className="btn">{t('bank.changeGrade')}</Link>
-      </div>
-      <BankNavigation current="/bank" showCalculation />
+      <BankNavigation current="/bank" showCalculation heading={
+        <div className="row spread bank-browse-header">
+          <h1 className="page-title">{t('common.gradeNumber', { grade: faNum(grade) })}</h1>
+          <Link to="/bank" className="btn">{t('bank.changeGrade')}</Link>
+        </div>
+      } />
       <h2 className="bank-choice-heading">{t('bank.chooseSubject')}</h2>
       {database === undefined && <p className="muted" role="status">{t('common.loading')}</p>}
       {database === null && <p role="alert">{t('bank.loadError')}</p>}
