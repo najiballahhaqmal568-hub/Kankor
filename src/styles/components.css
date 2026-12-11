@@ -2454,9 +2454,6 @@
   padding: var(--space-2) var(--space-3) var(--space-3);
 }
 .scratchpad-canvas {
-  --scratch-ink: var(--text);
-  --scratch-accent: var(--accent-ink);
-  --scratch-alert: var(--wrong);
   display: block;
   inline-size: 100%;
   block-size: clamp(8rem, 42vh, 26rem);
@@ -2470,17 +2467,31 @@
   border-color: var(--accent-ink);
   background: var(--accent-bg);
 }
-.scratch-color { min-inline-size: var(--tap-target); }
-.scratch-color > span {
-  display: inline-block;
-  inline-size: var(--space-3);
-  block-size: var(--space-3);
-  border-radius: 50%;
-  background: currentColor;
+.scratchpad-tools { flex-wrap: wrap; }
+.study-scratch-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-1); }
+.study-scratch-row { margin-block-end: var(--space-2); }
+.scratchpad-trigger { min-inline-size: var(--tap-target); }
+.scratchpad-sheet.scratchpad-translucent { background: var(--scratch-sheet-tint); }
+.scratchpad-translucent::backdrop { background: var(--scratch-backdrop-tint); }
+.scratchpad-translucent .scratchpad-canvas { background: transparent; }
+@media (prefers-reduced-transparency: reduce) {
+  .scratch-transparency { display: none; }
+  .scratchpad-sheet.scratchpad-translucent { background: var(--surface); }
+  .scratchpad-translucent::backdrop { background: var(--modal-backdrop); }
+  .scratchpad-translucent .scratchpad-canvas { background: var(--bg); }
 }
-.scratch-ink { color: var(--text); }
-.scratch-accent { color: var(--accent-ink); }
-.scratch-alert { color: var(--wrong); }
+.hint-ladder {
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-inline-start: .2rem solid var(--accent-ink);
+  border-radius: var(--radius-control);
+  margin-block-end: var(--space-3);
+  overflow-wrap: anywhere;
+}
+.hint-ladder :is(h4, p, ul) { margin-block: 0; }
+.hint-ladder .btn { justify-self: start; }
+.hint-evidence { border-block-start: 1px solid var(--border); padding-block-start: var(--space-2); }
+.hint-reasons { padding-inline-start: var(--space-5); }
 
 .share-text {
   inline-size: 100%;

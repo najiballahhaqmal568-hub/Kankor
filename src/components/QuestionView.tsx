@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useI18n } from '../lib/i18n';
 import { getCurriculumNode } from '../data/curriculum';
 import type { Question } from '../data/schema';
@@ -10,6 +10,8 @@ import QuestionDiagram from './QuestionDiagram';
 import QuestionReportAction from './QuestionReportAction';
 import { haptics } from '../lib/haptics';
 import { useAnnouncer } from './LiveAnnouncer';
+import { selectEliminatedOptionIndices } from '../logic/hintLadder';
+import HintLadder, { type HintControls } from './HintLadder';
 
 interface Props {
   question: Question;
@@ -28,6 +30,8 @@ interface Props {
   allowReporting?: boolean;
   gradedOnSelect?: boolean;
   mistakeFeedback?: ReactNode;
+  hints?: HintControls;
+  solutionOnly?: boolean;
 }
 
 export default function QuestionView({
@@ -45,16 +49,24 @@ export default function QuestionView({
   allowReporting,
   gradedOnSelect,
   mistakeFeedback,
+  hints,
+  solutionOnly = false,
 }: Props) {
   const { lang, t, subjectLabel, difficultyLabel } = useI18n();
   const announce = useAnnouncer();
   const node = getCurriculumNode(question.curriculum_node_id);
   const contentLang = question.language === 'dari' ? 'fa-AF' : undefined;
   const detailsId = useId();
+  const solutionNotice = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (solutionOnly) solutionNotice.current?.focus();
+  }, [solutionOnly]);
   const diagram = question.diagram && <QuestionDiagram key={`diagram-${question.id}`} diagram={question.diagram} lang={contentLang} />;
   const [expandedFor, setExpandedFor] = useState<string>();
-  const expanded = expandedFor === question.id;
+  const expanded = solutionOnly || expandedFor === question.id;
   const canEliminate = !revealed && !!onSelect && !!onToggleEliminated;
+  const canUseHints = !revealed && !!onSelect && !!hints && question.source_type !== 'kankor_form';
+  const hintRemoved = canUseHints && hints.level === 2 ? selectEliminatedOptionIndices(question) : [];
   const optionLabel = (i: number) => faNum(i + 1);
   const correctIndex = getCorrectIndex(question);
   const wasWrong = revealed && selected != null && selected !== correctIndex;
@@ -88,10 +100,12 @@ export default function QuestionView({
       <h3 className="question-stem" lang={contentLang}><MathText text={question.question} /></h3>
       {question.diagram?.placement !== 'above-stem' && diagram}
 
+      {canUseHints && <HintLadder question={question} removed={hintRemoved} contentLang={contentLang} {...hints} />}
       <div className="options">
         {question.options.map((opt, i) => {
           const isCorrect = i === correctIndex;
           const isSelected = i === selected;
+          const removedByHint = hintRemoved.includes(i);
           const isEliminated = canEliminate && eliminated?.includes(i) === true;
           let cls = 'option';
           if (revealed) {
@@ -100,7 +114,7 @@ export default function QuestionView({
           } else if (isSelected) {
             cls += ' option-selected';
           }
-          if (isEliminated) cls += ' option-eliminated';
+          if (isEliminated || removedByHint) cls += ' option-eliminated';
           return (
             <div key={i} className={canEliminate ? 'option-choice has-elimination' : 'option-choice'}>
               <button
@@ -111,15 +125,15 @@ export default function QuestionView({
                   onSelect?.(i);
                   if (isEliminated) announce(t('study.announceRestored', { option: optionLabel(i) }));
                 }}
-                disabled={revealed || !onSelect}
+                disabled={revealed || !onSelect || removedByHint}
                 aria-pressed={isSelected}
-                aria-label={isEliminated ? t('question.eliminatedOption', { option: optionLabel(i), text: opt.text }) : undefined}
+                aria-label={isEliminated || removedByHint ? t('question.eliminatedOption', { option: optionLabel(i), text: opt.text }) : undefined}
               >
                 <span className="option-label num-tabular">{optionLabel(i)}</span>
                 <span className="option-text" lang={contentLang}><MathText text={opt.text} /></span>
                 <span className="option-mark">{revealed && (isCorrect ? '✓' : isSelected ? '✕' : '')}</span>
               </button>
-              {canEliminate && (
+              {canEliminate && !removedByHint && (
                 <button type="button" className="btn option-strike" aria-pressed={isEliminated}
                   aria-label={t('question.eliminateOption', { option: optionLabel(i) })}
                   onClick={() => {
@@ -139,6 +153,7 @@ export default function QuestionView({
 
       {revealed && (
         <div className="explanations">
+          {solutionOnly && <p className="small muted" role="status" tabIndex={-1} ref={solutionNotice}>{t('hint.solutionOnly')}</p>}
           <div className="row spread explanation-heading">
             <h4>{t('question.textbookExplanation')}</h4>
             {textbook && <span className="textbook-tag small num-tabular">{textbook}</span>}
@@ -161,12 +176,12 @@ export default function QuestionView({
           {wasWrong && mistakeFeedback}
           {otherReasons.length > 0 && (
             <div className="other-explanations">
-              <button type="button" className="disclosure-button"
+              {!solutionOnly && <button type="button" className="disclosure-button"
                 aria-expanded={expanded} aria-controls={detailsId}
                 onClick={() => setExpandedFor(expanded ? undefined : question.id)}>
                 {t(expanded ? 'question.hideOtherReasons' : 'question.showOtherReasons')}
                 <span className="disclosure-chevron" aria-hidden="true" />
-              </button>
+              </button>}
               <div id={detailsId} className="disclosure-panel" aria-hidden={!expanded}>
                 <ul>
                   {otherReasons.map(({ i, text }) => (

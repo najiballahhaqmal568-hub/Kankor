@@ -18,18 +18,24 @@ import { countDueBySubject, filterDueCardsBySubject, previewSm2Intervals } from 
 import { haptics } from '../lib/haptics';
 import { prepareMicroAudio } from '../lib/microAudio';
 import { getDailyTarget } from '../lib/settings';
+import { adjustSm2QualityForHint, type HintLevel } from '../logic/hintLadder';
+import { ScratchpadControl } from '../components/Scratchpad';
+import type { ScratchPages } from '../logic/scratchpad';
 
 interface ReviewCardProps {
   question: Question;
   card: SrsCard;
-  onGrade: (quality: number) => void;
+  onGrade: (quality: number, assistance?: 'hint' | 'solution') => void;
+  scratchPages: ScratchPages;
   saving: boolean;
   saveError: boolean;
 }
 
-function ReviewCard({ question, card, onGrade, saving, saveError }: ReviewCardProps) {
+function ReviewCard({ question, card, onGrade, scratchPages, saving, saveError }: ReviewCardProps) {
   const { lang, t } = useI18n();
   const [selected, setSelected] = useState<number | null>(null);
+  const [hintLevel, setHintLevel] = useState<HintLevel>(0);
+  const [solutionOnly, setSolutionOnly] = useState(false);
   const [sessionId] = useState(createStudyAnswerSession);
   const [savingAnswer, setSavingAnswer] = useState(false);
   const [answerError, setAnswerError] = useState(false);
@@ -37,7 +43,9 @@ function ReviewCard({ question, card, onGrade, saving, saveError }: ReviewCardPr
   const correctIndex = getCorrectIndex(question);
   const correct = selected === correctIndex;
   const now = Date.now();
-  const previews = selected === null ? [] : previewSm2Intervals(card, now);
+  const revealed = selected !== null || solutionOnly;
+  const previews = revealed ? previewSm2Intervals(card, now) : [];
+  const assistedQuality = adjustSm2QualityForHint(5, hintLevel, correct);
   const interval = (quality: number) => t('review.nextInterval', {
     interval: formatSm2Interval(previews[quality].dueDate - now, lang),
   });
@@ -45,12 +53,15 @@ function ReviewCard({ question, card, onGrade, saving, saveError }: ReviewCardPr
   return (
     <>
       <div className="card">
+        <div className="row study-scratch-row"><ScratchpadControl questionId={question.id} pages={scratchPages} /></div>
         <QuestionView
           allowReporting
           gradedOnSelect
           question={question}
           selected={selected}
-          revealed={selected != null}
+          revealed={revealed}
+          solutionOnly={solutionOnly}
+          hints={{ level: hintLevel, onAdvance: setHintLevel, onSolve: () => setSolutionOnly(true) }}
           mistakeFeedback={selected != null && !correct &&
             <MistakeCausePicker answer={studyMistakeAnswer(sessionId, question, selected, 'review')} />}
           onSelect={savingAnswer ? undefined : async (index) => {
@@ -79,8 +90,16 @@ function ReviewCard({ question, card, onGrade, saving, saveError }: ReviewCardPr
       {saveError && <p className="card" role="alert">{t('review.saveError')}</p>}
       {answerError && <p className="card" role="alert">{t('memory.answerSaveError')}</p>}
 
-      {selected == null ? (
+      {!revealed ? (
         <p className="small muted">{t('review.chooseAnswer')}</p>
+      ) : solutionOnly || (correct && hintLevel > 0) ? (
+        <div className="stack">
+          {!solutionOnly && <p className="small muted">{t('hint.reviewAssist')}</p>}
+          <button type="button" className="btn btn-primary review-rating" disabled={saving}
+            onClick={() => onGrade(solutionOnly ? 2 : assistedQuality, solutionOnly ? 'solution' : 'hint')}>
+            <span>{t('review.nextCard')}</span><small>{interval(solutionOnly ? 2 : assistedQuality)}</small>
+          </button>
+        </div>
       ) : correct ? (
         <div className="stack">
           <p className="small" style={{ color: 'var(--correct)', margin: 0 }}>{t('review.rate')}</p>
@@ -115,6 +134,7 @@ export default function Review() {
   const [saving, setSaving] = useState(false);
   const [failedId, setFailedId] = useState<string>();
   const [scheduleChanged, setScheduleChanged] = useState(false);
+  const [scratchPages] = useState<ScratchPages>(() => new Map());
   const gradingRef = useRef(false);
 
   useEffect(() => {
@@ -128,6 +148,7 @@ export default function Review() {
   }, [loadVersion]);
 
   function reload() {
+    scratchPages.clear();
     setLoadError(false);
     setScheduleChanged(false);
     setCards(undefined);
@@ -146,7 +167,7 @@ export default function Review() {
     });
   }
 
-  async function grade(card: SrsCard, quality: number) {
+  async function grade(card: SrsCard, quality: number, assistance?: 'hint' | 'solution') {
     const { questionId } = card;
     if (gradingRef.current || reviewedIds.has(questionId)) return;
     gradingRef.current = true;
@@ -155,10 +176,11 @@ export default function Review() {
     setScheduleChanged(false);
     const play = prepareMicroAudio();
     try {
-      if (await gradeCard(questionId, quality, Date.now(), card, getDailyTarget())) {
+      if (await gradeCard(questionId, quality, Date.now(), card, getDailyTarget(), assistance)) {
         haptics('celebrate');
         play?.('celebrate');
       }
+      scratchPages.delete(questionId);
       setReviewedIds((current) => new Set(current).add(questionId));
     } catch (error) {
       if (error instanceof ReviewScheduleChangedError) {
@@ -243,9 +265,10 @@ export default function Review() {
           key={JSON.stringify([selectedSubject, question.id])}
           question={question}
           card={card}
+          scratchPages={scratchPages}
           saving={saving}
           saveError={failedId === question.id}
-          onGrade={(quality) => { void grade(card, quality); }}
+          onGrade={(quality, assistance) => { void grade(card, quality, assistance); }}
         />
       ) : allDueCards.length > 0 ? (
         <EmptyState title={t('review.subjectDone')} guidance={t('empty.reviewOtherSubjects')}

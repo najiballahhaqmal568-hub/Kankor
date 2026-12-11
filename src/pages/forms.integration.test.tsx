@@ -41,8 +41,9 @@ vi.mock('../components/QuestionMap', async (actual) => {
 });
 
 vi.mock('../components/Scratchpad', async (actual) => {
-  const { default: Pad } = await actual<typeof import('../components/Scratchpad')>();
-  return { default: (props: ComponentProps<typeof Pad>) =>
+  const module = await actual<typeof import('../components/Scratchpad')>();
+  const Pad = module.default;
+  return { ...module, default: (props: ComponentProps<typeof Pad>) =>
     <Profiler id="scratch" onRender={() => { commits.scratch++; }}><Pad {...props} /></Profiler> };
 });
 
@@ -220,6 +221,7 @@ describe('installed form routes', () => {
     await act(async () => host.querySelector<HTMLAnchorElement>('.form-card a')!.click());
     await ready(() => expect(host.querySelector('.question-stem')?.textContent).toBe(first.question));
     expect(host.querySelector('.study-counter')?.textContent).toBe('۱ / ۱');
+    expect(host.querySelector('.hint-ladder')).toBeNull();
     const wrong = (getCorrectIndex(first) + 1) % 4;
     await choosePracticeAnswer(host.querySelectorAll<HTMLButtonElement>('button.option')[wrong]);
     expect(host.querySelector('.explanation-callout')?.textContent).toContain(first.explanation);

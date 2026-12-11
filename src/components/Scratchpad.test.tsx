@@ -66,7 +66,11 @@ it('opens a native sheet, captures a stroke, and closes with Escape and focus re
   canvas.setPointerCapture = capture;
   await draw(canvas, 1);
   expect(capture).toHaveBeenCalledWith(1);
-  expect(examScratchPages('active').get('one')?.[0].points).toHaveLength(4);
+  expect(examScratchPages('active').get('one')?.strokes[0].points).toEqual([
+    { x: 10 / 320, y: 10 / 200 }, { x: 60 / 320, y: 30 / 200 },
+  ]);
+  await act(async () => button(t('scratch.translucent')).click());
+  expect(dialog?.classList.contains('scratchpad-translucent')).toBe(true);
   await act(async () => close.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' })));
   expect(host.querySelector('dialog')).toBeNull();
   expect(document.activeElement).toBe(opener);
@@ -77,9 +81,9 @@ it('preserves per-question strokes, supports eraser undo and clear, and drops th
   await draw(host.querySelector('canvas')!, 1);
   await act(async () => button(t('scratch.eraser')).click());
   await draw(host.querySelector('canvas')!, 2);
-  expect(examScratchPages('active').get('one')?.map(({ ink }) => ink)).toEqual(['ink', 'eraser']);
+  expect(examScratchPages('active').get('one')?.strokes.map(({ tool }) => tool)).toEqual(['pen', 'eraser']);
   await act(async () => button(t('scratch.undo')).click());
-  expect(examScratchPages('active').get('one')).toHaveLength(1);
+  expect(examScratchPages('active').get('one')?.strokes).toHaveLength(1);
   await open('two');
   expect(button(t('scratch.undo')).disabled).toBe(true);
   await draw(host.querySelector('canvas')!, 3);
@@ -87,7 +91,7 @@ it('preserves per-question strokes, supports eraser undo and clear, and drops th
   expect(button(t('scratch.undo')).disabled).toBe(false);
   await act(async () => button(t('scratch.clear')).click());
   expect(examScratchPages('active').has('one')).toBe(false);
-  expect(examScratchPages('active').get('two')).toHaveLength(1);
+  expect(examScratchPages('active').get('two')?.strokes).toHaveLength(1);
   clearExamScratch('active');
   expect(examScratchPages('active').size).toBe(0);
 });

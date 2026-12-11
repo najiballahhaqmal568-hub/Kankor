@@ -1,13 +1,8 @@
-export type Ink = 'ink' | 'accent' | 'alert';
-export interface ScratchStroke {
-  ink: Ink | 'eraser';
-  /** Normalized x/y pairs, so resizing the canvas can replay the drawing. */
-  points: number[];
-}
+import type { ScratchPages } from '../logic/scratchpad';
 
-let notebook: { attemptId: string; pages: Map<string, ScratchStroke[]> } | undefined;
+let notebook: { attemptId: string; pages: ScratchPages } | undefined;
 
-export function examScratchPages(attemptId: string): Map<string, ScratchStroke[]> {
+export function examScratchPages(attemptId: string): ScratchPages {
   if (notebook?.attemptId !== attemptId) notebook = { attemptId, pages: new Map() };
   return notebook.pages;
 }

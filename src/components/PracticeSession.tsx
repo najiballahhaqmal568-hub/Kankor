@@ -18,8 +18,10 @@ import { useAnnouncement } from './LiveAnnouncer';
 import { faNum } from '../lib/format';
 import type { PracticeRun } from '../logic/practiceResult';
 import { StudyBar, StudyDock, useStudyShortcuts, useStudyStart } from './StudyControls';
+import { selectEliminatedOptionIndices, type HintLevel } from '../logic/hintLadder';
+import { ScratchpadControl } from './Scratchpad';
 
-export default function PracticeSession({ questions, onEnd, retry = false, recall, onLeaveRecall, title, repair = false, calm = false }: {
+export default function PracticeSession({ questions, onEnd, retry = false, recall, onLeaveRecall, title, repair = false, calm = false, enableHints = false }: {
   questions: readonly Question[];
   onEnd: (run: PracticeRun) => void;
   retry?: boolean;
@@ -28,6 +30,7 @@ export default function PracticeSession({ questions, onEnd, retry = false, recal
   title?: string;
   repair?: boolean;
   calm?: boolean;
+  enableHints?: boolean;
 }) {
   const { t } = useI18n();
   const [elimination] = useState(createOptionElimination);
@@ -46,6 +49,7 @@ export default function PracticeSession({ questions, onEnd, retry = false, recal
       selection === null ? [] : [[recall.questionIds[index], selection]]),
   ));
   const answered = useRef(new Map(answers));
+  const [hintProgress, setHintProgress] = useState<ReadonlyMap<string, HintLevel | 'solution'>>(() => new Map());
   const [flagged, setFlagged] = useState<ReadonlySet<string>>(() => new Set());
   const [progressError, setProgressError] = useState(false);
   const [recallError, setRecallError] = useState(false);
@@ -60,9 +64,14 @@ export default function PracticeSession({ questions, onEnd, retry = false, recal
   useAnnouncement(t('question.position', { current: faNum(pIndex + 1), total: faNum(questions.length) }));
   const study = useStudyStart(q.id);
   const pSelected = answers.get(q.id) ?? null;
+  const hint = hintProgress.get(q.id) ?? 0;
+  const solutionOnly = hint === 'solution';
+  const revealed = pSelected !== null || solutionOnly;
+  const canUseHints = enableHints && !recall && q.source_type !== 'kankor_form';
   const isFlagged = flagged.has(q.id);
   const answer = async (i: number) => {
-    if (i < 0 || i >= q.options.length || answered.current.has(q.id) || recallLock.current || answerLock.current) return;
+    if (i < 0 || i >= q.options.length || solutionOnly || answered.current.has(q.id) || recallLock.current || answerLock.current ||
+      (hint === 2 && selectEliminatedOptionIndices(q).includes(i))) return;
     answerLock.current = true;
     setSavingAnswer(true);
     setAnswerError(false);
@@ -133,7 +142,7 @@ export default function PracticeSession({ questions, onEnd, retry = false, recal
       durationSec: Math.round((performance.now() - startedAt) / 1000) });
   };
   const next = () => {
-    if (pSelected == null || recallLock.current || answerLock.current) return;
+    if (!revealed || recallLock.current || answerLock.current) return;
     if (last) void endPractice();
     else {
       study.turn(1);
@@ -152,9 +161,10 @@ export default function PracticeSession({ questions, onEnd, retry = false, recal
           if (recall) onLeaveRecall?.();
           else void endPractice();
         }}>{t(recall ? 'recall.finishLater' : 'bank.endPractice')}</button>}
-        end={<button type="button" className="btn small flag-button" aria-label={t('study.flag')} aria-pressed={isFlagged} onClick={toggleFlag}>
+        end={<div className="study-scratch-actions"><ScratchpadControl questionId={q.id} compact />
+          <button type="button" className="btn small flag-button" aria-label={t('study.flag')} aria-pressed={isFlagged} onClick={toggleFlag}>
           <span aria-hidden="true" className="study-flag-icon" />
-        </button>}
+          </button></div>}
       />
       <div className="study-reading stack">
         {(title || retry) && <h1 className="study-form-title">{title ?? t('report.retryTitle')}</h1>}
@@ -162,13 +172,19 @@ export default function PracticeSession({ questions, onEnd, retry = false, recal
         {answerError && <p className="small muted" role="alert">{t('memory.answerSaveError')}</p>}
         <SwipeQuestion key={q.id} questionRef={study.questionRef} direction={study.direction}
           disabled={calm || !swipeEnabled || questions.length < 2 || saving}
-          onNext={!last && pSelected !== null ? next : undefined} onPrevious={pIndex > 0 ? previous : undefined}>
+          onNext={!last && revealed ? next : undefined} onPrevious={pIndex > 0 ? previous : undefined}>
           <QuestionView
             allowReporting
             gradedOnSelect
             question={q}
             selected={pSelected}
-            revealed={pSelected != null}
+            revealed={revealed}
+            solutionOnly={solutionOnly}
+            hints={canUseHints && !solutionOnly ? {
+              level: hint,
+              onAdvance: (level) => setHintProgress((prior) => new Map(prior).set(q.id, level)),
+              onSolve: () => setHintProgress((prior) => new Map(prior).set(q.id, 'solution')),
+            } : undefined}
             onSelect={saving ? undefined : answer}
             eliminated={elimination.get(q.id)}
             onToggleEliminated={(i) => {
@@ -187,7 +203,7 @@ export default function PracticeSession({ questions, onEnd, retry = false, recal
       </div>
       <StudyDock>
         <button type="button" className="btn" disabled={pIndex === 0 || saving} onClick={previous}>{t('runner.previous')}</button>
-        <button type="button" className="btn btn-primary" disabled={pSelected === null || saving} onClick={next}>
+        <button type="button" className="btn btn-primary" disabled={!revealed || saving} onClick={next}>
           {t(last ? 'bank.finish' : 'runner.next')}
         </button>
       </StudyDock>

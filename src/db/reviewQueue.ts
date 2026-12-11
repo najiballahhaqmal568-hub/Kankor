@@ -71,7 +71,8 @@ export async function getDueCount(now = Date.now()): Promise<number> {
 export class ReviewScheduleChangedError extends Error {}
 
 /** اعمال نتیجه مرور (SM-2) روی یک کارت و ذخیره آن */
-export function gradeCard(questionId: string, quality: number, now = Date.now(), expected?: SrsCard, target?: DailyTarget): Promise<boolean> {
+export function gradeCard(questionId: string, quality: number, now = Date.now(), expected?: SrsCard,
+  target?: DailyTarget, assistance?: 'hint' | 'solution'): Promise<boolean> {
   return db.transaction('rw', target ? [db.srsCards, db.meta, db.attempts] : [db.srsCards, db.meta], async () => {
     const card = await db.srsCards.get(questionId);
     if (expected && (!card || card.dueDate !== expected.dueDate || card.lastQuality !== expected.lastQuality ||
@@ -81,9 +82,11 @@ export function gradeCard(questionId: string, quality: number, now = Date.now(),
     if (!card) return false;
     const scheduled = reviewCard(card, quality, now);
     const updated = { ...card, ...scheduled };
-    if (scheduled.lastQuality < 3) updated.lastMistakeAt = now;
-    else delete updated.lastMistakeAt;
+    if (!assistance) {
+      if (scheduled.lastQuality < 3) updated.lastMistakeAt = now;
+      else delete updated.lastMistakeAt;
+    }
     await db.srsCards.put(updated);
-    return recordStudyAnswer(now, target);
+    return assistance === 'solution' ? false : recordStudyAnswer(now, target);
   });
 }

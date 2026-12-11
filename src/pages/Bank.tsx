@@ -304,7 +304,7 @@ function BankPractice({ initialFilters, formId, autoPractice, practiceCount, rec
   }, [autoPractice, result, startRandomPractice]);
 
   if (practice) {
-    return <PracticeSession questions={practice} recall={recall} onLeaveRecall={() => navigate('/')} onEnd={(run) => {
+    return <PracticeSession questions={practice} enableHints={!formId} recall={recall} onLeaveRecall={() => navigate('/')} onEnd={(run) => {
       if (run.answers.size > 0) setCompleted({ ...run, previousAnswers: precedingAnswers.current });
       setRecall(undefined);
       setPractice(null);

@@ -8,6 +8,8 @@ import { faDuration, faNum, faPercent } from '../lib/format';
 import { useFocusedStudy } from '../lib/focusedStudy';
 import { useI18n } from '../lib/i18n';
 import { generateCalcDrill, type CalcDrillQuestion } from '../logic/calcClubEngine';
+import { ScratchpadControl } from '../components/Scratchpad';
+import type { ScratchPages } from '../logic/scratchpad';
 
 function Formula({ text }: { text: string }) {
   return <MathText text={'$' + text + '$'} />;
@@ -33,6 +35,7 @@ export default function CalcClub() {
   const advancing = useRef(false);
   const saving = useRef(false);
   const clock = useRef<{ elapsedMs: number; startedAt?: number }>({ elapsedMs: 0 });
+  const [scratchPages] = useState<ScratchPages>(() => new Map());
   const resultHeading = useRef<HTMLHeadingElement>(null);
   const feedbackHeading = useRef<HTMLHeadingElement>(null);
   const question = questions[index];
@@ -71,6 +74,7 @@ export default function CalcClub() {
   }, [result, revealed]);
 
   function begin(category: CalcCategory) {
+    scratchPages.clear();
     const [seed] = crypto.getRandomValues(new Uint32Array(1));
     pauseClock(clock.current);
     clock.current = { elapsedMs: 0 };
@@ -112,6 +116,7 @@ export default function CalcClub() {
     advancing.current = true;
     if (index + 1 === questions.length) {
       const completed = { category: question.category, correct, elapsedMs: Math.round(clock.current.elapsedMs) };
+      scratchPages.clear();
       setResult(completed);
       void save(completed);
       return;
@@ -126,6 +131,7 @@ export default function CalcClub() {
 
   function closeRound() {
     pauseClock(clock.current);
+    scratchPages.clear();
     setQuestions([]);
     setIndex(0);
     setResult(undefined);
@@ -144,9 +150,11 @@ export default function CalcClub() {
       <div className="study-session calc-session" ref={study.ref}>
         <StudyBar index={index} total={questions.length} completed={index + Number(revealed)}
           exit={<button type="button" className="btn small" onClick={closeRound}>{t('calc.end')}</button>}
-          end={<span className="calc-clock small num-tabular" role="timer" aria-label={t('calc.time')}>
+          end={<div className="study-scratch-actions">
+            <ScratchpadControl questionId={question.id} pages={scratchPages} compact />
+            <span className="calc-clock small num-tabular" role="timer" aria-label={t('calc.time')}>
             <bdi>{time(elapsed)}</bdi>
-          </span>} />
+          </span></div>} />
         <div className="study-reading stack">
           <div className="study-question calc-question stack" key={question.id} ref={study.questionRef} tabIndex={-1}
             data-turn={study.direction}>

@@ -1,6 +1,8 @@
 /* Exam paper and ink. Dark remains the default until a preference is applied. */
 :root,
 :root[data-theme='dark'] {
+  --scratch-sheet-tint: rgb(28 28 30 / 82%);
+  --scratch-backdrop-tint: rgb(0 0 0 / 16%);
   color-scheme: dark;
   --glass-bg: rgb(28 28 30 / 76%);
   --glass-filter: blur(22px) saturate(180%);
@@ -66,6 +68,7 @@
 }
 
 :root[data-theme='blackout'] {
+  --scratch-sheet-tint: rgb(0 0 0 / 82%);
   color-scheme: dark;
   --bg: #000000;
   --surface: #0b0d0c;
@@ -90,6 +93,7 @@
 }
 
 :root[data-theme='light'] {
+  --scratch-sheet-tint: rgb(255 255 255 / 84%);
   color-scheme: light;
   --glass-bg: rgb(255 255 255 / 78%);
   --glass-filter: blur(20px) saturate(180%);
@@ -155,6 +159,7 @@
 }
 
 :root[data-theme='sepia'] {
+  --scratch-sheet-tint: rgb(244 236 216 / 84%);
   color-scheme: light;
   --glass-bg: rgb(251 246 233 / 89%);
   --glass-filter: blur(20px) saturate(135%);

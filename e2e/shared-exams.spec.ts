@@ -33,6 +33,7 @@ async function activeIds(page: Page) {
 }
 
 async function finishWrong(page: Page, question: Question) {
+  await expect(page.locator('.hint-ladder')).toHaveCount(0);
   const wrong = question.options.findIndex((option) => !option.correct);
   await page.locator('.study-question .option').nth(wrong).click();
   await page.getByRole('button', { name: 'ثبت زودهنگام آزمون' }).click();
