@@ -1,0 +1,122 @@
+import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import type { AnswerRecord, Question } from '../src/data/schema';
+import { faNum } from '../src/lib/format';
+import { t } from '../src/lib/i18n';
+import { segmentMathText } from '../src/logic/mathText';
+import { selectConfidenceQuestions, SOS_QUESTION_LIMIT } from '../src/logic/sosCalm';
+
+const { questions } = JSON.parse(readFileSync('src/data/bank/questions.json', 'utf8')) as { questions: Question[] };
+const familiar = questions.find(({ verified, difficulty }) => verified && difficulty === 'متوسط')!;
+const selectedIndex = familiar.options.findIndex(({ correct }) => correct);
+
+for (const lang of ['fa-AF', 'ps-AF'] as const) {
+  test(`320px Blackout, Family Report and SOS work offline in ${lang}`, async ({ page, context }) => {
+    const translate = (key: Parameters<typeof t>[0], args?: Parameters<typeof t>[1]) => t(key, args, lang);
+    const errors: string[] = [];
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.addInitScript((locale) => localStorage.setItem('kankor-lang', locale), lang);
+    await page.goto('/');
+    await page.getByRole('button', { name: lang === 'fa-AF' ? 'رد شدن' : 'تېرېدل', exact: true }).click();
+    await expect(page.locator('.bottom-nav a')).toHaveCount(4);
+    await expect(page.locator('main a[href="#/family-report"]')).toBeVisible();
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+
+    const currentCount = 6;
+    const records: AnswerRecord[] = Array.from({ length: 10 }, (_, index) => ({
+      questionId: familiar.id, subject: familiar.subject, attemptId: `support-${index}`, selectedIndex,
+      correct: true, studyContext: 'practice', timeSpentSec: 8, timeSpentMs: 8_000,
+      answeredAt: Date.now() - (index < currentCount ? 1 : 8) * 86_400_000 - index * 60_000,
+    }));
+    const expected = selectConfidenceQuestions(questions, records);
+    expect(expected).toHaveLength(SOS_QUESTION_LIMIT);
+    expect(expected[0].id).toBe(familiar.id);
+    await page.evaluate((rows) => new Promise<void>((resolve, reject) => {
+      const open = indexedDB.open('kankor');
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const database = open.result;
+        const tx = database.transaction('answers', 'readwrite');
+        for (const row of rows) tx.objectStore('answers').add(row);
+        tx.oncomplete = () => { database.close(); resolve(); };
+        tx.onabort = () => { database.close(); reject(tx.error); };
+      };
+    }), records);
+
+    const root = page.locator('html');
+    const fits = () => expect(root.evaluate((html) => html.scrollWidth)).resolves.toBeLessThanOrEqual(320);
+    await context.setOffline(true);
+    await page.locator('.bottom-nav a[href="#/settings"]').click();
+    const blackout = page.getByRole('button', { name: translate('settings.blackout'), exact: true });
+    await blackout.click();
+    await expect(blackout).toHaveAttribute('aria-pressed', 'true');
+    await expect(root).toHaveAttribute('data-theme', 'blackout');
+    await expect(root).toHaveCSS('background-color', 'rgb(0, 0, 0)');
+    await expect(page.locator('.bottom-nav')).toHaveCSS('box-shadow', 'none');
+    await expect(page.locator('.bottom-nav')).toHaveCSS('backdrop-filter', 'none');
+    await fits();
+    await page.reload();
+    await expect(blackout).toHaveAttribute('aria-pressed', 'true');
+    await expect(root).toHaveCSS('background-color', 'rgb(0, 0, 0)');
+
+    await page.getByRole('link', { name: translate('family.title'), exact: true }).click();
+    await expect(page).toHaveURL(/#\/family-report$/);
+    await expect(page.getByRole('heading', { name: translate('family.title') })).toBeVisible();
+    await expect(page.locator('.family-metrics dd')).toHaveCount(4);
+    await expect(page.locator('.family-metrics dd').nth(1)).toHaveText(faNum(currentCount));
+    await expect(page.locator('.family-metrics dd').nth(2)).toContainText('۴۸');
+    await expect(page.locator('.family-metrics dd').nth(3)).toHaveText('۱۰۰٪');
+    await expect(page.locator('.family-trend')).toHaveCount(0);
+    await expect(page.locator('.family-subjects li')).toHaveCount(1);
+    await page.getByRole('button', { name: translate('family.copy') }).click();
+    await expect(page.locator('.family-actions [role="status"]')).toHaveText(translate('family.copied'));
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(copied).toContain(translate('family.title'));
+    expect(copied).toContain(translate('family.source'));
+    expect(copied).toContain('۱۰۰٪');
+    await fits();
+    await page.emulateMedia({ media: 'print' });
+    await expect(page.locator('.family-actions')).toBeHidden();
+    await expect(page.locator('.app-header')).toBeHidden();
+    await expect(page.locator('.family-sheet')).toBeVisible();
+    await page.emulateMedia({ media: 'screen' });
+
+    await page.locator('.bottom-nav a[href="#/"]').click();
+    await page.getByRole('link', { name: translate('sos.entry') }).click();
+    await expect(page).toHaveURL(/#\/sos$/);
+    await expect(page.getByRole('heading', { name: translate('sos.title') })).toBeVisible();
+    await expect(page.locator('.sos-proofs')).toContainText(translate('sos.proofSolved', { count: faNum(records.length) }));
+    if (lang === 'fa-AF') {
+      await page.clock.install();
+      await page.getByRole('button', { name: translate('sos.breathStart') }).click();
+      const stage = page.locator('.sos-breath [role="status"]');
+      await expect(stage).toHaveText(translate('sos.breathIn'));
+      await page.clock.runFor(4500);
+      await expect(stage).toHaveText(translate('sos.breathHold'));
+      await page.clock.runFor(4000);
+      await expect(stage).toHaveText(translate('sos.breathOut'));
+      await page.clock.runFor(22000);
+      await expect(stage).toHaveText(translate('sos.breathDone'));
+    } else {
+      await page.getByRole('button', { name: translate('sos.breathSkip') }).click();
+      await expect(page.getByRole('heading', { name: translate('sos.proofTitle') })).toBeFocused();
+    }
+    await fits();
+
+    await page.getByRole('button', { name: translate('sos.startPractice', { count: faNum(SOS_QUESTION_LIMIT) }) }).click();
+    await expect(page.locator('.study-session')).toHaveAttribute('data-calm', 'true');
+    await expect(page.getByRole('timer')).toHaveCount(0);
+    for (const [index, question] of expected.entries()) {
+      await expect(page.locator('.study-counter')).toHaveText(`${faNum(index + 1)} / ${faNum(SOS_QUESTION_LIMIT)}`);
+      await expect(page.locator('.question-stem')).toContainText(segmentMathText(question.question).map(({ text }) => text).join(''));
+      await fits();
+      await page.locator('.study-session button.option').nth(question.options.findIndex(({ correct }) => correct)).click();
+      await page.getByRole('button', { name: translate(index + 1 === expected.length ? 'bank.finish' : 'runner.next'), exact: true }).click();
+    }
+    await expect(page.getByText(translate('sos.practiceDone'))).toBeVisible();
+    await expect(page.locator('.bottom-nav a')).toHaveCount(4);
+    expect(errors).toEqual([]);
+  });
+}

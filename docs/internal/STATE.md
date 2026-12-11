@@ -123,10 +123,10 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Ingest Gates #3 and #4 | Curriculum validation and normalized/near-duplicate stem checks active |
 | Dexie and external pack manifest | Dexie v8 and progress backup v3. Manifest schema 1 with SHA-256 and exact byte sizes. `history-001` v9 contains 312 questions in 454,969 bytes. The manifest and shard are excluded from precache. |
 | Wayfinder Ticket 004 | Closed |
-| `npm run test` | 645 passed across 58 files, 0 failures |
-| `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox precaches 29 entries, including the lazy calculator-free club. `packs/**` and `download.html` stay outside precache. Production assets exclude DevFactory. |
+| `npm run test` | 655 passed across 60 files, 0 failures |
+| `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox precaches 32 entries, including both new lazy routes. `packs/**` and `download.html` stay outside precache. Production assets exclude DevFactory. |
 | `npm run cap:sync` | Default Android build and sync passed with 0 errors and 0 chunk-size warnings. The package check verified the landing page byte-for-byte, the History shard and SHA-256 manifest, and the absence of DevFactory and Workbox. Stage 2B separately verified slim packaging. |
-| `npm run test:e2e` | 21 Chromium smoke tests passed against the production preview at 320 px. |
+| `npm run test:e2e` | 23 Chromium smoke tests passed against the production preview at 320 px. |
 | Android Java compile | Gradle 8.11.1 `:app:compileDebugJavaWithJavac` passed on JDK 21 with Android SDK 35. The native toolchain reported existing `flatDir` warnings and a cloud metrics diagnostic. |
 | Standalone download page | 8,341 UTF-8 bytes. Included in web and Android builds outside precache. |
 | Android APK workflow | All 3 workflows passed actionlint 1.7.7 and YAML validation. All 15 Bash steps passed syntax checks. The synchronized Android assets passed the CI packaging gate. The missing-secrets check exited 1 for a version tag and preserved the optional manual debug path. A signed APK and live release await real signing credentials and a version tag. |
@@ -351,9 +351,15 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 - [x] Across 4,800 generated questions, Vitest verified exact results, four distinct options, separate trap explanations in both languages and BiDi isolation. Chromium verified first offline entry, feedback, timer pausing and record persistence at 320 px in Dari Light and Pashto Dark.
 - [x] The Bank source-switch integration test waits for both the count and the filtered rows before checking form badges.
 
+## Offline support — Blackout, Family Report and SOS
+
+- [x] Added the Blackout preference, pure-black viewport, opaque surfaces and disabled CSS animation and shadows. Preserved Sepia and verified the v3 round-trip and v1/v2 restore. Measured theme text and control-edge contrast against WCAG AA thresholds.
+- [x] Added lazy Family Report and SOS routes, a local rolling-week report with copy and print, and calm practice using verified installed questions and actual study evidence. Undated calculator bests are labeled as lifetime records. [ADR-054](DECISIONS.md#adr-054--حالت-بیبرقی-گزارش-خانواده-و-تمرین-آرام)
+- [x] Chromium at 320 px verified first offline entry, theme persistence, report clipboard and print, breathing and skip controls, and the five selected practice questions in Dari and Pashto.
+
 **Next Recommended Action**
 
-1. Run the Dari and Pashto web PWA pilot on student devices. Include a calculator-free round, backup restore, the mastery map and repair sessions, and booklet copy and print on Android. Verify the first official form against the source booklet before publishing it. [HANDOFF.md](HANDOFF.md)
+1. Run the Dari and Pashto web PWA pilot on student devices. Include Blackout on an OLED screen, family report copy and print, calm practice, a calculator-free round, and backup restore. Verify the first official form against the source booklet before publishing it. [HANDOFF.md](HANDOFF.md)
 2. Reconcile the unpublished History candidates against the current v9 pack before submitting additional verified rows to the factory. [Factory guide](../../content/factory/PROMPTS.md)
 3. Configure the signing secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`. After CI passes on the launch commit, push the authorized `v1.0.0` tag and verify both signed APK downloads. [APK workflow](../../.github/workflows/android-apk.yml)
 4. If distributing packs through a CDN, set the Actions repository variable `VITE_PACKS_BASE_URL` to the HTTPS directory that serves the manifest and shards.

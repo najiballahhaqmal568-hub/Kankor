@@ -1,5 +1,29 @@
 import { useSyncExternalStore } from 'react';
 import { DEFAULT_DAILY_TARGET, normalizeDailyTarget, type DailyTarget } from './dailyGoal';
+export const THEMES = ['dark', 'light', 'blackout', 'sepia'] as const;
+export type Theme = (typeof THEMES)[number];
+
+const THEME_KEY = 'kankor-theme';
+let sessionTheme: Theme | undefined;
+
+export function isTheme(value: unknown): value is Theme {
+  return THEMES.some((theme) => theme === value);
+}
+
+export function getSavedTheme(): Theme | undefined {
+  try {
+    const saved = globalThis.localStorage?.getItem(THEME_KEY);
+    return isTheme(saved) ? saved : undefined;
+  } catch {
+    return sessionTheme;
+  }
+}
+
+export function saveThemePreference(theme: Theme) {
+  sessionTheme = theme;
+  try { globalThis.localStorage?.setItem(THEME_KEY, theme); }
+  catch { /* The preference still applies in this session. */ }
+}
 
 export const FONT_SIZES = ['sm', 'md', 'lg'] as const;
 export type FontSize = typeof FONT_SIZES[number];

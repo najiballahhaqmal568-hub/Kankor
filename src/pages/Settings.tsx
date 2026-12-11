@@ -10,7 +10,7 @@ import { playMicroAudio } from '../lib/microAudio';
 import InstallShare from '../components/InstallShare';
 import ReadingSize from '../components/ReadingSize';
 import { applyReadingPreferences, useReadingPreferences } from '../lib/readingPreferences';
-import { applyTheme, getTheme, subscribeTheme, THEMES, type Theme } from '../lib/theme';
+import { applyTheme, THEMES, useTheme } from '../lib/theme';
 import { BackupValidationError, clearAllProgress, exportProgressBackup, importProgressBackup } from '../db/backup';
 import { clearPlanDraft } from '../lib/planDraft';
 import { useConfirmSheet } from '../components/ConfirmSheet';
@@ -31,14 +31,13 @@ export default function Settings() {
   const reading = useReadingPreferences();
   const { hash } = useLocation();
   const dailyGoalHeading = useRef<HTMLHeadingElement>(null);
-  const [theme, setTheme] = useState<Theme>(getTheme);
+  const theme = useTheme();
 
   const [feedback, setFeedback] = useState<{ ok: boolean; message: TranslationKey | BackupValidationError } | null>(null);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
   const backupInput = useRef<HTMLInputElement>(null);
 
-  useEffect(() => subscribeTheme(setTheme), []);
   useEffect(() => {
     if (hash === '#daily-goal') dailyGoalHeading.current?.focus();
   }, [hash]);
@@ -108,6 +107,9 @@ export default function Settings() {
   return (
     <div className="reading-list settings-list stack">
       <h1 className="page-title">{t('common.settings')}</h1>
+      <Link to="/family-report" className="inset-group quiet-link inset-row">
+        {t('family.title')}<span className="row-chevron" aria-hidden="true" />
+      </Link>
 
       <section className="inset-group settings-section row spread" aria-labelledby="app-language">
         <h3 id="app-language">{t('settings.appLanguage')}</h3>

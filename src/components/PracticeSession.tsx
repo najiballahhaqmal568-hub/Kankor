@@ -19,7 +19,7 @@ import { faNum } from '../lib/format';
 import type { PracticeRun } from '../logic/practiceResult';
 import { StudyBar, StudyDock, useStudyShortcuts, useStudyStart } from './StudyControls';
 
-export default function PracticeSession({ questions, onEnd, retry = false, recall, onLeaveRecall, title, repair = false }: {
+export default function PracticeSession({ questions, onEnd, retry = false, recall, onLeaveRecall, title, repair = false, calm = false }: {
   questions: readonly Question[];
   onEnd: (run: PracticeRun) => void;
   retry?: boolean;
@@ -27,6 +27,7 @@ export default function PracticeSession({ questions, onEnd, retry = false, recal
   onLeaveRecall?: () => void;
   title?: string;
   repair?: boolean;
+  calm?: boolean;
 }) {
   const { t } = useI18n();
   const [elimination] = useState(createOptionElimination);
@@ -66,7 +67,7 @@ export default function PracticeSession({ questions, onEnd, retry = false, recal
     setSavingAnswer(true);
     setAnswerError(false);
     const now = Date.now();
-    const play = prepareMicroAudio();
+    const play = calm ? undefined : prepareMicroAudio();
     try {
       if (recall) {
         setRecallError(false);
@@ -85,17 +86,17 @@ export default function PracticeSession({ questions, onEnd, retry = false, recal
     answered.current.set(q.id, i);
     setAnswers(new Map(answered.current));
     const cue = i === getCorrectIndex(q) ? 'correct' : 'wrong';
-    haptics(cue);
+    if (!calm) haptics(cue);
     play?.(cue);
     await Promise.all([
       recordStudyAnswer(now, getDailyTarget()).then((goalReached) => {
-        if (goalReached) { haptics('celebrate'); play?.('celebrate'); }
+        if (goalReached && !calm) { haptics('celebrate'); play?.('celebrate'); }
       }).catch(() => setProgressError(true)),
       cue === 'wrong' ? addWrongToReview(q) : Promise.resolve(),
     ]);
   };
   const toggleFlag = () => {
-    haptics('tap');
+    if (!calm) haptics('tap');
     const id = q.id;
     setFlagged((current) => {
       const updated = new Set(current);
@@ -145,7 +146,7 @@ export default function PracticeSession({ questions, onEnd, retry = false, recal
 
   const reviewError = errors.get(q.id);
   return (
-    <div className="study-session" ref={study.ref}>
+    <div className="study-session" data-calm={calm || undefined} ref={study.ref}>
       <StudyBar index={pIndex} total={questions.length} completed={answers.size}
         exit={<button type="button" className="btn small" disabled={saving} onClick={() => {
           if (recall) onLeaveRecall?.();
@@ -160,7 +161,7 @@ export default function PracticeSession({ questions, onEnd, retry = false, recal
         {progressError && <p className="small muted" role="status">{t('dailyGoal.saveError')}</p>}
         {answerError && <p className="small muted" role="alert">{t('memory.answerSaveError')}</p>}
         <SwipeQuestion key={q.id} questionRef={study.questionRef} direction={study.direction}
-          disabled={!swipeEnabled || questions.length < 2 || saving}
+          disabled={calm || !swipeEnabled || questions.length < 2 || saving}
           onNext={!last && pSelected !== null ? next : undefined} onPrevious={pIndex > 0 ? previous : undefined}>
           <QuestionView
             allowReporting
