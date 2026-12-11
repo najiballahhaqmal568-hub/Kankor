@@ -121,12 +121,12 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Curriculum | 155 nodes |
 | Distinct bank topics | 44, down from 75 before remapping |
 | Ingest Gates #3 and #4 | Curriculum validation and normalized/near-duplicate stem checks active |
-| Dexie and external pack manifest | Dexie v8 and progress backup v3. Manifest schema 1 with SHA-256 and exact byte sizes. `history-001` v9 contains 312 questions in 454,969 bytes. The manifest and shard are excluded from precache. |
+| Dexie and external pack manifest | Dexie v9 and progress backup v3. Voice notes stay outside JSON. Manifest schema 1 with SHA-256 and exact byte sizes. `history-001` v9 contains 312 questions in 454,969 bytes. The manifest and shard are excluded from precache. |
 | Wayfinder Ticket 004 | Closed |
-| `npm run test` | 679 passed across 68 files, 0 failures |
+| `npm run test` | 693 passed across 71 files, 0 failures |
 | `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox precaches 31 entries. `packs/**` and `download.html` stay outside precache. Production assets exclude DevFactory. |
 | `npm run cap:sync` | Default Android build and sync passed with 0 errors and 0 chunk-size warnings. The package check verified the landing page byte-for-byte, the History shard and SHA-256 manifest, and the absence of DevFactory and Workbox. Stage 2B separately verified slim packaging. |
-| `npm run test:e2e` | 27 Chromium smoke tests passed against the production preview. Mobile scenarios use a 320 px viewport. |
+| `npm run test:e2e` | 30 Chromium smoke tests passed against the production preview. Mobile scenarios use a 320 px viewport. |
 | Android Java compile | Gradle 8.11.1 `:app:compileDebugJavaWithJavac` passed on JDK 21 with Android SDK 35. The native toolchain reported existing `flatDir` warnings and a cloud metrics diagnostic. |
 | Standalone download page | 8,341 UTF-8 bytes. Included in web and Android builds outside precache. |
 | Android APK workflow | All 3 workflows passed actionlint 1.7.7 and YAML validation. All 15 Bash steps passed syntax checks. The synchronized Android assets passed the CI packaging gate. The missing-secrets check exited 1 for a version tag and preserved the optional manual debug path. A signed APK and live release await real signing credentials and a version tag. |
@@ -361,7 +361,7 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 
 - [x] Added lazy `#/duel` with K5 challenge codes, R5 result codes, and bilingual local comparison. Rechecks the verified installed pool before starting.
 - [x] Added ordered teacher exam packs with T5 copy/paste and JSON file transfer. Reports missing verified questions before replacing an active exam.
-- [x] Reused the attempt, answer, and report flows. Dexie remains at the branch's actual v8. Backup v3 includes the new exam modes and continues to restore older backups. The branch does not contain voice notes. [ADR-055](DECISIONS.md#adr-055--دوئل-آفلاین-و-بسته-آزمون-استاد)
+- [x] Reused the attempt, answer, and report flows. At that stage, Dexie stayed at v8. Backup v3 includes the new exam modes and continues to restore older backups. [ADR-055](DECISIONS.md#adr-055--دوئل-آفلاین-و-بسته-آزمون-استاد)
 - [x] Verified 665 Vitest tests across 63 files, production build with no chunk-size warnings, and 25 Chromium smoke tests. The new offline checks covered changed duel pools, missing teacher questions, exact question order, JSON export/import, result comparison and both answer explanations.
 
 ## Learning hints and scratchpad
@@ -374,12 +374,18 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 
 - [x] Home picks one action from six priorities, shows counts from this local study week, and groups the eight tools. A due review takes precedence over curriculum repair, and the repair CTA starts its session directly.
 - [x] The shared export service uses Android's native chooser or Web Share, with clipboard and download fallbacks. Bank and Exam Setup consume the same installed-question facet calculation. The HANDOFF §12-D debt is closed.
-- [x] Verified v3 backup co-existence for Blackout, timing, mistake tags, five choices, calculation records, duel history and OMR. Legacy v1 and v2 restore; installed questions and the separate issue-report queue are preserved. The working branch uses Dexie v8 and has no voice-note table. [ADR-057](DECISIONS.md#adr-057--قدم-هوشمند-امروز-اشتراک-آفلاین-و-فیلترهای-مشترک)
+- [x] Verified v3 backup co-existence for Blackout, timing, mistake tags, five choices, calculation records, duel history and OMR. Legacy v1 and v2 restore; installed questions and the separate issue-report queue are preserved. Dexie remained at v8 for that stage. [ADR-057](DECISIONS.md#adr-057--قدم-هوشمند-امروز-اشتراک-آفلاین-و-فیلترهای-مشترک)
 - [x] Verified 679 Vitest tests across 68 files, 27 Chromium smoke tests, the production build, Capacitor sync, the Android packaged-asset gate, and debug Java compilation. Chromium covered the three Home groups at 320 px in Dari and Pashto with Blackout enabled while offline, Home-to-repair, the two explanation panels with mistake tags, and fallback clipboard flows.
+
+## Device-local voice notes
+
+- [x] Added one bounded recording per question in Dexie v9. Verified every v8 table through migration, transactional quotas and replacement, and v1/v2/v3 JSON restore with local audio preserved. [ADR-058](DECISIONS.md#adr-058--یادداشت-صوتی-شخصی-و-پخش-پی‌درپی)
+- [x] Added offline recording below feedback, a single-player audio queue in Survival, and two-stage removal and storage totals in Settings. Chromium at 320 px tested denied microphone access, saved audio playback and deletion, print hiding and URL cleanup in both locales with Blackout. A Chromium MediaRecorder run verified actual capture and track release on save and cancel.
+- [x] Validated the Android manifest and production Android web assets. The microphone prompt on a physical Android device is pending.
 
 **Next Recommended Action**
 
-1. Run the Dari and Pashto field pilot on student Android devices. Verify Home coaching order and share a duel result, teacher JSON, family report and booklet with the installed share targets. Verify the first official form against the source booklet before publishing it. [HANDOFF.md](HANDOFF.md)
+1. Run the Dari and Pashto field pilot on student Android devices. Verify the native microphone prompt, earphone playback and restoring a backup with a saved voice note. Verify Home coaching order and share a duel result, teacher JSON, family report and booklet with the installed share targets. Verify the first official form against the source booklet before publishing it. [HANDOFF.md](HANDOFF.md)
 2. Reconcile the unpublished History candidates against the current v9 pack before submitting additional verified rows to the factory. [Factory guide](../../content/factory/PROMPTS.md)
 3. Configure the signing secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`. After CI passes on the launch commit, push the authorized `v1.0.0` tag and verify both signed APK downloads. [APK workflow](../../.github/workflows/android-apk.yml)
 4. If distributing packs through a CDN, set the Actions repository variable `VITE_PACKS_BASE_URL` to the HTTPS directory that serves the manifest and shards.

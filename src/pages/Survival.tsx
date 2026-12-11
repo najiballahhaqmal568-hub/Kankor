@@ -1,10 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router-dom';
 import MathText from '../components/MathText';
 import PracticeSession from '../components/PracticeSession';
 import QuestionDiagram from '../components/QuestionDiagram';
 import SubjectBadge from '../components/SubjectBadge';
+import VoiceNoteControl from '../components/VoiceNoteControl';
+import VoicePlaylist from '../components/VoicePlaylist';
+import { getVoiceNotesMap } from '../db/voiceNotes';
 import { getCorrectIndex, type Question } from '../data/schema';
 import { loadStudyEvidence } from '../db/studyEvidence';
 import { faNum, faPercent } from '../lib/format';
@@ -12,6 +15,7 @@ import { useI18n } from '../lib/i18n';
 import { shareTextOrCopy } from '../lib/shareHelper';
 import { useLocalStudyDay } from '../lib/useLocalStudyDay';
 import { computeSurvivalBooklet, formatSurvivalMarkdown, RECOVERY_STREAK, SURVIVAL_HOURS } from '../logic/survivalBooklet';
+import { buildVoicePlaylist } from '../logic/voiceNotes';
 
 export default function Survival() {
   const { t, lang, subjectLabel } = useI18n();
@@ -31,6 +35,17 @@ export default function Survival() {
     try { return computeSurvivalBooklet(await loadStudyEvidence()); }
     catch { return null; }
   }, [day]);
+  // Match the reading order of the booklet, including its subject and topic grouping.
+  const readingOrder = useMemo(() => booklet ? [...booklet.bySubject.values()].flatMap((topics) =>
+    [...topics.values()].flatMap((rows) => rows.map(({ question }) => question))) : [], [booklet]);
+  const notes = useLiveQuery(async () => {
+    try { return await getVoiceNotesMap(readingOrder.map(({ id }) => id)); }
+    catch { return null; }
+  }, [readingOrder]);
+  const playlist = notes ? buildVoicePlaylist(readingOrder.map(({ id }) => id), new Map(readingOrder.flatMap((question) => {
+    const note = notes.get(question.id);
+    return note ? [[question.id, { question, note }] as const] : [];
+  }))) : [];
   const title = t('survival.title', { hours: faNum(SURVIVAL_HOURS) });
   const filter = booklet?.bySubject.has(subject) ? subject : '';
   const shown = (booklet?.stubbornItems ?? []).filter(({ question }) => !filter || question.subject === filter);
@@ -52,6 +67,8 @@ export default function Survival() {
       {booklet === null && <p role="alert">{t('memory.loadError')}</p>}
       {booklet && <>
         <p className="small muted">{t('survival.intro')}</p>
+        {notes === null && <p className="voice-controls small muted" role="alert">{t('voice.loadError')}</p>}
+        {playlist.length > 0 && <VoicePlaylist items={playlist} />}
         <div className="row survival-toolbar">
           <button type="button" className="btn" onClick={() => window.print()}>{t('survival.print')}</button>
           <button type="button" className="btn" onClick={() => void share()}>{t('share.survival')}</button>
@@ -121,6 +138,7 @@ export default function Survival() {
                           <MathText text={selectedWhyWrong?.trim() ? selectedWhyWrong : t('question.noWrongReason')} />
                         </p>
                       </div>
+                      <VoiceNoteControl questionId={question.id} />
                     </article>;
                   })}
                 </div>)}

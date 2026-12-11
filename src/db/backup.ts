@@ -360,6 +360,7 @@ export function validateBackupPayload(raw: unknown): KankorBackupV3 {
   return { ...backup, data: choices.length ? { ...progress, savedChoices: choices } : progress };
 }
 
+// Device-local audio is managed separately from the JSON export, restore, and progress reset.
 const progressTables = [db.attempts, db.answers, db.srsCards, db.activeExam, db.commitments, db.planTasks, db.questionBookmarks, db.practiceRecalls];
 
 async function clearProgressTables(): Promise<void> {

@@ -27,7 +27,7 @@ describe('calculator-free club records', () => {
   });
 
   it('keeps records in backup v3 and accepts legacy backups without them', async () => {
-    expect(db.verno).toBe(8);
+    expect(db.verno).toBe(9);
     await db.meta.put({ key: 'unrelated', value: 'keep' });
     await saveCalcClubRecord(sample);
     const backup = await exportProgressBackup();
