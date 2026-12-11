@@ -372,6 +372,7 @@ test('320px saved questions survive reload and Review previews the next interval
 
   await first.locator('.bank-row').click();
   await page.locator('.study-question .option').first().click();
+  await expect(page.locator('.study-question .option-correct')).toBeVisible();
   const correct = await page.locator('.study-question .option').evaluateAll((buttons) =>
     buttons.findIndex((button) => button.classList.contains('option-correct')),
   );
