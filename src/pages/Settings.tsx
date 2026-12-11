@@ -112,6 +112,10 @@ export default function Settings() {
         {t('family.title')}<span className="row-chevron" aria-hidden="true" />
       </Link>
 
+      <Link to="/stats" className="inset-group quiet-link inset-row">
+        {t('home.stats')}<span className="row-chevron" aria-hidden="true" />
+      </Link>
+
       <section className="inset-group settings-section row spread" aria-labelledby="app-language">
         <h3 id="app-language">{t('settings.appLanguage')}</h3>
         <div className="segmented-control language-options" role="group" aria-labelledby="app-language">

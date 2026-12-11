@@ -1,3 +1,4 @@
+import { ContextBackLink } from '../components/ContextNavigation';
 import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router-dom';
@@ -48,6 +49,7 @@ export default function FamilyReport() {
 
   return (
     <div className="reading-list stack family-page">
+      <div className="family-back"><ContextBackLink to="/settings" label="context.backSettings" /></div>
       <article className="inset-group group-content stack family-sheet" aria-labelledby="family-heading">
         <header className="stack">
           <h1 id="family-heading" className="page-title">{t('family.title')}</h1>

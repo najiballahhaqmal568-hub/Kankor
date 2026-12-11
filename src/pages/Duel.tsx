@@ -1,3 +1,4 @@
+import ContextNavigation from '../components/ContextNavigation';
 import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -170,6 +171,7 @@ export default function Duel() {
 
   return <div className="reading-list stack shared-exam-page">
     <h1 className="page-title">{t('duel.title')}</h1>
+      <ContextNavigation section="forms" current="/duel" />
     {attemptId ? (attempt?.mode === 'duel' ? <DuelResults key={attempt.id} attempt={attempt} questions={questions ?? []} />
       : <p role={attempt === undefined ? 'status' : 'alert'}>{t(attempt === undefined ? 'common.loading' : 'duel.resultUnavailable')}</p>) : null}
     <div className="segmented-control" role="group" aria-label={t('duel.title')}>

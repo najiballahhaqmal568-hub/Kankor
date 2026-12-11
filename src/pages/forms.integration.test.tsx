@@ -11,6 +11,9 @@ import { getCurriculumByGrade } from '../data/curriculum';
 import type { QuestionPackMeta } from '../data/packSchema';
 import { getCorrectIndex, type Question } from '../data/schema';
 import { exportProgressBackup, importProgressBackup, validateBackupPayload } from '../db/backup';
+import { CUTOFFS_1405 } from '../data/cutoffs';
+import { shiftDate } from '../logic/planner';
+import { recordStudyAnswer } from '../db/studyActivity';
 import { db } from '../db/db';
 import { getPracticeRecalls, PRACTICE_RECALL_DELAY } from '../db/practiceRecall';
 import { saveCommitmentAndPlan } from '../db/planner';
@@ -437,7 +440,7 @@ describe('practice results and follow-up', () => {
       const [task] = await getPracticeRecalls();
       expect(task.dueAt).toBe(now + PRACTICE_RECALL_DELAY);
 
-      await act(async () => host.querySelector<HTMLAnchorElement>('.brand')!.click());
+      await act(async () => host.querySelector<HTMLAnchorElement>('.bottom-nav a[href="/bank"]')!.click());
       await ready(() => expect(host.querySelector('.practice-recall li')?.textContent).toContain(firstLesson));
       expect(host.querySelector('.practice-recall a')).toBeNull();
       now = task.dueAt;
@@ -445,8 +448,6 @@ describe('practice results and follow-up', () => {
       await ready(() => expect(host.querySelector('.practice-recall a')?.textContent).toBe(t('recall.start')));
 
       const openRecall = async () => {
-        const more = host.querySelector<HTMLDetailsElement>('.home-more')!;
-        if (!more.open) await act(async () => more.querySelector('summary')!.click());
         await act(async () => host.querySelector<HTMLAnchorElement>('.practice-recall a')!.click());
         await ready(() => expect(host.querySelector('.question-stem')).not.toBeNull());
       };
@@ -481,18 +482,44 @@ describe('focused study surfaces', () => {
     return host.querySelector<HTMLAnchorElement>('.home-study-primary');
   }
 
-  it('shows one coaching action, the daily ring and the three groups on Home', async () => {
+  it('shows exactly three blocks and no empty stats or tool grid on a fresh Home', async () => {
     await seedBankIfNeeded(db, [base], BANK_VERSION, 'prod');
     await show('/');
     await ready(() => expect(primary()?.getAttribute('href')).toBe('/bank?practice=1&count=10'));
     const home = host.querySelector('.home-study')!;
-    expect(home.querySelector('section h1')?.textContent).toBe(t('app.brand'));
-    expect(home.querySelectorAll('dl.inset-group dd')).toHaveLength(3);
+    expect(home.querySelector('section h1')?.textContent).toBe(t('surface.today'));
+    expect(home.querySelectorAll(':scope > section')).toHaveLength(3);
     expect(home.querySelectorAll('.btn-primary')).toHaveLength(1);
-    expect(home.querySelector('[role="progressbar"]')?.getAttribute('aria-valuemax')).toBe('15');
-    expect(home.querySelectorAll('.home-tools nav')).toHaveLength(3);
-    expect([...home.querySelectorAll('.home-tools .inset-row')].map(link => link.getAttribute('href')))
-      .toEqual(['/mastery-map', '/survival', '/calc-club', '/planner', '/choices', '/family-report', '/duel', '/sos']);
+    expect(home.querySelector('.home-weekly-momentum, .home-survival, .plain-stats')).toBeNull();
+    expect(home.querySelector('.home-goal a')?.getAttribute('href')).toBe('/plan');
+    expect([...home.querySelectorAll('.home-action-row a')].map(link => link.getAttribute('href'))).toEqual(['/exam', '/sos']);
+  });
+
+  it('shows the historical goal and reveals Survival only when the exam is near and there is a stubborn question', async () => {
+    await seedBankIfNeeded(db, [base], BANK_VERSION, 'prod');
+    const today = localStudyDate(Date.now());
+    const program = CUTOFFS_1405.programs[0];
+    const plan = {
+      id: 'surface-goal', targetField: program.field, targetProgramId: program.id, examDateIso: shiftDate(today, 15),
+      dailyMinutes: 45, learnerStage: 'grade12', studyMode: 'independent', active: true,
+      createdAt: Date.now(), updatedAt: Date.now(),
+    } as const;
+    await saveCommitmentAndPlan(plan, []);
+    const wrong = (getCorrectIndex(base) + 1) % base.options.length;
+    for (let index = 0; index < 2; index++) {
+      const active = await startExam({ mode: 'subject', counts: { [base.subject]: 1 }, durationSec: 60 });
+      await finishExam({ ...active, answers: { [base.id]: wrong } });
+    }
+    await show('/');
+    await ready(() => expect(host.querySelector('.home-goal')?.textContent).toContain(program.program));
+    expect(host.querySelector('.home-goal')?.textContent).toContain('مرجع تاریخی');
+    expect(host.querySelector('.home-weekly-momentum')?.textContent).toBe(t('surface.weekly', { count: '۲' }));
+    expect(host.querySelector('.home-survival')).toBeNull();
+
+    await act(async () => { await db.commitments.update(plan.id, { examDateIso: shiftDate(today, 14) }); });
+    await ready(() => expect(host.querySelector('.home-survival')?.getAttribute('href')).toBe('/survival'));
+    await act(async () => { await db.commitments.update(plan.id, { examDateIso: shiftDate(today, -1) }); });
+    await ready(() => expect(host.querySelector('.home-survival')).toBeNull());
   });
 
   it('keeps the correct explanation and a chosen-answer fallback for legacy options', async () => {
@@ -551,13 +578,14 @@ describe('focused study surfaces', () => {
     await show('/');
     await ready(() => expect(host.querySelector('[data-mission=quick_win_roi]')).not.toBeNull());
     expect(primary()?.textContent).toContain(base.topic);
-    expect(host.querySelector('.home-study .plain-stats dd')?.textContent).toBe('۳');
+    expect(host.querySelector('.home-weekly-momentum')?.textContent).toBe(t('surface.weekly', { count: '۳' }));
     await act(async () => primary()!.click());
     await ready(() => expect(host.querySelector('.question-stem')?.textContent).toContain(base.question));
   });
 
   it('starts due review with one tap when there is no timed exam', async () => {
     await seedBankIfNeeded(db, [base], BANK_VERSION, 'prod');
+    await recordStudyAnswer();
     await enqueueManualReview(base.id, base.subject);
     await show('/');
     await ready(() => expect(primary()?.textContent).toBe(t('coach.review', { count: '۱' })));
@@ -702,13 +730,13 @@ describe('confirmation and first-run preferences', () => {
     }
   });
 
-  it.each(['fa-AF', 'ps-AF'] as const)('shows a dash on a fresh Home and a study action on Stats in %s', async (lang) => {
+  it.each(['fa-AF', 'ps-AF'] as const)('hides empty counts on a fresh Home and keeps study actions in Stats in %s', async (lang) => {
     setLang(lang);
     await show('/');
     await ready(() => expect(host.querySelector('.home-study-primary')).not.toBeNull());
-    expect(host.querySelector('.home-study .plain-stats div:last-child dd')?.textContent).toBe('۰');
-    const stats = host.querySelector<HTMLAnchorElement>('.home-study nav a[href="/stats"]')!;
-    await act(async () => stats.click());
+    expect(host.querySelector('.home-weekly-momentum, .home-study .plain-stats')).toBeNull();
+    await act(async () => host.querySelector<HTMLAnchorElement>('.bottom-nav a[href="/settings"]')!.click());
+    await act(async () => host.querySelector<HTMLAnchorElement>('main a[href="/stats"]')!.click());
     await ready(() => expect(host.textContent).toContain(t('stats.startFirst')));
     expect(host.querySelector('main .plain-stats div:last-child dd')?.textContent).toBe('—');
     expect(host.querySelector('main a[href="/exam?mode=diagnostic"]')?.textContent).toBe(t('diagnostic.start'));
@@ -929,7 +957,7 @@ it('loads the Dev Factory quarantine, shows evidence and SVG, and saves an expli
 });
 
 describe('quick diagnostic, timing, and render isolation', () => {
-  it('starts a diagnostic from Exam Setup, shows priorities in Report and Home, and launches targeted practice', async () => {
+  it('starts a diagnostic from Exam Setup, shows priorities in Report and Stats, and launches targeted practice', async () => {
     await seedBankIfNeeded(db, [base, { ...base, id: 'diagnostic-second' }], BANK_VERSION, 'prod');
     await show('/exam?mode=diagnostic');
     await ready(() => expect(button(t('common.startExam')).disabled).toBe(false));
@@ -942,8 +970,9 @@ describe('quick diagnostic, timing, and render isolation', () => {
     const report = host.querySelector('.readiness-map')!;
     expect(report.textContent).toContain(t('diagnostic.disclaimer'));
     await ready(() => expect(report.querySelector('a[href="/plan/setup"]')).not.toBeNull());
-    await act(async () => host.querySelector<HTMLAnchorElement>('a[href="/"]')!.click());
-    await ready(() => expect(host.querySelector('.home-study .readiness-map')).not.toBeNull());
+    await act(async () => host.querySelector<HTMLAnchorElement>('.bottom-nav a[href="/settings"]')!.click());
+    await act(async () => host.querySelector<HTMLAnchorElement>('main a[href="/stats"]')!.click());
+    await ready(() => expect(host.querySelector('.reading-list .readiness-map')).not.toBeNull());
     await act(async () => host.querySelector<HTMLAnchorElement>('.readiness-map a[href^="/bank?"]')!.click());
     await ready(() => expect(host.querySelector('.study-question')).not.toBeNull());
     await act(async () => { expect(await db.attempts.count()).toBe(1); });
@@ -1179,6 +1208,9 @@ describe('first launch and daily goal', () => {
     await act(async () => button(t('onboarding.skip')).click());
     await ready(() => expect(host.querySelector('[data-mission=starter_practice]')).not.toBeNull());
     expect(isOnboardingComplete()).toBe(true);
+    await act(async () => host.querySelector<HTMLAnchorElement>('.bottom-nav a[href="/settings"]')!.click());
+    await act(async () => host.querySelector<HTMLAnchorElement>('main a[href="/stats"]')!.click());
+    await ready(() => expect(host.querySelector('.daily-goal-link')).not.toBeNull());
     await act(async () => host.querySelector<HTMLAnchorElement>('.daily-goal-link')!.click());
     await ready(() => expect(host.querySelector('#daily-goal')).not.toBeNull());
     await act(async () => host.querySelector<HTMLAnchorElement>('a[href="/"]')!.click());
@@ -1212,7 +1244,7 @@ describe('first launch and daily goal', () => {
     await show('/');
     await ready(() => expect(host.querySelector('[data-mission=starter_practice]')).not.toBeNull());
     expect(host.querySelector('.onboarding-flow')).toBeNull();
-    expect(host.querySelector('[role=progressbar]')?.getAttribute('aria-valuenow')).toBe('1');
+    expect(host.querySelector('.home-weekly-momentum')?.textContent).toBe(t('surface.weekly', { count: '۱' }));
   });
 
   it('bypasses onboarding for a saved plan and opens the first pending task for the local day', async () => {
@@ -1231,6 +1263,7 @@ describe('first launch and daily goal', () => {
       { ...task, id: 'completed-first', title: 'درس تکمیل‌شده', status: 'done', order: 1 },
       task,
     ]);
+    await recordStudyAnswer();
     await show('/');
     await ready(() => expect(host.querySelector('[data-mission=today_plan]')).not.toBeNull());
     expect(host.querySelector('.onboarding-flow')).toBeNull();
@@ -1249,8 +1282,10 @@ describe('first launch and daily goal', () => {
     await act(async () => button('۳۰').click());
     expect(getDailyTarget()).toBe(30);
     expect(button('۳۰').getAttribute('aria-pressed')).toBe('true');
-    await act(async () => host.querySelector<HTMLAnchorElement>('a[href="/"]')!.click());
-    await ready(() => expect(host.querySelector('[role=progressbar]')?.getAttribute('aria-valuemax')).toBe('30'));
+    await act(async () => host.querySelector<HTMLAnchorElement>('main a[href="/stats"]')!.click());
+    await ready(() => expect(host.querySelector('.daily-goal-ring')?.getAttribute('aria-valuemax')).toBe('30'));
+    await act(async () => host.querySelector<HTMLAnchorElement>('.bottom-nav a[href="/"]')!.click());
+    await ready(() => expect(host.querySelector('.home-study-primary')).not.toBeNull());
     await act(async () => host.querySelector<HTMLAnchorElement>('.home-study-primary')!.click());
     await ready(() => expect(host.querySelector('.study-question')).not.toBeNull());
     const option = host.querySelectorAll<HTMLButtonElement>('.option')[getCorrectIndex(base)];
@@ -1259,7 +1294,10 @@ describe('first launch and daily goal', () => {
     await act(async () => button(t('bank.finish')).click());
     await ready(() => expect(host.querySelector('a[href="/"]')).not.toBeNull());
     await act(async () => host.querySelector<HTMLAnchorElement>('a[href="/"]')!.click());
-    await ready(() => expect(host.querySelector('[role=progressbar]')?.getAttribute('aria-valuenow')).toBe('1'));
+    await ready(() => expect(host.querySelector('.home-weekly-momentum')?.textContent).toBe(t('surface.weekly', { count: '۱' })));
+    await act(async () => host.querySelector<HTMLAnchorElement>('.bottom-nav a[href="/settings"]')!.click());
+    await act(async () => host.querySelector<HTMLAnchorElement>('main a[href="/stats"]')!.click());
+    await ready(() => expect(host.querySelector('.daily-goal-ring')?.getAttribute('aria-valuenow')).toBe('1'));
   });
 });
 

@@ -289,6 +289,9 @@ export default function Report() {
         </div>
       </section>
 
+      <Link to="/family-report" className="inset-group quiet-link inset-row">
+        {t('family.title')}<span className="row-chevron" aria-hidden="true" />
+      </Link>
       <div className="row">
         <Link to="/exam" className="btn btn-primary">{t('common.newExam')}</Link>
         <Link to="/review" className="btn">{t('common.goToReview')}</Link>

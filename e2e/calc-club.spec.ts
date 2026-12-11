@@ -9,7 +9,7 @@ for (const [lang, theme, category] of [
   ['ps-AF', 'dark', 'units_chem'],
 ] as const) {
   test(`calculator-free club stays offline at 320px in ${lang} ${theme}`, async ({ page, context }) => {
-    const translate = (key: Parameters<typeof t>[0]) => t(key, undefined, lang);
+    const translate = (key: Parameters<typeof t>[0], args?: Parameters<typeof t>[1]) => t(key, args, lang);
     const pageErrors: Error[] = [];
     await page.addInitScript(({ lang, theme, seed }) => {
       localStorage.setItem('kankor-lang', lang);
@@ -29,9 +29,9 @@ for (const [lang, theme, category] of [
     await page.getByRole('button', { name: lang === 'fa-AF' ? 'رد شدن' : 'تېرېدل', exact: true }).click();
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
     await expect(page.locator('.bottom-nav a')).toHaveCount(4);
-    await expect(page.locator('main a[href="#/calc-club"]')).toContainText(translate('calc.entry'));
+    await expect(page.locator('main a[href="#/calc-club"]')).toHaveCount(0);
     await page.locator('.bottom-nav a[href="#/bank"]').click();
-    await expect(page.locator('main a[href="#/calc-club"]')).toContainText(translate('calc.entry'));
+    await expect(page.locator('main a[href="#/calc-club"]')).toContainText(translate('context.calculation', { seconds: '۶۰' }));
     await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
     await context.setOffline(true);
     await page.locator('main a[href="#/calc-club"]').click();

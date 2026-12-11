@@ -1,3 +1,4 @@
+import BankNavigation from '../components/BankNavigation';
 import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router-dom';
@@ -11,11 +12,14 @@ import { faNum } from '../lib/format';
 import { useI18n } from '../lib/i18n';
 import { isNativePlatform } from '../platform/native';
 
+import RecallShelf from './RecallShelf';
+
 export function BankGrades() {
   const { t } = useI18n();
   return (
     <div className="reading-list stack">
       <h1 className="page-title">{t('bank.title')}</h1>
+      <BankNavigation current="/bank" showCalculation />
       <h2 className="bank-choice-heading">{t('bank.chooseGrade')}</h2>
       <ul className="bank-tile-grid bank-grade-grid">
         {CURRICULUM_GRADES.map((grade) => (
@@ -28,8 +32,8 @@ export function BankGrades() {
       </ul>
       <div className="row">
         <Link to="/bank?view=all" className="btn">{t('bank.allQuestions')}</Link>
-        <Link to="/calc-club" className="btn">{t('calc.entry')}</Link>
       </div>
+      <RecallShelf />
     </div>
   );
 }
@@ -107,6 +111,7 @@ export function BankSubjects({ grade }: { grade: GradeLevel }) {
         <h1 className="page-title">{t('common.gradeNumber', { grade: faNum(grade) })}</h1>
         <Link to="/bank" className="btn">{t('bank.changeGrade')}</Link>
       </div>
+      <BankNavigation current="/bank" showCalculation />
       <h2 className="bank-choice-heading">{t('bank.chooseSubject')}</h2>
       {database === undefined && <p className="muted" role="status">{t('common.loading')}</p>}
       {database === null && <p role="alert">{t('bank.loadError')}</p>}

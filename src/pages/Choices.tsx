@@ -1,3 +1,4 @@
+import ContextNavigation from '../components/ContextNavigation';
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useSearchParams } from 'react-router-dom';
@@ -52,6 +53,7 @@ export default function Choices() {
   return (
     <div className="reading-list stack choice-simulator">
       <h1 className="page-title">{t('choices.title', { count: faNum(MAX_CHOICES), year })}</h1>
+      <ContextNavigation section="plan" current="/choices" />
       <p className="goal-disclaimer choice-history small" id={HISTORY_ID}>{t('choices.historyNote', { year })}</p>
 
       <section className="inset-group group-content stack" aria-labelledby="choices-selected" aria-describedby={HISTORY_ID}>

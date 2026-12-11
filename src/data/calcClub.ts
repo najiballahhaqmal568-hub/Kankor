@@ -4,6 +4,7 @@ export const CALC_CATEGORIES = [
 export type CalcCategory = typeof CALC_CATEGORIES[number];
 
 export const CALC_ROUND_SIZE = 10;
+export const CALC_PACE_TARGET_SECONDS = 60;
 
 export interface CalcClubRecord {
   category: CalcCategory;

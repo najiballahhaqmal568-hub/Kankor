@@ -1,3 +1,4 @@
+import { ContextBackLink } from '../components/ContextNavigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router-dom';
@@ -62,6 +63,7 @@ export default function Survival() {
 
   return (
     <div className="reading-list stack memory-page survival-page">
+      <div className="survival-interactive"><ContextBackLink to="/bank" label="context.backBank" /></div>
       <h1 className="page-title">{title}</h1>
       {booklet === undefined && <p role="status">{t('common.loading')}</p>}
       {booklet === null && <p role="alert">{t('memory.loadError')}</p>}

@@ -25,9 +25,12 @@ export function useStudyStats() {
     const answeredIds = new Set<string>();
     const timings = new Map<string, { seconds: number; correct: number; count: number }>();
     const latestIds = new Set(latest.map(({ id }) => id));
+    let latestDiagnostic: Attempt | undefined;
     let studied = 0;
     let correct = 0;
-    await db.attempts.each(({ finishedAt, perSubject }) => {
+    await db.attempts.each((attempt) => {
+      const { finishedAt, perSubject } = attempt;
+      if (attempt.mode === 'diagnostic' && (!latestDiagnostic || finishedAt > latestDiagnostic.finishedAt)) latestDiagnostic = attempt;
       let total = 0;
       for (const row of perSubject) {
         const answered = row.correct + row.wrong;
@@ -78,7 +81,11 @@ export function useStudyStats() {
     const currentPace = current && paceSample(current);
     const priorPace = baseline && paceSample(baseline);
     const pace = currentPace && priorPace ? { latest: currentPace, prior: priorPace } : undefined;
-    return { latest, studied, accuracy: studied ? correct / studied : undefined, subjects: [...subjects.values()],
+    const readiness = latestDiagnostic && {
+      subjects: latestDiagnostic.perSubject,
+      answers: await db.answers.where('attemptId').equals(latestDiagnostic.id).toArray(),
+    };
+    return { latest, readiness, studied, accuracy: studied ? correct / studied : undefined, subjects: [...subjects.values()],
       activity: [...activity].map(([dateIso, count]) => ({ dateIso, count })), groups, pace };
   }).catch(() => null), []);
 }

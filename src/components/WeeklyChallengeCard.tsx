@@ -2,18 +2,18 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { db } from '../db/db';
-import { startWeeklyExam } from '../db/examSession';
-import type { ActiveExam } from '../data/schema';
+import { getActiveExam, startWeeklyExam } from '../db/examSession';
 import { faNum, faPercent } from '../lib/format';
 import { useI18n } from '../lib/i18n';
 import { challengeDateRange, currentChallengeId, weeklyProgress } from '../lib/weeklyChallenge';
 
-export default function WeeklyChallengeCard({ active }: { active?: ActiveExam }) {
+export default function WeeklyChallengeCard() {
   const { lang, t } = useI18n();
   const navigate = useNavigate();
   const challengeId = currentChallengeId();
   const progress = useLiveQuery(() => db.attempts.where('mode').equals('weekly').toArray()
     .then((attempts) => weeklyProgress(attempts, challengeId)).catch(() => null), [challengeId]);
+  const active = useLiveQuery(() => getActiveExam().then((exam) => exam ?? null).catch(() => undefined), []);
   const starting = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
@@ -48,7 +48,7 @@ export default function WeeklyChallengeCard({ active }: { active?: ActiveExam })
         ) : active ? (
           <Link className="btn" to="/exam?mode=weekly">{t('weekly.start')}</Link>
         ) : (
-          <button type="button" className="btn" onClick={begin} disabled={busy || progress === undefined}>
+          <button type="button" className="btn" onClick={begin} disabled={busy || progress === undefined || active === undefined}>
             {t('weekly.start')}
           </button>
         )}

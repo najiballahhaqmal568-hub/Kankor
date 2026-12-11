@@ -1,3 +1,4 @@
+import { ContextBackLink } from '../components/ContextNavigation';
 import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import MathText from '../components/MathText';
@@ -213,6 +214,7 @@ export default function CalcClub() {
 
   if (result) return (
     <div className="reading-list stack calc-club">
+      <ContextBackLink to="/bank" label="context.backBank" />
       <h1 className="page-title" tabIndex={-1} ref={resultHeading}>{t('calc.result')}</h1>
       <section className="inset-group group-content stack">
         <h2>{t(`calc.category.${result.category}`)}</h2>
@@ -241,6 +243,7 @@ export default function CalcClub() {
   return (
     <div className="reading-list stack calc-club">
       <header className="stack">
+        <ContextBackLink to="/bank" label="context.backBank" />
         <h1 className="page-title">{t('calc.title')}</h1>
         <p>{t('calc.intro')}</p>
         <p className="quiet-meta">{t('calc.round', { count: faNum(CALC_ROUND_SIZE) })}</p>

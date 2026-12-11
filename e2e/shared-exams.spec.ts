@@ -44,6 +44,7 @@ async function finishWrong(page: Page, question: Question) {
   await expect(page.locator('.explanation-callout')).toContainText(question.explanation);
   await expect(page.locator('.is-wrong-selected')).toContainText(question.options[wrong].why_wrong!);
   await expect(page.getByRole('button', { name: 'اشتباه محاسبه', exact: true })).toBeVisible();
+  await expect(page.locator('.report-question-body .voice-controls')).toBeVisible();
 }
 
 test('mobile duel works from an offline first visit through exact order, dual review and peer comparison', async ({ page }) => {

@@ -13,6 +13,7 @@ import { buildWeeklyChallenge, currentChallengeId } from '../lib/weeklyChallenge
 import { faDuration, faNum } from '../lib/format';
 
 import SubjectBadge from '../components/SubjectBadge';
+import WeeklyChallengeCard from '../components/WeeklyChallengeCard';
 
 function sumCounts(counts: Partial<Record<SubjectId, number>>): number {
   let total = 0;
@@ -108,6 +109,7 @@ export default function ExamSetup() {
         </Link>
       </div>
 
+      {mode === 'weekly' && <WeeklyChallengeCard />}
       {error && <p className="card" role="alert">{t(error)}</p>}
       {counts === undefined && <p role="status">{t('common.loading')}</p>}
       {counts === null && <p className="card" role="alert">{t('bank.loadError')}</p>}

@@ -1,3 +1,4 @@
+import BankNavigation from '../components/BankNavigation';
 import EmptyState from '../components/EmptyState';
 import { useI18n } from '../lib/i18n';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -156,7 +157,7 @@ function BankRecall({ id }: { id: string }) {
           : t(recall.status === 'missing' ? 'recall.missing' : 'recall.unavailable')}
       </p>
       <div className="row">
-        <Link className="btn" to="/">{t('recall.home')}</Link>
+        <Link className="btn" to="/bank">{t('context.backBank')}</Link>
         {recall !== 'error' && recall.status === 'unavailable' && <Link className="btn" to="/settings#packs">{t('packs.title')}</Link>}
       </div>
     </div>
@@ -303,7 +304,7 @@ function BankPractice({ initialFilters, formId, autoPractice, practiceCount, rec
   }, [autoPractice, result, startRandomPractice]);
 
   if (practice) {
-    return <PracticeSession questions={practice} enableHints={!formId} recall={recall} onLeaveRecall={() => navigate('/')} onEnd={(run) => {
+    return <PracticeSession questions={practice} enableHints={!formId} recall={recall} onLeaveRecall={() => navigate('/bank')} onEnd={(run) => {
       if (run.answers.size > 0) setCompleted({ ...run, previousAnswers: precedingAnswers.current });
       setRecall(undefined);
       setPractice(null);
@@ -312,7 +313,7 @@ function BankPractice({ initialFilters, formId, autoPractice, practiceCount, rec
 
   if (completed) {
     return <PracticeResult run={completed} scope={gradeScope} returnHome={!!recallSession}
-      onClose={() => { if (recallSession) navigate('/'); else setCompleted(undefined); }}
+      onClose={() => { if (recallSession) navigate('/bank'); else setCompleted(undefined); }}
       onRepeat={(questions) => startPractice(questions, completed.answers, true)} onFresh={startFreshPractice}
       onSchedule={async ({ sample, title, lesson }) => (await schedulePracticeRecall({
         sample, title, chapterRef: lesson ? sample.chapter_ref.trim() : undefined, sourceType, formId,
@@ -329,7 +330,7 @@ function BankPractice({ initialFilters, formId, autoPractice, practiceCount, rec
           {t(gradeScope ? 'bank.changeSubject' : 'bank.browseByGrade')}
         </Link>}
       </div>
-      {!formId && <div className="row"><Link to="/calc-club" className="btn">{t('calc.entry')}</Link></div>}
+      {!formId && <BankNavigation current="/bank" showCalculation />}
       {formId && (
         <div className="row spread">
           <span className="chip form-title" dir="auto">{result?.items[0]?.form_title ?? t('bank.formScope')}</span>

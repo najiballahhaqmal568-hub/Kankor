@@ -1,3 +1,4 @@
+import ContextNavigation from '../components/ContextNavigation';
 import EmptyState from '../components/EmptyState';
 import { useConfirmSheet } from '../components/ConfirmSheet';
 import { useId, useRef, useState } from 'react';
@@ -55,6 +56,7 @@ export default function Forms() {
   return (
     <div className="reading-list stack">
       <h1 className="page-title">{t('forms.title')}</h1>
+      <ContextNavigation section="forms" current="/forms" />
       {forms === undefined ? <p className="muted" role="status">{t('common.loading')}</p> : forms === null ? (
         <div className="card stack">
           <p role="alert">{t('forms.loadError')}</p>

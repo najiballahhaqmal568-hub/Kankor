@@ -123,8 +123,8 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Ingest Gates #3 and #4 | Curriculum validation and normalized/near-duplicate stem checks active |
 | Dexie and external pack manifest | Dexie v9 and progress backup v3. Voice notes stay outside JSON. Manifest schema 1 with SHA-256 and exact byte sizes. `history-001` v9 contains 312 questions in 454,969 bytes. The manifest and shard are excluded from precache. |
 | Wayfinder Ticket 004 | Closed |
-| `npm run test` | 693 passed across 71 files, 0 failures |
-| `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox precaches 31 entries. `packs/**` and `download.html` stay outside precache. Production assets exclude DevFactory. |
+| `npm run test` | 698 passed across 72 files, 0 failures |
+| `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox precaches 32 entries. `packs/**` and `download.html` stay outside precache. Production assets exclude DevFactory. |
 | `npm run cap:sync` | Default Android build and sync passed with 0 errors and 0 chunk-size warnings. The package check verified the landing page byte-for-byte, the History shard and SHA-256 manifest, and the absence of DevFactory and Workbox. Stage 2B separately verified slim packaging. |
 | `npm run test:e2e` | 30 Chromium smoke tests passed against the production preview. Mobile scenarios use a 320 px viewport. |
 | Android Java compile | Gradle 8.11.1 `:app:compileDebugJavaWithJavac` passed on JDK 21 with Android SDK 35. The native toolchain reported existing `flatDir` warnings and a cloud metrics diagnostic. |
@@ -383,9 +383,16 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 - [x] Added offline recording below feedback, a single-player audio queue in Survival, and two-stage removal and storage totals in Settings. Chromium at 320 px tested denied microphone access, saved audio playback and deletion, print hiding and URL cleanup in both locales with Blackout. A Chromium MediaRecorder run verified actual capture and track release on save and cancel.
 - [x] Validated the Android manifest and production Android web assets. The microphone prompt on a physical Android device is pending.
 
+## Three-part Home and contextual navigation
+
+- [x] Home shows Today’s Step, the goal/plan strip and two quiet actions. Weekly activity appears after recorded answers. Survival appears only with stubborn questions and the final exam window or an activated final-month plan.
+- [x] Bank groups the list, Mastery and Survival. Forms share navigation with Duel, and the planner with Choices. Weekly exams remain in Exam Setup, Daily Goal and readiness in Stats, and spaced recall in Bank. Family Report remains in Settings and is linked from the exam report.
+- [x] Kept the four mobile destinations, lazy routes, dual explanations and voice notes. Dexie v9 and JSON backup v3 are unchanged. [ADR-059](DECISIONS.md#adr-059--خانه-سه‌بخشی-و-دسترسی-ابزارها-از-جای-مرتبط)
+- [x] Verified 698 Vitest tests across 72 files, 30 Chromium smoke tests, the production build and Capacitor sync with the Android asset check. Chromium followed the new routes offline at 320 px in Dari and Pashto with Blackout, checked the Survival badge and verified that voice controls stay out of print.
+
 **Next Recommended Action**
 
-1. Run the Dari and Pashto field pilot on student Android devices. Verify the native microphone prompt, earphone playback and restoring a backup with a saved voice note. Verify Home coaching order and share a duel result, teacher JSON, family report and booklet with the installed share targets. Verify the first official form against the source booklet before publishing it. [HANDOFF.md](HANDOFF.md)
+1. Run the Dari and Pashto field pilot on student Android devices. Verify the native microphone prompt, earphone playback and restoring a backup with a saved voice note. Verify the three-part Home, the contextual navigation at 320 px and sharing a duel result, teacher JSON, family report and booklet with the installed share targets. Verify the first official form against the source booklet before publishing it. [HANDOFF.md](HANDOFF.md)
 2. Reconcile the unpublished History candidates against the current v9 pack before submitting additional verified rows to the factory. [Factory guide](../../content/factory/PROMPTS.md)
 3. Configure the signing secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`. After CI passes on the launch commit, push the authorized `v1.0.0` tag and verify both signed APK downloads. [APK workflow](../../.github/workflows/android-apk.yml)
 4. If distributing packs through a CDN, set the Actions repository variable `VITE_PACKS_BASE_URL` to the HTTPS directory that serves the manifest and shards.

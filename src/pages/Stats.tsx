@@ -5,6 +5,9 @@ import { faDate, faNum, faPercent } from '../lib/format';
 import { useI18n } from '../lib/i18n';
 import { useStudyStats } from '../lib/useStudyStats';
 import SubjectAccuracy, { SubjectAccuracySkeleton } from '../components/SubjectAccuracy';
+import DailyGoalRing from '../components/DailyGoalRing';
+import StudyPriorityMap from '../components/StudyPriorityMap';
+import { useDailyTarget } from '../lib/settings';
 import Skeleton, { SkeletonBar } from '../components/Skeleton';
 import StatsStrip from '../components/StatsStrip';
 import ActivityHeatmap from '../components/ActivityHeatmap';
@@ -25,7 +28,8 @@ export default function Stats() {
   const reflections = useLiveQuery(() => combineMistakeReflections(legacyReflections).catch(() => legacyReflections),
     [legacyReflections], legacyReflections);
   const labels = [t('home.studiedTotal'), t('home.accuracy')];
-  const streak = summarizeDailyGoal(stats?.activity ?? [], undefined, now);
+  const dailyTarget = useDailyTarget();
+  const streak = summarizeDailyGoal(stats?.activity ?? [], dailyTarget, now);
   const coach = studyCoachCopy({ pace: stats?.pace, taggedMistakes: reflections.length,
     carelessMistakes: reflections.filter(({ cause }) => cause === 'careless' || cause === 'rushed').length,
     streakDays: streak.currentStreakDays, streakStatus: streak.streakStatus, hasStudyHistory: !!stats?.activity.length,
@@ -39,6 +43,14 @@ export default function Stats() {
           stats ? faNum(stats.studied) : '—', stats?.accuracy === undefined ? '—' : faPercent(stats.accuracy),
         ]} />
       )}
+      {stats ? <DailyGoalRing progress={streak} /> : stats === undefined && (
+        <Skeleton className="daily-goal-summary">
+          <span className="daily-goal-ring skeleton-ring" aria-hidden="true" />
+          <span className="daily-goal-status" aria-hidden="true">
+            <SkeletonBar width="7.5rem" shimmer /><SkeletonBar width="5rem" />
+          </span>
+        </Skeleton>
+      )}
       <p className="small muted">{t('stats.examScope')}</p>
       <div className="inset-group group-content study-coach" aria-busy={stats === undefined || undefined}>
         {stats === undefined ? <Skeleton><SkeletonBar width="92%" /><br /><SkeletonBar width="65%" /></Skeleton> : (
@@ -50,6 +62,7 @@ export default function Stats() {
           primary={{ label: t('diagnostic.start'), to: '/exam?mode=diagnostic' }}
           secondary={{ label: t('weekly.title'), to: '/exam?mode=weekly' }} />
       )}
+      {stats?.readiness && <StudyPriorityMap {...stats.readiness} compact />}
       <ActivityHeatmap activity={stats?.activity} now={now} loading={stats === undefined} />
       <GroupMasteryChart groups={stats?.groups} loading={stats === undefined} />
       <MistakeBreakdownCard reflections={reflections} />

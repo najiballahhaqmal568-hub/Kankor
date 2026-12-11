@@ -1,3 +1,4 @@
+import { ContextBackLink } from '../components/ContextNavigation';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -92,6 +93,7 @@ export default function Sos() {
 
   return (
     <div className="reading-list stack sos-page">
+      <ContextBackLink to="/" label="context.backHome" />
       <h1 className="page-title">{t('sos.title')}</h1>
       <Breathing onNext={() => proofsHeading.current?.focus()} />
       <section className="inset-group group-content stack" aria-labelledby="sos-proof-heading">

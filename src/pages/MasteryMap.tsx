@@ -1,3 +1,4 @@
+import BankNavigation from '../components/BankNavigation';
 import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -62,6 +63,7 @@ export default function MasteryMap() {
   return (
     <div className="reading-list stack memory-page">
       <h1 className="page-title">{title}</h1>
+      <BankNavigation current="/mastery-map" />
       {model === undefined && <p role="status">{t('common.loading')}</p>}
       {model === null && <p role="alert">{t('memory.loadError')}</p>}
       {finished && <p className="small muted" role="status">{t('mastery.saved')}</p>}

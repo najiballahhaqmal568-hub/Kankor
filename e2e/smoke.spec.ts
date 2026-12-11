@@ -36,7 +36,7 @@ test('standalone download page loads, switches language and links to APK and web
   await page.getByRole('link', { name: 'وېب‌اپ پرانیستل' }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'ps-AF');
   await page.getByRole('button', { name: 'تېرېدل', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'کانکور', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'د نن ورځې ګام', exact: true })).toBeVisible();
   // A controlled tab must still get the standalone document at this URL.
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
   await page.goto('/download.html');
@@ -50,7 +50,8 @@ test('320px RTL weekly exam works offline with scratchpad, timing, and PNG fallb
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await page.getByRole('button', { name: 'رد شدن', exact: true }).click();
-  await page.locator('.home-more summary').click();
+  await page.locator('.home-action-row a[href="#/exam"]').click();
+  await page.getByRole('button', { name: new RegExp(weeklyTitle) }).click();
   const start = weeklyCard(page).getByRole('button', { name: 'شروع آزمون هفتگی' });
   await expect(start).toBeEnabled();
   await context.setOffline(true);
@@ -153,7 +154,7 @@ test('320px pending IndexedDB views reserve their loaded card geometry', async (
   });
 
   const fixtures = [
-    { path: '/#/', pending: '.skeleton-ring', loaded: '.daily-goal-ring[role=progressbar]', keep: '.home-mission' },
+    { path: '/#/', pending: '.home-mission .skeleton-control', loaded: '.home-study-primary.btn' },
     { path: '/#/bank?view=all', pending: '[aria-hidden=true] .bank-row', loaded: '.bank-results .bank-row', keep: '.bank-filters' },
     { path: '/#/stats', pending: '.plain-stats[aria-hidden=true]', loaded: '.plain-stats:not([aria-hidden])' },
     { path: reportUrl, pending: '.plain-stats[aria-hidden=true]', loaded: '.report-list .plain-stats' },
@@ -206,7 +207,8 @@ test('Settings backup export, reset and restore preserve weekly attempts', async
   await page.getByRole('alertdialog').getByRole('button', { name: reset, exact: true }).click();
   await expect(page.getByText('پیشرفت پاک شد.', { exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'خانه', exact: true }).click();
-  await page.locator('.home-more summary').click();
+  await page.locator('.home-action-row a[href="#/exam"]').click();
+  await page.getByRole('button', { name: new RegExp(weeklyTitle) }).click();
   await expect(weeklyCard(page).getByRole('button', { name: 'شروع آزمون هفتگی' })).toBeEnabled();
 
   await page.getByRole('link', { name: 'تنظیمات', exact: true }).click();
@@ -214,14 +216,19 @@ test('Settings backup export, reset and restore preserve weekly attempts', async
   await page.getByRole('alertdialog').getByRole('button', { name: 'بازیابی از فایل پشتیبان' }).click();
   await expect(page.getByText('پیشرفت شما از نسخهٔ پشتیبان بازیابی شد.', { exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'خانه', exact: true }).click();
-  await page.locator('.home-more summary').click();
+  await page.locator('.home-action-row a[href="#/exam"]').click();
+  await page.getByRole('button', { name: new RegExp(weeklyTitle) }).click();
   await weeklyCard(page).getByRole('link', { name: /کارنامهٔ این هفته/ }).click();
   await expect(page).toHaveURL(reportUrl);
   await expect(page.getByRole('heading', { name: weeklyTitle })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'تحلیل سرعت و دقت' })).toBeVisible();
+  await page.locator('.report-list a[href="#/family-report"]').click();
+  await expect(page).toHaveURL(/#\/family-report$/);
+  await expect(page.locator('.family-sheet')).toBeVisible();
+  await noOverflow(page);
 });
 
-test('320px welcome, daily mission and goal ring reflect a completed practice session', async ({ page }) => {
+test('320px welcome and daily mission lead to practice, and Stats retains the daily goal', async ({ page }) => {
   await page.goto('/');
   const welcome = page.locator('.onboarding-flow');
   await expect(welcome.getByRole('button', { name: 'رد شدن', exact: true })).toBeVisible();
@@ -236,15 +243,15 @@ test('320px welcome, daily mission and goal ring reflect a completed practice se
   await welcome.getByRole('button', { name: 'ورود به خانه', exact: true }).click();
   await expect(welcome).toHaveCount(0);
 
-  const mission = page.getByRole('region', { name: 'قدم هوشمند امروز' });
+  const mission = page.getByRole('region', { name: 'قدم امروز' });
   await expect(mission.locator('.btn-primary')).toHaveCount(1);
   await expect(mission).toHaveAttribute('data-mission', 'starter_practice');
   const goal = page.getByRole('progressbar', { name: 'هدف روزانهٔ مطالعه' });
-  await expect(goal).toHaveAttribute('aria-valuenow', '0');
-  await expect(goal).toHaveAttribute('aria-valuemax', '10');
+  await expect(goal).toHaveCount(0);
+  await expect(page.locator('.home-weekly-momentum, .home-survival')).toHaveCount(0);
   await noOverflow(page);
   await page.getByRole('button', { name: 'تغییر به تم روشن', exact: true }).click();
-  await expect(goal).toBeVisible();
+  await expect(mission).toBeVisible();
   await noOverflow(page);
 
   await mission.getByRole('link', { name: 'شروع تمرین ۱۰ سؤاله' }).click();
@@ -254,6 +261,10 @@ test('320px welcome, daily mission and goal ring reflect a completed practice se
     await page.getByRole('button', { name: index === 9 ? 'دیدن نتیجه' : 'بعدی ←', exact: true }).click();
   }
   await page.getByRole('link', { name: 'خانه', exact: true }).click();
+  await expect(page.locator('.home-weekly-momentum')).toHaveText('این هفته به ۱۰ سؤال پاسخ دادید.');
+  await page.locator('.bottom-nav a[href="#/settings"]').click();
+  await page.locator('main a[href="#/stats"]').click();
+  await expect(goal).toHaveAttribute('aria-valuemax', '10');
   await expect(goal).toHaveAttribute('aria-valuenow', '10');
   await expect(page.getByText('هدف امروز تکمیل شد')).toBeVisible();
   await expect(page.getByText('۱ روز پی‌درپی', { exact: true })).toBeVisible();
@@ -751,7 +762,7 @@ test('320px mastery repair and survival proof work offline in Dari and Pashto', 
 
   await context.setOffline(true);
   await page.reload();
-  const mission = page.getByRole('region', { name: 'قدم هوشمند امروز' });
+  const mission = page.getByRole('region', { name: 'قدم امروز' });
   await expect(mission).toHaveAttribute('data-mission', 'due_review');
   await page.evaluate((id) => new Promise<void>((resolve, reject) => {
     const open = indexedDB.open('kankor');
@@ -787,7 +798,10 @@ test('320px mastery repair and survival proof work offline in Dari and Pashto', 
   await expect(page.getByRole('heading', { name: /برخو د برلاسۍ نقشه/ })).toBeVisible();
   await noOverflow(page);
 
-  await page.goto('/#/survival');
+  await page.locator('.context-navigation a[href="#/bank"]').click();
+  const stubbornLink = page.locator('.context-navigation a[href="#/survival"]');
+  await expect(stubbornLink.locator('.context-count')).toHaveText('۱');
+  await stubbornLink.click();
   await expect(page.getByRole('heading', { name: /د وروستیو ۲۴ ساعتونو/ })).toBeVisible();
   const card = page.locator('.survival-item');
   await expect(card).toHaveCount(1);

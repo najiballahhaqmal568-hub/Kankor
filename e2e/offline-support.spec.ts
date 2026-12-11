@@ -19,7 +19,7 @@ for (const lang of ['fa-AF', 'ps-AF'] as const) {
     await page.goto('/');
     await page.getByRole('button', { name: lang === 'fa-AF' ? 'رد شدن' : 'تېرېدل', exact: true }).click();
     await expect(page.locator('.bottom-nav a')).toHaveCount(4);
-    await expect(page.locator('main a[href="#/family-report"]')).toBeVisible();
+    await expect(page.locator('main a[href="#/family-report"]')).toHaveCount(0);
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
@@ -62,19 +62,51 @@ for (const lang of ['fa-AF', 'ps-AF'] as const) {
     await expect(blackout).toHaveAttribute('aria-pressed', 'true');
     await expect(root).toHaveCSS('background-color', 'rgb(0, 0, 0)');
 
-    await page.locator('.bottom-nav a[href="#/"]').click();
-    await expect(page.getByRole('region', { name: translate('coach.heading') }).locator('.btn-primary')).toHaveCount(1);
-    await expect(page.locator('.home-tools')).toHaveCount(3);
-    await expect(page.locator('.home-tools a')).toHaveCount(8);
+    const bottom = (route: string) => page.locator(`.bottom-nav a[href="#${route}"]`);
+    const section = (name: string) => page.locator(`.context-navigation[data-section="${name}"]`);
+    const link = (route: string) => page.locator(`main a[href="#${route}"]`);
+    await bottom('/').click();
+    await expect(page.getByRole('region', { name: translate('surface.today') }).locator('.btn-primary')).toHaveCount(1);
+    await expect(page.locator('.home-surface > section')).toHaveCount(3);
+    await expect(page.locator('.home-action-row a')).toHaveCount(2);
+    await expect(page.locator('.home-survival')).toHaveCount(0);
     await fits();
-    for (const route of ['/mastery-map', '/survival', '/calc-club', '/planner', '/choices', '/duel', '/sos']) {
-      await page.locator(`.home-tools a[href="#${route}"]`).click();
-      await expect(page).toHaveURL(new RegExp(`#${route}$`));
-      await expect(page.locator('main h1')).toBeVisible();
-      await fits();
-      await page.locator('.bottom-nav a[href="#/"]').click();
-    }
-    await page.getByRole('link', { name: translate('family.title'), exact: true }).click();
+
+    await page.locator('.home-goal a').click();
+    await expect(page).toHaveURL(/#\/plan$/);
+    await expect(section('plan').locator('a[aria-current="page"]')).toHaveAttribute('href', '#/plan');
+    await section('plan').locator('a[href="#/choices"]').click();
+    await expect(page).toHaveURL(/#\/choices$/);
+    await fits();
+    await section('plan').locator('a[href="#/plan"]').click();
+    await expect(page).toHaveURL(/#\/plan$/);
+
+    await bottom('/bank').click();
+    await expect(section('bank').locator('a[aria-current="page"]')).toHaveAttribute('href', '#/bank');
+    await expect(section('bank').locator('.context-count')).toHaveCount(0);
+    await section('bank').locator('a[href="#/mastery-map"]').click();
+    await expect(page).toHaveURL(/#\/mastery-map$/);
+    await fits();
+    await section('bank').locator('a[href="#/bank"]').click();
+    await section('bank').locator('a[href="#/survival"]').click();
+    await expect(page).toHaveURL(/#\/survival$/);
+    await page.locator('.context-back').click();
+    await expect(page).toHaveURL(/#\/bank$/);
+    await link('/calc-club').click();
+    await expect(page).toHaveURL(/#\/calc-club$/);
+    await fits();
+    await page.locator('.context-back').click();
+    await expect(page).toHaveURL(/#\/bank$/);
+
+    await bottom('/forms').click();
+    await section('forms').locator('a[href="#/duel"]').click();
+    await expect(section('forms').locator('a[aria-current="page"]')).toHaveAttribute('href', '#/duel');
+    await fits();
+    await section('forms').locator('a[href="#/forms"]').click();
+    await expect(page).toHaveURL(/#\/forms$/);
+
+    await bottom('/settings').click();
+    await link('/family-report').click();
     await expect(page).toHaveURL(/#\/family-report$/);
     await expect(page.getByRole('heading', { name: translate('family.title') })).toBeVisible();
     await expect(page.locator('.family-metrics dd')).toHaveCount(4);
@@ -97,8 +129,10 @@ for (const lang of ['fa-AF', 'ps-AF'] as const) {
     await expect(page.locator('.family-sheet')).toBeVisible();
     await page.emulateMedia({ media: 'screen' });
 
-    await page.locator('.bottom-nav a[href="#/"]').click();
-    await page.getByRole('link', { name: translate('sos.entry') }).click();
+    await page.locator('.context-back').click();
+    await expect(page).toHaveURL(/#\/settings$/);
+    await bottom('/').click();
+    await page.getByRole('link', { name: translate('surface.calm') }).click();
     await expect(page).toHaveURL(/#\/sos$/);
     await expect(page.getByRole('heading', { name: translate('sos.title') })).toBeVisible();
     await expect(page.locator('.sos-proofs')).toContainText(translate('sos.proofSolved', { count: faNum(records.length) }));
@@ -131,6 +165,9 @@ for (const lang of ['fa-AF', 'ps-AF'] as const) {
     }
     await expect(page.getByText(translate('sos.practiceDone'))).toBeVisible();
     await expect(page.locator('.bottom-nav a')).toHaveCount(4);
+    await page.locator('.context-back').click();
+    await expect(page).toHaveURL(/#\/$/);
+    await fits();
     expect(errors).toEqual([]);
   });
 }

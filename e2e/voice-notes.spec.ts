@@ -110,7 +110,8 @@ for (const lang of ['fa-AF', 'ps-AF'] as const) {
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
     await seedWrongAnswers(page);
     await context.setOffline(true);
-    await page.locator('main a[href="#/survival"]').click();
+    await page.locator('.bottom-nav a[href="#/bank"]').click();
+    await page.locator('.context-navigation a[href="#/survival"]').click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'blackout');
     const card = page.locator('.survival-item').first();
     await expect(page.locator('.survival-item')).toHaveCount(2);
@@ -192,7 +193,8 @@ test.describe('native MediaRecorder in Chromium', () => {
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
     await seedWrongAnswers(page);
     await context.setOffline(true);
-    await page.locator('main a[href="#/survival"]').click();
+    await page.locator('.bottom-nav a[href="#/bank"]').click();
+    await page.locator('.context-navigation a[href="#/survival"]').click();
     const card = page.locator('.survival-item').first();
     await card.getByRole('button', { name: t('voice.start', { seconds: '۱۵' }, 'fa-AF') }).click();
     const controls = card.locator('.voice-controls');

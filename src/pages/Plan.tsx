@@ -1,3 +1,4 @@
+import ContextNavigation from '../components/ContextNavigation';
 import EmptyState from '../components/EmptyState';
 import { useI18n, type TranslationKey } from '../lib/i18n';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -296,13 +297,13 @@ export default function Plan() {
   const todayIso = localStudyDate(useLocalStudyDay());
   const planner = useActivePlan(todayIso);
 
-  if (!planner) return <p className="muted" role="status">{t('common.planLoading')}</p>;
-  if (planner.state === 'error') return <p className="card" role="alert">{t('common.planReadError')}</p>;
-
   return (
     <div className="reading-list stack">
       <h1 className="page-title">{t('plan.title')}</h1>
-      {planner.state === 'ready' ? (
+      <ContextNavigation section="plan" current="/plan" />
+      {!planner ? <p className="muted" role="status">{t('common.planLoading')}</p>
+        : planner.state === 'error' ? <p className="card" role="alert">{t('common.planReadError')}</p>
+          : planner.state === 'ready' ? (
         <PlanDashboard key={planner.commitment.id} planner={planner} todayIso={todayIso} />
       ) : (
         <EmptyState title={t('plan.personalPlan')} guidance={t('empty.planGuidance')}
