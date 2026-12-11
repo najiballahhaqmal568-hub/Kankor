@@ -38,6 +38,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
+import { validateQuestionDiagram } from '../src/lib/sanitizeSvg.mjs';
 import { normalizeQuestionSource } from '../src/data/questionSource.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -211,6 +212,7 @@ export function normalizeQuestion(raw) {
     ...(Object.hasOwn(row, 'secondary_node_ids') ? { secondary_node_ids: row.secondary_node_ids } : {}),
     difficulty: DIFFICULTY_ALIASES.get(row.difficulty) ?? row.difficulty,
     question: row.question,
+    ...(row.diagram === undefined ? {} : { diagram: row.diagram }),
     options: Array.from(row.options, projectOption),
     explanation: row.explanation,
     chapter_ref: row.chapter_ref,
@@ -226,6 +228,14 @@ export function normalizeQuestion(raw) {
   } else {
     delete question.secondary_node_ids;
   }
+  if (question.diagram) {
+    const { kind, svg, alt, caption, placement } = question.diagram;
+    question.diagram = {
+      kind, svg, alt: alt.trim(),
+      ...(caption === undefined ? {} : { caption: caption.trim() }),
+      ...(placement === undefined ? {} : { placement }),
+    };
+  }
   return { question, errors };
 }
 
@@ -236,7 +246,7 @@ export function validateCanonicalQuestion(question, existingIds) {
 }
 
 function validateQuestionFields(question, existingIds) {
-  const errors = validateCurriculumReferences(question);
+  const errors = [...validateCurriculumReferences(question), ...validateQuestionDiagram(question.diagram)];
   for (const field of REQUIRED_TEXT_FIELDS) {
     if (!hasText(question[field])) errors.push(`${field} باید متن غیرخالی باشد`);
   }

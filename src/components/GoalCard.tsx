@@ -31,7 +31,7 @@ export default function GoalCard({ programId, compact = false, onChangeGoal }: P
             <p className="muted small">{fieldLabel(program.field)}</p>
             <p>{program.program}</p>
           </div>
-          <dl className="goal-metrics">
+          <dl className="goal-metrics num-tabular">
             <div className="goal-metric-primary">
               <dt>{t('goal.cutoff', { year: faNum(CUTOFFS_1405.year) })}</dt>
               <dd>{faNum(program.cutoff)}</dd>

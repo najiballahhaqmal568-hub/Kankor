@@ -166,3 +166,61 @@ npm run factory:verify -- content/factory/inbox/history-bulk-pass1.txt content/f
 در دو گفت‌وگوی مستقل انجام می‌شود. نتایج خام، گزارش‌ها و قرنطین را به بستهٔ
 قابل دانلود منتقل نکنید. برای سؤال قرنطین‌شده، ورودی یا شاهد را اصلاح و هر
 دو پاس را دوباره از نو اجرا کنید.
+
+## اجرای API و ادامه از نقطهٔ توقف
+
+Node 20.12 یا بالاتر لازم است. `GEMINI_API_KEY` را در محیط شل یا فایل محلی
+`.env.local` تنظیم کنید. `GEMINI_PASS1_MODEL` و `GEMINI_PASS2_MODEL` مدل‌های
+مستقل‌اند و پیش‌فرض هر دو `gemini-2.5-flash` است. در صورت نیاز
+`GEMINI_API_BASE_URL` را تا ریشهٔ نسخهٔ API (مانند `/v1beta`) تنظیم کنید.
+فایل کلید و پوشهٔ `.factory-cache/` در گیت نادیده گرفته می‌شوند.
+
+برای پاس دوم `--textbook` باید گزیدهٔ مستقل UTF-8 با شمارهٔ صفحهٔ چاپی یا
+PDF کوچک‌شده (حداکثر ۱۴ مگابایت) باشد. نتیجهٔ پاس اول را به‌عنوان کتاب ندهید.
+اجرای بدون مرجع، پاسخ را برای بازبینی در اعتماد پایین نگه می‌دارد.
+`--dry-run` فقط پلان را نشان می‌دهد. `--resume` با همان خروجی، ورودی‌ها و مدل،
+سؤال‌های تمام‌شده را از چک‌پوینت می‌خواند. برای هر خروجی یک فرایند اجرا کنید
+و تعداد درخواست‌های هم‌زمان را با `--concurrency` تنظیم کنید.
+
+```sh
+mkdir -p .factory-cache
+npm run factory:solve-blind -- --pass1 pass1.json --textbook textbook.txt --out .factory-cache/pass2.json --resume
+npm run factory:verify -- pass1.json .factory-cache/pass2.json --batch history-audit --source "کتاب تاریخ معارف افغانستان"
+npm run factory:generate -- --source excerpt.txt --subject تاریخ --grade 11 --node hist-11-islamic-afghanistan --count 10 --source-ref "تاریخ صنف یازدهم، چاپ ۱۳۹۸" --batch-id generated-history --lang dari --out .factory-cache/pass1.json --dry-run
+npm run factory:auto -- --pass1 pass1.json --textbook textbook.txt --batch-id history-auto --out .factory-cache/pass2-auto.json --resume
+```
+
+شناسهٔ `--node` را از نصاب انتخاب کنید. با `auto --source` همان گزینه‌های
+تولید پاس اول را بدهید. `--publish --shard` فقط ردیف‌های دارای اجماع را نشر و
+بسته‌های SHA-256 را بازسازی می‌کند.
+
+### Gemini Batch JSONL
+
+```sh
+npm run factory:batch-export-blind -- --pass1 pass1.json --textbook textbook.txt --out .factory-cache/requests.jsonl
+npm run factory:batch-import-blind -- --pass1 pass1.json --textbook textbook.txt --in .factory-cache/responses.jsonl --out .factory-cache/batch-pass2.json
+npm run factory:verify -- pass1.json .factory-cache/batch-pass2.json --batch history-batch
+```
+
+فایل درخواست را در Gemini Batch API به مدل داور بدهید. فایل نتیجه باید برای
+هر کلید درخواست، پاسخ Gemini همان سؤال را داشته باشد. ترتیب سطرهای نتیجه
+آزاد است. گزیده و فایل پاس اول هنگام واردکردن باید همان ورودی‌های خروجی Batch باشند.
+
+### بازبینی قرنطین
+
+در صفحهٔ `/#/dev-factory` بخش بازبینی انسانی را باز کنید و گزارش ذخیره‌شده را
+برگزینید. پیش‌نمایش، شواهد هر پاس و دلیل قرنطین را کنار هم نشان می‌دهد.
+پس از ثبت تصمیم، نشر سؤال‌های تأییدشدهٔ بازبین یک عمل جداگانه است.
+
+```sh
+npm run factory:resolve-quarantine -- --report hist-11-b02.json
+npm run factory:resolve-quarantine -- --report hist-11-b02.json --decisions .factory-cache/review.json
+npm run factory:resolve-quarantine -- --report hist-11-b02.json --publish --shard
+```
+
+فایل تصمیم‌ها آرایه‌ای از آبجکت‌های `id`، `action`
+(`approve-pass1`، `approve-pass2` یا `reject`) و `note` اختیاری است.
+برای پاس دوم `confirmExplanation: true` لازم است. اگر اندیس پاسخ تغییر
+می‌کند، `explanation` و چهار ردیف `options` با `text` و `explanation`
+بازبینی‌شده را بدهید. برای گزارش قدیمی بدون فایل‌های متداول در پوشهٔ
+`inbox/`، گزینه‌های `--pass1` و `--pass2` را به فرمان بازبینی بدهید.

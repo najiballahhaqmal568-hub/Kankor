@@ -1,21 +1,21 @@
 name: Deploy to GitHub Pages
 
 on:
+  pull_request:
+    branches:
+      - claude/afghan-concourse-prep-app-66vlst
+      - main
   push:
     branches:
       - claude/afghan-concourse-prep-app-66vlst
       - main
   workflow_dispatch:
 
-# دسترسی لازم برای انتشار در Pages
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
-# هر بار فقط یک انتشار فعال باشد
 concurrency:
-  group: pages
+  group: ${{ github.event_name == 'pull_request' && github.ref || 'pages' }}
   cancel-in-progress: false
 
 jobs:
@@ -37,31 +37,87 @@ jobs:
       - name: Run tests
         run: npm run test
 
-      # Pages را فعال می‌کند و base_path واقعی مخزن را می‌دهد (مثلاً /Kankor)
-      - name: Configure Pages
-        id: pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
-
-      # بیلد با base صحیح تا مسیر دارایی‌ها و Service Worker درست باشد
+      # Vite's relative base supports both /Kankor/ and root deployment.
       - name: Build
-        run: |
-          npx tsc --noEmit
-          npx vite build --base="${{ steps.pages.outputs.base_path }}/"
+        env:
+          VITE_PACKS_BASE_URL: ${{ vars.VITE_PACKS_BASE_URL }}
+        run: npm run build
 
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+      - name: Upload web build
+        uses: actions/upload-artifact@v4
         with:
+          name: web-build
           path: ./dist
+          if-no-files-found: error
+          retention-days: 1
 
-  deploy:
+  e2e:
+    name: Mobile production smoke tests
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Download web build
+        uses: actions/download-artifact@v4
+        with:
+          name: web-build
+          path: ./dist
+
+      - name: Run mobile E2E smoke tests
+        run: npm run test:e2e
+
+      - name: Upload smoke test traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-smoke-failures
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: [build, e2e]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Download verified web build
+        uses: actions/download-artifact@v4
+        with:
+          name: web-build
+          path: ./dist
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

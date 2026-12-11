@@ -75,3 +75,24 @@
   padding-inline-start: var(--space-3);
   border-inline-start: 2px solid var(--accent-ink);
 }
+
+.factory-review-item { overflow-wrap: anywhere; }
+.factory-review-item h3 { margin: 0; }
+
+.factory-review-evidence {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+
+.factory-review-options {
+  padding-inline-start: var(--space-6);
+  margin: 0;
+}
+
+.factory-review-edit {
+  min-inline-size: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  padding: var(--space-3);
+}

@@ -1,9 +1,11 @@
-import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useBackHandler } from '../lib/backStack';
+import { useSheetDrag } from '../lib/useSheetDrag';
+import { useCallback, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 
 type CloseSheet = (afterClose?: () => void) => void;
 
 export default function ModalSheet({
-  className, role, titleId, descriptionId, initialFocus, returnFocus, onDismiss, shortcut, children,
+  className, role, titleId, descriptionId, initialFocus, returnFocus, onDismiss, shortcut, dragDismiss = true, children,
 }: {
   className: string;
   role: 'dialog' | 'alertdialog';
@@ -13,6 +15,7 @@ export default function ModalSheet({
   returnFocus: HTMLElement | null;
   onDismiss: () => void;
   shortcut?: string;
+  dragDismiss?: boolean;
   children: (close: CloseSheet) => ReactNode;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -31,11 +34,14 @@ export default function ModalSheet({
     };
   }, [initialFocus, returnFocus]);
 
-  function close(afterClose = onDismiss) {
+  const close = useCallback((afterClose = onDismiss) => {
     if (pendingClose.current) return;
     pendingClose.current = afterClose;
     setClosing(true);
-  }
+  }, [onDismiss]);
+
+  useBackHandler('overlay', () => close());
+  useSheetDrag(dialogRef, dragDismiss && !closing, () => close());
 
   useLayoutEffect(() => {
     if (!closing) return;
@@ -44,9 +50,9 @@ export default function ModalSheet({
       if (mounted) pendingClose.current?.();
     };
     // Keep the modal and its focus trap active through the slide out.
-    const slide = dialogRef.current?.getAnimations?.().find((animation) =>
-      'transitionProperty' in animation && animation.transitionProperty === 'transform');
-    if (slide) void slide.finished.then(finish, finish);
+    const exit = dialogRef.current?.getAnimations?.().filter((animation) =>
+      'transitionProperty' in animation && ['transform', 'opacity'].includes(String(animation.transitionProperty)));
+    if (exit?.length) void Promise.allSettled(exit.map(({ finished }) => finished)).then(finish);
     else finish();
     return () => { mounted = false; };
   }, [closing]);
@@ -59,7 +65,7 @@ export default function ModalSheet({
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
       aria-modal="true"
-      data-android-back-dialog
+      data-drag-dismiss={dragDismiss || undefined}
       data-closing={closing || undefined}
       onCancel={(event) => { event.preventDefault(); close(); }}
       onClick={(event) => { if (event.target === event.currentTarget) close(); }}
@@ -71,6 +77,7 @@ export default function ModalSheet({
         }
       }}
     >
+      {dragDismiss && <div className="modal-sheet-grabber" aria-hidden="true" />}
       {children(close)}
     </dialog>
   );

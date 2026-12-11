@@ -1,53 +1,85 @@
+import EmptyState from '../components/EmptyState';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router-dom';
-import { db } from '../db/db';
 import { faDate, faNum, faPercent } from '../lib/format';
 import { useI18n } from '../lib/i18n';
 import { useStudyStats } from '../lib/useStudyStats';
-import SubjectAccuracy from '../components/SubjectAccuracy';
+import SubjectAccuracy, { SubjectAccuracySkeleton } from '../components/SubjectAccuracy';
+import Skeleton, { SkeletonBar } from '../components/Skeleton';
+import StatsStrip from '../components/StatsStrip';
+import ActivityHeatmap from '../components/ActivityHeatmap';
+import GroupMasteryChart from '../components/GroupMasteryChart';
+import MistakeBreakdownCard from '../components/MistakeBreakdownCard';
+import { summarizeDailyGoal } from '../lib/dailyGoal';
+import { useLocalStudyDay } from '../lib/useLocalStudyDay';
+import { useMistakeReflections } from '../lib/mistakeReflection';
+import { studyCoachCopy } from '../lib/studyCoachCopy';
+import { combineMistakeReflections } from '../db/mistakeAnswers';
 
 export default function Stats() {
   const { lang, t } = useI18n();
-  const latest = useLiveQuery(() => db.attempts.orderBy('finishedAt').reverse().limit(20).toArray().catch(() => null));
   const stats = useStudyStats();
+  const latest = stats ? stats.latest : stats;
+  const now = useLocalStudyDay();
+  const legacyReflections = useMistakeReflections();
+  const reflections = useLiveQuery(() => combineMistakeReflections(legacyReflections).catch(() => legacyReflections),
+    [legacyReflections], legacyReflections);
+  const labels = [t('home.studiedTotal'), t('home.accuracy')];
+  const streak = summarizeDailyGoal(stats?.activity ?? [], undefined, now);
+  const coach = studyCoachCopy({ pace: stats?.pace, taggedMistakes: reflections.length,
+    carelessMistakes: reflections.filter(({ cause }) => cause === 'careless' || cause === 'rushed').length,
+    streakDays: streak.currentStreakDays, streakStatus: streak.streakStatus, hasStudyHistory: !!stats?.activity.length,
+  });
 
   return (
     <div className="reading-list stack">
       <h1 className="page-title">{t('home.stats')}</h1>
-      <dl className="plain-stats inset-group">
-        <div><dt>{t('home.studiedTotal')}</dt><dd>{stats ? faNum(stats.studied) : '—'}</dd></div>
-        <div><dt>{t('home.accuracy')}</dt><dd>{stats?.accuracy === undefined ? '—' : faPercent(stats.accuracy)}</dd></div>
-      </dl>
-      <p className="small muted">{t('stats.examScope')}</p>
-      {stats?.studied === 0 && (
-        <div className="inset-group">
-          <div className="inset-row group-content stack">
-            <p className="muted">{t('stats.startFirst')}</p>
-            <Link to="/exam" className="btn btn-primary">{t('common.startExam')}</Link>
-          </div>
-        </div>
+      {stats === undefined ? <Skeleton><StatsStrip labels={labels} /></Skeleton> : (
+        <StatsStrip labels={labels} values={[
+          stats ? faNum(stats.studied) : '—', stats?.accuracy === undefined ? '—' : faPercent(stats.accuracy),
+        ]} />
       )}
-      {!!stats?.studied && <SubjectAccuracy rows={stats.subjects} />}
-      <section className="inset-group">
+      <p className="small muted">{t('stats.examScope')}</p>
+      <div className="inset-group group-content study-coach" aria-busy={stats === undefined || undefined}>
+        {stats === undefined ? <Skeleton><SkeletonBar width="92%" /><br /><SkeletonBar width="65%" /></Skeleton> : (
+          <p className="small num-tabular">{t(coach.key, coach.days ? { count: faNum(coach.days) } : undefined)}</p>
+        )}
+      </div>
+      {latest?.length === 0 && (
+        <EmptyState title={t('empty.statsTitle')} guidance={t('stats.startFirst')}
+          primary={{ label: t('diagnostic.start'), to: '/exam?mode=diagnostic' }}
+          secondary={{ label: t('weekly.title'), to: '/exam?mode=weekly' }} />
+      )}
+      <ActivityHeatmap activity={stats?.activity} now={now} loading={stats === undefined} />
+      <GroupMasteryChart groups={stats?.groups} loading={stats === undefined} />
+      <MistakeBreakdownCard reflections={reflections} />
+      {stats === undefined ? <Skeleton><SubjectAccuracySkeleton /></Skeleton>
+        : !!stats?.studied && <SubjectAccuracy rows={stats.subjects} />}
+      {latest?.length !== 0 && <section className="inset-group">
         <h2 className="inset-row group-heading">{t('stats.recent')}</h2>
-        {latest === undefined ? <p role="status">{t('common.loading')}</p> : latest === null ? (
+        {latest === undefined ? (
+          <Skeleton className="quiet-list">
+            {[0, 1, 2].map((row) => <div key={row} className="inset-row quiet-link" aria-hidden="true">
+              <span><SkeletonBar width="9rem" /><span className="quiet-meta"><SkeletonBar width="5rem" /></span></span>
+              <span className="row-chevron" />
+            </div>)}
+          </Skeleton>
+        ) : latest === null ? (
           <p role="alert">{t('report.loadError')}</p>
-        ) : latest.length === 0 ? (
-          <p className="inset-row group-content muted">{t('stats.empty')}</p>
         ) : (
           <div className="quiet-list">
             {latest.map((attempt) => (
               <Link className="quiet-link inset-row" key={attempt.id} to={`/report/${attempt.id}`}>
                 <span>
-                  <strong>{attempt.blueprint.form?.title ?? t('report.title')}</strong>
-                  <span className="quiet-meta">{faDate(attempt.finishedAt, lang)} · {faNum(attempt.score)} / {faNum(attempt.total)}</span>
+                  <strong>{attempt.blueprint.form?.title ?? t(attempt.mode === 'weekly' ? 'weekly.title' : attempt.mode === 'diagnostic' ? 'diagnostic.title' : 'report.title')}</strong>
+                  <span className="quiet-meta num-tabular">{faDate(attempt.finishedAt, lang)} · {faNum(attempt.score)} / {faNum(attempt.total)}</span>
                 </span>
                 <span className="row-chevron" aria-hidden="true" />
               </Link>
             ))}
           </div>
         )}
-      </section>
+      </section>}
       <div className="inset-group">
         <Link to="/stars" className="quiet-link inset-row">{t('stars.title')}<span className="row-chevron" aria-hidden="true" /></Link>
       </div>

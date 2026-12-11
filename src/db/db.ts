@@ -1,4 +1,6 @@
 import Dexie, { type Table } from 'dexie';
+import type { QuestionBookmark } from './bookmarks';
+import type { QuestionReport } from './questionReports';
 import type { InstalledPackRecord } from '../data/packSchema';
 import type { PlanCommitment, PlanTask } from '../data/plannerSchema';
 import type {
@@ -31,6 +33,8 @@ export class KankorDB extends Dexie {
   planTasks!: Table<PlanTask, string>;
   installedPacks!: Table<InstalledPackRecord, string>;
   practiceRecalls!: Table<PracticeRecall, string>;
+  questionReports!: Table<QuestionReport, number>;
+  questionBookmarks!: Table<QuestionBookmark, string>;
 
   constructor() {
     super('kankor');
@@ -82,7 +86,18 @@ export class KankorDB extends Dexie {
         if (question.source_type === undefined) question.source_type = 'bank';
       });
     });
-    this.version(6).stores({ practiceRecalls: 'id, dueAt' });
+    this.version(6).stores({
+      practiceRecalls: 'id, dueAt',
+      questionReports: '++id, questionId, packId, status, createdAt',
+    });
+    this.version(7).stores({
+      questionBookmarks: 'questionId, bookmarked, updatedAt',
+    });
+    // The two published development lines used different version 6 stores.
+    this.version(8).stores({
+      practiceRecalls: 'id, dueAt',
+      questionReports: '++id, questionId, packId, status, createdAt',
+    });
   }
 }
 

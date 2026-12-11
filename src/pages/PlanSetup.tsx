@@ -11,6 +11,8 @@ import type { LearnerStage, PlanCommitment, PlanTask } from '../data/plannerSche
 import { db } from '../db/db';
 import { getActiveExam, startExam } from '../db/examSession';
 import { getActiveCommitment, saveCommitmentAndPlan } from '../db/planner';
+import { localStudyDate } from '../lib/dailyGoal';
+import { useLocalStudyDay } from '../lib/useLocalStudyDay';
 import { faDate, faNum, faPercent } from '../lib/format';
 import { clearPlanDraft, matchesPlanDiagnostic, PLAN_DRAFT_KEY, readPlanDraft } from '../lib/planDraft';
 import type { PlanDraft, PlanSetupValues } from '../lib/planDraft';
@@ -104,7 +106,7 @@ export default function PlanSetup() {
   const busyRef = useRef(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [commitmentId] = useState(() => `plan-${crypto.getRandomValues(new Uint32Array(4)).join('-')}`);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localStudyDate(useLocalStudyDay());
   const tomorrow = new Date(Date.parse(today) + 86_400_000).toISOString().slice(0, 10);
 
   useEffect(() => {

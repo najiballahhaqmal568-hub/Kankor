@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router-dom';
 import { CURRICULUM_GRADES } from '../data/curriculum';
-import type { QuestionPackMeta } from '../data/packSchema';
+import type { PackCatalog, QuestionPackMeta } from '../data/packSchema';
 import type { GradeLevel, SubjectId } from '../data/schema';
 import { fetchAndInstallPack, fetchPackManifest, getInstalledPacks } from '../db/packs';
 import { getQuestionCountsBySubject } from '../db/questionQueries';
@@ -34,7 +34,7 @@ export function BankGrades() {
 export function BankSubjects({ grade }: { grade: GradeLevel }) {
   const { t, lang, subjectLabel } = useI18n();
   const [retry, setRetry] = useState(0);
-  const [catalog, setCatalog] = useState<readonly QuestionPackMeta[] | null>();
+  const [catalog, setCatalog] = useState<PackCatalog | null>();
   const [online, setOnline] = useState(() => navigator.onLine);
   const [installing, setInstalling] = useState<SubjectId>();
   const [feedback, setFeedback] = useState<{ subject: SubjectId; failed: boolean }>();
@@ -58,8 +58,8 @@ export function BankSubjects({ grade }: { grade: GradeLevel }) {
   useEffect(() => {
     if (!canLoadPacks) return;
     let active = true;
-    void fetchPackManifest().then(({ packs }) => {
-      if (active) setCatalog(packs);
+    void fetchPackManifest().then((manifest) => {
+      if (active) setCatalog(manifest);
     }).catch(() => {
       if (active) setCatalog(null);
     });
@@ -72,7 +72,7 @@ export function BankSubjects({ grade }: { grade: GradeLevel }) {
     setInstalling(subject);
     setFeedback(undefined);
     try {
-      for (const pack of packs) await fetchAndInstallPack(pack);
+      for (const pack of packs) await fetchAndInstallPack(pack, { source: catalog?.source });
       setFeedback({ subject, failed: false });
     } catch {
       setFeedback({ subject, failed: true });
@@ -85,7 +85,7 @@ export function BankSubjects({ grade }: { grade: GradeLevel }) {
   const [counts, installed] = database ?? [];
   const versions = new Map(installed?.map(({ packId, version }) => [packId, version]));
   const pending = new Map<SubjectId, QuestionPackMeta[]>();
-  for (const pack of catalog ?? []) {
+  for (const pack of catalog?.packs ?? []) {
     if (pack.id === 'core' || (versions.get(pack.id) ?? 0) >= pack.version) continue;
     const entries = pending.get(pack.subject) ?? [];
     entries.push(pack);

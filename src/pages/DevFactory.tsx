@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import QuestionView from '../components/QuestionView';
 import type { ConsensusRunReport, FactorySourceDefaults } from '../data/factorySchema';
 import { faNum } from '../lib/format';
+import FactoryQuarantine from './FactoryQuarantine';
 import './devFactory.css';
 
 interface BlindPrompt {
@@ -59,12 +60,14 @@ function reasonLabel(reason: string): string {
   return Object.prototype.hasOwnProperty.call(reasonLabels, reason) ? reasonLabels[reason] : reason;
 }
 
-async function postFactory<T>(operation: 'blind' | 'verify' | 'publish', body: object): Promise<T> {
-  const response = await fetch(`${import.meta.env.BASE_URL}__factory/${operation}`, {
+async function factoryRequest<T>(
+  operation: 'blind' | 'verify' | 'publish' | 'reports' | 'triage' | 'resolve' | 'publish-reviewed', body?: object,
+): Promise<T> {
+  const response = await fetch(`${import.meta.env.BASE_URL}__factory/${operation}`, body ? {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
-  });
+  } : undefined);
   const result = await response.json().catch(() => undefined);
   if (!response.ok || !result) {
     throw new Error(result?.error ?? 'پاسخ سرور کارخانه خوانده نشد.');
@@ -179,7 +182,7 @@ export default function DevFactory() {
   function createBlindPrompt() {
     resetResult();
     void run(async () => {
-      setBlind(await postFactory<BlindPrompt>('blind', { pass1RawText: pass1 }));
+      setBlind(await factoryRequest<BlindPrompt>('blind', { pass1RawText: pass1 }));
     });
   }
 
@@ -199,7 +202,7 @@ export default function DevFactory() {
     setReport(undefined);
     setPublication(undefined);
     void run(async () => {
-      const result = await postFactory<ConsensusRunReport>('verify', {
+      const result = await factoryRequest<ConsensusRunReport>('verify', {
         pass1RawText: pass1, pass2RawText: pass2, sourceLabel: sourceLabel.trim(), allowDoubleBlind,
         ...sourceDefaults,
       });
@@ -211,7 +214,7 @@ export default function DevFactory() {
   function publish() {
     if (!report?.summary.autoVerified) return;
     void run(async () => {
-      const result = await postFactory<Publication>('publish', { reportFile: `${report.batchId}.json` });
+      const result = await factoryRequest<Publication>('publish', { reportFile: `${report.batchId}.json` });
       setPublication(result);
       setMessage(`${faNum(result.publishedCount)} سؤال منتشر شد. ${faNum(result.skippedDuplicates)} تکراری کنار گذاشته شد.`);
     });
@@ -381,6 +384,7 @@ export default function DevFactory() {
           )}
         </section>
       )}
+      <FactoryQuarantine request={factoryRequest} Reasons={Reasons} latestReport={report?.batchId} />
       {pending && <p role="status">در حال پردازش…</p>}
       {message && <p className="card" role="status">{message}</p>}
       {error && <p className="card factory-quarantined" role="alert">{error}</p>}

@@ -1,44 +1,132 @@
+import EmptyState from '../components/EmptyState';
 import { useI18n } from '../lib/i18n';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { getCurriculumBySubject, getCurriculumNode } from '../data/curriculum';
 import {
   getBankFilterOptions, getQuestionCountsBySubject, queryQuestionsPage, samplePracticeQuestions, type QuestionSourceFilter,
 } from '../db/questionQueries';
-import { completePracticeRecall, loadPracticeRecall, saveRecallAnswer, schedulePracticeRecall, type RecallSession } from '../db/practiceRecall';
-import type { Question, SubjectId } from '../data/schema';
-import { getCorrectIndex } from '../data/schema';
+import { isMistakeTag, type Question, type SubjectId } from '../data/schema';
+import SubjectBadge from '../components/SubjectBadge';
 import GradeLabel from '../components/GradeLabel';
-import QuestionView from '../components/QuestionView';
-import { StudyBar, StudyDock, useStudyShortcuts, useStudyStart } from '../components/StudyControls';
-import { useReviewQueueActions } from '../lib/useReviewQueueActions';
 import MathText from '../components/MathText';
-import { faDate, faNum } from '../lib/format';
-import { gradeBankPath, readBankFilters } from '../lib/bankFilters';
-import { useFocusedStudy } from '../lib/focusedStudy';
-import { triggerHaptic } from '../platform/native';
-import { BankGrades, BankSubjects } from './BankBrowse';
+import { loadPracticeRecall, schedulePracticeRecall, type RecallSession } from '../db/practiceRecall';
 import PracticeResult from './PracticeResult';
+import { BankGrades, BankSubjects } from './BankBrowse';
 import type { PracticeRun } from '../logic/practiceResult';
+import { faDate, faNum } from '../lib/format';
+import { BANK_SCOPES, gradeBankPath, readBankFilters } from '../lib/bankFilters';
+import { DIAGNOSTIC_GROUPS, diagnosticGroupEntries, isDiagnosticGroup } from '../lib/diagnostic';
+import { STUDY_MISTAKE_CAUSES, isStudyMistakeCause, useMistakeReflections } from '../lib/mistakeReflection';
+import { normalizeSearchText } from '../lib/searchNormalize';
+import { useAnnouncement } from '../components/LiveAnnouncer';
+import { db } from '../db/db';
+import { getExamQuestions } from '../db/questions';
+import { retryMissedIds } from '../lib/retryMissed';
+import PracticeSession from '../components/PracticeSession';
+import { QuestionBookmarkNote } from '../components/QuestionBookmarkNote';
+import Skeleton, { SkeletonBar } from '../components/Skeleton';
 
 const PAGE_SIZE = 20;
 const FOLLOW_UP_SIZE = 5;
+const SCOPE_LABELS = { all: 'common.all', saved: 'bank.saved', recentMistakes: 'bank.recentMistakes' } as const;
+
+function BankListSkeleton() {
+  return (
+    <Skeleton className="stack">
+      <div className="row spread bank-result-heading" aria-hidden="true">
+        <SkeletonBar width="6rem" /><SkeletonBar width="8rem" className="skeleton-control" />
+      </div>
+      <ul className="bank-page-list quiet-list inset-group" aria-hidden="true">
+        {Array.from({ length: PAGE_SIZE }, (_, index) => (
+          <li key={index}>
+            <div className="bank-row quiet-link inset-row">
+              <span>
+                <span className="bank-stem"><SkeletonBar width="98%" shimmer={index === 0} /><br /><SkeletonBar width="63%" /></span>
+                <span className="bank-card-meta"><SkeletonBar width="4rem" /><SkeletonBar width="7rem" /></span>
+              </span>
+              <span className="row-chevron" />
+            </div>
+            <div className="question-bookmark-note">
+              <div className="row bookmark-actions"><SkeletonBar width="44px" className="skeleton-control" />
+                <SkeletonBar width="6rem" className="skeleton-control" /></div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Skeleton>
+  );
+}
+
+function RetryPractice({ attemptId }: { attemptId: string }) {
+  const { t } = useI18n();
+  const navigate = useNavigate();
+  const reportPath = `/report/${encodeURIComponent(attemptId)}`;
+  const [questions, setQuestions] = useState<Question[] | null>();
+  useEffect(() => {
+    let current = true;
+    void db.transaction('r', db.attempts, db.answers, db.questions, async () => {
+      const attempt = await db.attempts.get(attemptId);
+      if (!attempt) return [];
+      const available = await getExamQuestions(attempt.mode, attempt.questionIds);
+      const answers = await db.answers.where('attemptId').equals(attempt.id).toArray();
+      const indexed = new Map(available.map((question) => [question.id, question]));
+      return retryMissedIds(attempt, answers, new Set(indexed.keys())).map((id) => indexed.get(id)!);
+    }).then((items) => {
+      if (current) setQuestions(items);
+    }).catch(() => { if (current) setQuestions(null); });
+    return () => { current = false; };
+  }, [attemptId]);
+
+  if (questions === undefined) return <p role="status" className="muted">{t('common.loading')}</p>;
+  if (!questions?.length) return (
+    <div className="empty-state card stack">
+      <p role={questions === null ? 'alert' : 'status'}>{t(questions === null ? 'bank.loadError' : 'report.retryUnavailable')}</p>
+      <Link to={reportPath} className="btn">{t('report.backToReport')}</Link>
+    </div>
+  );
+  return <PracticeSession questions={questions} retry onEnd={() => navigate(reportPath, { replace: true })} />;
+}
+
 const SOURCE_OPTIONS = [
   ['all', 'common.all'], ['bank', 'bank.title'], ['kankor_form', 'forms.title'],
 ] as const;
 
+function BankSearch({ search, onSearch }: { search: string; onSearch: (value: string) => void }) {
+  const { t } = useI18n();
+  const [draft, setDraft] = useState(search);
+  useEffect(() => {
+    if (draft === search) return;
+    const timer = window.setTimeout(() => onSearch(draft), 180);
+    return () => window.clearTimeout(timer);
+  }, [draft, search, onSearch]);
+  return (
+    <label className="bank-search">
+      <span>{t('bank.search')}</span>
+      <input type="search" value={draft} onChange={(event) => setDraft(event.target.value)} />
+    </label>
+  );
+}
+
 export default function Bank() {
   const [params] = useSearchParams();
+  const retry = params.get('retry');
+  if (retry) return <RetryPractice key={retry} attemptId={retry} />;
   const recallId = params.get('recall');
   if (recallId) return <BankRecall key={recallId} id={recallId} />;
   const filters = readBankFilters(params);
   const formId = params.get('formId')?.trim() || undefined;
   const autoPractice = params.get('practice') === '1';
-  if (!formId && !autoPractice && filters.subject === 'all' && params.get('view') !== 'all') {
+  if (!formId && !autoPractice && filters.subject === 'all' && filters.scope === 'all' &&
+      !filters.group && params.get('view') !== 'all') {
     return filters.grade ? <BankSubjects key={filters.grade} grade={filters.grade} /> : <BankGrades />;
   }
-  return <BankPractice key={params.toString()} initialFilters={filters} formId={formId} autoPractice={autoPractice} />;
+  const requested = Number(params.get('count'));
+  const practiceCount = autoPractice && Number.isInteger(requested) && requested >= 1 && requested <= 30
+    ? requested : PAGE_SIZE;
+  return <BankPractice key={params.toString()} initialFilters={filters} formId={formId}
+    autoPractice={autoPractice} practiceCount={practiceCount} />;
 }
 
 function BankRecall({ id }: { id: string }) {
@@ -55,8 +143,8 @@ function BankRecall({ id }: { id: string }) {
   if (recall !== 'error' && recall.status === 'ready') {
     const node = getCurriculumNode(recall.session.task.nodeId);
     const sample = recall.session.questions[0];
-    const initialFilters = { subject: sample.subject, grade: node?.grade, topic: sample.topic };
-    return <BankPractice initialFilters={initialFilters} autoPractice={false} recallSession={recall.session} />;
+    const initialFilters = { scope: 'all' as const, subject: sample.subject, grade: node?.grade, topic: sample.topic };
+    return <BankPractice initialFilters={initialFilters} autoPractice={false} practiceCount={PAGE_SIZE} recallSession={recall.session} />;
   }
 
   return (
@@ -75,64 +163,47 @@ function BankRecall({ id }: { id: string }) {
   );
 }
 
-function BankPractice({ initialFilters, formId, autoPractice, recallSession }: {
-  initialFilters: ReturnType<typeof readBankFilters>; formId?: string; autoPractice: boolean;
+function BankPractice({ initialFilters, formId, autoPractice, practiceCount, recallSession }: {
+  initialFilters: ReturnType<typeof readBankFilters>; formId?: string; autoPractice: boolean; practiceCount: number;
   recallSession?: RecallSession;
 }) {
   const { t, subjectLabel, difficultyLabel } = useI18n();
   const navigate = useNavigate();
   const { grade } = initialFilters;
   const [subject, setSubject] = useState<SubjectId | 'all'>(initialFilters.subject);
-  const scopedSubject = grade && subject !== 'all' && !formId;
-  const scope = scopedSubject ? {
-    subject: subjectLabel(subject),
-    grade: t('common.gradeNumber', { grade: faNum(grade) }),
+  const gradeScope = grade && subject !== 'all' && !formId ? {
+    subject: subjectLabel(subject), grade: t('common.gradeNumber', { grade: faNum(grade) }),
   } : undefined;
   const [topic, setTopic] = useState(initialFilters.topic);
   const [difficulty, setDifficulty] = useState<string>('all');
+  const [scope, setScope] = useState(initialFilters.scope);
+  const [cause, setCause] = useState(initialFilters.cause);
+  const [group, setGroup] = useState(initialFilters.group);
+  const reflections = useMistakeReflections();
+  const recentReflections = scope === 'recentMistakes' ? reflections : undefined;
   const [selectedSource, setSelectedSource] = useState<QuestionSourceFilter>(grade ? 'bank' : 'all');
   const sourceType = formId ? 'kankor_form' : selectedSource;
 
   const [search, setSearch] = useState('');
-  const [settledSearch, setSettledSearch] = useState('');
+  const [searchReset, setSearchReset] = useState(0);
   const [page, setPage] = useState(1);
   const [queryVersion, setQueryVersion] = useState(0);
   const [starting, setStarting] = useState(false);
   const [practiceError, setPracticeError] = useState(false);
   const startLock = useRef(false);
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setSettledSearch(search);
-      setPage(1);
-    }, 250);
-    return () => window.clearTimeout(timer);
-  }, [search]);
+  const settleSearch = useCallback((value: string) => {
+    setSearch(value);
+    setPage(1);
+  }, []);
 
-  // حالت تمرین
   const [practice, setPractice] = useState<readonly Question[] | null>(recallSession?.questions ?? null);
-  const [completed, setCompleted] = useState<PracticeRun>();
   const [recall, setRecall] = useState(recallSession?.task);
-  const [recallError, setRecallError] = useState(false);
-  const recallWriteLock = useRef(false);
-  const startedAt = useRef(performance.now());
+  const [completed, setCompleted] = useState<PracticeRun>();
   const precedingAnswers = useRef<ReadonlyMap<string, number>>();
   const seenInSeries = useRef(new Set(recallSession?.task.questionIds));
-  useFocusedStudy(practice !== null);
-  const [pIndex, setPIndex] = useState(() => {
-    if (!recallSession) return 0;
-    const next = recallSession.task.selections.indexOf(null);
-    return next === -1 ? recallSession.questions.length - 1 : next;
-  });
-  const [answers, setAnswers] = useState<ReadonlyMap<string, number>>(() => new Map(
-    recallSession?.task.selections.flatMap<[string, number]>((selected, i) =>
-      selected === null ? [] : [[recallSession.task.questionIds[i], selected]]),
-  ));
-  const answered = useRef(new Map(answers));
-  const [flagged, setFlagged] = useState<ReadonlySet<string>>(() => new Set());
   const autoStarted = useRef(false);
 
-  const { ids, pending, errors, addToReview, addWrongToReview } = useReviewQueueActions();
   const counted = useLiveQuery(async () => ({
     sourceType, result: await getQuestionCountsBySubject(undefined, sourceType, formId, grade).catch(() => null),
   }), [sourceType, formId, grade, queryVersion]);
@@ -140,68 +211,45 @@ function BankPractice({ initialFilters, formId, autoPractice, recallSession }: {
   const facets = useLiveQuery(async () => ({
     subject, sourceType, result: await getBankFilterOptions(subject, undefined, sourceType, formId, grade).catch(() => null),
   }), [subject, sourceType, formId, grade, queryVersion]);
-  const filter = { subject, topic, difficulty, grade, sourceType, formId, search: settledSearch };
+  const filter = { subject, topic, difficulty, grade, sourceType, formId, search, scope, group, cause: scope === 'recentMistakes' ? cause : undefined };
   const queryKey = JSON.stringify([filter, page, queryVersion]);
   const queried = useLiveQuery(async () => ({
     key: queryKey,
     result: await queryQuestionsPage({ ...filter, page, pageSize: PAGE_SIZE }).catch(() => null),
-  }), [queryKey]);
+  }), [queryKey, recentReflections]);
   const result = queried?.key === queryKey ? queried.result : undefined;
-  const searching = search !== settledSearch;
+  const resultLabel = result ? t('bank.matchCount', { count: faNum(result.totalCount) }) : undefined;
+  useAnnouncement(!practice && (!autoPractice || autoStarted.current || result?.totalCount === 0) &&
+    counts !== null && facets?.result !== null ? resultLabel : undefined, JSON.stringify(filter));
+  const shownIds = useMemo(() => result?.items.map(({ id }) => id) ?? [], [result]);
+  const bookmarks = useLiveQuery(async () => ({
+    ids: shownIds,
+    records: shownIds.length ? await db.questionBookmarks.bulkGet(shownIds).catch(() => undefined) : [],
+  }), [shownIds]);
   const totalPages = Math.max(1, Math.ceil((result?.totalCount ?? 0) / PAGE_SIZE));
 
   useEffect(() => {
     if (result && page > totalPages) setPage(totalPages);
   }, [result, page, totalPages]);
 
-  const subjectOptions = Object.keys(counts ?? {}).sort((a, b) => a.localeCompare(b, 'fa'));
+  const subjectOptions = useMemo(() => {
+    const members: readonly string[] | undefined = group && DIAGNOSTIC_GROUPS[group];
+    return Object.keys(counts ?? {}).filter((id) => !members || members.includes(id)).sort((a, b) => a.localeCompare(b, 'fa'));
+  }, [counts, group]);
   const activeFacets = facets?.subject === subject && facets.sourceType === sourceType ? facets.result : undefined;
   const { topics, difficulties } = activeFacets ?? { topics: [], difficulties: [] };
   const topicOptions = topic !== 'all' && !topics.includes(topic) ? [...topics, topic] : topics;
   const difficultyOptions = difficulty !== 'all' && !difficulties.includes(difficulty) ? [...difficulties, difficulty] : difficulties;
-  const topicNodes = new Map(getCurriculumBySubject(subject)
-    .filter((node) => !grade || node.grade === grade).map((node) => [node.title, node]));
+  const topicNodes = useMemo(() => new Map(getCurriculumBySubject(subject)
+    .filter((node) => !grade || node.grade === grade).map((node) => [node.title, node])), [subject, grade]);
+  const searchKey = normalizeSearchText(search);
 
   function startPractice(questions: readonly Question[], previousAnswers?: ReadonlyMap<string, number>, keepSeries = false) {
     if (!keepSeries) seenInSeries.current.clear();
     for (const { id } of questions) seenInSeries.current.add(id);
     precedingAnswers.current = previousAnswers;
-    startedAt.current = performance.now();
     setCompleted(undefined);
     setPractice(questions);
-    setPIndex(0);
-    answered.current = new Map();
-    setAnswers(answered.current);
-    setFlagged(new Set());
-  }
-
-  async function finishPractice() {
-    if (recall) {
-      if (recallWriteLock.current) return;
-      recallWriteLock.current = true;
-      setRecallError(false);
-      try {
-        if (!await completePracticeRecall(recall)) {
-          navigate('/');
-          return;
-        }
-        setRecall(undefined);
-      } catch {
-        setRecallError(true);
-        return;
-      } finally {
-        recallWriteLock.current = false;
-      }
-    }
-    if (practice && answered.current.size > 0) {
-      setCompleted({
-        questions: practice, answers: new Map(answered.current), flagged,
-        durationSec: Math.round((performance.now() - startedAt.current) / 1000),
-        previousAnswers: precedingAnswers.current,
-        recall: !!recall,
-      });
-    }
-    setPractice(null);
   }
 
   async function startFreshPractice(question: Question, lesson: boolean) {
@@ -222,7 +270,7 @@ function BankPractice({ initialFilters, formId, autoPractice, recallSession }: {
     setStarting(true);
     setPracticeError(false);
     try {
-      const questions = await samplePracticeQuestions(filter, PAGE_SIZE);
+      const questions = await samplePracticeQuestions(filter, practiceCount);
       if (questions.length) startPractice(questions);
     } catch {
       setPracticeError(true);
@@ -239,107 +287,32 @@ function BankPractice({ initialFilters, formId, autoPractice, recallSession }: {
     setPage(1);
   }
 
+  function clearFilters() {
+    setScope('all');
+    setCause(undefined);
+    setGroup(undefined);
+    selectSubject('all');
+    setSelectedSource(grade ? 'bank' : 'all');
+    setSearch('');
+    setSearchReset((version) => version + 1);
+  }
+
   useEffect(() => {
-    if (!autoPractice || autoStarted.current || searching || !result?.totalCount) return;
+    if (!autoPractice || autoStarted.current || !result?.totalCount) return;
     autoStarted.current = true;
     void startRandomPractice();
-  }, [autoPractice, result, searching, startRandomPractice]);
+  }, [autoPractice, result, startRandomPractice]);
 
-  const q = practice?.[pIndex];
-  const study = useStudyStart(q?.id);
-  const pSelected = q ? answers.get(q.id) ?? null : null;
-  const isFlagged = !!q && flagged.has(q.id);
-  const answer = async (i: number) => {
-    if (!q || i >= q.options.length || answered.current.has(q.id)) return;
-    if (recall) {
-      if (recallWriteLock.current) return;
-      recallWriteLock.current = true;
-      setRecallError(false);
-      try {
-        const saved = await saveRecallAnswer(recall, q.id, i);
-        if (saved === undefined) {
-          navigate('/');
-          return;
-        }
-        i = saved;
-      } catch {
-        setRecallError(true);
-        return;
-      } finally {
-        recallWriteLock.current = false;
-      }
-    }
-    answered.current.set(q.id, i);
-    setAnswers(new Map(answered.current));
-    if (i !== getCorrectIndex(q)) await addWrongToReview(q);
-  };
-  const toggleFlag = () => {
-    if (!q) return;
-    void triggerHaptic('selection');
-    const id = q.id;
-    setFlagged((current) => {
-      const updated = new Set(current);
-      if (updated.has(id)) updated.delete(id);
-      else updated.add(id);
-      return updated;
-    });
-  };
-  const previous = () => {
-    if (pIndex === 0) return;
-    study.turn(-1);
-    setPIndex(pIndex - 1);
-  };
-  const last = !!practice && pIndex === practice.length - 1;
-  const next = () => {
-    if (pSelected == null) return;
-    if (last) void finishPractice();
-    else {
-      study.turn(1);
-      setPIndex(pIndex + 1);
-    }
-  };
-
-  useStudyShortcuts(!!q, { answer, previous, next, flag: toggleFlag });
-
-  if (practice && q) {
-    const reviewError = errors.get(q.id);
-    return (
-      <div className="study-session" ref={study.ref}>
-        <StudyBar index={pIndex} total={practice.length} completed={answers.size}
-          exit={<button type="button" className="btn small" onClick={() => { if (recall) navigate('/'); else void finishPractice(); }}>
-            {t(recall ? 'recall.finishLater' : 'bank.endPractice')}
-          </button>}
-          end={<button type="button" className="btn small flag-button" aria-label={t('study.flag')} aria-pressed={isFlagged} onClick={toggleFlag}>
-            <span aria-hidden="true" className="study-flag-icon" />
-          </button>}
-        />
-        <div className="study-reading stack">
-          <div key={q.id} ref={study.questionRef} className="study-question" data-turn={study.direction} tabIndex={-1}>
-            <QuestionView
-              question={q}
-              selected={pSelected}
-              revealed={pSelected != null}
-              onSelect={answer}
-              inReviewQueue={ids.has(q.id)}
-              addingToReview={pending.has(q.id)}
-              onAddToReview={() => addToReview(q)}
-            />
-          </div>
-          {reviewError && <p className="small muted" role="alert">{t(reviewError)}</p>}
-          {recallError && <p className="small muted" role="alert">{t('recall.saveError')}</p>}
-        </div>
-        <StudyDock>
-          <button type="button" className="btn" disabled={pIndex === 0} onClick={previous}>{t('runner.previous')}</button>
-          <button type="button" className="btn btn-primary" disabled={pSelected === null} onClick={next}>
-            {t(last ? 'bank.finish' : 'runner.next')}
-          </button>
-        </StudyDock>
-      </div>
-    );
+  if (practice) {
+    return <PracticeSession questions={practice} recall={recall} onLeaveRecall={() => navigate('/')} onEnd={(run) => {
+      if (run.answers.size > 0) setCompleted({ ...run, previousAnswers: precedingAnswers.current });
+      setRecall(undefined);
+      setPractice(null);
+    }} />;
   }
 
   if (completed) {
-    return <PracticeResult run={completed} scope={scope} returnHome={!!recallSession}
+    return <PracticeResult run={completed} scope={gradeScope} returnHome={!!recallSession}
       onClose={() => { if (recallSession) navigate('/'); else setCompleted(undefined); }}
       onRepeat={(questions) => startPractice(questions, completed.answers, true)} onFresh={startFreshPractice}
       onSchedule={async ({ sample, title, lesson }) => (await schedulePracticeRecall({
@@ -352,12 +325,10 @@ function BankPractice({ initialFilters, formId, autoPractice, recallSession }: {
   return (
     <div className="reading-list stack">
       <div className="row spread bank-browse-header">
-        <h1 className="page-title">{scope ? t('bank.gradeSubjectTitle', scope) : t('bank.title')}</h1>
-        {!formId && (
-          <Link className="btn" to={scope && grade ? gradeBankPath(grade) : '/bank'}>
-            {t(scope ? 'bank.changeSubject' : 'bank.browseByGrade')}
-          </Link>
-        )}
+        <h1 className="page-title">{gradeScope ? t('bank.gradeSubjectTitle', gradeScope) : t('bank.title')}</h1>
+        {!formId && <Link className="btn" to={gradeScope && grade ? gradeBankPath(grade) : '/bank'}>
+          {t(gradeScope ? 'bank.changeSubject' : 'bank.browseByGrade')}
+        </Link>}
       </div>
       {formId && (
         <div className="row spread">
@@ -367,39 +338,72 @@ function BankPractice({ initialFilters, formId, autoPractice, recallSession }: {
       )}
 
       <fieldset className="bank-filters" disabled={starting}>
-        <div className={scope ? 'bank-search-field' : 'bank-filter-fields'}>
-          {!scope && (
-            <label>
-              <span>{t('common.subject')}</span>
-              <select value={subject} onChange={(event) => selectSubject(event.target.value)}>
-                <option value="all">{t('common.all')}</option>
-                {subject !== 'all' && !subjectOptions.includes(subject) && <option value={subject}>{subjectLabel(subject)}</option>}
-                {subjectOptions.map((id) => <option key={id} value={id}>
-                  {subjectLabel(id)} ({faNum(counts?.[id] ?? 0)})
-                </option>)}
-              </select>
-            </label>
-          )}
+        {!formId && (
+          <div>
+            <p className="small muted bank-source-label">{t('bank.sourceType')}</p>
+            <div className="segmented-control study-segments bank-source-filter" role="group" aria-label={t('bank.sourceType')}>
+              {SOURCE_OPTIONS.map(([value, label]) => (
+                <button type="button" key={value} aria-pressed={sourceType === value}
+                  onClick={() => { setSelectedSource(value); setPage(1); }}>
+                  {t(label)}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        <div className="segmented-control study-segments bank-scope-filter" role="group" aria-label={t('bank.scope')}>
+          {BANK_SCOPES.map((value) => (
+            <button type="button" key={value} aria-pressed={scope === value}
+              onClick={() => { setScope(value); setPage(1); }}>
+              {t(SCOPE_LABELS[value])}
+            </button>
+          ))}
+        </div>
+        {(scope === 'recentMistakes' || group) && <div className="bank-filter-fields bank-study-filters">
+          {scope === 'recentMistakes' && <label>
+            <span>{t('mistake.filter')}</span>
+            <select value={cause ?? ''} onChange={(event) => {
+              const value = event.target.value;
+              setCause(isStudyMistakeCause(value) ? value : undefined);
+              setPage(1);
+            }}>
+              <option value="">{t('common.all')}</option>
+              {STUDY_MISTAKE_CAUSES.filter((value) => value === cause || isMistakeTag(value) ||
+                reflections.some(({ cause: saved }) => saved === value))
+                .map((value) => <option key={value} value={value}>{t(`mistake.cause.${value}`)}</option>)}
+            </select>
+          </label>}
+          {group && <label>
+            <span>{t('stats.groupFilter')}</span>
+            <select value={group} onChange={(event) => {
+              const value = event.target.value;
+              setGroup(isDiagnosticGroup(value) ? value : undefined);
+              selectSubject('all');
+            }}>
+              <option value="">{t('common.all')}</option>
+              {diagnosticGroupEntries.map(([value]) =>
+                <option key={value} value={value}>{t(`diagnostic.group.${value}`)}</option>)}
+            </select>
+          </label>}
+        </div>}
+        <div className="bank-filter-fields">
           <label>
-            <span>{t('bank.search')}</span>
-            <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
+            <span className="bank-subject-label">
+              {t('common.subject')}
+              {subject !== 'all' && <span aria-hidden="true"><SubjectBadge subject={subject} variant="icon" /></span>}
+            </span>
+            <select className="num-tabular" value={subject} onChange={(event) => selectSubject(event.target.value)}>
+              <option value="all">{t('common.all')}</option>
+              {subject !== 'all' && !subjectOptions.includes(subject) && <option value={subject}>{subjectLabel(subject)}</option>}
+              {subjectOptions.map((id) => <option key={id} value={id}>
+                {subjectLabel(id)} ({faNum(counts?.[id] ?? 0)})
+              </option>)}
+            </select>
           </label>
+          <BankSearch key={searchReset} search={search} onSearch={settleSearch} />
         </div>
         <details className="bank-advanced">
           <summary>{t('bank.moreFilters')}</summary>
-          {!formId && (
-            <div className="bank-advanced-source">
-              <p className="small muted bank-source-label">{t('bank.sourceType')}</p>
-              <div className="segmented-control study-segments bank-source-filter" role="group" aria-label={t('bank.sourceType')}>
-                {SOURCE_OPTIONS.map(([value, label]) => (
-                  <button type="button" key={value} aria-pressed={sourceType === value}
-                    onClick={() => { setSelectedSource(value); setPage(1); }}>
-                    {t(label)}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
           <div className="bank-filter-fields">
             <label>
               <span>{t('common.topic')} <GradeLabel grade={topicNodes.get(topic)?.grade} /></span>
@@ -427,54 +431,62 @@ function BankPractice({ initialFilters, formId, autoPractice, recallSession }: {
             {t('common.retry')}
           </button>
         </div>
-      ) : searching || !result ? (
-        <p className="muted" role="status">{t('common.loading')}</p>
-      ) : (
+      ) : result === undefined ? <BankListSkeleton /> : (
         <>
-          <div className="row spread">
-            <span className="muted" role="status">{t('bank.matchCount', { count: faNum(result.totalCount) })}</span>
+          <div className="row spread bank-result-heading">
+            <span className="muted num-tabular">{resultLabel}</span>
             {result.totalCount > 0 && (
               <button type="button" className="btn btn-primary" disabled={starting} onClick={startRandomPractice}>
-                {starting ? t('common.loading') : scope ? t('bank.startScopedPractice', scope) : t('bank.startPractice')}
+                {starting ? t('common.loading') : gradeScope ? t('bank.startScopedPractice', gradeScope) : t('bank.startPractice')}
               </button>
             )}
           </div>
 
-          {result.totalCount === 0 && (
-            <div className="card stack">
-              <p className="muted">
-                {t(subject !== 'all' && counts?.[subject] === 0 ? 'bank.noSubjectQuestions' : 'bank.noMatches')}
-              </p>
-              {!scope && subject !== 'all' && counts?.[subject] === 0 && (
-                <Link className="chip" to="/settings#packs">{t('packs.title')}</Link>
-              )}
-            </div>
-          )}
+          {result.totalCount === 0 && (scope === 'saved' ? (
+            <EmptyState title={t('empty.bankSavedTitle')} guidance={t('empty.bankSavedGuidance')}
+              primary={{ label: t('empty.bankBrowse'), onClick: clearFilters }} />
+          ) : scope === 'recentMistakes' ? (
+            cause ? <EmptyState title={t('empty.bankResultsTitle')} guidance={t('mistake.noMatches')}
+              primary={{ label: t('mistake.showAll'), onClick: () => { setCause(undefined); setPage(1); } }} />
+              : <EmptyState title={t('empty.bankMistakesTitle')} guidance={t('empty.bankMistakesGuidance')}
+                primary={{ label: t('common.startExam'), to: '/exam' }}
+                secondary={{ label: t('common.practiceQuestions'), to: '/bank?practice=1' }} />
+          ) : (
+            <EmptyState title={t('empty.bankResultsTitle')}
+              guidance={t(subject !== 'all' && counts?.[subject] === 0 ? 'bank.noSubjectQuestions' : 'empty.bankResultsGuidance')}
+              primary={{ label: t('empty.bankClear'), onClick: clearFilters }}
+              secondary={subject !== 'all' && counts?.[subject] === 0
+                ? { label: t('packs.title'), to: '/settings#packs' } : undefined} />
+          ))}
 
           {result.items.length > 0 && (
-            <ul className="bank-results quiet-list inset-group">
-              {result.items.map((question) => {
-                const questionGrade = getCurriculumNode(question.curriculum_node_id)?.grade;
+            <ul className="bank-results bank-page-list quiet-list inset-group">
+              {result.items.map((question, index) => {
+                const grade = getCurriculumNode(question.curriculum_node_id)?.grade;
                 const chapter = question.chapter_ref || question.topic;
-                const chapterLabel = questionGrade
-                  ? chapter.replace(/^صنف\s+[0-9۰-۹٠-٩]+\s*[،,·]\s*/u, '')
-                  : chapter;
+                const topicLabel = searchKey && normalizeSearchText(question.topic).includes(searchKey) &&
+                  !normalizeSearchText(chapter).includes(searchKey) ? question.topic : chapter;
                 return (
                   <li key={question.id}>
                     <button type="button" className="bank-row quiet-link inset-row" disabled={starting}
                       onClick={() => startPractice([question])}>
                       <span>
-                        <span className="bank-stem"><MathText text={question.question} /></span>
-                        <span className="quiet-meta">
-                          {questionGrade && <>{t('common.gradeNumber', { grade: faNum(questionGrade) })} · </>}
-                          {chapterLabel}
-                          {question.source_type === 'kankor_form' && (
-                            <> · <bdi className="form-badge">{question.form_title ?? t('forms.title')}</bdi></>
-                          )}
+                        <span className="bank-stem"><MathText text={question.question} search={searchKey} /></span>
+                        <span className="bank-card-meta">
+                          <SubjectBadge subject={question.subject} search={searchKey} />
+                          <span className="quiet-meta num-tabular">
+                            {grade && <><MathText text={t('common.gradeNumber', { grade: faNum(grade) })} search={searchKey} /> · </>}
+                            <MathText text={topicLabel} search={searchKey} />
+                            {question.source_type === 'kankor_form' && (
+                              <> · <bdi className="form-badge">{question.form_title ?? t('forms.title')}</bdi></>
+                            )}
+                          </span>
                         </span>
                       </span>
                       <span className="row-chevron" aria-hidden="true" />
                     </button>
+                    <QuestionBookmarkNote questionId={question.id}
+                      record={bookmarks?.ids === shownIds && bookmarks.records ? bookmarks.records[index] ?? null : undefined} />
                   </li>
                 );
               })}
@@ -484,7 +496,7 @@ function BankPractice({ initialFilters, formId, autoPractice, recallSession }: {
             <div className="row spread" role="group" aria-label={t('bank.pagination')}>
               <button type="button" className="btn" disabled={page <= 1 || starting}
                 onClick={() => setPage(page - 1)}>{t('bank.previousPage')}</button>
-              <span className="small muted">
+              <span className="small muted num-tabular">
                 {t('common.position', { current: faNum(page), total: faNum(totalPages) })}
               </span>
               <button type="button" className="btn" disabled={!result.hasMore || starting}

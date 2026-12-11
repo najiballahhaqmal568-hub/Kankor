@@ -1,13 +1,17 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   buildBlindAuditPayload, buildChunkedBlindPrompts, evaluateConsensus,
   extractAllJsonItems, extractJsonFromGeminiText, isSafeReportFilename, loadFactoryItems,
-  publishAutoVerifiedToPack, runSanityChecks,
+  publishAutoVerifiedToPack, runSanityChecks, selectReviewedQuestions,
 } from '../../scripts/factory-pipeline.mjs';
-import { normalizeQuestion } from '../../scripts/merge-batch.mjs';
+import { normalizeQuestion, validateCanonicalQuestion } from '../../scripts/merge-batch.mjs';
+import {
+  buildQuarantineItems, loadQuarantineTriage, publishQuarantineResolutions,
+  resolveQuarantineItem, saveQuarantineDecisions,
+} from '../../scripts/factory-quarantine.mjs';
 import { getCurriculumNode } from './curriculum';
 import type { Pass1Record, Pass2BlindRecord } from './factorySchema';
 import type { Question, QuestionSourceMetadata } from './schema';
@@ -401,5 +405,93 @@ describe('saved report filenames', () => {
     '%2e%2e%2fbatch.json', 'file.json?other=true', 'file.json\n', '', null,
   ])('rejects unsafe input %j', (filename) => {
     expect(isSafeReportFilename(filename)).toBe(false);
+  });
+});
+
+describe('human quarantine review', () => {
+  const opposing = { ...pass2, selected_index: 0, reasoning_short: 'داور مقدم را انتخاب کرده است.' };
+  const makeReport = () => decide(pass1, opposing);
+
+  it('recovers candidates and both reasoning paths from old saved reports', () => {
+    const report = makeReport();
+    report.quarantinedItems = report.quarantinedItems.map(({ id, question, audit }) => ({ id, question, audit }));
+    const [item] = buildQuarantineItems(report, [pass1], [opposing]);
+    expect(item.candidate).toMatchObject({ options: pass1.options, explanation: pass1.explanation, verified: false });
+    expect(item.pass2Reasoning).toBe(opposing.reasoning_short);
+    expect(buildQuarantineItems(report)[0].candidate).toBeUndefined();
+  });
+
+  it('approves Pass 1 and drops private data when using the canonical merge gates', () => {
+    const report = makeReport();
+    const [item] = buildQuarantineItems(report);
+    const record = resolveQuarantineItem(item, { id: item.id, action: 'approve-pass1', note: ' بررسی شد ' }, () => 0);
+    expect(record).toMatchObject({ resolvedAt: '1970-01-01T00:00:00.000Z', resolvedBy: 'human-review', note: 'بررسی شد' });
+    const approved = record.approvedQuestion!;
+    expect(approved.options[1].correct).toBe(true);
+    expect(validateCanonicalQuestion(approved)).toEqual([]);
+    expect(selectReviewedQuestions(report, [approved], []).additions).toEqual([approved]);
+    expect(selectReviewedQuestions(report, [approved], [approved]).skippedDuplicates).toBe(1);
+    expect(publishAutoVerifiedToPack(report, [], [])).toEqual([]);
+  });
+
+  it('requires explicit explanation review and aligns the four options for Pass 2', () => {
+    const [item] = buildQuarantineItems(makeReport());
+    const base = { id: item.id, action: 'approve-pass2' as const };
+    expect(() => resolveQuarantineItem(item, base)).toThrow('هم‌خوانی توضیح‌ها');
+    expect(() => resolveQuarantineItem(item, { ...base, confirmExplanation: true })).toThrow('برای تغییر پاسخ');
+    const repaired = {
+      ...base, confirmExplanation: true, explanation: 'در صورت بازنویسی سؤال، مقدم پاسخ مورد نظر است.',
+      options: pass1.options.map(({ text }, i) => ({
+        text, explanation: i === 0 ? 'مقدم شرط گزاره را بیان می‌کند.' : 'این گزینه شرط اصلی گزاره نیست.',
+      })),
+    };
+    const approved = resolveQuarantineItem(item, repaired).approvedQuestion!;
+    expect(approved.options.map(({ correct }) => correct)).toEqual([true, false, false, false]);
+    expect(approved.options[0]).toHaveProperty('why_correct');
+    expect(approved.options[0]).not.toHaveProperty('why_wrong');
+    expect(approved.options[1]).toHaveProperty('why_wrong');
+    expect(validateCanonicalQuestion(approved)).toEqual([]);
+  });
+
+  it('requires human confirmation even when Pass 2 keeps the original answer', () => {
+    const report = decide(pass1, { ...pass2, confidence: 'medium' });
+    const [item] = buildQuarantineItems(report);
+    expect(resolveQuarantineItem(item, {
+      id: item.id, action: 'approve-pass2', confirmExplanation: true,
+    }).approvedQuestion?.options[1].correct).toBe(true);
+  });
+
+  it('persists an append-only audit, validates publication, and excludes the latest rejection', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'kankor-quarantine-'));
+    const report = makeReport();
+    const reportFile = `${report.batchId}.json`;
+    const options = { dir, readReport: () => report, now: () => 0 };
+    const id = pass1.id;
+    try {
+      const { file } = saveQuarantineDecisions(reportFile, [{ id, action: 'approve-pass1' }], options);
+      expect(loadQuarantineTriage(reportFile, options).items[0].resolution?.action).toBe('approve-pass1');
+      expect(publishQuarantineResolutions(reportFile, {
+        ...options,
+        rebuildShards: true,
+        publishReviewed: (source, approved, shards) => {
+          expect(shards).toBe(true);
+          expect(selectReviewedQuestions(source, approved, []).additions.map(({ id }) => id)).toEqual([pass1.id]);
+          return { publishedCount: 1, totalPackCount: 1, shardCount: 1, skippedDuplicates: 0 };
+        },
+      }).publishedCount).toBe(1);
+      saveQuarantineDecisions(reportFile, [{ id, action: 'reject', note: 'شاهد کافی نیست.' }], options);
+      const artifact = JSON.parse(readFileSync(file, 'utf8'));
+      expect(artifact.decisions).toMatchObject([
+        { id, action: 'approve-pass1', resolvedBy: 'human-review' },
+        { id, action: 'reject', resolvedBy: 'human-review', note: 'شاهد کافی نیست.' },
+      ]);
+      expect(artifact.decisions[1]).not.toHaveProperty('approvedQuestion');
+      expect(() => publishQuarantineResolutions(reportFile, options)).toThrow('سؤال تأیید‌شده');
+      expect(() => loadQuarantineTriage(reportFile, {
+        ...options, readReport: () => ({ ...report, sourceLabel: 'different report' }),
+      })).toThrow('نسخهٔ کنونی گزارش');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

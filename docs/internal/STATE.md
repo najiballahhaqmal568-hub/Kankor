@@ -1,0 +1,337 @@
+# Project state
+
+Single source of truth for multi-account Codex Cloud handoffs. Always cross-check file markers against the repo.
+
+## Sprint A — Core Hardening, Dexie v2, Offline Backup/Restore & CI Gate
+
+- [x] Step 1. Dexie v2 migration, atomic seeding, offline backup and restore, and core runtime hardening.
+- [x] Step 2. Hardened the batch merge pipeline, added database and bank regression tests and the GitHub Pages test gate, and recorded ADR-021.
+- Ground-truth markers:
+  - `src/db/backup.ts` and Dexie `version(2)` in `src/db/db.ts` are present.
+  - `src/db/db.test.ts` and `src/data/bank/bank.test.ts` cover progress storage and bank ingestion.
+  - `.github/workflows/deploy-pages.yml` runs `npm run test` before the build.
+  - `ADR-021` is recorded in the [decision log](DECISIONS.md).
+
+## Sprint B — Curriculum Backbone & Ticket 004 Closure
+
+- [x] Step 1. Added `src/data/curriculum.json` with 155 nodes across 10 subjects and grades 10–12, including canonical `علوم دینی`. Added `src/data/curriculum.ts` and `src/data/curriculum.test.ts`.
+- [x] Step 2. Mapped all 116 questions to canonical curriculum nodes and titles. Upgraded the bank to schema 0.5.0 and enabled Ingest Gate #3.
+- [x] Step 3. Added curriculum-order topic sorting and grade labels. Closed Wayfinder Ticket 004, recorded Ticket 007 as deferred, and added ADR-022 and ADR-023.
+
+## Sprint C — Offline Planner (v0.2) & 1405 Cutoff Goal Card
+
+- [x] Step 1. Added the offline 1405 cutoff loader (334 programs, 13 fields), study strategy profiles, planner types, and pure scheduling, replanning, and progress logic.
+- [x] Step 2. Added Dexie v3 planner persistence, history-preserving transactions, and backup v2 with legacy v1 restore support.
+- [x] Step 3A. Added five-tab navigation, the 1405 Cutoff Goal Card, planner onboarding with diagnostic return, and a read-only daily plan preview. Settings reset now clears planner records in the same transaction as other progress.
+- [x] Step 3B. Completed Sprint C (v0.2 Offline Planner and 1405 Goal Card), including daily task completion, course revisions, transparent replanning, Home integration, and the atomic six-table Settings reset.
+- The bank growth target for the v0.2 rollout remains 300+ questions.
+
+## Sprint D — Offline STEM rendering & public release polish
+
+- [x] Step 1. Added offline BiDi isolation for math, chemistry, and physics in questions, answers, explanations, and study hints (ADR-026).
+- [x] Step 2. Added adaptive final-month cycles, calm final-day review, the first-mock milestone, history-preserving activation, and release documentation (ADR-027).
+- [x] Sprint D complete.
+
+## Sprint E — Offline Dari and Pashto localization
+
+- [x] Step 1. Added the offline locale store, 320 matching Dari and Pashto translation keys, canonical display-label maps, locale-aware formatters, and parity tests.
+- [x] Step 2. Wired Dari and Pashto across the app, synchronized the header and Settings language controls, and localized planner history, final-month feedback, and backup validation.
+- [x] Step 3. Added bilingual “Our Stars” with official 1405 aggregates, an empty consent-gated story catalog, and offline-safe PWA chunks (ADR-028 and ADR-029).
+- [x] Sprint E complete.
+
+## SRS usability mini-sprint
+
+- [x] Added manual review saves from practice feedback and exam reports. Existing cards keep their SM-2 schedule, and new cards are due immediately.
+- [x] Added bilingual due counts and subject filters, with a prompt to continue reviewing other subjects and a session count that persists when switching filters. This mini-sprint used Dexie schema v3.
+
+## Sprint F — Scalable question packs
+
+- [x] Step 1. Added Dexie v4 pack ownership and indexes, atomic chunked core and external pack installation, paginated query services, Gate #4 for duplicate stems, and the subject pack sharding CLI. Canonical topic lookup uses compound index keys, with support for older rows awaiting a core reseed.
+- [x] Step 2. Paginated Bank, bilingual Offline Pack Manager, and DB-backed Exam, Report, Review, and Planner.
+- [x] Sprint F complete (ADR-030 and ADR-031).
+
+## Sprint G — Automated question verification
+
+- [x] Step 1. Added Dari prompts for two independent Gemini chats, the blind stripper, a local consensus judge, automatic quarantine, and canonical pack publication through Gates #1–#4. The owner does not need to approve individual answers.
+- [x] Step 2. Dev-only Automated Factory Console (`#/dev-factory`) generates blind prompts, runs and saves consensus, and publishes accepted rows from saved reports to offline packs.
+- [x] Sprint G complete (ADR-032).
+
+### Three-step workflow
+
+1. **Chat 1 with the form and textbook PDF.** Use the Dari prompt to extract and solve questions, then paste or load its output into `#/dev-factory` and generate the stripped blind prompt.
+2. **Brand-new Chat 2 with the same PDF.** Send the blind prompt alongside the PDF. Bring the blind auditor’s output back to the console and run automated consensus.
+3. **Review the result and publish.** The console accepts unanimous, high-confidence responses with textbook evidence, quarantines every conflict, and blocks technical failures. Publish only accepted rows from the saved report into offline subject packs.
+
+### High-Speed Bulk 500-Question workflow
+
+- [x] Paste consecutive Gemini responses into one text file or collect them in a folder of `.json` and `.txt` files. The CLI reads folders in filename order, and the dev console accepts multiple pasted responses.
+- [x] `factory:blind --out-dir` writes copy-ready Dari prompts in 85-question chunks by default. `factory:verify --publish --shard` processes both complete pass inputs in one run.
+- Verified with 20 pasted responses and 520 synthetic questions in an isolated CLI run. The default produced six 85-question prompts and a final 10-question prompt. The CLI verified and published all 520 in the fixture. Chromium confirmed multi-response paste at 320 px in `#/dev-factory`.
+
+## First factory-published subject pack
+
+- [x] Grade 10 History batch `hist-10-b01` published to `history-001` v1. The automated factory accepted 12 of 15 questions by triple consensus, quarantined 3, and rejected 0 at technical gates.
+- The raw Gemini inputs, consensus report, and quarantine file are retained under `content/factory/`. The canonical source and sharded pack contain the same 12 approved questions.
+- Chromium at 320 px confirmed installation from Pack Manager, immediate History Bank availability, and offline reload with both answer explanations and the textbook reference.
+
+## Grade 10 History batch 02
+
+- [x] Validated one-to-one alignment of all 100 original question IDs across both passes. Remapped only the ID prefix to `hist-10-b02-` and saved both inputs under `content/factory/inbox/`.
+- [x] Published 74 questions accepted by triple consensus and zero by double-blind consensus. The factory quarantined 14, rejected 12 pilot duplicates at Gate #4, and recorded zero other gate rejections.
+- [x] Verified that the canonical source and public shard contain all 12 pilot rows and exactly the 74 accepted additions. Zero quarantined or gate-rejected rows appeared in pack files. `history-001` v2 contained 86 verified questions and was 121,626 bytes.
+- [x] Confirmed the history shard and pack manifest are present in the production build and excluded from Workbox precache.
+
+## Question sources and past Kankor forms
+
+- [x] Step 1. Added canonical source metadata and Gate #1 form validation. Dexie v5 backfills legacy questions as bank content while preserving pack ownership and all progress. Indexed source filtering, installed-form summaries, and original booklet order are available to the app.
+- [x] Factory CLI and dev console accept batch defaults with Pass 1 row values taking precedence. An isolated CLI run preserved form metadata through consensus and sharding, and Gate #4 rejected a stem already present in the bank.
+- [x] `history-001` v3 contains the same 86 verified questions. Only `source_type` and the display `source` changed. The shard is 125,410 bytes and remains outside the Workbox precache.
+- [x] Step 2. Added the bilingual `/forms` page, live year/province/round filters, direct ordered timed exams with titled reports, and form-scoped practice. Added the `/bank` source filter and form badge, and recorded ADR-033.
+- [x] Production Chromium at 320 px verified the honest empty state, isolated fixture-pack installation, form filtering, Bank source counts and badges, both practice explanations, and the timed exam through reload and report in Dari and Pashto with both themes. First Forms visit, reload, and timed launch also worked offline with an installed fixture pack.
+
+## Sprint H — Capacitor Android packaging
+
+- [x] Step 1. Added Capacitor Android (`af.kankor.prep`, `کانکور`) with HTTPS local assets, RTL, safe-area handling, and Android Back navigation. Launcher and splash branding use the existing PWA artwork, with launcher assets from mdpi through xxxhdpi.
+- [x] `npm run cap:sync` builds and synchronizes the Android app, local fonts, and the History pack. The native app uses its packaged assets and can install the bundled pack when offline. Web builds retain the relative base, manifest, and Workbox auto-update and pack exclusions. Both production outputs omit DevFactory.
+- [x] Chromium verified web service worker registration under `/Kankor/`, pack installation, and an offline Bank reload. A simulated native bridge verified the Service Worker guard, local pack installation with the offline flag, 320 px safe areas, route back, and exit behavior.
+- [x] Step 2. Added `Build Android APK` with test-gated debug artifacts and optional signed release builds on manual runs. The runner uses Node 20, Temurin JDK 21, Gradle Wrapper 8.11.1, AGP 8.7.2, and Android SDK 35. APKs are named by commit and retained for 30 days. Android is version `1.0.0` with `versionCode 1`.
+- [x] Sprint H complete (ADR-034). Core engineering across Sprints A–H is complete. Ongoing work is content expansion through the factory for topic banks and authentic past Kankor forms.
+
+## UX/UI redesign — Exam Paper & Ink
+
+- [x] Pass 1. Added paper and forest green in light mode, charcoal and sage in dark mode, and neutral selection for ungraded answers. Restyled shared controls with flat surfaces, hairline borders, reduced-motion-aware 120 ms feedback, and quiet chips. Removed decorative emoji from student screens (ADR-035).
+- [x] Added the slim bilingual header, inline desktop navigation, and four mobile tabs with safe-area and scroll clearance. Navigation hides while an exam, practice question, or review card is active. Exam, planner, review, and report links remain available from the dashboard.
+- [x] Chromium checked Home, Bank, Forms, and Settings in Dari and Pashto with both themes at 320 px and 1280 px. No horizontal overflow in 32 combinations. Verified focus entry and exit, exam reload, neutral timed answers, dual practice explanations, settings deep link, and simulated safe areas. All four tabs fit at 320 px with large text, and Bank reloaded offline.
+- [x] Pass 2. Added one-tap Home actions, compact Bank/Forms/Settings/Report rows, Planner and Stats shortcuts, focused exam and practice docks, progressive explanations, and the 160-question RTL map with keyboard, focus, and Android Back handling (ADR-035).
+- [x] Motion polish. Added reduced-motion-aware CSS tokens, tactile controls, RTL question turns and progress, grading and disclosure feedback, animated map dismissal with focus restoration, and opacity-only route transitions (ADR-035). No npm dependencies added.
+
+## Apple-Premium Redesign — Forest Green, Paper & Glass
+
+- [x] Pass 1. Added solid paper and graphite groups, inset row separators, segmented controls, and a safe-area-aware four-tab capsule. The capsule and scrolled header support frosted glass and opaque fallbacks.
+- [x] Pass 2. Home has three grouped study blocks. Practice and timed exams use a floating thumb dock, solid reading surfaces and progressive dual explanations. The RTL map fits eight 38–42 px cells per row at the audited widths. Report and Pack Manager use inset separators.
+- [x] Pass 3. Shared motion tokens drive 100 ms tactile presses, 170 ms RTL question turns, 190 ms disclosures and explanations, and 260 ms progress and map entry. The header condenses after the title scrolls past it, map dismissal retains and restores focus, and both accessibility preferences have immediate or solid-surface treatments (ADR-035). No npm dependencies added.
+- [x] Pass 4. Added native status-bar sync and haptics, forest-green launcher and day/night splash branding, a shared confirmation sheet, and a persisted reading-only text scale. Grouped secondary screens and first-run study links are complete (ADR-035).
+
+## Current Ground Truth Snapshot
+
+| Marker | Observed value |
+|---|---|
+| `BANK_VERSION` | 9 |
+| Question bank | 116 total, 115 verified |
+| Curriculum | 155 nodes |
+| Distinct bank topics | 44, down from 75 before remapping |
+| Ingest Gates #3 and #4 | Curriculum validation and normalized/near-duplicate stem checks active |
+| Dexie and external pack manifest | Dexie v8 and progress backup v3. Manifest schema 1 with SHA-256 and exact byte sizes. `history-001` v9 contains 312 questions in 454,969 bytes. The manifest and shard are excluded from precache. |
+| Wayfinder Ticket 004 | Closed |
+| `npm run test` | 607 passed across 50 files, 0 failures |
+| `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox lists 24 precache entries and excludes `packs/**` and `download.html`. Production assets exclude DevFactory. |
+| `npm run cap:sync` | Default Android build and sync passed with 0 errors and 0 chunk-size warnings. The package check verified the landing page byte-for-byte, the History shard and SHA-256 manifest, and the absence of DevFactory and Workbox. Stage 2B separately verified slim packaging. |
+| `npm run test:e2e` | 18 Chromium smoke tests passed against the production preview at 320 px. |
+| Android Java compile | Gradle 8.11.1 `:app:compileDebugJavaWithJavac` passed on JDK 21 with Android SDK 35. The native toolchain reported existing `flatDir` warnings and a cloud metrics diagnostic. |
+| Standalone download page | 8,341 UTF-8 bytes. Included in web and Android builds outside precache. |
+| Android APK workflow | All 3 workflows passed actionlint 1.7.7 and YAML validation. All 15 Bash steps passed syntax checks. The synchronized Android assets passed the CI packaging gate. The missing-secrets check exited 1 for a version tag and preserved the optional manual debug path. A signed APK and live release await real signing credentials and a version tag. |
+| Forms verification | 5 page integration tests and 1 database regression for the 160-question cap and active-exam preservation. Workbox precaches the Forms chunk and excludes pack payloads. Production assets omit DevFactory and the temporary fixture pack. |
+| Sprint F verification | v3 migration preserved all six progress tables, pack collision rolled back, Gate #4 CLI and override verified, and a temporary 2.3 MB shard stayed out of precache |
+| Sprint G verification | 63 factory tests. Isolated Chromium verified the three-step workflow at 320 px with a synthetic unanimous item and a quarantined conflict, safe report paths, publication and duplicate retry, and Pack Manager installation. Production artifacts contain no factory route, bridge, badge, styles, or chunk. |
+| Chromium Sprint F smoke check | Verified 20-row pagination and filters, Pack Manager in Dari/Pashto and both themes at 320 px, offline reload, fixture-pack download/update/removal, offline exams and planner diagnostics, report explanations, manual SRS, and recovery for an active exam after pack removal |
+| Chromium UX/UI Pass 2 | Eight combinations of 320 px/1280 px, Dari/Pashto and light/dark. Verified Home, Bank, Forms, exam dock, map filters and jumps with a synthetic 160-question form, explanations, Report, Settings, Stats and offline Bank practice. |
+| Chromium Apple-Premium Pass 2 | Passed at 320 px and 1280 px in Dari and Pashto with light and dark themes. Verified Home, Bank, Forms, focused practice and exam docks, dual explanations, 160-question map states and jumps, Report, Settings, Stats and offline practice reload. |
+| Chromium Apple-Premium Pass 3 | Passed all 16 combinations of 320 px/1280 px, light/dark, full/reduced motion and glass/opaque surfaces. Checked stable header and dock geometry, unclipped edges, focus rings, RTL progress and turns, dual explanations, and 160-question map press, jump and dismissal. Offline Bank practice and pack progress with a 2,200-question fixture passed. Physical Android frame rate was not measured. |
+| Chromium Apple-Premium Pass 4 | Passed all eight combinations of 320 px/1280 px, light/dark and Dari/Pashto. Checked animated and reduced-motion confirmations, Escape/backdrop and focus restoration, large text persistence and long Dari questions, zero-history Home and Stats, inset rows and subject accuracy bars. A simulated Android bridge passed theme, haptic and Back checks. The OS splash and vibration were not tested on a device. |
+| Chromium Apple-Premium Pass 1 | All 32 combinations of Home, Bank, Forms and Settings at 320 px/1280 px in Dari/Pashto and light/dark passed. Checked overflow, tab alignment and clearance, header scroll state, reduced transparency and focus-mode hiding. The lowest tested text contrast was 5.81:1. |
+| Chromium motion polish | All 16 combinations of 320 px/1280 px, Dari/Pashto, light/dark and both motion preferences passed. Verified unchanged option and navigation geometry during feedback, visible map focus rings, Escape/backdrop/native cancel, RTL progress and question turns, dual explanations and offline practice. Pack progress verified using a 2,200-question fixture. Physical Android frame rate was not measured. |
+| Chromium SRS smoke check | Manual and automatic queueing, subject filters in both languages and themes, distinct answer explanations, cumulative completion, and offline queueing from Report verified at 320 px |
+| Chromium Our Stars smoke check | 320 px Dari/Pashto, both themes, official figures, empty consent state, and first offline visit and reload with all nine split JS chunks verified |
+| Chromium localization smoke check | 320 px Dari/Pashto RTL, both themes, synchronized controls, local Vazirmatn, dual explanations, planner and exam flows, and offline reload verified |
+| Chromium planner smoke check | Dark and light Dari RTL, activation, completed rounds, offline reload and update, calm final day, and task history verified |
+
+## Grade 11 History batch 01
+
+- [x] Matched all 100 IDs across both passes of `hist-11-b01`. The factory accepted 82 by triple consensus, quarantined 18, and rejected none at technical gates or as duplicates.
+- [x] Published the 82 accepted questions to `history-001` v4. The shard has 168 verified questions across grades 10 and 11 and is 241,557 bytes. Verified that the 86 existing Grade 10 questions retain their content and order and that the canonical source and public shard contain exactly the accepted additions.
+- [x] All 382 tests passed across 18 files. The web build completed without errors or chunk-size warnings, and Workbox excludes the pack and its manifest from precache. Chromium at 320 px updated the installed History pack from v3 to v4 and found a new Grade 11 question after an offline reload.
+
+## Grade 11 History batch 02
+
+- [x] Audited all 51 matched IDs in `hist-11-b02` against the current bank. Both blind passes agreed at high confidence on 41 questions. Ten were quarantined, and no rows failed the technical gates.
+- [x] Published 39 new questions to `history-001` v5. Excluded question 145 because it repeats `hist-11-b01-043` about the Barmakids, and question 146 because it repeats question 118 about Somnath. Both exclusions are documented in the saved factory report.
+- [x] Verified that the public shard matches the canonical source and preserves all 168 earlier questions in order. The new shard holds 207 verified questions, with 86 in Grade 10 and 121 in Grade 11. Both production builds include the shard, and the web precache excludes packs.
+- [x] Chromium at 320 px updated the installed History pack from v4 to v5, showed 121 Grade 11 History questions, and opened a new question with both answer explanations after an offline reload.
+
+## Grade 11 History batch 02, questions 150–200
+
+- [x] Audited all 51 matched IDs in `hist-11-b02-150-200`. Both blind passes agreed at high confidence on 37 questions. Fourteen were quarantined, and no rows failed the technical gates.
+- [x] Published 34 new questions to `history-001` v6. Excluded question 167 because it repeats the birthplace of Abu Muslim, question 171 because it repeats the succession of Tughril Beg, and question 179 because its fourth option repeats the first by reference. The saved factory report records these exclusions.
+- [x] Verified that the public shard matches the canonical source and preserves all 207 previous questions in order. The new shard holds 241 verified questions, with 86 in Grade 10 and 155 in Grade 11. Both production builds include the shard, and the web precache excludes packs.
+- [x] Chromium at 320 px updated the installed History pack from v5 to v6, showed 155 Grade 11 History questions, and confirmed a new question and its explanations were available in IndexedDB after an offline reload.
+
+## Grade 11 History batch 03, questions 200–250
+
+- [x] Matched all 51 IDs and reproduced the blind prompt byte for byte. The factory accepted 33 by double-blind consensus, quarantined 17, and rejected question 200 at Gate #4 because it repeats `hist-11-b02-200`.
+- [x] Added 29 questions to `history-001` v7. Questions 212, 225, 232, and 245 were held after editorial review. Both inputs, the consensus report, and all excluded rows are retained under `content/factory/`.
+- [x] Verified that the public shard matches the canonical source and preserves all 241 previous questions in order. The shard has 270 verified questions, with 86 in Grade 10 and 184 in Grade 11. All 391 tests passed across 18 files. Both production builds include the shard, and the web precache has 26 entries and excludes packs.
+- [x] Chromium at 320 px updated the installed History pack from v6 to v7, showed 184 Grade 11 questions, and confirmed a new question and its explanations were available in IndexedDB after an offline reload.
+
+## Grade 11 History batch 03, questions 050–100
+
+- [x] Prepared the Pass 1 review instructions and Pass 2 blind prompt in the shared `kankor-history-11` download folder. Verified all 51 IDs and four ordered options per question.
+- [x] Matched 050, 060, 070, and 096 to published questions. Question 057 matches the previously quarantined question 237. Documented the shared stem of 076 and 077 and the bank key conflict in 091.
+- [x] Received all 51 Pass 1 rows in chat. The pass marks 25 high, 3 medium, and 23 low. The pasted quotation for 081 requires JSON escaping around the quoted title. Recorded the Pass 1 answer indices and confidence for later reconciliation.
+- [x] Matched Pass 2 to all 51 IDs. The passes selected the same option on 50 rows. Both identified problems in 076 and 081. Judged 076 independently so its malformed option set did not block the valid location choices in 077. The factory accepted 25, quarantined 24, and rejected 2 exact published duplicates at Gate #4.
+- [x] Added 21 questions to `history-001` v8. Held 054, 055, 066, and 069 after historical review. Both inputs, the final report, and all excluded rows are retained under `content/factory/`.
+- [x] Verified that the public shard matches the canonical source and preserves all 270 previous questions in order. The shard has 291 verified questions, with 86 in Grade 10 and 205 in Grade 11. All 391 tests passed across 18 files. Both production builds include the shard, and the web precache has 26 entries and excludes packs.
+- [x] Chromium at 320 px updated the installed History pack from v7 to v8, showed 205 Grade 11 questions, and confirmed a new question and its explanations were available in IndexedDB after an offline reload.
+
+## Grade 11 History batch 04, questions 300–350
+
+- [x] Prepared the Pass 1 review instructions and Pass 2 blind prompt in the shared `kankor-history-11` download folder. Verified all 51 IDs and four ordered options per question.
+- [x] Matched 300 to published question 100 and identified 316 as an alternate wording of previously quarantined question 223. Questions 317 and 337 have identical stems and options. Recorded historical and source issues for Pass 1.
+- [x] Received all 51 Pass 1 rows in chat. Recorded the answer indices and 25 high, 13 medium, and 13 low confidence judgments. Flagged 322, 338, and 347 for editorial review after Pass 2.
+- [x] Matched Pass 2 to all 51 IDs and reproduced the blind prompt byte for byte. Both passes selected the same option on all 51 rows. Pass 2 flagged 301, 308, 313, and 344. The factory accepted 25, quarantined 24, and rejected 300 and 337 as exact stem duplicates.
+- [x] Added 21 questions to `history-001` v9. Held 309, 322, 338, and 347 after editorial review. Both inputs, the final report, and all excluded rows are retained under `content/factory/`.
+- [x] Verified that the public shard matches the canonical source and preserves all 291 previous questions in order. The shard has 312 verified questions, with 86 in Grade 10 and 226 in Grade 11. All 391 tests passed across 18 files. Both production builds include the shard, and the web precache has 26 entries and excludes packs.
+- [x] Chromium at 320 px updated the installed History pack from v8 to v9, showed 226 Grade 11 questions, and confirmed a new question and its explanations were available in IndexedDB after an offline reload.
+
+## Bank browsing by grade and subject
+
+- [x] The Bank opens with grade tiles, then shows subject tiles with live installed question counts for the selected grade and downloads available from the tiles.
+- [x] Grade and subject scope applies to the question list, filters, and practice. All-question browsing, subject and topic links, and form practice remain available.
+- [x] Chromium verified the flow at 320 px and 1280 px in Dari and Pashto with light and dark themes. Installing the real History pack from the tile showed 82 Grade 11 questions and 86 Grade 10 questions. Grade 11 History browsing and practice also passed after an offline reload at 320 px.
+
+## Practice results and follow-up
+
+- [x] Bank practice now shows a bilingual end-of-session report with counts, accuracy among submitted answers, duration, lesson and topic results, and answer explanations. Ending early keeps unanswered questions out of the accuracy denominator.
+- [x] Recommendations prioritize incorrect answers by lesson, allow unfinished and flagged-question practice, and offer up to five questions from the same grade and topic that have not appeared in the current series. The retest compares the same answered questions from the prior round. Reports and comparisons are kept in the current Bank session.
+- [x] Chromium verified the actual Grade 11 History pack at 320 px and 1280 px in Dari and Pashto with both themes. The 320 px Dari run completed the report, explanations, exact retest and fresh-question practice after reloading offline.
+
+## Practice recall after two days
+
+- [x] A learner can schedule three verified questions from the same lesson or topic from the practice result. Dexie v6 keeps the 48-hour deadline, the questions selected outside that practice series, and submitted answers. Home displays the upcoming date, opens the recall when due, and offers resume until completion.
+- [x] Progress backup v3 includes pending recalls and accepts v1 and v2 backups. Reset clears recalls in the same transaction as the other progress tables.
+- [x] Chromium verified the real Grade 11 History pack at 320 px and 1280 px in Dari and Pashto across light and dark themes. Advancing the clock unlocked exactly three questions after the deadline, an interrupted recall resumed at question two after reload, and the final report showed two of three correct. The 320 px Dari run also passed offline.
+
+## Stage 1 — Repository standardization and automated Android releases
+
+- [x] Moved six internal documents to `docs/internal/`, updated startup instructions and references, and checked 32 local Markdown links and heading targets.
+- [x] Configured automatic signed releases on `v*` tags. The build verifies the APK signature before copying both release filenames. Only the publishing job has repository write permission. Branch pushes still produce debug artifacts.
+- [x] Verified 382 tests in 18 files, the web build, Android asset build and sync, workflow syntax, and the missing-secrets guard.
+- [ ] First signed GitHub Release pending.
+
+## Stage 2A — STEM diagrams and offline question reports
+
+- [x] Added optional SVG diagrams with shared strict validation and an accessible zoom view (ADR-036). All 115 verified base questions and 157 History pack questions remain valid. Base schema `0.5.0`, `BANK_VERSION = 9`, and progress backup schema 2 still apply.
+- [x] Added a separate Dexie v6 report queue, bilingual reporting and Settings counts, pending JSON export and copy, optional manual delivery, and sent-only cleanup.
+- [x] Verified v5 migration, pending deduplication, and mocked sync success and failure. Passed 411 tests, the production build, and Android asset build, sync, and packaging checks.
+- [x] Chromium at 320 px with the packaged Android web assets verified a fixture-pack installation, light and dark diagram zoom, Escape and focus restoration, offline report saving, and JSON download.
+- [ ] PWA offline reload for Stage 2A remains unverified. The service worker failed to install in the headless web smoke run. The web build and precache inspection passed.
+
+## Stage 2B — Verified pack delivery and offline sharing
+
+- [x] Generated manifest SHA-256 and byte size fields. `history-001` remains version 4 with identical payload bytes.
+- [x] Added optional CDN delivery with an eight-second timeout and local fallback. Invalid checksums fail before writes, and version comparison and replacement run in one transaction (ADR-037).
+- [x] Added bilingual `.kankorpack` export and import for installed subject packs. Duplicate and older versions return separate statuses. The core stays under the bank seeder.
+- [x] Verified both default and slim Android assets, 434 tests, and the production web build. Chromium at 320 px with Web Crypto disabled installed the real History shard, downloaded its portable file, removed the pack, and reimported all 157 questions offline.
+- Remote CDN requests and Web Share were verified with mocks. No live CDN or physical Android device was used.
+
+## Stage 3 — Resumable factory and human quarantine review
+
+- [x] Added Gemini API Pass 1 generation and isolated Pass 2 solving, dry runs, pacing and retry, resumable JSONL checkpoints, run metadata, and Batch JSONL export and import (ADR-038).
+- [x] Added automated consensus and the dev-only review form. Human decisions retain notes, timestamps, original evidence, and edited explanations. Approved rows pass the canonical and duplicate gates before publication.
+- [x] Verified 450 tests across 22 files with mocked Gemini requests, the web build, and the Android asset sync and package gate. The production chunks exclude Dev Factory and triage.
+- [x] Local dry runs and triage verified the factory paths. See the Grade 11 sections for the independently published history on the GitHub branch.
+
+## Stage 4 — Readiness, timing, scratchpad, and rendering
+
+- [x] Added the 16-question diagnostic preset, dismissible Home entry, and study-priority map with targeted practice (ADR-039).
+- [x] Added visible millisecond timing, pace comparisons and explanation jumps, while preserving Dexie v6 and JSON backup v2.
+- [x] Added the in-memory scratchpad and isolated exam countdown. Tests verify unchanged question, 160-tile map, and scratchpad commits on timer ticks. Bank debounces text input and renders 20 rows per page on a synthetic 5,000-question bank.
+- [x] Passed 472 tests across 25 files, the web build, and the Android asset sync and package gate. Chromium at 320 px verified touch strokes, per-question scratch persistence, Escape focus restoration, light and dark layout, and jumping from timing to the explanation. Performance on a physical Android device remains unmeasured.
+
+## Stage 5 — Download distribution, weekly challenge, and mobile CI
+
+- [x] Shipped the standalone Dari/Pashto RTL download page and added Settings install and app sharing (ADR-040).
+- [x] Added the offline 20-question weekly edition from the verified base bank and a local privacy-safe 1080 × 1350 PNG. Stage 5 kept Dexie v6, base schema 0.5.0, `BANK_VERSION = 9`, and JSON backup v2.
+- [x] Gated Pages deployment on the 320 px production smoke job. Verified landing language and links, offline weekly exam and scratchpad, timing and PNG, and the Settings backup/reset/restore flow. A separate nested `/Kankor/` preview verified landing links, service-worker scope, and Settings clipboard sharing.
+- [x] Passed 484 Vitest tests across 29 files, 3 Chromium smoke tests, both builds, Capacitor sync, and the packaged-assets gate. No runtime npm dependencies were added.
+
+## Stage UX-1 — Welcome, Today’s Mission, and daily goal
+
+- [x] Added a skippable Dari/Pashto welcome, daily target presets, optional goal setup, and the quick diagnostic or Home entry. Existing learners bypass the welcome (ADR-041).
+- [x] Reordered Home around one primary mission. Preserved Weekly Challenge, Forms, readiness, Goal Card, statistics, and study shortcuts.
+- [x] Added the accessible daily goal ring and local-calendar streak. Historical exam answers use the saved exam completion date. The new practice and graded review daily counts use the existing metadata table and an optional backup v2 field. Dexie remains v6. Targets and welcome state stay in device preferences.
+- [x] Verified 499 Vitest tests across 31 files, 4 Chromium smoke tests at 320 px, the web build, Capacitor sync, and the Android asset check. Runtime dependencies remained unchanged.
+
+## Stage UX-2 — Focused study controls and warm paper
+
+- [x] Added per-question option elimination in timed exams and Bank practice (ADR-042). Striking a selected exam answer unselects it. Selecting a struck choice restores it. Session marks are excluded from saved progress.
+- [x] Added the hidden countdown preference, deduplicated 30/10/5-minute reminders, and visible final minute. Countdown ticks and reminder updates stay isolated from the question, 160-tile map, and scratchpad.
+- [x] Added Sepia tokens and pre-paint bootstrap. Verified WCAG AA contrast for the tested text and control pairs. Optional theme preferences round-trip through backup v2, and older backups still import. Dexie remains at v6.
+- [x] Added guarded RTL swipes for exams and sequential practice, with an off switch in Settings.
+- [x] Verified 515 Vitest tests across 35 files, 5 Chromium smoke tests at 320 px, the web build, Capacitor sync, and the Android asset check. Runtime dependencies remained unchanged.
+
+## Stage UX-3 — Retry, review previews, and saved questions
+
+- [x] Added one-tap retry practice from Report. It uses the original order of available wrong and unanswered questions and preserves any active timed exam (ADR-043).
+- [x] Added Dari/Pashto SM-2 interval labels for each rating. A concurrent grade invalidates a stale preview before it can be saved.
+- [x] Added bookmarks and personal notes in Dexie v7. Backup v2 carries the new records when present. Older v2 backups remain readable.
+- [x] Added Saved and Recent Mistakes scopes to Bank. Recent Mistakes uses 30 days of incorrect exam answers and currently failed review cards. Tested the indexed candidate query against a 5,000-question bank.
+- [x] Verified 530 Vitest tests across 36 files, 7 Chromium smoke tests at 320 px, the web build, Capacitor sync, and the Android asset check. Runtime dependencies remained unchanged.
+
+## Stage UX-4 — Android Back and final interaction polish
+
+- [x] Added LIFO sheet dismissal, save-before-exit exam protection, in-app Back navigation, and the two-second Home exit confirmation (ADR-044).
+- [x] Applied shared viewport insets, 44 px study and navigation targets, contained modal scrolling, and reduced-motion behavior across the new animations.
+- [x] Added actionable empty states to Forms, Review, Bank, Stats, and Plan. The UX-1 through UX-4 roadmap is complete. Dexie v7, backup v2, and runtime dependencies remain unchanged.
+- [x] Verified 540 Vitest tests across 37 files, 9 Chromium smoke tests at 320 px, the web build, Capacitor sync, the Android asset check, and the Android debug Java compile.
+
+## Stage UX-5 — Optical RTL typography, subject identity, paper depth, and loading
+
+- [x] Applied Vazirmatn tabular digits to study and statistics counters, refined RTL question and formula spacing, and kept countdown ticks isolated (ADR-045).
+- [x] Added accessible emblems for all ten canonical subjects and verified palette contrast in Light, Dark, and Sepia.
+- [x] Tuned the paper elevation in all themes and applied a static grain to the document canvas.
+- [x] Added accessible skeletons for Home, Bank, Stats, and Report. Chromium compared the pending and ready geometry at 320 px. Reduced motion keeps the placeholders static.
+- [x] Verified 549 Vitest tests across 39 files, 11 Chromium smoke tests, the web build, Capacitor sync, and the Android asset check. Dexie v7, backup v2, bank schema `0.5.0`, `BANK_VERSION = 9`, and runtime dependencies stay unchanged.
+
+## Stage UX-6 — Native feedback, finger tracking, and opt-in sound
+
+- [x] Routed semantic haptics through the native Android bridge with browser vibration fallback. Haptics default on and synthesized audio defaults off in Dari and Pashto Settings (ADR-046).
+- [x] Added boundary damping and commitment feedback to finger-tracked RTL swipes in exams and Bank practice. Overlay guards, reduced motion, and countdown isolation pass regression checks.
+- [x] Added drag-to-dismiss to bottom sheets with scroll guards, backdrop fading, and focus restoration.
+- [x] Verified 561 Vitest tests across 42 files, 13 Chromium smoke tests at 320 px, the web build, Capacitor sync, the Android asset check, and debug Java compilation. Dexie v7, backup v2, and bank versions stay unchanged. No audio files, runtime dependencies, or Android permissions were added.
+
+## Stage UX-7 — Mistake reflection, editorial study charts, and coaching
+
+- [x] Added four one-tap mistake causes in Report and Bank practice. Reflections survive reload and backup v2 restore, compose with the existing Bank filters, and stay capped at 1,000 entries (ADR-047).
+- [x] Added the 84-cell Jalali heatmap, four-group chart with booklet counts, and stacked mistake-cause chart in Stats. Measured pending and loaded geometry at 320 px and verified Light, Dark, and Sepia layouts.
+- [x] Added deterministic Dari/Pashto coaching based on observed pace, tagged causes, and streaks.
+- [x] Verified 573 Vitest tests across 46 files, 15 Chromium smoke tests, production build, Capacitor sync, and packaged Android assets. Dexie v7, backup v2, bank versions, and runtime dependencies stay unchanged.
+
+## Stage UX-8 — Booklet navigation, Afghan keyboard search, and reading comfort
+
+- [x] Added the four-section OMR booklet view with original question numbers, section progress, and first-unanswered shortcuts. The unified grid remains the default. Countdown ticks leave both layouts isolated (ADR-048).
+- [x] Added offline Afghan keyboard normalization and safe React highlights in Bank. The 5,000-question pagination regression passed.
+- [x] Added 50/50 marks alongside regular flags. Active exams and saved attempts keep both sets. Report displays accuracy and total marks for each set, and backup v2 accepts older payloads.
+- [x] Added outdoor contrast and relaxed spacing in Light, Dark, and Sepia, plus polite announcements for question navigation, option elimination, and Bank results.
+- [x] Verified 584 Vitest tests across 49 files, 18 Chromium smoke tests at 320 px, the production build, Capacitor sync, the Android asset check, and debug Java compilation. Dexie v7, backup v2, bank schema `0.5.0`, and `BANK_VERSION = 9` stay unchanged. No runtime dependencies were added.
+- [x] UX-1 through UX-8 are complete. The code is ready for field testing and release preparation.
+
+## Phase 1 — Offline time autopsy and mistake DNA
+
+- [x] Added periodic millisecond checkpoints, visibility-aware pausing, a long-gap guard, and timing for viewed unanswered questions. Older active timing fields remain readable.
+- [x] Added the Report time autopsy with a median, costly misses, fast wrong answers, and direct jumps to review.
+- [x] Added five optional per-answer tags below both explanations, plus current and all-exam summaries and Dari/Pashto study advice. Practice and review tags remain separate from exam totals. Legacy question-level reflections still work in Stats and Bank.
+- [x] Verified backup v2 round-trips and rejection of invalid fields. Dexie remains v7. [ADR-049](DECISIONS.md#adr-049--کالبدشکافی-زمان-و-dna-اشتباهات)
+- [x] Passed 596 Vitest tests across 50 files, 18 Chromium smoke tests at 320 px, and the production build with no TypeScript errors or chunk-size warnings.
+
+## Web and PWA release integration
+
+- [x] Reconciled the prepared PWA with the GitHub branch's grade browsing, practice reports, and delayed recall. Upgrade tests preserve partially answered recalls and bookmarks. Dexie is v8 and backup v3 reads v1 and v2. [ADR-050](DECISIONS.md#adr-050--reconcile-published-practice-data-for-the-web-release)
+- [x] Preserved the 312-question History v9 payload byte-for-byte and added the checksum and byte count to the manifest. Unpublished candidates still need reconciliation before inclusion.
+- [x] Verified 607 Vitest tests across 50 files, 18 Chromium smoke tests at 320 px, and the production build with zero chunk-size warnings. The `/Kankor/` test verified Service Worker scope, landing-page navigation, History pack installation, and offline Grade 11 browsing.
+
+**Next Recommended Action**
+
+1. Run the Dari and Pashto web PWA pilot on student devices, including offline study, lock-screen recovery, and a review of the new timing and mistake-tag feedback. Verify the first official form against the source booklet before publishing it. [HANDOFF.md](HANDOFF.md)
+2. Reconcile the unpublished History candidates against the current v9 pack before submitting additional verified rows to the factory. [Factory guide](../../content/factory/PROMPTS.md)
+3. Configure the signing secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`. After CI passes on the launch commit, push the authorized `v1.0.0` tag and verify both signed APK downloads. [APK workflow](../../.github/workflows/android-apk.yml)
+4. If distributing packs through a CDN, set the Actions repository variable `VITE_PACKS_BASE_URL` to the HTTPS directory that serves the manifest and shards.

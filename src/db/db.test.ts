@@ -6,16 +6,26 @@ import type { QuestionPackMeta } from '../data/packSchema';
 import { getCurriculumNode } from '../data/curriculum';
 import type { PlanCommitment, PlanTask } from '../data/plannerSchema';
 import type { ActiveExam, AnswerRecord, Attempt, ExamBlueprint, Question, SrsCard } from '../data/schema';
+import { getCorrectIndex } from '../data/schema';
+import { examConfidence } from '../lib/examConfidence';
 import { BackupValidationError, clearAllProgress, exportProgressBackup, importProgressBackup, validateBackupPayload, type KankorBackupV1, type KankorBackupV2 } from './backup';
 import { db } from './db';
+import { getMistakeAnswer, loadExamMistakeDna, studyMistakeAnswer, toggleAnswerMistakeTag } from './mistakeAnswers';
+import { MAX_QUESTION_NOTE, saveQuestionNote, toggleBookmark } from './bookmarks';
+import { previewSm2Intervals, SM2_DAY_MS } from '../logic/sm2';
+import {
+  clearSentReports, exportPendingReports, getQuestionReportCounts, saveQuestionReport, syncPendingReports,
+} from './questionReports';
+import publishedHistory from '../../public/packs/history-001.json';
+import publishedManifest from '../../public/packs/manifest.json';
 import { getQuestions } from './questions';
-import { finishExam, getActiveExam, saveActiveExam, startExam, startFormExam } from './examSession';
+import { finishExam, getActiveExam, saveActiveExam, startDiagnosticExam, startExam, startFormExam, startWeeklyExam } from './examSession';
 import {
   activateFinalMonthPlan, appendCourseRevisionTasks, applyReplan, clearPlannerData, getActiveCommitment,
   getPlanTasks, getTasksForDate, ReplanPreviewChangedError, saveCommitmentAndPlan, togglePlanTaskDone,
 } from './planner';
-import { enqueueManualReview, enqueueOrResetWrong, getDueCards, getDueCount, getSrsQuestionIds } from './reviewQueue';
 import { completePracticeRecall, loadPracticeRecall, PRACTICE_RECALL_DELAY, saveRecallAnswer, schedulePracticeRecall } from './practiceRecall';
+import { enqueueManualReview, enqueueOrResetWrong, getDueCards, getDueCount, getSrsQuestionIds, gradeCard, ReviewScheduleChangedError } from './reviewQueue';
 import { seedBankIfNeeded } from './seed';
 import { fetchAndInstallPack, fetchPackManifest, getInstalledPacks, installQuestionPack, removeQuestionPack } from './packs';
 import {
@@ -23,6 +33,7 @@ import {
   getDistinctTopicsForSubject, getQuestionCountsBySubject,
   getQuestionsByFormId, getTotalQuestionCount, listInstalledKankorForms, queryQuestionsPage, samplePracticeQuestions,
 } from './questionQueries';
+import { readStudyActivity, recordStudyAnswer } from './studyActivity';
 import { replanTasks } from '../logic/planner';
 
 const [question, otherQuestion] = ALL_QUESTIONS;
@@ -119,7 +130,7 @@ afterAll(async () => {
 });
 
 describe('Dexie schema and seeding', () => {
-  it.each([1, 2])('upgrades v%s to v5 and preserves all progress and meta records', async (version) => {
+  it.each([1, 2])('upgrades v%s to v8 and preserves all progress and meta records', async (version) => {
     const legacy = new Dexie(db.name);
     legacy.version(version).stores({
       questions: 'id, subject, topic, difficulty',
@@ -141,7 +152,7 @@ describe('Dexie schema and seeding', () => {
     }
 
     await db.open();
-    expect(db.verno).toBe(6);
+    expect(db.verno).toBe(8);
     expect(db.answers.schema.indexes.map(({ name }) => name)).toEqual(['attemptId', 'questionId', 'subject']);
     expect(await db.attempts.toArray()).toEqual([progress.attempt]);
     expect(await db.answers.toArray()).toEqual([progress.answer]);
@@ -151,6 +162,42 @@ describe('Dexie schema and seeding', () => {
     expect(await db.questions.toArray()).toEqual([{ ...question, packId: 'core', source_type: 'bank' }]);
     expect(await db.commitments.toArray()).toEqual([]);
     expect(await db.planTasks.toArray()).toEqual([]);
+  });
+
+  it('upgrades the published recall database without losing partially answered recalls', async () => {
+    const legacy = new Dexie(db.name);
+    legacy.version(6).stores({ practiceRecalls: 'id, dueAt' });
+    const recall = {
+      id: 'existing-recall', nodeId: question.curriculum_node_id, title: question.topic,
+      dueAt: now, questionIds: ['a', 'b', 'c'], selections: [2, null, null],
+    };
+    try { await legacy.table('practiceRecalls').add(recall); }
+    finally { legacy.close(); }
+
+    await db.open();
+    expect(db.verno).toBe(8);
+    expect(await db.practiceRecalls.get(recall.id)).toEqual(recall);
+    expect(await db.questionReports.count()).toBe(0);
+    expect(await db.questionBookmarks.count()).toBe(0);
+  });
+
+  it('adds recalls to the v7 database while retaining bookmarks', async () => {
+    const legacy = new Dexie(db.name);
+    legacy.version(7).stores({
+      questionReports: '++id, questionId, packId, status, createdAt',
+      questionBookmarks: 'questionId, bookmarked, updatedAt',
+    });
+    const bookmark = {
+      questionId: question.id, bookmarked: 1, note: 'Read again',
+      createdAt: new Date(now).toISOString(), updatedAt: new Date(now).toISOString(),
+    };
+    try { await legacy.table('questionBookmarks').add(bookmark); }
+    finally { legacy.close(); }
+
+    await db.open();
+    expect(db.verno).toBe(8);
+    expect(await db.questionBookmarks.get(question.id)).toEqual(bookmark);
+    expect(await db.practiceRecalls.count()).toBe(0);
   });
 
   it('serializes competing seeds and skips a second write for the same version and environment', async () => {
@@ -243,7 +290,7 @@ describe('Dexie pack ownership and upgrades', () => {
     }
 
     await db.open();
-    expect(db.verno).toBe(6);
+    expect(db.verno).toBe(8);
     expect(await db.questions.get(question.id)).toEqual({ ...question, packId: 'core', source_type: 'bank' });
     expect(await db.questions.get(packQuestion.id)).toEqual({ ...packQuestion, packId: packMeta.id, source_type: 'bank' });
     expect(await db.questions.where('[subject+difficulty]').equals([question.subject, question.difficulty]).count()).toBe(1);
@@ -286,7 +333,7 @@ describe('Dexie pack ownership and upgrades', () => {
     }
 
     await db.open();
-    expect(db.verno).toBe(6);
+    expect(db.verno).toBe(8);
     expect(await db.questions.get(question.id)).toEqual({ ...question, packId: 'core', source_type: 'bank' });
     expect(await db.questions.get(oldPack.id)).toEqual({ ...oldPack, source_type: 'bank' });
     expect(await db.questions.where('exam_year').equals(1403).toArray()).toEqual([oldForm]);
@@ -400,7 +447,7 @@ describe('Dexie pack ownership and upgrades', () => {
     try {
       const manifest = { schemaVersion: 1, generatedAt: '2026-12-01T00:00:00Z', packs: [packMeta] };
       fetch.mockResolvedValueOnce(Response.json(manifest));
-      expect(await fetchPackManifest('/test/manifest.json')).toEqual(manifest);
+      expect(await fetchPackManifest('/test/manifest.json', { allowLegacy: true })).toEqual({ ...manifest, source: 'local' });
       expect(fetch).toHaveBeenCalledWith('/test/manifest.json', { cache: 'no-cache' });
       for (const packs of [
         [{ ...packMeta, url: '../outside.json' }],
@@ -409,7 +456,7 @@ describe('Dexie pack ownership and upgrades', () => {
         [packMeta, packMeta],
       ]) {
         fetch.mockResolvedValueOnce(Response.json({ ...manifest, packs }));
-        await expect(fetchPackManifest()).rejects.toThrow(/Invalid question pack manifest/);
+        await expect(fetchPackManifest(undefined, { allowLegacy: true })).rejects.toThrow(/Invalid question pack manifest/);
       }
     } finally {
       vi.unstubAllGlobals();
@@ -425,8 +472,8 @@ describe('Dexie pack ownership and upgrades', () => {
     vi.stubGlobal('fetch', fetch);
     try {
       const meta = { ...packMeta, url: '/packs/physics-001.json' };
-      await expect(fetchAndInstallPack(meta)).rejects.toThrow(/does not match/);
-      const result = await fetchAndInstallPack(meta, { onProgress });
+      await expect(fetchAndInstallPack(meta, { allowLegacy: true })).rejects.toThrow(/does not match/);
+      const result = await fetchAndInstallPack(meta, { allowLegacy: true, onProgress });
       expect(fetch).toHaveBeenLastCalledWith(`${import.meta.env.BASE_URL}packs/physics-001.json`, { cache: 'no-cache' });
       expect(onProgress).toHaveBeenCalledWith(1, 1);
       expect(result).toMatchObject({ packId: packMeta.id, questionCount: 1 });
@@ -569,6 +616,31 @@ describe('exam transactions', () => {
     await seedBankIfNeeded(db, [question, otherQuestion], BANK_VERSION, 'prod');
   });
 
+  it('starts a verified unique diagnostic across core and installed packs and backs up millisecond answers', async () => {
+    await installQuestionPack(packMeta, [packQuestion]);
+    await db.questions.bulkAdd(Array.from({ length: 20 }, (_, i) => ({
+      ...question, id: `diagnostic-core-${i}`, packId: 'core', verified: true,
+    })));
+    await db.questions.add({ ...packQuestion, id: 'diagnostic-unverified', verified: false });
+    const exam = await startDiagnosticExam(null);
+    expect(exam).toMatchObject({ mode: 'diagnostic', blueprint: { mode: 'diagnostic', durationSec: 1080 } });
+    expect(exam.questionIds).toHaveLength(16);
+    expect(new Set(exam.questionIds).size).toBe(16);
+    expect(exam.questionIds).toContain(packQuestion.id);
+    expect(exam.questionIds).not.toContain('diagnostic-unverified');
+    exam.timeSpentMsByQuestion = { [packQuestion.id]: 3207 };
+    await saveActiveExam(exam);
+    expect(validateBackupPayload(await exportProgressBackup()).data.activeExam[0].timeSpentMsByQuestion).toEqual({ [packQuestion.id]: 3207 });
+    const attempt = await finishExam(exam);
+    expect(attempt.mode).toBe('diagnostic');
+    const before = await exportProgressBackup();
+    expect(before.schemaVersion).toBe(3);
+    await importProgressBackup(JSON.stringify(before));
+    expect(await db.answers.where('questionId').equals(packQuestion.id).first()).toMatchObject({
+      timeSpentMs: 3207, timeSpentSec: 3, topic: packQuestion.topic, attemptId: attempt.id,
+    });
+  });
+
   it('starts and grades a downloaded question and resolves its report by ID', async () => {
     await installQuestionPack(packMeta, [packQuestion]);
     const exam = await startExam({ mode: 'subject', counts: { [packQuestion.subject]: 1 }, durationSec: 60 });
@@ -631,7 +703,7 @@ describe('exam transactions', () => {
     ]);
     expect(await db.srsCards.toArray()).toEqual([{
       questionId: question.id, subject: question.subject, easiness: 2.5,
-      intervalDays: 0, repetitions: 0, dueDate: finishedAt, lastQuality: 0, addedAt: finishedAt,
+      intervalDays: 0, repetitions: 0, dueDate: finishedAt, lastQuality: 0, addedAt: finishedAt, lastMistakeAt: finishedAt,
     }]);
   });
 
@@ -645,7 +717,7 @@ describe('exam transactions', () => {
     const finishedAt = exam.startedAt + 4000;
     await finishExam(exam, finishedAt);
     const reset = {
-      ...progress.card, dueDate: finishedAt, easiness: 1.3, intervalDays: 1, repetitions: 0, lastQuality: 1,
+      ...progress.card, dueDate: finishedAt, easiness: 1.3, intervalDays: 1, repetitions: 0, lastQuality: 1, lastMistakeAt: finishedAt,
     };
     expect(await getActiveExam()).toBeUndefined();
     expect(await getDueCards(finishedAt)).toEqual([reset]);
@@ -959,6 +1031,112 @@ describe('offline backup', () => {
     await db.practiceRecalls.add(recall);
   });
 
+  it('resumes millisecond timing and restores tags scoped to individual exam answers', async () => {
+    await db.questions.add(otherQuestion);
+    await db.activeExam.update(progress.exam.attemptId, {
+      questionIds: [question.id, otherQuestion.id],
+      answers: { [question.id]: (getCorrectIndex(question) + 1) % question.options.length },
+      questionTimesMs: { [question.id]: 11_501, [otherQuestion.id]: 102_145 },
+    });
+    const activeExport = await exportProgressBackup();
+    await importProgressBackup(JSON.stringify(activeExport));
+    const active = (await getActiveExam())!;
+    expect(active.questionTimesMs).toEqual({ [question.id]: 11_501, [otherQuestion.id]: 102_145 });
+    const exam = await finishExam(active, now + 1000);
+    const answer = (await getMistakeAnswer(exam.id, question.id))!;
+    const blank = (await getMistakeAnswer(exam.id, otherQuestion.id))!;
+    expect(answer).toMatchObject({ timeSpentMs: 11_501, selectedIndex: expect.any(Number), correct: false });
+    expect(blank).toMatchObject({ selectedIndex: null, timeSpentMs: 102_145 });
+    await expect(toggleAnswerMistakeTag(blank, 'concept')).rejects.toThrow();
+    await toggleAnswerMistakeTag(answer, 'rushed');
+    await toggleAnswerMistakeTag(answer, 'calculation');
+    await toggleAnswerMistakeTag(progress.answer, 'forgot');
+    expect(await getMistakeAnswer(exam.id, question.id)).toMatchObject({ mistakeTag: 'calculation' });
+    expect(await getMistakeAnswer(progress.attempt.id, question.id)).toMatchObject({ mistakeTag: 'forgot' });
+
+    const tagged = await exportProgressBackup();
+    expect(tagged.data.answers).toContainEqual(expect.objectContaining({ timeSpentMs: 11_501, mistakeTag: 'calculation' }));
+    await importProgressBackup(JSON.stringify(tagged));
+    expect((await exportProgressBackup()).data.answers).toEqual(tagged.data.answers);
+    await toggleAnswerMistakeTag(answer, 'calculation');
+    expect(await getMistakeAnswer(exam.id, question.id)).not.toHaveProperty('mistakeTag');
+    expect(await loadExamMistakeDna()).toMatchObject({ totalWrong: 2, taggedCount: 1 });
+
+    await importProgressBackup(JSON.stringify({ ...tagged, data: { ...tagged.data, answers: [progress.answer]
+      .map(({ id: _id, ...legacy }) => legacy) } }));
+    expect((await exportProgressBackup()).data.answers[0]).not.toHaveProperty('timeSpentMs');
+    expect(await loadExamMistakeDna()).toMatchObject({ totalWrong: 1, taggedCount: 0 });
+  });
+
+  it('persists practice and review tags without including them in the exam history', async () => {
+    const wrongChoice = (getCorrectIndex(question) + 1) % question.options.length;
+    const practice = studyMistakeAnswer('practice-fixture', question, wrongChoice, 'practice');
+    const review = studyMistakeAnswer('review-fixture', otherQuestion, (getCorrectIndex(otherQuestion) + 1) % otherQuestion.options.length, 'review');
+    await toggleAnswerMistakeTag(practice, 'concept');
+    await toggleAnswerMistakeTag(review, 'between_two');
+    expect(await loadExamMistakeDna()).toMatchObject({ totalWrong: 1, taggedCount: 0 });
+    const practiceExport = await exportProgressBackup();
+    await importProgressBackup(JSON.stringify(practiceExport));
+    expect(await getMistakeAnswer(practice.attemptId, question.id)).toMatchObject({ mistakeTag: 'concept', studyContext: 'practice' });
+    expect(await getMistakeAnswer(review.attemptId, otherQuestion.id)).toMatchObject({ mistakeTag: 'between_two', studyContext: 'review' });
+    expect((await queryQuestionsPage({ scope: 'recentMistakes', cause: 'concept' })).items.map(({ id }) => id)).toEqual([question.id]);
+    await toggleAnswerMistakeTag(practice, 'concept');
+    expect(await getMistakeAnswer(practice.attemptId, question.id)).toBeUndefined();
+  });
+
+  it('rejects invalid tag, time, or active question data before restoring progress', async () => {
+    const stored = await exportProgressBackup();
+    const row = stored.data.answers[0];
+    for (const bad of [{ mistakeTag: 'unknown' }, { timeSpentMs: -500 },
+      { mistakeTag: 'forgot', selectedIndex: null }, { mistakeTag: 'rushed', correct: true }]) {
+      const data = { ...stored.data, answers: [{ ...row, ...bad }] };
+      await expect(importProgressBackup(JSON.stringify({ ...stored, data }))).rejects.toBeInstanceOf(BackupValidationError);
+    }
+    const activeExam = [{ ...stored.data.activeExam[0], questionTimesMs: { unknown: 600 } }];
+    await expect(importProgressBackup(JSON.stringify({ ...stored, data: { ...stored.data, activeExam } })))
+      .rejects.toBeInstanceOf(BackupValidationError);
+    expect((await exportProgressBackup()).data).toEqual(stored.data);
+  });
+
+  it('round-trips confidence marks on active exams and completed attempts independently of flags', async () => {
+    await db.questions.add(otherQuestion);
+    await db.activeExam.update(progress.exam.attemptId, {
+      questionIds: [question.id, otherQuestion.id],
+      answers: { [question.id]: getCorrectIndex(question) },
+      flagged: [question.id],
+      fiftyFiftyQuestionIds: [otherQuestion.id, question.id],
+    });
+    const activeBackup = await exportProgressBackup();
+    await importProgressBackup(JSON.stringify(activeBackup));
+    const active = await getActiveExam();
+    expect(active).toMatchObject({
+      flagged: [question.id],
+      fiftyFiftyQuestionIds: [otherQuestion.id, question.id],
+    });
+    const attempt = await finishExam(active!, now + 3000);
+    expect(attempt.flaggedQuestionIds).toEqual([question.id]);
+    expect(attempt.fiftyFiftyQuestionIds).toEqual([question.id, otherQuestion.id]);
+
+    await importProgressBackup(JSON.stringify(await exportProgressBackup()));
+    const restored = await db.attempts.get(attempt.id);
+    const answers = await db.answers.where('attemptId').equals(attempt.id).toArray();
+    expect(examConfidence(restored!, answers)).toEqual({
+      fiftyFifty: { total: 2, answered: 1, correct: 1 },
+      flagged: { total: 1, answered: 1, correct: 1 },
+    });
+    expect(await db.attempts.get(progress.attempt.id)).toEqual(progress.attempt);
+  });
+
+  it('rejects duplicate or unrelated confidence marks before changing progress', async () => {
+    const backup = await exportProgressBackup();
+    for (const ids of [[question.id, question.id], [otherQuestion.id]]) {
+      const activeExam = [{ ...backup.data.activeExam[0], fiftyFiftyQuestionIds: ids }];
+      await expect(importProgressBackup(JSON.stringify({ ...backup, data: { ...backup.data, activeExam } })))
+        .rejects.toBeInstanceOf(BackupValidationError);
+    }
+    expect((await exportProgressBackup()).data).toEqual(backup.data);
+  });
+
   it('clears all user progress tables while preserving the question bank and metadata', async () => {
     await clearAllProgress();
     expect((await exportProgressBackup()).data).toEqual({
@@ -1000,7 +1178,7 @@ describe('offline backup', () => {
   });
 
   it('imports a legacy v1 backup and clears the planner tables while preserving the bank', async () => {
-    const stored = await exportProgressBackup();
+    const { preferences: _preferences, ...stored } = await exportProgressBackup();
     const { commitments: _commitments, planTasks: _tasks, practiceRecalls: _recalls, ...data } = stored.data;
     const legacy: KankorBackupV1 = { ...stored, schemaVersion: 1, data };
     expect(validateBackupPayload(legacy)).toEqual({
@@ -1075,5 +1253,352 @@ describe('offline backup', () => {
     expect(await db.answers.toArray()).toEqual([progress.answer]);
     expect(await db.questions.toArray()).toEqual([question]);
     expect(await db.meta.toArray()).toEqual([progress.meta]);
+  });
+});
+
+describe('optional diagrams in downloaded packs', () => {
+  beforeEach(async () => { await db.open(); });
+
+  it('installs the published legacy History pack without diagram fields', async () => {
+    const meta = publishedManifest.packs.find(({ id }) => id === 'history-001')!;
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(publishedHistory) + '\n')));
+    try {
+      const record = await fetchAndInstallPack(meta);
+      expect(record.questionCount).toBe(meta.questionCount);
+      expect(await db.questions.where('packId').equals(meta.id).count()).toBe(meta.questionCount);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('stores safe diagrams and rejects an unsafe replacement before changing installed content', async () => {
+    const diagram = { kind: 'svg', alt: 'مسیر نیرو', svg: '<svg width="200" height="100"><line x2="90" stroke="currentColor"/></svg>' } as const;
+    await installQuestionPack(packMeta, [{ ...packQuestion, diagram }]);
+    await expect(installQuestionPack({ ...packMeta, version: 2 }, [{
+      ...packQuestion, diagram: { ...diagram, svg: '<svg width="2" height="2"><image href="https://invalid.example"/></svg>' },
+    }])).rejects.toThrow('Invalid question diagram');
+    expect((await db.questions.get(packQuestion.id))?.diagram).toEqual(diagram);
+    expect((await db.installedPacks.get(packMeta.id))?.version).toBe(1);
+  });
+});
+
+describe('offline question reports', () => {
+  it.each([5, 6])('upgrades v%s preserving every existing store and index', async (version) => {
+    const schema: Record<string, string> = {
+      questions: 'id, subject, topic, difficulty, curriculum_node_id, packId, [subject+difficulty], [subject+curriculum_node_id], source_type, form_id, exam_year, [subject+source_type]',
+      attempts: 'id, mode, finishedAt',
+      answers: '++id, attemptId, questionId, subject',
+      srsCards: 'questionId, subject, dueDate',
+      activeExam: 'attemptId',
+      meta: 'key',
+      commitments: 'id, active, updatedAt',
+      planTasks: 'id, commitmentId, dateIso, status, [commitmentId+dateIso], [commitmentId+status]',
+      installedPacks: 'packId, subject, version',
+    };
+    const fixtures: Record<string, unknown> = {
+      questions: { ...packQuestion, ...formFields, packId: packMeta.id, form_question_number: 4 },
+      attempts: progress.attempt,
+      answers: progress.answer,
+      srsCards: progress.card,
+      activeExam: progress.exam,
+      meta: progress.meta,
+      commitments: commitment,
+      planTasks: plannerTask('legacy-v5'),
+      installedPacks: {
+        packId: packMeta.id, subject: packMeta.subject, version: 1, questionCount: 1, installedAt: now, bundled: false,
+      },
+    };
+    if (version === 6) {
+      schema.questionReports = '++id, questionId, packId, status, createdAt';
+      fixtures.questionReports = {
+        id: 8, questionId: question.id, bankVersion: BANK_VERSION,
+        appVersion: '1.0.0', reason: 'wrong-answer', status: 'pending', createdAt: new Date(now).toISOString(),
+      };
+    }
+    const legacy = new Dexie(db.name);
+    legacy.version(version).stores(schema);
+    try {
+      for (const [table, row] of Object.entries(fixtures)) await legacy.table(table).add(row);
+    } finally {
+      legacy.close();
+    }
+
+    await db.open();
+    expect(db.verno).toBe(8);
+    for (const [tableName, row] of Object.entries(fixtures)) {
+      expect(await db.table(tableName).toArray()).toEqual([row]);
+      expect(db.table(tableName).schema.indexes.map(({ name }) => name)).toEqual(
+        schema[tableName as keyof typeof schema].split(', ').slice(1),
+      );
+    }
+    if (version === 5) expect(await db.questionReports.toArray()).toEqual([]);
+    expect(await db.questionBookmarks.toArray()).toEqual([]);
+    expect(db.questionBookmarks.schema.primKey.name).toBe('questionId');
+    expect(db.questionBookmarks.schema.indexes.map(({ name }) => name)).toEqual(['bookmarked', 'updatedAt']);
+    expect(db.questionReports.schema.primKey.auto).toBe(true);
+    expect(db.questionReports.schema.indexes.map(({ name }) => name)).toEqual(['questionId', 'packId', 'status', 'createdAt']);
+  });
+
+  it('deduplicates concurrent pending reports by question and reason and exports them offline', async () => {
+    await db.open();
+    const input = { ...question, packId: 'core' };
+    const note = '  ' + 'الف'.repeat(140) + '  ';
+    const results = await Promise.all([
+      saveQuestionReport(input, 'typo-or-formula', note),
+      saveQuestionReport(input, 'typo-or-formula', note),
+    ]);
+    expect(results.sort()).toEqual(['duplicate', 'saved']);
+    await saveQuestionReport(input, 'other', '   ');
+    await saveQuestionReport(otherQuestion, 'typo-or-formula', ' متنی کوتاه ');
+    expect(await getQuestionReportCounts()).toEqual({ pending: 3, sent: 0 });
+    const batch = await exportPendingReports();
+    expect(JSON.parse(JSON.stringify(batch))).toMatchObject({
+      schemaVersion: 1,
+      exportedAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
+      reports: [
+        {
+          id: expect.any(Number), questionId: question.id, packId: 'core', source: question.source,
+          reason: 'typo-or-formula', note: note.trim().slice(0, 300),
+          appVersion: expect.stringMatching(/^\d+\.\d+\.\d+/), bankVersion: BANK_VERSION,
+          status: 'pending', createdAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
+        },
+        { questionId: question.id, reason: 'other' },
+        { questionId: otherQuestion.id, note: 'متنی کوتاه' },
+      ],
+    });
+    expect(batch.reports[1]).not.toHaveProperty('note');
+    expect(await getQuestionReportCounts()).toEqual({ pending: 3, sent: 0 });
+  });
+
+  it('leaves the queue outside of progress backup v2 import and export', async () => {
+    await db.open();
+    await saveQuestionReport(question, 'other', '');
+    const backup = await exportProgressBackup();
+    expect(backup.schemaVersion).toBe(3);
+    expect(backup.data).not.toHaveProperty('questionReports');
+    await importProgressBackup(JSON.stringify(backup));
+    expect(await getQuestionReportCounts()).toEqual({ pending: 1, sent: 0 });
+  });
+
+  it('posts the pending snapshot, marks only that snapshot sent, and clears only sent rows', async () => {
+    await db.open();
+    const endpoint = 'https://reports.example.test/questions';
+    await saveQuestionReport(question, 'wrong-answer', '');
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
+      expect(JSON.parse(String(init?.body))).toMatchObject({
+        schemaVersion: 1,
+        reports: [{ questionId: question.id, status: 'pending', reason: 'wrong-answer' }],
+      });
+      await saveQuestionReport(otherQuestion, 'other', '');
+      return new Response(null, { status: 204 });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      expect(await Promise.all([syncPendingReports(endpoint), syncPendingReports(endpoint)])).toEqual([1, 1]);
+      expect(fetchMock).toHaveBeenCalledOnce();
+      expect(fetchMock).toHaveBeenCalledWith(endpoint, expect.objectContaining({ method: 'POST' }));
+      expect(await getQuestionReportCounts()).toEqual({ pending: 1, sent: 1 });
+      expect(await db.questionReports.where('status').equals('sent').first()).toMatchObject({
+        questionId: question.id, sentAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
+      });
+      expect(await saveQuestionReport(question, 'wrong-answer', '')).toBe('saved');
+      expect(await clearSentReports()).toBe(1);
+      expect(await getQuestionReportCounts()).toEqual({ pending: 2, sent: 0 });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('keeps unsent reports intact when the network or endpoint fails', async () => {
+    await db.open();
+    await saveQuestionReport(question, 'wrong-answer', 'بررسی شود');
+    const before = await db.questionReports.toArray();
+    const fetchMock = vi.fn()
+      .mockRejectedValueOnce(new TypeError('Network unavailable'))
+      .mockResolvedValueOnce(new Response(null, { status: 503 }));
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      await expect(syncPendingReports('https://reports.example.test/questions')).rejects.toThrow('Network unavailable');
+      await expect(syncPendingReports('https://reports.example.test/questions')).rejects.toThrow('503');
+      expect(await db.questionReports.toArray()).toEqual(before);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
+
+describe('weekly challenge persistence', () => {
+  it('starts and grades only base questions and preserves weekly progress in backup v2', async () => {
+    await db.open();
+    const pack = { ...question, id: 'downloaded-pack-item', packId: 'history-001' };
+    await db.questions.bulkPut([pack, { ...question, verified: false }]);
+    const id = '2026-W17';
+    const active = await startWeeklyExam(id, null);
+    expect(active).toMatchObject({ mode: 'weekly', challengeId: id });
+    expect(active.questionIds).toHaveLength(20);
+    expect(active.questionIds).not.toContain(pack.id);
+    const activeBackup = await exportProgressBackup();
+    expect(validateBackupPayload(activeBackup).data.activeExam[0]).toEqual(active);
+    const inconsistent = { ...active, challengeId: '2026-W18' };
+    expect(() => validateBackupPayload({ ...activeBackup, data: { ...activeBackup.data, activeExam: [inconsistent] } }))
+      .toThrow(BackupValidationError);
+
+    const finished = await finishExam(active, active.startedAt + 1_000);
+    const backup = await exportProgressBackup();
+    expect(backup.schemaVersion).toBe(3);
+    await clearAllProgress();
+    await importProgressBackup(JSON.stringify(backup));
+    expect(await db.attempts.get(finished.id))
+      .toMatchObject({ mode: 'weekly', challengeId: id, total: 20, questionIds: active.questionIds });
+    expect(await db.answers.where('attemptId').equals(finished.id).count()).toBe(20);
+    expect(await db.questions.get(pack.id)).toEqual(pack);
+  });
+});
+
+describe('daily study counts in Dexie v6 and backup v2', () => {
+  it('reports the daily target crossing once across concurrent Bank practice and Review saves', async () => {
+    await db.open();
+    const today = new Date(2026, 3, 10, 12).getTime();
+    await db.attempts.add({ ...progress.attempt, finishedAt: today });
+    await db.attempts.add({ ...progress.attempt, id: 'yesterday', finishedAt: new Date(2026, 3, 9, 12).getTime() });
+    await enqueueManualReview(question.id, question.subject, today);
+    for (let i = 0; i < 8; i++) expect(await recordStudyAnswer(today, 10)).toBe(false);
+    const crossings = await Promise.all([recordStudyAnswer(today, 10), gradeCard(question.id, 4, today, undefined, 10)]);
+    expect(crossings.filter(Boolean)).toHaveLength(1);
+    expect(await recordStudyAnswer(today, 10)).toBe(false);
+  });
+
+  it('combines concurrent practice and graded review and round-trips daily activity without changing bank metadata', async () => {
+    await db.open();
+    await db.meta.put(progress.meta);
+    await enqueueManualReview(question.id, question.subject, now);
+    expect(await readStudyActivity()).toEqual([]);
+    await Promise.all([recordStudyAnswer(now), recordStudyAnswer(now), gradeCard(question.id, 4, now)]);
+    const [day] = await readStudyActivity();
+    expect(day.count).toBe(3);
+    const backup = await exportProgressBackup();
+    expect(backup.data.studyActivity).toEqual([day]);
+    const invalid = { ...backup, data: { ...backup.data, studyActivity: [day, day] } };
+    await expect(importProgressBackup(JSON.stringify(invalid))).rejects.toBeInstanceOf(BackupValidationError);
+    expect(await readStudyActivity()).toEqual([day]);
+    await clearAllProgress();
+    expect(await readStudyActivity()).toEqual([]);
+    await importProgressBackup(JSON.stringify(backup));
+    expect(await readStudyActivity()).toEqual([day]);
+    expect(await db.meta.get(progress.meta.key)).toEqual(progress.meta);
+    delete backup.data.studyActivity;
+    await importProgressBackup(JSON.stringify(backup));
+    expect(await readStudyActivity()).toEqual([]);
+    expect(await db.meta.get(progress.meta.key)).toEqual(progress.meta);
+  });
+});
+
+describe('bookmarks, notes and smart Bank filters', () => {
+  it('updates bookmark and note atomically and deletes a record with neither', async () => {
+    await db.open();
+    await Promise.all([toggleBookmark(question.id, now), saveQuestionNote(question.id, '  نکتهٔ مهم  ', now + 1000)]);
+    expect(await db.questionBookmarks.get(question.id)).toEqual({
+      questionId: question.id, bookmarked: 1, note: 'نکتهٔ مهم',
+      createdAt: new Date(now).toISOString(), updatedAt: new Date(now + 1000).toISOString(),
+    });
+    expect(await db.questionBookmarks.where('bookmarked').equals(1).count()).toBe(1);
+    await toggleBookmark(question.id);
+    expect(await db.questionBookmarks.get(question.id)).toMatchObject({ bookmarked: 0, note: 'نکتهٔ مهم' });
+    await expect(saveQuestionNote(question.id, 'ا'.repeat(MAX_QUESTION_NOTE + 1))).rejects.toThrow();
+    await saveQuestionNote(question.id, '   ');
+    expect(await db.questionBookmarks.get(question.id)).toBeUndefined();
+    await toggleBookmark(question.id);
+    await toggleBookmark(question.id);
+    expect(await db.questionBookmarks.count()).toBe(0);
+  });
+
+  it('restores saved questions through backup v2 and imports older v2 without bookmarks', async () => {
+    await db.open();
+    await db.meta.put(progress.meta);
+    await toggleBookmark(question.id);
+    await saveQuestionNote(otherQuestion.id, 'یادداشت');
+    const backup = await exportProgressBackup();
+    expect(backup).toMatchObject({ schemaVersion: 3, data: { questionBookmarks: expect.any(Array) } });
+    expect(backup.data.questionBookmarks).toHaveLength(2);
+    const duplicate = [...backup.data.questionBookmarks!, backup.data.questionBookmarks![0]];
+    await expect(importProgressBackup(JSON.stringify({ ...backup, data: { ...backup.data, questionBookmarks: duplicate } })))
+      .rejects.toBeInstanceOf(BackupValidationError);
+    expect(await db.questionBookmarks.count()).toBe(2);
+
+    await clearAllProgress();
+    expect(await db.questionBookmarks.count()).toBe(0);
+    await importProgressBackup(JSON.stringify(backup));
+    expect((await exportProgressBackup()).data.questionBookmarks).toEqual(backup.data.questionBookmarks);
+    delete backup.data.questionBookmarks;
+    await importProgressBackup(JSON.stringify(backup));
+    expect(await db.questionBookmarks.count()).toBe(0);
+    expect(await db.meta.get(progress.meta.key)).toEqual(progress.meta);
+  });
+
+  it('queries only saved candidates for search and pagination in a 5,000-question bank', async () => {
+    await db.open();
+    const rows = Array.from({ length: 5000 }, (_, index) => ({
+      ...question, id: `saved-filter-${String(index).padStart(4, '0')}`,
+      question: index < 23 ? 'نکتهٔ فزیک' : 'سؤال دیگری', source_type: 'bank' as const,
+    }));
+    await db.questions.bulkAdd(rows);
+    await db.questionBookmarks.bulkAdd([...rows.slice(0, 30).map(({ id }, index) => ({
+      questionId: id, bookmarked: index % 2 as 0 | 1, note: index % 2 ? '' : 'یادداشت',
+      createdAt: new Date(now).toISOString(), updatedAt: new Date(now + index * 1000).toISOString(),
+    })), { questionId: 'uninstalled', bookmarked: 1, note: '', createdAt: new Date(now).toISOString(), updatedAt: new Date(now).toISOString() }]);
+    const reading = vi.fn((row: Question) => row);
+    db.questions.hook('reading', reading);
+    try {
+      const filter = { scope: 'saved', subject: question.subject, search: 'فزيك', sourceType: 'bank', difficulty: question.difficulty } as const;
+      const result = await queryQuestionsPage({ ...filter, page: 2 });
+      expect(result.totalCount).toBe(23);
+      expect(result.items.map(({ id }) => id)).toEqual([rows[2].id, rows[1].id, rows[0].id]);
+      expect(result.hasMore).toBe(false);
+      expect(reading.mock.calls.length).toBeLessThan(32);
+      expect((await samplePracticeQuestions(filter, 1)).map(({ id }) => id)).toEqual([rows[22].id]);
+      expect((await queryQuestionsPage({ ...filter, sourceType: 'kankor_form' })).totalCount).toBe(0);
+    } finally { db.questions.hook('reading').unsubscribe(reading); }
+  });
+
+  it('merges recent answered-wrong attempts with lapsed cards in order without manual or skipped cards', async () => {
+    await db.open();
+    const when = Date.now();
+    const ids = ['latest', 'exam', 'lapsed', 'legacy', 'old', 'manual', 'skipped', 'other'];
+    await db.questions.bulkAdd(ids.map((id) => ({
+      ...question, id, question: id === 'other' ? 'Other' : 'A shared search term',
+    })));
+    await db.attempts.bulkAdd([
+      { ...progress.attempt, id: 'recent', finishedAt: when - 10_000 },
+      { ...progress.attempt, id: 'stale', finishedAt: when - 31 * SM2_DAY_MS },
+    ]);
+    const { id: _id, ...answer } = progress.answer;
+    await db.answers.bulkAdd([
+      ...['exam', 'lapsed', 'removed', 'other'].map((questionId) => ({ ...answer, attemptId: 'recent', questionId })),
+      { ...answer, attemptId: 'stale', questionId: 'old' },
+      { ...answer, attemptId: 'recent', questionId: 'skipped', selectedIndex: null },
+    ]);
+    await enqueueManualReview('manual', question.subject, when - 500);
+    await enqueueOrResetWrong('latest', question.subject, when - 1000);
+    await enqueueOrResetWrong('lapsed', question.subject, when - 20_000);
+    await db.srsCards.put({ ...progress.card, questionId: 'legacy', lastQuality: 2, intervalDays: 1,
+      addedAt: when - 2 * SM2_DAY_MS, dueDate: when + SM2_DAY_MS - 30_000 });
+    const filter = { scope: 'recentMistakes', subject: question.subject, search: 'shared search' } as const;
+    const first = await queryQuestionsPage({ ...filter, pageSize: 2 });
+    const second = await queryQuestionsPage({ ...filter, page: 2, pageSize: 2 });
+    expect(first.totalCount).toBe(4);
+    expect(first.items.map(({ id }) => id)).toEqual(['latest', 'exam']);
+    expect(second.items.map(({ id }) => id)).toEqual(['lapsed', 'legacy']);
+    await gradeCard('latest', 4, when);
+    expect((await queryQuestionsPage(filter)).items.map(({ id }) => id)).toEqual(['exam', 'lapsed', 'legacy']);
+  });
+
+  it('persists the selected scheduling preview and rejects a stale preview', async () => {
+    await db.open();
+    await db.srsCards.add(progress.card);
+    const preview = previewSm2Intervals(progress.card, now)[5];
+    await gradeCard(question.id, 5, now, progress.card);
+    expect(await db.srsCards.get(question.id)).toMatchObject(preview);
+    await expect(gradeCard(question.id, 5, now + 1000, progress.card)).rejects.toBeInstanceOf(ReviewScheduleChangedError);
+    expect(await db.srsCards.get(question.id)).toMatchObject(preview);
   });
 });

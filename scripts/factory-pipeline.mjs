@@ -242,7 +242,7 @@ function validPage(page) {
   return hasText(page) && !isPlaceholder(page);
 }
 
-function normalizePass1(raw, sourceDefaults) {
+export function normalizePass1(raw, sourceDefaults = {}) {
   if (!isRecord(raw) || !isQuestionId(raw.id)) {
     return { question: null, errors: ['شناسهٔ سؤال معتبر نیست.'] };
   }
@@ -314,7 +314,7 @@ function judge(question, first, second, createdAt, allowDoubleBlind) {
 
 export function evaluateConsensus(pass1Raw, pass2Raw, existingQuestions, {
   batchId = 'batch', sourceLabel = '', allowDoubleBlind = true,
-  sourceType, formId, formTitle, examYear, examProvince, examRound,
+  sourceType, formId, formTitle, examYear, examProvince, examRound, provenance,
 } = {}) {
   const createdAt = new Date().toISOString();
   const firstById = indexRows(pass1Raw);
@@ -330,6 +330,7 @@ export function evaluateConsensus(pass1Raw, pass2Raw, existingQuestions, {
   const subject = subjects.size === 1 ? subjects.values().next().value : '';
   const report = {
     schemaVersion: 1, batchId, subject, sourceLabel, createdAt,
+    ...(provenance ? { provenance } : {}),
     summary: {
       totalInput: pass1Raw.length, autoVerified: 0, tripleConsensus: 0, doubleBlind: 0, quarantined: 0, gateRejected: 0,
     },
@@ -358,7 +359,12 @@ export function evaluateConsensus(pass1Raw, pass2Raw, existingQuestions, {
       report.autoVerifiedItems.push({ ...question, audit });
       report.summary[audit.tier === 'triple_consensus' ? 'tripleConsensus' : 'doubleBlind']++;
     } else {
-      report.quarantinedItems.push({ id: question.id, question: question.question, audit });
+      const independent = secondById.get(question.id);
+      report.quarantinedItems.push({
+        id: question.id, question: question.question, audit, candidate: { ...question, verified: false },
+        ...(hasText(independent?.reasoning_short) ? { pass2Reasoning: independent.reasoning_short } : {}),
+        ...(hasText(independent?.flaw_reason) ? { pass2Flaw: independent.flaw_reason } : {}),
+      });
     }
   }
   report.summary.autoVerified = report.autoVerifiedItems.length;
@@ -424,7 +430,7 @@ function canonicalPackQuestions(sources) {
   }));
 }
 
-function writeJson(file, value) {
+export function writeJson(file, value) {
   mkdirSync(path.dirname(file), { recursive: true });
   replaceFile(file, JSON.stringify(value, null, 2) + '\n');
 }
@@ -450,7 +456,7 @@ export function verifyFactoryBatch({ pass1RawText, pass2RawText, ...options }) {
   return verifyFactoryItems(extractAllJsonItems(pass1RawText), extractAllJsonItems(pass2RawText), options);
 }
 
-function verifyFactoryItems(first, second, {
+export function verifyFactoryItems(first, second, {
   batchId = `batch-${randomUUID()}`, sourceLabel = '', allowDoubleBlind = true, ...sourceDefaults
 }) {
   if (typeof batchId !== 'string' || !isSafeReportFilename(`${batchId}.json`)) {
@@ -472,12 +478,12 @@ function verifyFactoryItems(first, second, {
   return report;
 }
 
-function readFactoryReport(reportFile) {
+export function readFactoryReport(reportFile, { optional = false } = {}) {
   if (!isSafeReportFilename(reportFile)) throw new Error('نام فایل گزارش معتبر نیست.');
   const filename = path.join(reportsDir, reportFile);
-  if (!lstatSync(filename, { throwIfNoEntry: false })?.isFile()) {
-    throw new Error('گزارش ذخیره‌شده پیدا نشد.');
-  }
+  const stat = lstatSync(filename, { throwIfNoEntry: false });
+  if (!stat && optional) return undefined;
+  if (!stat?.isFile()) throw new Error('گزارش ذخیره‌شده پیدا نشد.');
   const report = JSON.parse(readFileSync(filename, 'utf8'));
   if (!isRecord(report) || report.schemaVersion !== 1 || `${report.batchId}.json` !== reportFile ||
       !isRecord(report.summary) || !Array.isArray(report.autoVerifiedItems) ||
@@ -502,11 +508,45 @@ export function listFactoryReports() {
     .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
 }
 
-function publishFactoryRun(report, rebuildShards) {
+export function publishFactoryRun(report, rebuildShards) {
   const { core, sourcePacks, existingPacks } = loadQuestionCatalog();
-  const { additions, skippedDuplicates } = collectPublication(report, existingPacks, core);
-  const slug = getPackSubjectSlug(report.subject);
-  const candidates = slug ? [path.join(packsDir, `${slug}.json`), path.join(packsDir, `${report.subject}.json`)] : [];
+  const selection = collectPublication(report, existingPacks, core);
+  return publishToPack(report.subject, sourcePacks, selection, rebuildShards);
+}
+
+export function selectReviewedQuestions(report, questions, existing) {
+  const eligible = new Set(report.quarantinedItems.map(({ id }) => id));
+  const excluded = new Set([...report.gateRejected, ...report.autoVerifiedItems].map(({ id }) => id));
+  const ids = new Set(existing.map(({ id }) => id));
+  const duplicates = createDuplicateIndex(existing);
+  const additions = [];
+  let skippedDuplicates = 0;
+  for (const raw of questions) {
+    const { question } = normalizeQuestion(raw);
+    if (!question || question.subject !== report.subject || !eligible.has(question.id) ||
+        excluded.has(question.id) || runSanityChecks(question).length) {
+      throw new Error('سؤال بازبینی‌شده از دروازهٔ نشر عبور نکرد.');
+    }
+    if (duplicateReason(question, ids, duplicates)) {
+      skippedDuplicates++;
+      continue;
+    }
+    additions.push(question);
+    ids.add(question.id);
+    duplicates.add(question);
+  }
+  return { additions, skippedDuplicates };
+}
+
+export function publishReviewedQuestions(report, questions, rebuildShards) {
+  const { core, sourcePacks, existingPacks } = loadQuestionCatalog();
+  const selection = selectReviewedQuestions(report, questions, [...core, ...existingPacks]);
+  return publishToPack(report.subject, sourcePacks, selection, rebuildShards);
+}
+
+function publishToPack(subject, sourcePacks, { additions, skippedDuplicates }, rebuildShards) {
+  const slug = getPackSubjectSlug(subject);
+  const candidates = slug ? [path.join(packsDir, `${slug}.json`), path.join(packsDir, `${subject}.json`)] : [];
   const matching = sourcePacks.filter(({ file }) => candidates.includes(file));
   if (matching.length > 1) throw new Error('برای همین مضمون دو فایل منبع بسته وجود دارد.');
   const existing = matching[0];
@@ -520,7 +560,7 @@ function publishFactoryRun(report, rebuildShards) {
     execFileSync(process.execPath, [path.join(root, 'scripts/shard-packs.mjs')], { stdio: 'inherit' });
   }
   const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : { packs: [] };
-  const shardCount = manifest.packs.filter(({ subject }) => subject === report.subject).length;
+  const shardCount = manifest.packs.filter((meta) => meta.subject === subject).length;
   return { publishedCount: additions.length, skippedDuplicates, totalPackCount, shardCount };
 }
 
@@ -530,7 +570,7 @@ export function publishFactoryReport(reportFile) {
   return publishFactoryRun(report, true);
 }
 
-function parseOptions(args, valueFlags, switches = []) {
+export function parseOptions(args, valueFlags, switches = []) {
   const options = new Map();
   for (let index = 0; index < args.length; index++) {
     const flag = args[index];
@@ -601,11 +641,33 @@ function runCli([command, pass1Input, ...args]) {
   if (options.has('--publish')) console.log(JSON.stringify(publishFactoryRun(report, options.has('--shard'))));
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  try {
+export async function runStage3FactoryCommand(command, args, deps) {
+  if (command === 'resolve-quarantine') {
+    const { runQuarantineCli } = await import('./factory-quarantine.mjs');
+    return runQuarantineCli(args, deps);
+  }
+  const { automationCommands, runFactoryAutomation } = await import('./factory-automation.mjs');
+  if (!automationCommands.includes(command)) throw new Error(`Unknown factory command: ${command}`);
+  return runFactoryAutomation(command, args, deps);
+}
+
+async function executeCli() {
+  const [command, ...args] = process.argv.slice(2);
+  if (!command || command === 'blind' || command === 'verify') {
     runCli(process.argv.slice(2));
-  } catch (error) {
+    return;
+  }
+  const result = await runStage3FactoryCommand(command, args);
+  const output = command === 'auto' && result.report ? {
+    reportFile: `content/factory/reports/${result.report.batchId}.json`,
+    summary: result.report.summary, provenance: result.report.provenance, publication: result.publication, pass2: result.pass2,
+  } : result;
+  console.log(JSON.stringify(output, null, 2));
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  void executeCli().catch((error) => {
     console.error(error.message);
     process.exitCode = 1;
-  }
+  });
 }

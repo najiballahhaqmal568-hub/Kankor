@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { useI18n } from '../lib/i18n';
 import { getCurriculumNode } from '../data/curriculum';
 import type { Question } from '../data/schema';
@@ -6,7 +6,10 @@ import { getCorrectIndex } from '../data/schema';
 import { faNum } from '../lib/format';
 import GradeLabel from './GradeLabel';
 import MathText from './MathText';
-import { triggerHaptic } from '../platform/native';
+import QuestionDiagram from './QuestionDiagram';
+import QuestionReportAction from './QuestionReportAction';
+import { haptics } from '../lib/haptics';
+import { useAnnouncer } from './LiveAnnouncer';
 
 interface Props {
   question: Question;
@@ -17,9 +20,14 @@ interface Props {
   /** آیا نتیجه/توضیح‌ها نمایش داده شود (حالت تمرین یا مرور کارنامه) */
   revealed: boolean;
   onSelect?: (index: number) => void;
+  eliminated?: readonly number[];
+  onToggleEliminated?: (index: number) => void;
   inReviewQueue?: boolean;
   onAddToReview?: () => void | Promise<void>;
   addingToReview?: boolean;
+  allowReporting?: boolean;
+  gradedOnSelect?: boolean;
+  mistakeFeedback?: ReactNode;
 }
 
 export default function QuestionView({
@@ -29,16 +37,24 @@ export default function QuestionView({
   selected,
   revealed,
   onSelect,
+  eliminated,
+  onToggleEliminated,
   inReviewQueue,
   onAddToReview,
   addingToReview,
+  allowReporting,
+  gradedOnSelect,
+  mistakeFeedback,
 }: Props) {
   const { lang, t, subjectLabel, difficultyLabel } = useI18n();
+  const announce = useAnnouncer();
   const node = getCurriculumNode(question.curriculum_node_id);
   const contentLang = question.language === 'dari' ? 'fa-AF' : undefined;
   const detailsId = useId();
+  const diagram = question.diagram && <QuestionDiagram key={`diagram-${question.id}`} diagram={question.diagram} lang={contentLang} />;
   const [expandedFor, setExpandedFor] = useState<string>();
   const expanded = expandedFor === question.id;
+  const canEliminate = !revealed && !!onSelect && !!onToggleEliminated;
   const optionLabel = (i: number) => faNum(i + 1);
   const correctIndex = getCorrectIndex(question);
   const wasWrong = revealed && selected != null && selected !== correctIndex;
@@ -54,7 +70,7 @@ export default function QuestionView({
 
   return (
     <div className="question-view">
-      <div className="question-metadata small muted">
+      <div className="question-metadata small muted num-tabular">
         <span>
           {subjectLabel(question.subject)} · {question.chapter_ref || question.topic}{' '}
           <GradeLabel grade={node?.grade} />
@@ -68,12 +84,15 @@ export default function QuestionView({
       {lang === 'ps-AF' && question.language === 'dari' && (
         <p className="small muted question-language-note">{t('question.dariContent')}</p>
       )}
+      {question.diagram?.placement === 'above-stem' && diagram}
       <h3 className="question-stem" lang={contentLang}><MathText text={question.question} /></h3>
+      {question.diagram?.placement !== 'above-stem' && diagram}
 
       <div className="options">
         {question.options.map((opt, i) => {
           const isCorrect = i === correctIndex;
           const isSelected = i === selected;
+          const isEliminated = canEliminate && eliminated?.includes(i) === true;
           let cls = 'option';
           if (revealed) {
             if (isCorrect) cls += ' option-correct';
@@ -81,21 +100,39 @@ export default function QuestionView({
           } else if (isSelected) {
             cls += ' option-selected';
           }
+          if (isEliminated) cls += ' option-eliminated';
           return (
-            <button
-              key={i}
-              className={cls}
-              onClick={() => {
-                void triggerHaptic('selection');
-                onSelect?.(i);
-              }}
-              disabled={revealed || !onSelect}
-              aria-pressed={isSelected}
-            >
-              <span className="option-label">{optionLabel(i)}</span>
-              <span className="option-text" lang={contentLang}><MathText text={opt.text} /></span>
-              <span className="option-mark">{revealed && (isCorrect ? '✓' : isSelected ? '✕' : '')}</span>
-            </button>
+            <div key={i} className={canEliminate ? 'option-choice has-elimination' : 'option-choice'}>
+              <button
+                type="button"
+                className={cls}
+                onClick={() => {
+                  if (!gradedOnSelect) haptics('tap');
+                  onSelect?.(i);
+                  if (isEliminated) announce(t('study.announceRestored', { option: optionLabel(i) }));
+                }}
+                disabled={revealed || !onSelect}
+                aria-pressed={isSelected}
+                aria-label={isEliminated ? t('question.eliminatedOption', { option: optionLabel(i), text: opt.text }) : undefined}
+              >
+                <span className="option-label num-tabular">{optionLabel(i)}</span>
+                <span className="option-text" lang={contentLang}><MathText text={opt.text} /></span>
+                <span className="option-mark">{revealed && (isCorrect ? '✓' : isSelected ? '✕' : '')}</span>
+              </button>
+              {canEliminate && (
+                <button type="button" className="btn option-strike" aria-pressed={isEliminated}
+                  aria-label={t('question.eliminateOption', { option: optionLabel(i) })}
+                  onClick={() => {
+                    haptics('strike');
+                    onToggleEliminated?.(i);
+                    announce(t(isEliminated ? 'study.announceRestored' : 'study.announceEliminated', { option: optionLabel(i) }));
+                  }}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+                    <path d="M5 8h14M5 16h14M4 20 20 4" />
+                  </svg>
+                </button>
+              )}
+            </div>
           );
         })}
       </div>
@@ -104,7 +141,7 @@ export default function QuestionView({
         <div className="explanations">
           <div className="row spread explanation-heading">
             <h4>{t('question.textbookExplanation')}</h4>
-            {textbook && <span className="textbook-tag small">{textbook}</span>}
+            {textbook && <span className="textbook-tag small num-tabular">{textbook}</span>}
           </div>
           <div className="explanation-callout">
             <strong>{t('question.correctExplanation')}</strong>
@@ -121,6 +158,7 @@ export default function QuestionView({
               </p>
             </div>
           )}
+          {wasWrong && mistakeFeedback}
           {otherReasons.length > 0 && (
             <div className="other-explanations">
               <button type="button" className="disclosure-button"
@@ -154,6 +192,7 @@ export default function QuestionView({
           )}
         </div>
       )}
+      {allowReporting && <QuestionReportAction key={`report-${question.id}`} question={question} />}
     </div>
   );
 }

@@ -8,6 +8,31 @@
   --glass-outline: rgb(0 0 0 / 24%);
   --glass-shadow: 0 12px 32px rgb(0 0 0 / 42%);
   --segment-active: #3a3a3f;
+  --shadow-xs: inset 0 1px rgb(255 255 255 / 5%), 0 1px 2px rgb(0 0 0 / 20%);
+  --shadow-card: inset 0 1px rgb(255 255 255 / 6%), 0 2px 6px rgb(0 0 0 / 16%);
+  --shadow-elevated: inset 0 1px rgb(255 255 255 / 8%), 0 3px 12px rgb(0 0 0 / 25%);
+  --shadow-sheet: inset 0 1px rgb(255 255 255 / 10%), 0 -3px 16px rgb(0 0 0 / 32%);
+  --paper-divider: rgb(255 255 255 / 10%);
+  --skeleton-base: #2b2c2f;
+  --skeleton-highlight: #3b3d42;
+  --chart-track: #343a37;
+  --chart-low: #375c4b;
+  --chart-mid: #5a9076;
+  --chart-high: #98cfad;
+  --search-mark-bg: #f0db89;
+  --search-mark-ink: #201b0b;
+
+  --subj-math: #b0c1e4; --subj-math-soft: #283244;
+  --subj-physics: #90c9cf; --subj-physics-soft: #20373b;
+  --subj-chemistry: #d4b8db; --subj-chemistry-soft: #3c2d40;
+  --subj-biology: #a4cca7; --subj-biology-soft: #283a2d;
+  --subj-dari: #e1b5b2; --subj-dari-soft: #3f2d30;
+  --subj-pashto: #c7bcd8; --subj-pashto-soft: #373040;
+  --subj-english: #b2c9dc; --subj-english-soft: #273642;
+  --subj-religious: #dfc68e; --subj-religious-soft: #3d3527;
+  --subj-history: #e1bb97; --subj-history-soft: #3e3228;
+  --subj-geography: #a3c8b7; --subj-geography-soft: #283a33;
+
   --bg: #111214;
   --surface: #1c1c1e;
   --surface-2: #27272a;
@@ -48,6 +73,31 @@
   --glass-outline: rgb(20 20 22 / 8%);
   --glass-shadow: 0 8px 28px rgb(20 20 22 / 8%);
   --segment-active: #fff;
+  --shadow-xs: 0 1px 1px rgb(32 40 34 / 8%), 0 2px 4px rgb(32 40 34 / 4%);
+  --shadow-card: 0 1px 2px rgb(32 40 34 / 6%), 0 4px 10px rgb(32 40 34 / 4%);
+  --shadow-elevated: 0 2px 4px rgb(32 40 34 / 9%), 0 8px 20px rgb(32 40 34 / 7%);
+  --shadow-sheet: 0 -2px 6px rgb(32 40 34 / 9%), 0 -12px 30px rgb(32 40 34 / 13%);
+  --paper-divider: rgb(32 40 34 / 11%);
+  --skeleton-base: #e8e9e3;
+  --skeleton-highlight: #f5f5f0;
+  --chart-track: #e4e9e3;
+  --chart-low: #acccb8;
+  --chart-mid: #669779;
+  --chart-high: #245f49;
+  --search-mark-bg: #f7e7a0;
+  --search-mark-ink: #282006;
+
+  --subj-math: #344c76; --subj-math-soft: #eaf0f9;
+  --subj-physics: #245961; --subj-physics-soft: #e6f0f0;
+  --subj-chemistry: #64426b; --subj-chemistry-soft: #f2eaf4;
+  --subj-biology: #345a3b; --subj-biology-soft: #eaf1e7;
+  --subj-dari: #743e42; --subj-dari-soft: #f7eded;
+  --subj-pashto: #584571; --subj-pashto-soft: #f0ebf4;
+  --subj-english: #34556e; --subj-english-soft: #e9f0f5;
+  --subj-religious: #625021; --subj-religious-soft: #f5efdf;
+  --subj-history: #704a30; --subj-history-soft: #f7eee5;
+  --subj-geography: #2d5a4a; --subj-geography-soft: #e8f1eb;
+
   --bg: #f5f5f2;
   --surface: #ffffff;
   --surface-2: #ecece7;
@@ -80,6 +130,71 @@
   --flag: #c27803;
 }
 
+:root[data-theme='sepia'] {
+  color-scheme: light;
+  --glass-bg: rgb(251 246 233 / 89%);
+  --glass-filter: blur(20px) saturate(135%);
+  --glass-edge: #dfd3b8;
+  --glass-outline: rgb(67 49 24 / 12%);
+  --glass-shadow: 0 8px 28px rgb(67 49 24 / 14%);
+  --segment-active: #fbf6e9;
+  --shadow-xs: 0 1px 1px rgb(73 49 24 / 10%), 0 2px 4px rgb(73 49 24 / 5%);
+  --shadow-card: 0 1px 2px rgb(73 49 24 / 9%), 0 4px 10px rgb(73 49 24 / 6%);
+  --shadow-elevated: 0 2px 4px rgb(73 49 24 / 13%), 0 8px 20px rgb(73 49 24 / 9%);
+  --shadow-sheet: 0 -2px 6px rgb(73 49 24 / 12%), 0 -12px 30px rgb(73 49 24 / 17%);
+  --paper-divider: #e2d6be;
+  --skeleton-base: #e9dec6;
+  --skeleton-highlight: #f8eed9;
+  --chart-track: #e8dfcb;
+  --chart-low: #bfcaad;
+  --chart-mid: #7d9a72;
+  --chart-high: #3c6348;
+  --search-mark-bg: #eed58a;
+  --search-mark-ink: #282006;
+
+  --subj-math: #3d4c6a; --subj-math-soft: #e9e8e2;
+  --subj-physics: #2d5759; --subj-physics-soft: #e3eae2;
+  --subj-chemistry: #644760; --subj-chemistry-soft: #eee4e3;
+  --subj-biology: #3a5538; --subj-biology-soft: #e8ebdb;
+  --subj-dari: #743f3d; --subj-dari-soft: #f1e4da;
+  --subj-pashto: #584766; --subj-pashto-soft: #ece4e5;
+  --subj-english: #3b5165; --subj-english-soft: #e7e9e5;
+  --subj-religious: #634d26; --subj-religious-soft: #f1e7ce;
+  --subj-history: #704a31; --subj-history-soft: #f1e3d3;
+  --subj-geography: #365849; --subj-geography-soft: #e4eadc;
+
+  --bg: #f4ecd8;
+  --surface: #fbf6e9;
+  --surface-2: #ede3cb;
+  --border: #dfd3b8;
+  --border-strong: #81755f;
+
+  --text: #262019;
+  --text-2: #5c5245;
+  --text-3: #675b4b;
+
+  --accent: #1f5c43;
+  --accent-hover: #194b37;
+  --accent-pressed: #133b2b;
+  --accent-ink: #1f5c43;
+  --accent-bg: #1f5c431a;
+  --on-accent: #fbf6e9;
+
+  --selected-bg: #e8dfc7;
+  --selected-border: #504433;
+  --selected-ink: #262019;
+
+  --correct: #195330;
+  --correct-bg: #e8eedb;
+  --correct-border: #72896b;
+  --wrong: #8d2922;
+  --wrong-bg: #f6e4d7;
+  --wrong-border: #b6786b;
+  --warning: #794512;
+  --warning-bg: #f6e8c8;
+  --flag: #845517;
+}
+
 :root {
   --space-1: 4px;
   --space-2: 8px;
@@ -90,6 +205,7 @@
   --space-8: 32px;
   --radius-pill: 9999px;
   --radius-sheet: 24px;
+  --sheet-grabber-size: 24px;
   --radius-group: 16px;
   --radius-control: 12px;
   --radius-badge: 8px;
@@ -100,20 +216,25 @@
   --measure-page: 920px;
   --tap-target: 44px;
   --dock-target: 48px;
-  --duration-press: 100ms;
+  --dur-fast: 140ms;
+  --dur-normal: 180ms;
+  --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
   --duration-fast: 150ms;
   --duration-normal: 190ms;
-  --duration-sheet: 260ms;
-  --duration-sheet-exit: 190ms;
   --duration-question: 170ms;
-  --duration-route: 140ms;
-  --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --duration-route: var(--dur-fast);
+  --ease-apple: var(--ease-calm);
   --modal-backdrop: rgb(0 0 0 / 44%);
   --line-height-reading: 1.85;
+  --word-spacing-reading: 0.025em;
   --study-font-scale: 1;
 
   --font-family: 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif;
+  --font-num: var(--font-family);
+  --subj-default: var(--text-2);
+  --subj-default-soft: var(--surface-2);
+  /* A static 16 px tile on the document canvas. */
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath fill='%232d231a' opacity='.03' d='M1 3h1v1H1zM7 1h1v1H7zM11 8h1v1h-1zM4 13h1v1H4zM14 15h1v1h-1z'/%3E%3Cpath fill='%23fff8e6' opacity='.025' d='M3 7h1v1H3zM10 4h1v1h-1zM8 11h1v1H8zM15 5h1v1h-1z'/%3E%3C/svg%3E");
   --fs-sm: 0.85rem;
   --fs-base: 1rem;
   --fs-lg: 1.15rem;
@@ -121,24 +242,45 @@
   --text-large-title: clamp(1.625rem, 4vw, 2rem);
   --fs-2xl: 1.8rem;
 
-  --safe-area-top: env(safe-area-inset-top, 0px);
-  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
-  --safe-area-inline: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
-  --nav-height: calc(92px + var(--safe-area-bottom));
-  --header-height: calc(52px + var(--safe-area-top));
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-area-inline: max(var(--safe-left), var(--safe-right));
+  --nav-height: calc(92px + var(--safe-bottom));
+  --header-height: calc(52px + var(--safe-top));
   --unanswered: var(--text-2);
 }
 
 :root[data-font-scale='sm'] { --study-font-scale: 0.92; }
 :root[data-font-scale='lg'] { --study-font-scale: 1.14; }
+:root[data-line-spacing='relaxed'] { --line-height-reading: 2; }
+
+:root[data-contrast='high'] {
+  --border: #8f9b94;
+  --border-strong: #c4d2c8;
+  --text-2: #e7ece8;
+  --text-3: #c3d1c7;
+  --outdoor-focus: #ffe083;
+  --glass-bg: var(--surface);
+  --glass-filter: none;
+  --glass-edge: var(--border);
+}
+
+:root[data-contrast='high']:is([data-theme='light'], [data-theme='sepia']) {
+  --border: #5e695f;
+  --border-strong: #293d31;
+  --text-2: #28382f;
+  --text-3: #3b473f;
+  --outdoor-focus: #144835;
+}
 
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --duration-press: 0ms;
+    --dur-fast: 0ms;
+    --dur-normal: 0ms;
     --duration-fast: 0ms;
     --duration-normal: 0ms;
-    --duration-sheet: 0ms;
-    --duration-sheet-exit: 0ms;
     --duration-question: 0ms;
     --duration-route: 0ms;
   }

@@ -1,3 +1,4 @@
+import { validateQuestionDiagram } from '../../lib/sanitizeSvg.mjs';
 import { getCurriculumNode } from '../curriculum';
 import type { Question } from '../schema';
 import raw from './questions.json';
@@ -40,6 +41,7 @@ export function validateBank(questions: Question[]): string[] {
   for (const q of questions) {
     if (seen.has(q.id)) errors.push(`شناسه تکراری: ${q.id}`);
     seen.add(q.id);
+    for (const error of validateQuestionDiagram(q.diagram)) errors.push(`${q.id}: ${error}`);
     if (q.options.length !== REQUIRED_OPTION_COUNT) {
       errors.push(`${q.id}: باید دقیقاً ${REQUIRED_OPTION_COUNT} گزینه داشته باشد (دارد: ${q.options.length})`);
     }

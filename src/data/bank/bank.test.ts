@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import {
   findDuplicateQuestion, normalizeForDedup, normalizeQuestion, stemSimilarity, validateCanonicalQuestion,
@@ -72,6 +74,31 @@ describe('question bank', () => {
 });
 
 describe('merge-batch normalization', () => {
+  const diagram = { kind: 'svg', alt: 'نمودار', svg: '<svg viewBox="0 0 10 10"><path d="M0 0 L5 5"/></svg>' };
+
+  it('accepts and projects an optional SVG diagram', () => {
+    expect(validateCanonicalQuestion({ ...canonical, diagram })).toEqual([]);
+    const raw = { ...canonical, diagram: { ...diagram, alt: ' نمودار ', caption: ' مسیر ', placement: 'above-stem', extra: 'ignored' } };
+    expect(normalizeQuestion(raw)).toMatchObject({ question: {
+      diagram: { ...diagram, caption: 'مسیر', placement: 'above-stem' },
+    }, errors: [] });
+    expect(normalizeQuestion(raw).question?.diagram).not.toHaveProperty('extra');
+  });
+
+  it.each([
+    null,
+    { ...diagram, alt: ' ' },
+    { ...diagram, kind: 'png' },
+    { ...diagram, placement: 'side' },
+    { ...diagram, svg: '<svg viewBox="0 0 10 10" onload="noop()"/>' },
+    { ...diagram, svg: '<svg viewBox="0 0 10 10"><script>noop()</script></svg>' },
+    { ...diagram, svg: '<svg viewBox="0 0 10 10"><text>' + 'ف'.repeat(16_384) + '</text></svg>' },
+  ])('rejects invalid diagram metadata or markup', (invalid) => {
+    const row = { ...canonical, diagram: invalid };
+    expect(normalizeQuestion(row)).toMatchObject({ question: null, errors: [expect.any(String)] });
+    expect(validateCanonicalQuestion(row)).toHaveLength(1);
+  });
+
   it.each([
     null,
     false,
@@ -311,7 +338,22 @@ describe('subject pack sharding', () => {
         questionCount: questions.length, verifiedCount: questions.length, bundled: false,
         url: `packs/math-00${i + 1}.json`,
       });
-      expect(meta.sizeBytes).toBe(new TextEncoder().encode(JSON.stringify(questions) + '\n').length);
+      const body = Buffer.from(JSON.stringify(questions) + '\n', 'utf8');
+      expect(meta.sizeBytes).toBe(body.length);
+      expect(meta.byteSize).toBe(body.length);
+      expect(meta.sha256).toBe(createHash('sha256').update(body).digest('hex'));
+    }
+  });
+
+  it('publishes exact byte lengths and independent SHA-256 digests in the manifest', () => {
+    const base = new URL('../../../public/', import.meta.url);
+    const manifest: { packs: { url: string; byteSize: number; sha256: string }[] } =
+      JSON.parse(readFileSync(new URL('packs/manifest.json', base), 'utf8'));
+    expect(manifest.packs.length).toBeGreaterThan(0);
+    for (const meta of manifest.packs) {
+      const bytes = readFileSync(new URL(meta.url, base));
+      expect(meta.byteSize).toBe(bytes.length);
+      expect(meta.sha256).toBe(createHash('sha256').update(bytes).digest('hex'));
     }
   });
 

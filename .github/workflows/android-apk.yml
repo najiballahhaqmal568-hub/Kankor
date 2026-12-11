@@ -11,29 +11,52 @@ on:
     branches:
       - claude/afghan-concourse-prep-app-66vlst
       - main
-    paths:
-      - 'src/**'
-      - 'public/**'
-      - 'android/**'
-      - package.json
-      - package-lock.json
-      - vite.config.ts
-      - capacitor.config.ts
-      - index.html
-      - .github/workflows/android-apk.yml
+    tags:
+      - 'v*'
 
 permissions:
   contents: read
 
 jobs:
-  build-debug-apk:
+  build-android-apk:
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    env:
+      IS_VERSION_TAG: ${{ startsWith(github.ref, 'refs/tags/v') }}
+    outputs:
+      release_artifact: ${{ steps.release.outputs.artifact_name }}
     defaults:
       run:
         shell: bash
 
     steps:
+      - name: Check Android signing secrets
+        id: signing
+        if: env.IS_VERSION_TAG == 'true' || (github.event_name == 'workflow_dispatch' && inputs.build_release)
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          missing=()
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [[ -z "${!name:-}" ]]; then
+              missing+=("$name")
+            fi
+          done
+
+          if (( ${#missing[@]} )); then
+            if [[ "$IS_VERSION_TAG" == true ]]; then
+              printf '::error::Signed Android release requires these missing repository secrets: %s\n' "${missing[*]}"
+              exit 1
+            fi
+            printf '::warning::Optional signed APK skipped. Missing repository secrets: %s\n' "${missing[*]}"
+            exit 0
+          fi
+
+          printf 'ready=true\n' >> "$GITHUB_OUTPUT"
+
       - name: Checkout
         uses: actions/checkout@v4
         with:
@@ -66,12 +89,15 @@ jobs:
         run: npm run test
 
       - name: Build and sync Android web assets
+        env:
+          VITE_PACKS_BASE_URL: ${{ vars.VITE_PACKS_BASE_URL }}
         run: npm run build:android && npx --no-install cap sync android
 
       - name: Verify packaged Android assets
         run: |
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
+          import { createHash } from 'node:crypto';
           import { existsSync, readFileSync, readdirSync } from 'node:fs';
           import { join } from 'node:path';
 
@@ -90,16 +116,28 @@ jobs:
           check(root);
           assert.match(readFileSync(join(root, 'index.html'), 'utf8'), /src="\.\/assets\//);
           assert(!existsSync(join(root, 'sw.js')), 'Web Service Worker in Android assets');
+          const landing = readFileSync('public/download.html');
+          assert(landing.length < 30_000, 'Download page exceeds its size budget');
+          assert.deepEqual(readFileSync(join(root, 'download.html')), landing);
           const manifest = readFileSync('public/packs/manifest.json');
           assert.deepEqual(readFileSync(join(root, 'packs/manifest.json')), manifest);
-          for (const { url, bundled } of JSON.parse(manifest).packs) {
+          for (const { url, bundled, sha256, byteSize } of JSON.parse(manifest).packs) {
             if (bundled) continue;
+            assert.match(url, /^\/?packs\/(?:[\w-]+\/)*[\w-]+\.json$/);
             const path = url.replace(/^\/+/, '');
-            assert.deepEqual(readFileSync(join(root, path)), readFileSync(join('public', path)));
+            const published = readFileSync(join('public', path));
+            assert.equal(published.length, byteSize, `Pack byte size: ${path}`);
+            assert.equal(createHash('sha256').update(published).digest('hex'), sha256, `Pack checksum: ${path}`);
+            if (process.env.KANKOR_SLIM_PACKS === '1') {
+              assert(!existsSync(join(root, path)), `Pack present in slim APK: ${path}`);
+            } else {
+              assert.deepEqual(readFileSync(join(root, path)), published);
+            }
           }
           JS
 
       - name: Build debug APK
+        if: env.IS_VERSION_TAG != 'true'
         run: |
           chmod +x android/gradlew
           cd android
@@ -107,6 +145,7 @@ jobs:
 
       - name: Prepare debug artifact and summary
         id: debug
+        if: env.IS_VERSION_TAG != 'true'
         run: |
           short_sha="${GITHUB_SHA:0:7}"
           apk="artifacts/kankor-debug-${short_sha}.apk"
@@ -129,6 +168,7 @@ jobs:
           JS
 
       - name: Upload debug APK
+        if: env.IS_VERSION_TAG != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: kankor-debug-${{ steps.debug.outputs.short_sha }}
@@ -137,21 +177,15 @@ jobs:
           if-no-files-found: error
           compression-level: 0
 
-      - name: Build optional signed release APK
+      - name: Build and verify signed release APK
         id: release
-        if: github.event_name == 'workflow_dispatch' && inputs.build_release
+        if: steps.signing.outputs.ready == 'true'
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          if [[ -z "$ANDROID_KEYSTORE_BASE64" || -z "$ANDROID_KEYSTORE_PASSWORD" ||
-                -z "$ANDROID_KEY_ALIAS" || -z "$ANDROID_KEY_PASSWORD" ]]; then
-            echo 'Signed release skipped. All four signing secrets are required.' >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-
           umask 077
           ANDROID_KEYSTORE_FILE=$(mktemp "$RUNNER_TEMP/kankor-release.XXXXXX")
           export ANDROID_KEYSTORE_FILE
@@ -160,18 +194,49 @@ jobs:
           unset ANDROID_KEYSTORE_BASE64
 
           (cd android && ./gradlew --no-daemon assembleRelease)
-          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify android/app/build/outputs/apk/release/app-release.apk
-          apk="artifacts/kankor-release-${GITHUB_SHA:0:7}.apk"
-          cp android/app/build/outputs/apk/release/app-release.apk "$apk"
-          printf 'apk=%s\n' "$apk" >> "$GITHUB_OUTPUT"
-          printf '\nSigned release verified: `%s`.\n' "${apk##*/}" >> "$GITHUB_STEP_SUMMARY"
+          apk="android/app/build/outputs/apk/release/app-release.apk"
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify "$apk"
+
+          artifact_name="kankor-release-${GITHUB_SHA:0:7}"
+          mkdir -p artifacts/release
+          if [[ "$IS_VERSION_TAG" == true ]]; then
+            cp "$apk" artifacts/release/kankor.apk
+            cp "$apk" "artifacts/release/kankor-${GITHUB_REF_NAME}.apk"
+          else
+            cp "$apk" "artifacts/release/${artifact_name}.apk"
+          fi
+          printf 'artifact_name=%s\n' "$artifact_name" >> "$GITHUB_OUTPUT"
+          printf '\nSigned APK verified with apksigner.\n' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload signed release APK
-        if: steps.release.outputs.apk != ''
+        if: steps.release.outputs.artifact_name != ''
         uses: actions/upload-artifact@v4
         with:
-          name: kankor-release-${{ steps.debug.outputs.short_sha }}
-          path: ${{ steps.release.outputs.apk }}
+          name: ${{ steps.release.outputs.artifact_name }}
+          path: artifacts/release/
           retention-days: 30
           if-no-files-found: error
           compression-level: 0
+
+  publish-release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build-android-apk
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download verified APKs
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build-android-apk.outputs.release_artifact }}
+          path: release
+
+      - name: Publish signed APKs to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          files: |
+            release/kankor.apk
+            release/kankor-${{ github.ref_name }}.apk
+          fail_on_unmatched_files: true
+          generate_release_notes: true

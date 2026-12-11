@@ -7,11 +7,12 @@ interface ConfirmOptions {
   title: string;
   description: ReactNode;
   confirmLabel: string;
+  cancelLabel?: string;
   variant?: 'default' | 'destructive';
 }
 
 export default function ConfirmSheet({
-  title, description, confirmLabel, variant = 'default', returnFocus, onResult,
+  title, description, confirmLabel, cancelLabel, variant = 'default', returnFocus, onResult,
 }: ConfirmOptions & { returnFocus: HTMLElement | null; onResult: (confirmed: boolean) => void }) {
   const { t } = useI18n();
   const id = useId();
@@ -21,12 +22,11 @@ export default function ConfirmSheet({
       initialFocus={cancel} returnFocus={returnFocus} onDismiss={() => onResult(false)}>
       {(close) => (
         <div className="confirm-sheet-content stack">
-          <div className="sheet-handle" aria-hidden="true" />
           <h2 id={id}>{title}</h2>
           <p id={`${id}-description`}>{description}</p>
           <div className="confirm-sheet-actions">
             <button type="button" className="btn" ref={cancel} onClick={() => close()}>
-              {t('common.cancel')}
+              {cancelLabel ?? t('common.cancel')}
             </button>
             <button type="button" className={`btn ${variant === 'destructive' ? 'btn-destructive' : 'btn-primary'}`}
               onClick={() => close(() => onResult(true))}>

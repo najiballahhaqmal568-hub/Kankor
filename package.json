@@ -12,8 +12,15 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "playwright test",
     "factory:blind": "node scripts/factory-pipeline.mjs blind",
     "factory:verify": "node scripts/factory-pipeline.mjs verify",
+    "factory:solve-blind": "node scripts/factory-pipeline.mjs solve-blind",
+    "factory:generate": "node scripts/factory-pipeline.mjs generate",
+    "factory:auto": "node scripts/factory-pipeline.mjs auto",
+    "factory:batch-export-blind": "node scripts/factory-pipeline.mjs batch-export-blind",
+    "factory:batch-import-blind": "node scripts/factory-pipeline.mjs batch-import-blind",
+    "factory:resolve-quarantine": "node scripts/factory-pipeline.mjs resolve-quarantine",
     "packs:shard": "node scripts/shard-packs.mjs"
   },
   "dependencies": {
@@ -31,6 +38,7 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^7.6.11",
+    "@playwright/test": "^1.65.2",
     "@types/node": "^20.19.43",
     "@types/react": "^18.3.8",
     "@types/react-dom": "^18.3.0",

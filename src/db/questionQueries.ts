@@ -1,14 +1,21 @@
 import Dexie from 'dexie';
 import { ALL_CURRICULUM_NODES, CURRICULUM_GRADES, getCurriculumByGrade, getCurriculumNode } from '../data/curriculum';
 import type { Difficulty, ExamBlueprint, GradeLevel, Question, QuestionSourceType, SubjectId } from '../data/schema';
-import { FULL_EXAM_DURATION_SEC } from '../data/subjects';
+import { FULL_EXAM_DURATION_SEC, FULL_EXAM_MAX_QUESTIONS } from '../data/subjects';
 import { buildDiagnosticBlueprintFromCounts } from '../logic/planner';
 import { shuffle } from '../logic/examEngine';
+import type { BankScope } from '../lib/bankFilters';
+import { SM2_DAY_MS } from '../logic/sm2';
 import { db } from './db';
+import { buildQuickDiagnostic, diagnosticGroupEntries, DIAGNOSTIC_GROUPS, type DiagnosticGroup } from '../lib/diagnostic';
+import { getMistakeReflections, type StudyMistakeCause, type StudyMistakeReflection } from '../lib/mistakeReflection';
+import { combineMistakeReflections } from './mistakeAnswers';
+import { normalizeSearchText } from '../lib/searchNormalize';
+import { t } from '../lib/i18n';
 
 export { buildDiagnosticBlueprintFromCounts };
 
-export const FULL_EXAM_MAX_QUESTIONS = 160;
+export { FULL_EXAM_MAX_QUESTIONS };
 
 export function buildFullExamBlueprintFromCounts(counts: Readonly<Record<SubjectId, number>>): ExamBlueprint {
   const balanced = buildDiagnosticBlueprintFromCounts(counts, FULL_EXAM_MAX_QUESTIONS).counts;
@@ -29,6 +36,9 @@ interface QuestionPageFilter {
   sourceType?: QuestionSourceFilter;
   formId?: string;
   search?: string;
+  scope?: BankScope;
+  cause?: StudyMistakeCause;
+  group?: DiagnosticGroup;
   page?: number;
   pageSize?: number;
 }
@@ -42,15 +52,7 @@ function positiveInteger(value: number | undefined, fallback: number): number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value > 0 ? value : fallback;
 }
 
-export function normalizeSearchText(value: string): string {
-  return value.normalize('NFKC')
-    .replace(/[يى]/g, 'ی')
-    .replace(/ك/g, 'ک')
-    .replace(/[ـ\u064B-\u065F\u0670]/g, '')
-    .replace(/[\u200C\u200D\s]+/g, ' ')
-    .trim()
-    .toLowerCase();
-}
+export { normalizeSearchText };
 
 type QuestionFilters = Omit<QuestionPageFilter, 'page' | 'pageSize'>;
 
@@ -60,6 +62,7 @@ function matchingQuestions(filter: QuestionFilters, database: typeof db) {
   const difficulty = filter.difficulty === 'all' ? undefined : filter.difficulty;
   const sourceType = filter.sourceType === 'all' ? undefined : filter.sourceType;
   const { formId, grade } = filter;
+  const group: readonly SubjectId[] | undefined = filter.group && DIAGNOSTIC_GROUPS[filter.group];
   const search = normalizeSearchText(filter.search ?? '');
   const questions = database.questions;
   const results = formId ? questions.where('form_id').equals(formId).and((question) => (
@@ -75,15 +78,93 @@ function matchingQuestions(filter: QuestionFilters, database: typeof db) {
       : subject ? questions.where('subject').equals(subject)
         : difficulty ? questions.where('difficulty').equals(difficulty)
           : topic ? questions.where('topic').equals(topic)
-            : questions.toCollection();
+            : group ? questions.where('subject').anyOf([...group]) : questions.toCollection();
 
   if (grade && !formId && sourceType) results.and((question) => question.source_type === sourceType);
   if (difficulty && (grade || sourceType || formId)) results.and((question) => question.difficulty === difficulty);
   if (topic && (grade || subject || difficulty || sourceType || formId)) results.and((question) => question.topic === topic);
-  if (search) results.and((question) => [question.question, question.topic].some(
-    (text) => normalizeSearchText(text).includes(search),
-  ));
+  if (group) results.and((question) => group.includes(question.subject));
+  if (search) results.and((question) => matchesSearch(question, search));
   return results;
+}
+
+const RECENT_MISTAKE_DAYS = 30;
+const SMART_BATCH_SIZE = 200;
+
+function matchesSearch({ question, topic, subject, chapter_ref, curriculum_node_id }: Question, search: string): boolean {
+  if (!search || normalizeSearchText(question).includes(search) || normalizeSearchText(topic).includes(search) ||
+      normalizeSearchText(subject).includes(search) || (!!chapter_ref && normalizeSearchText(chapter_ref).includes(search))) return true;
+  if (!/[0-9]/.test(search)) return false;
+  const grade = getCurriculumNode(curriculum_node_id)?.grade;
+  return grade != null && (['fa-AF', 'ps-AF'] as const).some((lang) =>
+    normalizeSearchText(t('common.gradeNumber', { grade }, lang)).includes(search));
+}
+
+async function recentMistakeIds(database: typeof db, reflections: readonly StudyMistakeReflection[], now = Date.now()): Promise<string[]> {
+  const recentAttempts = new Map<string, number>();
+  await database.attempts.where('finishedAt').between(now - RECENT_MISTAKE_DAYS * SM2_DAY_MS, now, true, true)
+    .each(({ id, finishedAt }) => { recentAttempts.set(id, finishedAt); });
+
+  const mistakes = new Map<string, number>();
+  function record(id: string, time: number) {
+    mistakes.set(id, Math.max(time, mistakes.get(id) ?? 0));
+  }
+  if (recentAttempts.size > 0) {
+    await database.answers.where('attemptId').anyOf([...recentAttempts.keys()]).each((answer) => {
+      if (answer.selectedIndex != null && !answer.correct) record(answer.questionId, recentAttempts.get(answer.attemptId)!);
+    });
+  }
+  await database.srsCards.each((card) => {
+    // Older manually added cards and first-time incorrect cards both used quality 0.
+    if (card.lastQuality >= 3) return;
+    if (card.lastMistakeAt !== undefined) record(card.questionId, card.lastMistakeAt);
+    else if (card.lastQuality === 1) record(card.questionId, card.dueDate);
+    else if (card.lastQuality === 2 || (card.lastQuality === 0 && card.intervalDays > 0)) {
+      record(card.questionId, Math.max(card.addedAt, card.dueDate - card.intervalDays * SM2_DAY_MS));
+    }
+  });
+  for (const { questionId, updatedAt } of reflections) record(questionId, updatedAt);
+
+  return [...mistakes].sort(([a, first], [b, second]) =>
+    second - first || (a < b ? -1 : a > b ? 1 : 0),
+  ).map(([id]) => id);
+}
+
+function smartTables(scope: BankScope | undefined, database: typeof db) {
+  const { questions, questionBookmarks, attempts, answers, srsCards } = database;
+  if (scope === 'saved') return [questions, questionBookmarks];
+  if (scope === 'recentMistakes') return [questions, attempts, answers, srsCards];
+  return [questions];
+}
+
+async function visitSmartMatches(
+  filter: QuestionFilters, database: typeof db, visit: (question: Question) => boolean | void,
+): Promise<void> {
+  const reflections = filter.scope === 'recentMistakes' ? await combineMistakeReflections(getMistakeReflections(), database) : [];
+  const tagged = filter.scope === 'recentMistakes' && filter.cause
+    ? new Map(reflections.filter(({ cause }) => cause === filter.cause).map(({ questionId, subjectId }) => [questionId, subjectId]))
+    : undefined;
+  const group: readonly SubjectId[] | undefined = filter.group && DIAGNOSTIC_GROUPS[filter.group];
+  const ids = filter.scope === 'saved'
+    ? await database.questionBookmarks.orderBy('updatedAt').reverse().primaryKeys()
+    : (await recentMistakeIds(database, reflections)).filter((id) => !tagged || tagged.has(id));
+  const search = normalizeSearchText(filter.search ?? '');
+  for (let offset = 0; offset < ids.length; offset += SMART_BATCH_SIZE) {
+    const rows = await database.questions.bulkGet(ids.slice(offset, offset + SMART_BATCH_SIZE));
+    for (const question of rows) {
+      if (!question ||
+        (tagged && tagged.get(question.id) !== question.subject) ||
+        (group && !group.includes(question.subject)) ||
+        (filter.grade && getCurriculumNode(question.curriculum_node_id)?.grade !== filter.grade) ||
+        (filter.subject && filter.subject !== 'all' && question.subject !== filter.subject) ||
+        (filter.topic && filter.topic !== 'all' && question.topic !== filter.topic) ||
+        (filter.difficulty && filter.difficulty !== 'all' && question.difficulty !== filter.difficulty) ||
+        (filter.sourceType && filter.sourceType !== 'all' && question.source_type !== filter.sourceType) ||
+        (filter.formId && (question.form_id !== filter.formId || !question.verified || question.source_type !== 'kankor_form')) ||
+        !matchesSearch(question, search)) continue;
+      if (visit(question) === false) return;
+    }
+  }
 }
 
 /** Pages are one-based. Match indexed filters before evaluating text search. */
@@ -98,10 +179,26 @@ export async function queryQuestionsPage(filter: QuestionPageFilter, database = 
   const pageSize = positiveInteger(filter.pageSize, 20);
   const offset = (page - 1) * pageSize;
 
-  return database.transaction('r', database.questions, async () => {
-    const results = matchingQuestions(filter, database);
-    const totalCount = await results.count();
-    const items = offset < totalCount ? await results.offset(offset).limit(pageSize).toArray() : [];
+  return database.transaction('r', smartTables(filter.scope, database), async () => {
+    let totalCount = 0;
+    let items: Question[] = [];
+    function collect(question: Question) {
+      if (totalCount >= offset && items.length < pageSize) items.push(question);
+      totalCount++;
+    }
+
+    if (filter.scope === 'saved' || filter.scope === 'recentMistakes') {
+      await visitSmartMatches(filter, database, collect);
+    } else {
+      const results = matchingQuestions(filter, database);
+      if (normalizeSearchText(filter.search ?? '')) {
+        // Count and collect only the requested page in one pass over text matches.
+        await results.each(collect);
+      } else {
+        totalCount = await results.count();
+        if (offset < totalCount) items = await results.offset(offset).limit(pageSize).toArray();
+      }
+    }
     return { items, totalCount, page, pageSize, hasMore: offset + items.length < totalCount };
   });
 }
@@ -110,15 +207,24 @@ export function samplePracticeQuestions(
   filter: QuestionFilters & { excludeIds?: ReadonlySet<string>; chapterRef?: string; verifiedNodeId?: string },
   limit: number, database = db,
 ): Promise<Question[]> {
+  const { chapterRef, excludeIds, verifiedNodeId } = filter;
+  const eligible = (question: Question) =>
+    (!verifiedNodeId || (question.verified && question.curriculum_node_id === verifiedNodeId)) &&
+    (!chapterRef || question.chapter_ref.trim() === chapterRef) &&
+    !excludeIds?.has(question.id);
   const questions = database.questions;
-  return database.transaction('r', questions, async () => {
-    const { chapterRef, excludeIds, verifiedNodeId } = filter;
-    const matches = matchingQuestions(filter, database);
-    if (verifiedNodeId) matches.and((question) => question.verified && question.curriculum_node_id === verifiedNodeId);
-    if (chapterRef) matches.and((question) => question.chapter_ref.trim() === chapterRef);
-    const keys = await matches.primaryKeys();
-    const available = excludeIds ? keys.filter((id) => !excludeIds.has(id)) : keys;
-    const selected = shuffle(available).slice(0, positiveInteger(limit, 20));
+  return database.transaction('r', smartTables(filter.scope, database), async () => {
+    const count = positiveInteger(limit, 20);
+    if (filter.scope === 'saved' || filter.scope === 'recentMistakes') {
+      const selected: Question[] = [];
+      await visitSmartMatches(filter, database, (question) => {
+        if (eligible(question)) selected.push(question);
+        return selected.length < count;
+      });
+      return selected;
+    }
+    const keys = await matchingQuestions(filter, database).and(eligible).primaryKeys();
+    const selected = shuffle(keys).slice(0, count);
     return (await questions.bulkGet(selected)).filter((question): question is Question => question !== undefined);
   });
 }
@@ -287,5 +393,30 @@ export function buildExamFromDb(blueprint: ExamBlueprint, database = db): Promis
       }
     }
     return exam;
+  });
+}
+
+const diagnosticSubjects = diagnosticGroupEntries.flatMap(([, members]) => members);
+
+function diagnosticPool(subject: SubjectId, database: typeof db) {
+  return database.questions.where('subject').equals(subject).and((question) => question.verified);
+}
+
+export async function getQuickDiagnosticBlueprint(database = db): Promise<ExamBlueprint> {
+  const counts = await Promise.all(diagnosticSubjects.map(async (subject) =>
+    [subject, await diagnosticPool(subject, database).count()] as const));
+  return buildQuickDiagnostic(Object.fromEntries(counts));
+}
+
+export function loadQuickDiagnostic(database = db) {
+  const questions = database.questions;
+  return database.transaction('r', questions, async () => {
+    const blueprint = await getQuickDiagnosticBlueprint(database);
+    const ids = (await Promise.all(Object.entries(blueprint.counts).map(async ([subject, count]) => {
+      const keys = await diagnosticPool(subject, database).primaryKeys();
+      return shuffle(keys).slice(0, count);
+    }))).flat();
+    const rows = await questions.bulkGet(shuffle(ids));
+    return { blueprint, questions: rows.filter((row): row is Question => row !== undefined) };
   });
 }

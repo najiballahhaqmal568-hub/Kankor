@@ -1,37 +1,66 @@
+import EmptyState from '../components/EmptyState';
 import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
+import LiveQuestionBookmarkNote from '../components/QuestionBookmarkNote';
+import { formatSm2Interval } from '../lib/sm2Interval';
 import QuestionView from '../components/QuestionView';
+import MistakeCausePicker from '../components/MistakeCausePicker';
+import { createStudyAnswerSession, studyMistakeAnswer } from '../db/mistakeAnswers';
 import type { Question, SrsCard, SubjectId } from '../data/schema';
 import { getCorrectIndex } from '../data/schema';
 import { db } from '../db/db';
-import { getDueCards, gradeCard } from '../db/reviewQueue';
+import { getDueCards, gradeCard, ReviewScheduleChangedError } from '../db/reviewQueue';
 import { faNum } from '../lib/format';
 import { useI18n } from '../lib/i18n';
 import { useFocusedStudy } from '../lib/focusedStudy';
-import { countDueBySubject, filterDueCardsBySubject } from '../logic/sm2';
+import { countDueBySubject, filterDueCardsBySubject, previewSm2Intervals } from '../logic/sm2';
+import { haptics } from '../lib/haptics';
+import { playMicroAudio, prepareMicroAudio } from '../lib/microAudio';
+import { getDailyTarget } from '../lib/settings';
 
 interface ReviewCardProps {
   question: Question;
+  card: SrsCard;
   onGrade: (quality: number) => void;
   saving: boolean;
   saveError: boolean;
 }
 
-function ReviewCard({ question, onGrade, saving, saveError }: ReviewCardProps) {
-  const { t } = useI18n();
+function ReviewCard({ question, card, onGrade, saving, saveError }: ReviewCardProps) {
+  const { lang, t } = useI18n();
   const [selected, setSelected] = useState<number | null>(null);
-  const correct = selected === getCorrectIndex(question);
+  const [sessionId] = useState(createStudyAnswerSession);
+  const selectedRef = useRef(false);
+  const correctIndex = getCorrectIndex(question);
+  const correct = selected === correctIndex;
+  const now = Date.now();
+  const previews = selected === null ? [] : previewSm2Intervals(card, now);
+  const interval = (quality: number) => t('review.nextInterval', {
+    interval: formatSm2Interval(previews[quality].dueDate - now, lang),
+  });
 
   return (
     <>
       <div className="card">
         <QuestionView
+          allowReporting
+          gradedOnSelect
           question={question}
           selected={selected}
           revealed={selected != null}
-          onSelect={setSelected}
+          mistakeFeedback={selected != null && !correct &&
+            <MistakeCausePicker answer={studyMistakeAnswer(sessionId, question, selected, 'review')} />}
+          onSelect={(index) => {
+            if (selectedRef.current) return;
+            selectedRef.current = true;
+            setSelected(index);
+            const cue = index === correctIndex ? 'correct' : 'wrong';
+            haptics(cue);
+            playMicroAudio(cue);
+          }}
         />
+        <LiveQuestionBookmarkNote questionId={question.id} />
       </div>
 
       {saveError && <p className="card" role="alert">{t('review.saveError')}</p>}
@@ -41,17 +70,20 @@ function ReviewCard({ question, onGrade, saving, saveError }: ReviewCardProps) {
       ) : correct ? (
         <div className="stack">
           <p className="small" style={{ color: 'var(--correct)', margin: 0 }}>{t('review.rate')}</p>
-          <div className="row">
-            <button className="btn grow" disabled={saving} onClick={() => onGrade(3)}>{t('review.hard')}</button>
-            <button className="btn grow" disabled={saving} onClick={() => onGrade(4)}>{t('review.good')}</button>
-            <button className="btn btn-primary grow" disabled={saving} onClick={() => onGrade(5)}>{t('review.easy')}</button>
+          <div className="review-ratings" role="group" aria-label={t('review.rate')}>
+            {([[3, 'review.hard'], [4, 'review.good'], [5, 'review.easy']] as const).map(([quality, label]) => (
+              <button type="button" className={quality === 5 ? 'btn btn-primary review-rating' : 'btn review-rating'}
+                key={quality} disabled={saving} onClick={() => onGrade(quality)}>
+                <span>{t(label)}</span><small>{interval(quality)}</small>
+              </button>
+            ))}
           </div>
         </div>
       ) : (
         <div className="stack">
           <p className="small" style={{ color: 'var(--wrong)', margin: 0 }}>{t('review.tryAgainLater')}</p>
-          <button className="btn btn-primary" disabled={saving} onClick={() => onGrade(2)}>
-            {t('review.nextCard')}
+          <button type="button" className="btn btn-primary review-rating" disabled={saving} onClick={() => onGrade(2)}>
+            <span>{t('review.nextCard')}</span><small>{interval(2)}</small>
           </button>
         </div>
       )}
@@ -68,6 +100,7 @@ export default function Review() {
   const [loadError, setLoadError] = useState(false);
   const [saving, setSaving] = useState(false);
   const [failedId, setFailedId] = useState<string>();
+  const [scheduleChanged, setScheduleChanged] = useState(false);
   const gradingRef = useRef(false);
 
   useEffect(() => {
@@ -82,6 +115,7 @@ export default function Review() {
 
   function reload() {
     setLoadError(false);
+    setScheduleChanged(false);
     setCards(undefined);
     setReviewedIds(new Set());
     setFailedId(undefined);
@@ -98,16 +132,26 @@ export default function Review() {
     });
   }
 
-  async function grade(questionId: string, quality: number) {
+  async function grade(card: SrsCard, quality: number) {
+    const { questionId } = card;
     if (gradingRef.current || reviewedIds.has(questionId)) return;
     gradingRef.current = true;
     setSaving(true);
     setFailedId(undefined);
+    setScheduleChanged(false);
+    const play = prepareMicroAudio();
     try {
-      await gradeCard(questionId, quality);
+      if (await gradeCard(questionId, quality, Date.now(), card, getDailyTarget())) {
+        haptics('celebrate');
+        play?.('celebrate');
+      }
       setReviewedIds((current) => new Set(current).add(questionId));
-    } catch {
-      setFailedId(questionId);
+    } catch (error) {
+      if (error instanceof ReviewScheduleChangedError) {
+        setScheduleChanged(true);
+        setCards(undefined);
+        setLoadVersion((version) => version + 1);
+      } else setFailedId(questionId);
     } finally {
       gradingRef.current = false;
       setSaving(false);
@@ -122,7 +166,8 @@ export default function Review() {
   const dueCounts = countDueBySubject(allDueCards);
   const subjects = Object.keys(dueCounts).sort((a, b) => subjectLabel(a).localeCompare(subjectLabel(b), lang));
   const queue = filterDueCardsBySubject(allDueCards, selectedSubject);
-  const questionId = queue[0]?.questionId;
+  const card = queue[0];
+  const questionId = card?.questionId;
   const loadedQuestion = useLiveQuery(async () => ({
     id: questionId,
     question: questionId ? (await db.questions.get(questionId).catch(() => undefined)) ?? null : null,
@@ -178,39 +223,26 @@ export default function Review() {
         </div>
       )}
 
-      {question ? (
+      {scheduleChanged && <p className="small muted" role="status">{t('review.scheduleChanged')}</p>}
+      {question && card ? (
         <ReviewCard
           key={JSON.stringify([selectedSubject, question.id])}
           question={question}
+          card={card}
           saving={saving}
           saveError={failedId === question.id}
-          onGrade={(quality) => { void grade(question.id, quality); }}
+          onGrade={(quality) => { void grade(card, quality); }}
         />
+      ) : allDueCards.length > 0 ? (
+        <EmptyState title={t('review.subjectDone')} guidance={t('empty.reviewOtherSubjects')}
+          primary={{ label: t('review.continueOtherSubjects', { count: faNum(allDueCards.length) }), onClick: () => selectSubject('all') }} />
       ) : (
-        <div className="empty-state card">
-          {allDueCards.length > 0 ? (
-            <>
-              <p role="status">{t('review.subjectDone')}</p>
-              <button className="btn btn-primary" onClick={() => selectSubject('all')}>
-                {t('review.continueOtherSubjects', { count: faNum(allDueCards.length) })}
-              </button>
-            </>
-          ) : reviewedCount > 0 ? (
-            <>
-              <p role="status">{t('review.done', { count: faNum(reviewedCount) })}</p>
-              <button className="btn btn-primary" onClick={reload}>{t('review.refresh')}</button>
-            </>
-          ) : (
-            <>
-              <p>{t('review.empty')}</p>
-              <p className="small muted">{t('review.queueDescription')}</p>
-              <div className="row" style={{ justifyContent: 'center' }}>
-                <Link to="/bank" className="btn btn-primary">{t('common.practiceQuestions')}</Link>
-                <Link to="/exam" className="btn">{t('common.startExam')}</Link>
-              </div>
-            </>
-          )}
-        </div>
+        <EmptyState title={t('empty.reviewTitle')}
+          guidance={reviewedCount > 0 ? t('review.done', { count: faNum(reviewedCount) }) : t('empty.reviewGuidance')}
+          primary={{ label: t('common.practiceQuestions'), to: '/bank?practice=1' }}
+          secondary={reviewedCount > 0
+            ? { label: t('review.refresh'), onClick: reload }
+            : { label: t('common.startExam'), to: '/exam' }} />
       )}
     </div>
   );

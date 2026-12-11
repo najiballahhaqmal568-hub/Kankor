@@ -58,6 +58,7 @@ export function gradeExam(
   answers: Record<string, number | null>,
   timing: { startedAt: number; finishedAt: number },
   timePerQuestion: Record<string, number> = {},
+  timeSpentMsByQuestion: Record<string, number> = {},
 ): { attempt: Attempt; answerRecords: AnswerRecord[] } {
   const perSubjectMap = new Map<SubjectId, SubjectResult>();
   const answerRecords: AnswerRecord[] = [];
@@ -78,7 +79,9 @@ export function gradeExam(
     else if (correct) bucket.correct++;
     else bucket.wrong++;
 
-    const elapsed = timePerQuestion[q.id] ?? 0;
+    const recorded = timeSpentMsByQuestion[q.id];
+    const ms = Number.isSafeInteger(recorded) && recorded >= 0 ? recorded : undefined;
+    const elapsed = ms !== undefined ? ms / 1000 : timePerQuestion[q.id] ?? 0;
     answerRecords.push({
       attemptId,
       questionId: q.id,
@@ -86,6 +89,8 @@ export function gradeExam(
       selectedIndex: selected,
       correct,
       timeSpentSec: Number.isFinite(elapsed) ? Math.max(0, Math.round(elapsed)) : 0,
+      ...(ms === undefined ? {} : { timeSpentMs: ms }),
+      topic: q.topic,
     });
   }
 
@@ -93,6 +98,7 @@ export function gradeExam(
     id: attemptId,
     mode: blueprint.mode,
     blueprint,
+    ...(blueprint.mode === 'weekly' ? { challengeId: blueprint.challengeId } : {}),
     questionIds: questions.map((q) => q.id),
     startedAt: timing.startedAt,
     finishedAt: timing.finishedAt,

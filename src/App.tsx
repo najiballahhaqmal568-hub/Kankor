@@ -10,7 +10,10 @@ import Review from './pages/Review';
 import Settings from './pages/Settings';
 import { applyTheme, getTheme, subscribeTheme, type Theme } from './lib/theme';
 import { FocusedStudyContext } from './lib/focusedStudy';
-import { listenForAndroidBack, triggerHaptic } from './platform/native';
+import { listenForAndroidBack } from './platform/native';
+import { haptics } from './lib/haptics';
+import LiveAnnouncer from './components/LiveAnnouncer';
+import { BackStackContext, createBackStack } from './lib/backStack';
 import { ConfirmSheetProvider } from './components/ConfirmSheet';
 
 const Plan = lazy(() => import('./pages/Plan'));
@@ -57,7 +60,7 @@ function Navigation({ mobile }: { mobile?: boolean }) {
         <NavLink key={to} to={to} end={to === '/'} aria-label={t(label)}
           onClick={(event) => {
             if (pathname !== to && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
-              void triggerHaptic('selection');
+              haptics('tap');
             }
           }}>
           {mobile && <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -70,12 +73,11 @@ function Navigation({ mobile }: { mobile?: boolean }) {
   );
 }
 
-function AppShell() {
+function AppShell({ exitHint }: { exitHint: boolean }) {
   const { lang, setLang, t } = useI18n();
   const [theme, setTheme] = useState<Theme>(getTheme);
   const [focusedStudy, setFocusedStudy] = useState(false);
   const { pathname, search } = useLocation();
-  const navigate = useNavigate();
   const header = useRef<HTMLElement>(null);
   const [routeSurface, setRouteSurface] = useState<HTMLDivElement | null>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -111,11 +113,7 @@ function AppShell() {
       observer.disconnect();
     };
   }, [routeSurface, search, studySurface]);
-  const backRouter = useRef({ pathname, navigate });
-
   useEffect(() => subscribeTheme(setTheme), []);
-  useEffect(() => { backRouter.current = { pathname, navigate }; }, [pathname, navigate]);
-  useEffect(() => listenForAndroidBack(() => backRouter.current.pathname, () => backRouter.current.navigate(-1)), []);
 
   const nextLang = lang === 'fa-AF' ? 'ps-AF' : 'fa-AF';
   const dariName = translate('app.dari', undefined, 'fa-AF');
@@ -188,10 +186,47 @@ function AppShell() {
       </main>
 
       {!focusedStudy && <Navigation mobile />}
+      <div className="back-exit-notice" role="status">
+        {exitHint && <span>{t('back.exitHint')}</span>}
+      </div>
     </div>
   );
 }
 
 export default function App() {
-  return <ConfirmSheetProvider><AppShell /></ConfirmSheetProvider>;
+  const [exitHint, setExitHint] = useState(false);
+  const [backStack] = useState(() => createBackStack(setExitHint));
+  const { pathname, key } = useLocation();
+  const navigate = useNavigate();
+  const route = useRef({ pathname, navigate });
+  const goingBack = useRef(false);
+
+  useLayoutEffect(() => {
+    route.current = { pathname, navigate };
+    goingBack.current = false;
+    backStack.resetExit();
+  }, [pathname, key, navigate, backStack]);
+
+  useEffect(() => {
+    const dispose = listenForAndroidBack(() => {
+      if (goingBack.current) return 'handled';
+      const current = route.current;
+      // HashRouter indexes only this app's in-document history.
+      return backStack.handle({
+        pathname: current.pathname,
+        back: window.history.state?.idx > 0 ? () => {
+          goingBack.current = true;
+          current.navigate(-1);
+        } : undefined,
+        home: () => current.navigate('/', { replace: true }),
+      });
+    });
+    return () => { dispose(); backStack.resetExit(); };
+  }, [backStack]);
+
+  return (
+    <BackStackContext.Provider value={backStack}>
+      <LiveAnnouncer><ConfirmSheetProvider><AppShell exitHint={exitHint} /></ConfirmSheetProvider></LiveAnnouncer>
+    </BackStackContext.Provider>
+  );
 }

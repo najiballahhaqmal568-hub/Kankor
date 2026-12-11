@@ -1,7 +1,7 @@
 import type { SrsCard, SubjectId } from '../data/schema';
 
 export const MIN_EASINESS = 1.3;
-const DAY_MS = 24 * 60 * 60 * 1000;
+export const SM2_DAY_MS = 24 * 60 * 60 * 1000;
 
 /** بخش‌های به‌روزرسانی‌شونده یک کارت پس از مرور */
 export type SrsProgress = Pick<
@@ -46,9 +46,13 @@ export function reviewCard(
     easiness: Number(easiness.toFixed(2)),
     intervalDays,
     repetitions,
-    dueDate: now + intervalDays * DAY_MS,
+    dueDate: now + intervalDays * SM2_DAY_MS,
     lastQuality: q,
   };
+}
+
+export function previewSm2Intervals(card: Parameters<typeof reviewCard>[0], now: number): SrsProgress[] {
+  return Array.from({ length: 6 }, (_, quality) => reviewCard(card, quality, now));
 }
 
 export function countDueBySubject(cards: readonly SrsCard[]): Record<SubjectId, number> {
