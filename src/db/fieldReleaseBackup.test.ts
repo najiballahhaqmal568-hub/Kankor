@@ -69,5 +69,5 @@ it('round-trips the integrated release and restores the original v1 and v2 progr
   expect(getSavedTheme()).toBe('blackout');
   expect(await db.questionReports.count()).toBe(1);
   expect(await db.questions.count()).toBe(pool.length);
-  expect(db.verno).toBe(8);
+  expect(db.verno).toBe(9);
 });
