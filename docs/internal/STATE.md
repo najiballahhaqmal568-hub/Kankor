@@ -349,6 +349,7 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 - [x] Added the lazy `#/calc-club` route and links from Home and Bank. Six bilingual categories generate seeded ten-question rounds with four mathematically distinct options, an exact worked shortcut, and a specific reason for each wrong answer. All formulas use the shared MathText BiDi renderer. [ADR-053](DECISIONS.md#adr-053--باشگاه-محاسبه-بدون-ماشینحساب)
 - [x] Reported correct answers, accuracy and active answer time after each round. The best round in each category uses correct answers first and elapsed time as the tiebreaker. Dexie v8 metadata stores those records and backup v3 can carry them. Legacy backups remain supported.
 - [x] Across 4,800 generated questions, Vitest verified exact results, four distinct options, separate trap explanations in both languages and BiDi isolation. Chromium verified first offline entry, feedback, timer pausing and record persistence at 320 px in Dari Light and Pashto Dark.
+- [x] The Bank source-switch integration test waits for both the count and the filtered rows before checking form badges.
 
 **Next Recommended Action**
 
