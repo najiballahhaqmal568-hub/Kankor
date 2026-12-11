@@ -2,6 +2,7 @@ import { getCurriculumNode } from '../data/curriculum';
 import { getCorrectIndex, type GradeLevel, type Question } from '../data/schema';
 
 export interface PracticeRun {
+  sessionId: string;
   questions: readonly Question[];
   answers: ReadonlyMap<string, number>;
   flagged: ReadonlySet<string>;

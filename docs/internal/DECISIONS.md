@@ -1115,6 +1115,8 @@ The GitHub branch introduced grade browsing, practice reports, and delayed
 recall before the prepared PWA work landed. The Bank keeps those entry points
 and reuses the shared practice session for answering, grading, and reflection.
 A recall keeps its saved selections and resume position across the update.
+The practice recap carries the session ID into its question review so a tag
+saved while answering can also be edited or cleared there on the same record.
 
 The two development lines used different optional stores at Dexie version 6.
 Version 8 includes both recall and question-report stores and preserves the

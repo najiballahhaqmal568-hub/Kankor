@@ -328,10 +328,11 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 - [x] Reconciled the prepared PWA with the GitHub branch's grade browsing, practice reports, and delayed recall. Upgrade tests preserve partially answered recalls and bookmarks. Dexie is v8 and backup v3 reads v1 and v2. [ADR-050](DECISIONS.md#adr-050--reconcile-published-practice-data-for-the-web-release)
 - [x] Preserved the 312-question History v9 payload byte-for-byte and added the checksum and byte count to the manifest. Unpublished candidates still need reconciliation before inclusion.
 - [x] Verified 607 Vitest tests across 50 files, 18 Chromium smoke tests at 320 px, and the production build with zero chunk-size warnings. The `/Kankor/` test verified Service Worker scope, landing-page navigation, History pack installation, and offline Grade 11 browsing.
+- [x] Practice recap keeps the original response's mistake tag and clears the same stored tag on a second tap. The follow-up passed 607 Vitest tests across 50 files and the production build with no chunk-size warnings.
 
 **Next Recommended Action**
 
-1. Run the Dari and Pashto web PWA pilot on student devices, including offline study, lock-screen recovery, and a review of the new timing and mistake-tag feedback. Verify the first official form against the source booklet before publishing it. [HANDOFF.md](HANDOFF.md)
+1. Run the Dari and Pashto web PWA pilot on student devices, including offline study, lock-screen recovery, time analysis, and editing a mistake tag in practice recap. Verify the first official form against the source booklet before publishing it. [HANDOFF.md](HANDOFF.md)
 2. Reconcile the unpublished History candidates against the current v9 pack before submitting additional verified rows to the factory. [Factory guide](../../content/factory/PROMPTS.md)
 3. Configure the signing secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`. After CI passes on the launch commit, push the authorized `v1.0.0` tag and verify both signed APK downloads. [APK workflow](../../.github/workflows/android-apk.yml)
 4. If distributing packs through a CDN, set the Actions repository variable `VITE_PACKS_BASE_URL` to the HTTPS directory that serves the manifest and shards.

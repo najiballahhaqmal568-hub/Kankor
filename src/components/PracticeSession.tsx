@@ -121,7 +121,7 @@ export default function PracticeSession({ questions, onEnd, retry = false, recal
       }
     }
     elimination.clear();
-    onEnd({ questions, answers: new Map(answered.current), flagged, recall: !!recall,
+    onEnd({ sessionId, questions, answers: new Map(answered.current), flagged, recall: !!recall,
       durationSec: Math.round((performance.now() - startedAt) / 1000) });
   };
   const next = () => {

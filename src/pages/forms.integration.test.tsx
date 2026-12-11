@@ -311,6 +311,11 @@ describe('practice results and follow-up', () => {
       await ready(() => expect(host.querySelector('.study-question .question-stem')).not.toBeNull());
       const current = rows.find((question) => question.question === host.querySelector('.question-stem')?.textContent)!;
       await pick(current, current !== wrong);
+      if (current === wrong) {
+        const tag = button(t('mistake.cause.calculation'));
+        await act(async () => tag.click());
+        await ready(() => expect(tag.getAttribute('aria-pressed')).toBe('true'));
+      }
       await act(async () => button(t(i === rows.length - 1 ? 'bank.finish' : 'runner.next')).click());
     }
 
@@ -322,6 +327,12 @@ describe('practice results and follow-up', () => {
     await act(async () => missedRow.click());
     expect(host.querySelector('.practice-review-question .is-wrong-selected')).not.toBeNull();
     expect(host.querySelector('.practice-review-question .explanation-callout')).not.toBeNull();
+    const recap = host.querySelector('.practice-review-question')!;
+    const tag = button(t('mistake.cause.calculation'), recap);
+    await ready(() => expect(tag.getAttribute('aria-pressed')).toBe('true'));
+    await act(async () => tag.click());
+    await ready(() => expect(tag.getAttribute('aria-pressed')).toBe('false'));
+    expect(await db.answers.where('questionId').equals(wrong.id).count()).toBe(0);
 
     await act(async () => button(t('practice.retry', { count: '۱' })).click());
     await ready(() => expect(host.querySelector('.question-stem')?.textContent).toBe(wrong.question));

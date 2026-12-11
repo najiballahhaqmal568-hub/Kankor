@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import GradeLabel from '../components/GradeLabel';
 import MathText from '../components/MathText';
+import MistakeCausePicker from '../components/MistakeCausePicker';
 import QuestionView from '../components/QuestionView';
 import type { Question } from '../data/schema';
 import { getCorrectIndex } from '../data/schema';
+import { studyMistakeAnswer } from '../db/mistakeAnswers';
 import { faDate, faDuration, faNum, faPercent } from '../lib/format';
 import { useI18n } from '../lib/i18n';
 import { summarizePractice, type PracticeRun } from '../logic/practiceResult';
@@ -204,7 +206,11 @@ export default function PracticeResult({ run, scope, returnHome, onRepeat, onFre
                   <span className="small" data-kind={isCorrect ? 'correct' : 'wrong'}>{t(isCorrect ? 'practice.correct' : 'practice.wrong')}</span>
                   <MathText text={question.question} />
                 </button>
-                {open && <div className="practice-review-question"><QuestionView question={question} selected={selected} revealed /></div>}
+                {open && <div className="practice-review-question">
+                  <QuestionView question={question} selected={selected} revealed
+                    mistakeFeedback={selected !== null && !isCorrect &&
+                      <MistakeCausePicker answer={studyMistakeAnswer(run.sessionId, question, selected, 'practice')} />} />
+                </div>}
               </li>
             );
           })}
