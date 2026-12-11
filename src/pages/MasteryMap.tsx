@@ -2,6 +2,8 @@ import BankNavigation from '../components/BankNavigation';
 import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useSearchParams } from 'react-router-dom';
+import LessonLink from '../components/LessonLink';
+import { getLessonBrief } from '../data/lessonBriefs';
 import GradeLabel from '../components/GradeLabel';
 import PracticeSession from '../components/PracticeSession';
 import SubjectBadge from '../components/SubjectBadge';
@@ -115,6 +117,7 @@ export default function MasteryMap() {
                         <span className="mastery-status" data-mastery={entry.status}>
                           <span aria-hidden="true">{STATUS_SIGNS[entry.status]}</span> {t(`mastery.status.${entry.status}`)}
                         </span>
+                        {getLessonBrief(entry.node.id) && <span className="chip">{t('lesson.brief')}</span>}
                         {entry.realFormCount > 0 && <span className="chip">{t('mastery.realForms', { count: faNum(entry.realFormCount) })}</span>}
                       </span>
                     </summary>
@@ -125,6 +128,7 @@ export default function MasteryMap() {
                         <div><dt>{t('mastery.lastPracticed')}</dt><dd>{entry.lastPracticedAt !== undefined
                           ? faDate(entry.lastPracticedAt, { year: 'numeric', month: 'long', day: 'numeric' }, lang) : '—'}</dd></div>
                       </dl>
+                      <LessonLink nodeId={entry.node.id} />
                       {entry.status === 'no_content' ? <Link className="btn" to="/settings#packs">{t('packs.title')}</Link> : (
                         <button className="btn" type="button" onClick={() => start(select(entry.node.id), entry.status === 'rusting')}>
                           {entry.status === 'rusting' ? repairTitle : t('mastery.practiceNode')}

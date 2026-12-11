@@ -11,6 +11,7 @@ import { isTeacherDuration, isTeacherQuestionIds, isTeacherTitle } from '../logi
 import { MAX_QUESTION_NOTE, type QuestionBookmark } from './bookmarks';
 import { db } from './db';
 import { getCalcClubRecords, replaceCalcClubRecords } from './calcClubRecords';
+import { getLessonStars, replaceLessonStars, sanitizeLessonStars, type LessonStar } from './lessonStars';
 import { getSavedChoices, replaceSavedChoices, sanitizeSavedChoices, type SavedChoice } from './savedChoices';
 import { PRACTICE_RECALL_SIZE } from './practiceRecall';
 import { clearExamOptionElimination } from '../lib/optionElimination';
@@ -52,7 +53,12 @@ export interface KankorBackupV2 extends Omit<KankorBackupV1, 'schemaVersion' | '
 
 export interface KankorBackupV3 extends Omit<KankorBackupV2, 'schemaVersion' | 'data'> {
   schemaVersion: 3;
-  data: KankorBackupV2['data'] & { practiceRecalls: PracticeRecall[]; savedChoices?: SavedChoice[]; calcClubRecords?: CalcClubRecord[] };
+  data: KankorBackupV2['data'] & {
+    practiceRecalls: PracticeRecall[];
+    savedChoices?: SavedChoice[];
+    calcClubRecords?: CalcClubRecord[];
+    lessonStars?: LessonStar[];
+  };
 }
 
 export class BackupValidationError extends Error {
@@ -283,7 +289,7 @@ export function validateBackupPayload(raw: unknown): KankorBackupV3 {
         studyActivity: (days) => arrayOf(days, (day) => shape(day, { dateIso: isStudyDate, count: isStudyCount })),
         questionBookmarks: Array.isArray,
         mistakeReflections: isMistakeReflectionList,
-        ...(schemaVersion === 3 && { savedChoices: () => true, calcClubRecords: isCalcClubRecordList }),
+        ...(schemaVersion === 3 && { savedChoices: () => true, calcClubRecords: isCalcClubRecordList, lessonStars: Array.isArray }),
       } : {},
     ),
   }, schemaVersion >= 2 ? { preferences: (value) => shape(value, {}, {
@@ -355,9 +361,12 @@ export function validateBackupPayload(raw: unknown): KankorBackupV3 {
   if (backup.schemaVersion !== 3) {
     return { ...backup, schemaVersion: 3, data: { ...backup.data, practiceRecalls: [] } };
   }
-  const { savedChoices, ...progress } = backup.data;
+  const { savedChoices, lessonStars, ...progress } = backup.data;
   const choices = sanitizeSavedChoices(savedChoices);
-  return { ...backup, data: choices.length ? { ...progress, savedChoices: choices } : progress };
+  const stars = sanitizeLessonStars(lessonStars);
+  return { ...backup, data: { ...progress,
+    ...(choices.length && { savedChoices: choices }), ...(stars.length && { lessonStars: stars }),
+  } };
 }
 
 // Device-local audio is managed separately from the JSON export, restore, and progress reset.
@@ -373,6 +382,7 @@ export async function clearAllProgress(): Promise<void> {
     await replaceStudyActivity([]);
     await replaceSavedChoices([]);
     await replaceCalcClubRecords([]);
+    await replaceLessonStars([]);
   });
   clearExamScratch();
   clearExamOptionElimination();
@@ -385,6 +395,7 @@ export async function exportProgressBackup(): Promise<KankorBackupV3> {
     const questionBookmarks = await db.questionBookmarks.toArray();
     const savedChoices = await getSavedChoices();
     const calcClubRecords = await getCalcClubRecords();
+    const lessonStars = await getLessonStars();
     return {
       attempts: await db.attempts.toArray(),
       answers: (await db.answers.toArray()).map(({ id: _id, ...answer }) => answer),
@@ -397,6 +408,7 @@ export async function exportProgressBackup(): Promise<KankorBackupV3> {
       ...(questionBookmarks.length > 0 ? { questionBookmarks } : {}),
       ...(savedChoices.length > 0 ? { savedChoices } : {}),
       ...(calcClubRecords.length > 0 ? { calcClubRecords } : {}),
+      ...(lessonStars.length > 0 ? { lessonStars } : {}),
     };
   });
   const theme = getSavedTheme();
@@ -429,6 +441,7 @@ export async function importProgressBackup(jsonText: string): Promise<void> {
     await replaceStudyActivity(data.studyActivity ?? []);
     await replaceSavedChoices(data.savedChoices);
     await replaceCalcClubRecords(data.calcClubRecords ?? []);
+    await replaceLessonStars(data.lessonStars ?? []);
   });
   clearExamScratch();
   clearExamOptionElimination();

@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router-dom';
+import { LESSON_BRIEFS } from '../data/lessonBriefs';
 import { CALC_PACE_TARGET_SECONDS } from '../data/calcClub';
 import { db } from '../db/db';
 import { loadStudyEvidence } from '../db/studyEvidence';
@@ -24,6 +25,11 @@ export default function BankNavigation({ current, showCalculation = false }: {
   return (
     <div className="context-bank-tools stack">
       <ContextNavigation section="bank" current={current} stubbornCount={count} />
+      {current === '/bank' && LESSON_BRIEFS.length > 0 && (
+        <Link to="/cheat-sheets" className="lesson-shelf-link inset-group quiet-link inset-row">
+          <span>{t('lesson.sheets')}</span><span className="row-chevron" aria-hidden="true" />
+        </Link>
+      )}
       {showCalculation && (
         <Link to="/calc-club" className="context-calc inset-group quiet-link inset-row">
           <span className="desk-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false">

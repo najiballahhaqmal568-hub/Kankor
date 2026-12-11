@@ -4,13 +4,14 @@ import { useI18n } from '../lib/i18n';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { getCurriculumBySubject, getCurriculumNode } from '../data/curriculum';
+import { getCurriculumBySubject, getCurriculumNode, resolveCurriculumNodeId } from '../data/curriculum';
 import {
   facetFilterOptions, facetSubjectCounts, getQuestionFacets, queryQuestionsPage, samplePracticeQuestions, type QuestionSourceFilter,
 } from '../db/questionQueries';
 import { isMistakeTag, type Question, type SubjectId } from '../data/schema';
 import SubjectBadge from '../components/SubjectBadge';
 import GradeLabel from '../components/GradeLabel';
+import LessonLink from '../components/LessonLink';
 import MathText from '../components/MathText';
 import { loadPracticeRecall, schedulePracticeRecall, type RecallSession } from '../db/practiceRecall';
 import PracticeResult from './PracticeResult';
@@ -242,6 +243,7 @@ function BankPractice({ initialFilters, formId, autoPractice, practiceCount, rec
   const difficultyOptions = difficulty !== 'all' && !difficulties.includes(difficulty) ? [...difficulties, difficulty] : difficulties;
   const topicNodes = useMemo(() => new Map(getCurriculumBySubject(subject)
     .filter((node) => !grade || node.grade === grade).map((node) => [node.title, node])), [subject, grade]);
+  const selectedLessonId = grade ? topicNodes.get(topic)?.id : resolveCurriculumNodeId(subject, topic);
   const searchKey = normalizeSearchText(search);
 
   function startPractice(questions: readonly Question[], previousAnswers?: ReadonlyMap<string, number>, keepSeries = false) {
@@ -424,6 +426,7 @@ function BankPractice({ initialFilters, formId, autoPractice, practiceCount, rec
         </details>
       </fieldset>
 
+      {!formId && <LessonLink nodeId={selectedLessonId} />}
       {practiceError && <p className="card" role="alert">{t('bank.loadError')}</p>}
       {result === null || counts === null || activeFacets === null ? (
         <div className="card stack">
@@ -486,6 +489,7 @@ function BankPractice({ initialFilters, formId, autoPractice, practiceCount, rec
                       </span>
                       <span className="row-chevron" aria-hidden="true" />
                     </button>
+                    {!formId && question.curriculum_node_id !== selectedLessonId && <LessonLink nodeId={question.curriculum_node_id} className="btn small lesson-link bank-lesson-link" />}
                     <QuestionBookmarkNote questionId={question.id}
                       record={bookmarks?.ids === shownIds && bookmarks.records ? bookmarks.records[index] ?? null : undefined} />
                   </li>
