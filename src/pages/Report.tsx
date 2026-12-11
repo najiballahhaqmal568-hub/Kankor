@@ -128,13 +128,15 @@ export default function Report() {
 
   return (
     <div className="reading-list report-list stack">
-      <h1 className="page-title report-heading">{t(attempt.mode === 'weekly' ? 'weekly.title' : diagnostic ? 'diagnostic.title' : 'report.title')}</h1>
+      <h1 className="page-title report-heading">{t(attempt.mode === 'weekly' ? 'weekly.title' : diagnostic ? 'diagnostic.title'
+        : attempt.mode === 'duel' ? 'duel.reportTitle' : attempt.mode === 'teacher' ? 'teacher.reportTitle' : 'report.title')}</h1>
       <StatsStrip labels={labels} values={[
         faPercent(ratio), `${faNum(attempt.score)} / ${faNum(attempt.total)}`, faDuration(attempt.durationSec, lang),
       ]} firstValueStyle={{ color: BAND_COLOR[perfBand(ratio)] }} />
       <div className="quiet-meta report-details num-tabular">
         {attempt.challengeId && <div>{challengeDateRange(attempt.challengeId, lang)}</div>}
         {attempt.blueprint.form && <div className="form-report-title form-title" dir="auto">{attempt.blueprint.form.title}</div>}
+        {attempt.blueprint.teacherTitle && <div className="form-report-title form-title" dir="auto">{attempt.blueprint.teacherTitle}</div>}
         <div>{faDate(attempt.finishedAt, lang)} · {overallMessage(attempt, lang)}</div>
       </div>
       {(confidence.fiftyFifty.total > 0 || confidence.flagged.total > 0) && (
@@ -171,6 +173,9 @@ export default function Report() {
         <p className="small muted">{t('report.retryUnavailable')}</p>
       )}
 
+      {attempt.mode === 'duel' && <Link className="btn report-duel" to={`/duel?${new URLSearchParams({ attempt: attempt.id })}`}>
+        {t('duel.resultEntry')}
+      </Link>}
       <ResultShare key={attempt.id} attempt={attempt} averageSec={pace?.averageSec} />
 
       {diagnostic

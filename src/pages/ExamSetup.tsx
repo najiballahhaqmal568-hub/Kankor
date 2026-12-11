@@ -26,7 +26,7 @@ export default function ExamSetup() {
   const confirm = useConfirmSheet();
   const [params] = useSearchParams();
   const preset = params.get('mode');
-  const [mode, setMode] = useState<Exclude<ExamMode, 'form'>>(
+  const [mode, setMode] = useState<Exclude<ExamMode, 'form' | 'duel' | 'teacher'>>(
     preset === 'weekly' || preset === 'diagnostic' ? preset : 'full',
   );
   const [subject, setSubject] = useState<SubjectId>('');
@@ -101,6 +101,9 @@ export default function ExamSetup() {
       <div className="inset-group">
         <Link className="quiet-link inset-row" to="/forms">
           {t('forms.title')}<span className="row-chevron" aria-hidden="true" />
+        </Link>
+        <Link className="quiet-link inset-row" to="/duel">
+          {t('duel.title')}<span className="row-chevron" aria-hidden="true" />
         </Link>
       </div>
 

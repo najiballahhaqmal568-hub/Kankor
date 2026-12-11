@@ -487,8 +487,8 @@ describe('focused study surfaces', () => {
     expect(home.querySelector('[role="progressbar"]')?.getAttribute('aria-valuemax')).toBe('15');
     expect(primary()?.getAttribute('href')).toBe('/bank?practice=1&count=15');
     expect([...home.querySelectorAll('nav .inset-row')].map(link => link.getAttribute('href')))
-      .toEqual(['/bank', '/forms', '/exam', '/planner', '/stats', '/mastery-map', '/survival', '/calc-club', '/family-report', '/plan/setup']);
-    expect(home.querySelectorAll('nav .quiet-meta')).toHaveLength(9);
+      .toEqual(['/bank', '/forms', '/exam', '/duel', '/planner', '/stats', '/mastery-map', '/survival', '/calc-club', '/family-report', '/plan/setup']);
+    expect(home.querySelectorAll('nav .quiet-meta')).toHaveLength(10);
   });
 
   it('keeps the correct explanation and a chosen-answer fallback for legacy options', async () => {

@@ -3256,3 +3256,9 @@
   .family-sheet :is(dt, dd, footer) { color: var(--print-ink); }
   .family-sheet :is(header, li, .family-metrics, footer) { break-inside: avoid; }
 }
+
+.shared-exam-page { overflow-wrap: anywhere; }
+.shared-exam-field { min-inline-size: 0; }
+.shared-exam-code { font-family: ui-monospace, monospace; text-align: start; unicode-bidi: isolate; max-inline-size: 100%; }
+.shared-exam-actions { flex-wrap: wrap; }
+.shared-exam-actions > button { min-inline-size: var(--tap-target); }

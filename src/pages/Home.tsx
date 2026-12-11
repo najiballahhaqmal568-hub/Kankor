@@ -31,6 +31,7 @@ const shortcuts: readonly [path: string, label: TranslationKey, description: Tra
   ['/bank', 'bank.title', 'home.shortcutBank'],
   ['/forms', 'forms.title', 'home.shortcutForms'],
   ['/exam', 'exam.title', 'home.shortcutExam'],
+  ['/duel', 'duel.title', 'duel.shortcut'],
   ['/planner', 'plan.title', 'home.shortcutPlanner'],
   ['/stats', 'home.stats', 'home.shortcutStats'],
   ['/mastery-map', 'mastery.entry', 'mastery.shortcut'],

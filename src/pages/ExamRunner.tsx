@@ -2,7 +2,7 @@ import { useI18n, type TranslationKey } from '../lib/i18n';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useNavigate } from 'react-router-dom';
-import type { ActiveExam, Question } from '../data/schema';
+import { isSharedExam, type ActiveExam, type Question } from '../data/schema';
 import { getExamQuestions } from '../db/questions';
 import { clearActiveExam, finishExam, getActiveExam, saveActiveExam } from '../db/examSession';
 import QuestionView from '../components/QuestionView';
@@ -175,7 +175,7 @@ export default function ExamRunner() {
       await pendingWrite.current;
       await clearActiveExam(current.attemptId);
       clock.clear();
-      navigate(current.blueprint.form ? '/forms' : '/exam');
+      navigate(current.blueprint.form ? '/forms' : isSharedExam(current.mode) ? '/duel' : '/exam');
     } catch {
       submittingRef.current = false;
       setBusy(false);
@@ -226,7 +226,7 @@ export default function ExamRunner() {
       submittingRef.current = false;
       setBusy(false);
       setError('runner.saveError');
-      if (Date.now() >= snapshot.deadline) void submit();
+      if (snapshot.blueprint.durationSec > 0 && Date.now() >= snapshot.deadline) void submit();
       else if (questionId && document.visibilityState !== 'hidden') clock.start(questionId);
     }
   }, [clock, confirm, navigate, questionId, submit, t]);
@@ -301,8 +301,8 @@ export default function ExamRunner() {
           {t(error ?? (loadedQuestions === null ? 'runner.loadError' : exam ? 'runner.questionsUnavailable' : 'runner.noExam'))}
         </p>
         <div className="row">
-          <Link className="btn btn-primary" to={exam?.blueprint.form ? '/forms' : '/exam'}>
-            {t(exam?.blueprint.form ? 'forms.backToForms' : 'runner.backToSetup')}
+          <Link className="btn btn-primary" to={exam?.blueprint.form ? '/forms' : isSharedExam(exam?.mode) ? '/duel' : '/exam'}>
+            {t(exam?.blueprint.form ? 'forms.backToForms' : isSharedExam(exam?.mode) ? 'duel.title' : 'runner.backToSetup')}
           </Link>
           {exam && questionsMissing && loadedQuestions !== null && (
             <Link className="btn" to="/settings#packs">{t('packs.title')}</Link>
@@ -319,8 +319,8 @@ export default function ExamRunner() {
           {t('study.pause')}
         </button>}
         end={<div className="exam-bar-tools">
-          <ExamCountdown key={exam.attemptId} attemptId={exam.attemptId} deadline={exam.deadline}
-            durationSec={exam.blueprint.durationSec} onExpire={expire} />
+          {exam.blueprint.durationSec > 0 && <ExamCountdown key={exam.attemptId} attemptId={exam.attemptId} deadline={exam.deadline}
+            durationSec={exam.blueprint.durationSec} onExpire={expire} />}
           <button type="button" className="btn small" ref={scratchTrigger} aria-label={t('scratch.title')}
             aria-haspopup="dialog" aria-expanded={scratchOpen} disabled={busy} onClick={() => setScratchOpen(true)}>
             <span aria-hidden="true">✎</span>
@@ -333,6 +333,8 @@ export default function ExamRunner() {
           {t('weekly.title')} · {challengeDateRange(exam.challengeId, lang)}
         </h1>}
         {exam.blueprint.form && <h1 className="study-form-title muted" dir="auto">{exam.blueprint.form.title}</h1>}
+        {exam.mode === 'duel' && <h1 className="study-form-title muted">{t('duel.title')}</h1>}
+        {exam.blueprint.teacherTitle && <h1 className="study-form-title muted" dir="auto">{exam.blueprint.teacherTitle}</h1>}
         {error && (
           <div className="stack" role="alert">
             <span>{t(error)}</span>

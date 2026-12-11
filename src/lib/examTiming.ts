@@ -12,7 +12,7 @@ export function createQuestionTimer() {
     segment.startedAt = now;
     const gap = now - startedAt;
     if (gap <= 0 || gap > MAX_TIMING_GAP_MS) return active;
-    const elapsed = Math.min(now, active.deadline) - startedAt;
+    const elapsed = (active.blueprint.durationSec ? Math.min(now, active.deadline) : now) - startedAt;
     if (elapsed <= 0) return active;
     const prior = active.questionTimesMs?.[questionId] ?? active.timeSpentMsByQuestion?.[questionId]
       ?? Math.round((active.questionTimes?.[questionId] ?? 0) * 1000);

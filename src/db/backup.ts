@@ -2,10 +2,12 @@ import { BANK_VERSION } from '../data/bank';
 import { isCalcClubRecordList, type CalcClubRecord } from '../data/calcClub';
 import type { PlanCommitment, PlanTask } from '../data/plannerSchema';
 import type { ActiveExam, AnswerRecord, Attempt, PracticeRecall, SrsCard } from '../data/schema';
-import { isMistakeTag } from '../data/schema';
+import { isMistakeTag, isSharedExam } from '../data/schema';
 import { faNum } from '../lib/format';
 import { t, type AppLang, type TranslationKey } from '../lib/i18n';
 import { MIN_EASINESS } from '../logic/sm2';
+import { decodeDuelCode, DUEL_COUNTS, DUEL_DURATIONS } from '../logic/duelEngine';
+import { isTeacherDuration, isTeacherQuestionIds, isTeacherTitle } from '../logic/teacherExamPack';
 import { MAX_QUESTION_NOTE, type QuestionBookmark } from './bookmarks';
 import { db } from './db';
 import { getCalcClubRecords, replaceCalcClubRecords } from './calcClubRecords';
@@ -104,7 +106,7 @@ function shape(value: unknown, required: Fields, optional: Fields = {}): boolean
 const text: Check = (value) => typeof value === 'string' && value.trim().length > 0;
 const integer: Check = (value) => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 const seconds: Check = (value) => typeof value === 'number' && Number.isFinite(value) && value >= 0;
-const mode: Check = (value) => value === 'full' || value === 'subject' || value === 'custom' || value === 'form' || value === 'diagnostic' || value === 'weekly';
+const mode: Check = (value) => value === 'full' || value === 'subject' || value === 'custom' || value === 'form' || value === 'diagnostic' || value === 'weekly' || isSharedExam(value);
 const selection: Check = (value) => value === null || (typeof value === 'number' && integer(value) && value < 4);
 const arrayOf = (value: unknown, check: Check): boolean =>
   Array.isArray(value) && Array.from(value).every(check);
@@ -115,11 +117,24 @@ const uniqueIds: Check = (value) => Array.isArray(value) && ids(value) && new Se
 
 const blueprint: Check = (value) => isRecord(value) &&
   (value.mode === 'form') === Object.prototype.hasOwnProperty.call(value, 'form') &&
+  (value.mode === 'duel') === Object.prototype.hasOwnProperty.call(value, 'duelCode') &&
+  (value.mode === 'teacher') === Object.prototype.hasOwnProperty.call(value, 'teacherTitle') &&
   (value.mode === 'weekly') === Object.prototype.hasOwnProperty.call(value, 'challengeId') && shape(value, {
     mode,
     counts: (counts) => mapOf(counts, seconds),
     durationSec: seconds,
-  }, { form: (form) => shape(form, { id: text, title: text }), challengeId: isChallengeId });
+  }, { form: (form) => shape(form, { id: text, title: text }), challengeId: isChallengeId,
+    duelCode: (code) => typeof code === 'string' && decodeDuelCode(code).ok, teacherTitle: isTeacherTitle });
+
+function isValidSharedExamRow(row: Record<string, unknown>, plan: Record<string, unknown>): boolean {
+  if (row.mode !== plan.mode || !Array.isArray(row.questionIds) || !uniqueIds(row.questionIds)) return false;
+  if ('total' in row && (row.total !== row.questionIds.length || typeof row.score !== 'number' || row.score > row.total)) return false;
+  if (plan.mode === 'teacher') return isTeacherDuration(plan.durationSec) && isTeacherQuestionIds(row.questionIds);
+  if (typeof plan.duelCode !== 'string') return false;
+  const parsed = decodeDuelCode(plan.duelCode);
+  return parsed.ok && DUEL_COUNTS[parsed.payload.countIndex] === row.questionIds.length &&
+    DUEL_DURATIONS[parsed.payload.durationIndex] * 60 === plan.durationSec;
+}
 
 const subjectResult: Check = (value) => shape(value, {
   subject: text,
@@ -297,6 +312,10 @@ export function validateBackupPayload(raw: unknown): KankorBackupV3 {
       }
       if (isRecord(row.blueprint) && (row.mode === 'weekly' || row.blueprint.mode === 'weekly' || 'challengeId' in row) &&
           (row.mode !== 'weekly' || row.blueprint.mode !== 'weekly' || row.challengeId !== row.blueprint.challengeId)) {
+        throw new BackupValidationError('backup.invalidRecord', { label, index: index + 1 });
+      }
+      if (isRecord(row.blueprint) && (isSharedExam(row.mode) || isSharedExam(row.blueprint.mode)) &&
+          !isValidSharedExamRow(row, row.blueprint)) {
         throw new BackupValidationError('backup.invalidRecord', { label, index: index + 1 });
       }
       if (Array.isArray(row.questionIds)) {

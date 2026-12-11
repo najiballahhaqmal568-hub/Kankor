@@ -11,7 +11,8 @@ const commitment: PlanCommitment = {
   createdAt: Date.parse('2026-02-01'), updatedAt: Date.parse('2026-02-01'),
 };
 
-function mock(finishedAt: number, score: number, biology = 7, chemistry = 6, mode: Exclude<Attempt['mode'], 'form' | 'weekly'> = 'full'): Attempt {
+function mock(finishedAt: number, score: number, biology = 7, chemistry = 6,
+  mode: Exclude<Attempt['mode'], 'form' | 'weekly' | 'duel' | 'teacher'> = 'full'): Attempt {
   return {
     id: `mock-${finishedAt}`, mode, blueprint: { mode, durationSec: 180 * 60, counts: {} },
     questionIds: [], startedAt: finishedAt - 100, finishedAt, durationSec: 100,

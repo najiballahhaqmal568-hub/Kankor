@@ -114,7 +114,11 @@ export interface PracticeRecall {
 }
 
 /** نوع آزمون */
-export type ExamMode = 'full' | 'subject' | 'custom' | 'form' | 'diagnostic' | 'weekly';
+export type ExamMode = 'full' | 'subject' | 'custom' | 'form' | 'diagnostic' | 'weekly' | 'duel' | 'teacher';
+
+export function isSharedExam(mode: unknown): mode is 'duel' | 'teacher' {
+  return mode === 'duel' || mode === 'teacher';
+}
 
 /** نقشه ساخت یک آزمون */
 export type ExamBlueprint = {
@@ -122,9 +126,12 @@ export type ExamBlueprint = {
   counts: Partial<Record<SubjectId, number>>;
   durationSec: number;
 } & (
-  | { mode: Exclude<ExamMode, 'form' | 'weekly'>; form?: never; challengeId?: never }
-  | { mode: 'form'; form: { id: string; title: string }; challengeId?: never }
-  | { mode: 'weekly'; challengeId: string; form?: never }
+  | { mode: Exclude<ExamMode, 'form' | 'weekly' | 'duel' | 'teacher'>;
+      form?: never; challengeId?: never; duelCode?: never; teacherTitle?: never }
+  | { mode: 'form'; form: { id: string; title: string }; challengeId?: never; duelCode?: never; teacherTitle?: never }
+  | { mode: 'weekly'; challengeId: string; form?: never; duelCode?: never; teacherTitle?: never }
+  | { mode: 'duel'; duelCode: string; form?: never; challengeId?: never; teacherTitle?: never }
+  | { mode: 'teacher'; teacherTitle: string; form?: never; challengeId?: never; duelCode?: never }
 );
 
 export const MISTAKE_TAGS = ['rushed', 'forgot', 'calculation', 'concept', 'between_two'] as const;

@@ -1,19 +1,22 @@
 import { db } from './db';
 import { clearExamOptionElimination } from '../lib/optionElimination';
 import { clearExamScratch } from '../lib/examScratch';
-import { getExamQuestions } from './questions';
+import { getExamQuestions, getQuestions, getVerifiedSharedExamPool } from './questions';
 import { buildWeeklyChallenge, isChallengeId } from '../lib/weeklyChallenge';
 import { gradeExam } from '../logic/examEngine';
+import { decodeDuelCode, encodeDuelCode, resolveDuelPool } from '../logic/duelEngine';
+import { resolveTeacherExamPack, validateTeacherExamPack, type TeacherExamPack } from '../logic/teacherExamPack';
 import { buildExamFromDb, FULL_EXAM_MAX_QUESTIONS, getQuestionsByFormId, loadQuickDiagnostic } from './questionQueries';
 import { FULL_EXAM_DURATION_SEC } from '../data/subjects';
 import { enqueueOrResetWrong } from './reviewQueue';
-import type { ActiveExam, Attempt, ExamBlueprint, Question } from '../data/schema';
+import { isSharedExam, type ActiveExam, type Attempt, type ExamBlueprint, type Question } from '../data/schema';
 
 export async function startExam(
   blueprint: ExamBlueprint,
   expectedAttemptId?: string | null,
 ): Promise<ActiveExam> {
   if (blueprint.mode === 'form') throw new Error('برای آغاز آزمون، فورم را انتخاب کنید.');
+  if (isSharedExam(blueprint.mode)) throw new Error('A shared exam must be verified before starting.');
   if (blueprint.mode === 'weekly') return startWeeklyExam(blueprint.challengeId, expectedAttemptId);
   if (blueprint.mode === 'diagnostic') return startDiagnosticExam(expectedAttemptId);
   return createActiveExam(async () => ({ blueprint, questions: await buildExamFromDb(blueprint) }), expectedAttemptId);
@@ -28,6 +31,38 @@ export function startDiagnosticExam(expectedAttemptId?: string | null): Promise<
   return createActiveExam(() => loadQuickDiagnostic(), expectedAttemptId);
 }
 
+export class SharedExamUnavailableError extends Error {}
+
+function countsOf(questions: readonly Question[]) {
+  const counts = new Map<string, number>();
+  for (const { subject } of questions) counts.set(subject, (counts.get(subject) ?? 0) + 1);
+  return Object.fromEntries(counts);
+}
+
+export function startDuelExam(rawCode: string, expectedAttemptId: string | null): Promise<ActiveExam> {
+  return createActiveExam(async () => {
+    const parsed = decodeDuelCode(rawCode);
+    if (!parsed.ok) throw new SharedExamUnavailableError();
+    const { questions, exactPoolMatch, insufficientCount, durationMin } = resolveDuelPool(parsed.payload, await getVerifiedSharedExamPool());
+    if (!exactPoolMatch || insufficientCount) throw new SharedExamUnavailableError();
+    const blueprint: ExamBlueprint = { mode: 'duel', duelCode: encodeDuelCode(parsed.payload),
+      durationSec: durationMin * 60,
+      counts: countsOf(questions) };
+    return { questions, blueprint };
+  }, expectedAttemptId);
+}
+
+export function startTeacherExam(pack: TeacherExamPack, expectedAttemptId: string | null): Promise<ActiveExam> {
+  const snapshot = validateTeacherExamPack(pack);
+  return createActiveExam(async () => {
+    if (!snapshot) throw new SharedExamUnavailableError();
+    const { questions, missingIds } = resolveTeacherExamPack(snapshot, await getQuestions(snapshot.questionIds));
+    if (missingIds.length) throw new SharedExamUnavailableError();
+    const blueprint: ExamBlueprint = { mode: 'teacher', teacherTitle: snapshot.title,
+      durationSec: snapshot.durationSec, counts: countsOf(questions) };
+    return { questions, blueprint };
+  }, expectedAttemptId);
+}
 export function formExamDuration(questionCount: number): number {
   return Math.round(Math.min(questionCount, FULL_EXAM_MAX_QUESTIONS) * FULL_EXAM_DURATION_SEC / FULL_EXAM_MAX_QUESTIONS);
 }
@@ -39,10 +74,8 @@ export function startFormExam(
   return createActiveExam(async () => {
     const questions = (await getQuestionsByFormId(form.id)).filter(({ verified }) => verified)
       .slice(0, FULL_EXAM_MAX_QUESTIONS);
-    const counts = new Map<string, number>();
-    for (const { subject } of questions) counts.set(subject, (counts.get(subject) ?? 0) + 1);
     const blueprint: ExamBlueprint = {
-      mode: 'form', form, counts: Object.fromEntries(counts),
+      mode: 'form', form, counts: countsOf(questions),
       durationSec: formExamDuration(questions.length),
     };
     return { blueprint, questions };
@@ -122,7 +155,8 @@ export async function finishExam(active: ActiveExam, now = Date.now()): Promise<
       active.blueprint,
       questions,
       active.answers,
-      { startedAt: active.startedAt, finishedAt: Math.max(active.startedAt, Math.min(now, active.deadline)) },
+      { startedAt: active.startedAt, finishedAt: Math.max(active.startedAt,
+        active.blueprint.durationSec ? Math.min(now, active.deadline) : now) },
       active.questionTimes,
       { ...active.timeSpentMsByQuestion, ...active.questionTimesMs },
     );

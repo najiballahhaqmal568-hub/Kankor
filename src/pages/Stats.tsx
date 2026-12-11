@@ -71,7 +71,9 @@ export default function Stats() {
             {latest.map((attempt) => (
               <Link className="quiet-link inset-row" key={attempt.id} to={`/report/${attempt.id}`}>
                 <span>
-                  <strong>{attempt.blueprint.form?.title ?? t(attempt.mode === 'weekly' ? 'weekly.title' : attempt.mode === 'diagnostic' ? 'diagnostic.title' : 'report.title')}</strong>
+                  <strong>{attempt.blueprint.teacherTitle ?? attempt.blueprint.form?.title ??
+                    t(attempt.mode === 'weekly' ? 'weekly.title' : attempt.mode === 'diagnostic' ? 'diagnostic.title'
+                      : attempt.mode === 'duel' ? 'duel.reportTitle' : 'report.title')}</strong>
                   <span className="quiet-meta num-tabular">{faDate(attempt.finishedAt, lang)} · {faNum(attempt.score)} / {faNum(attempt.total)}</span>
                 </span>
                 <span className="row-chevron" aria-hidden="true" />

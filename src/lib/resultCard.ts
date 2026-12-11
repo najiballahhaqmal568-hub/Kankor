@@ -12,6 +12,7 @@ export const RESULT_CARD_HEIGHT = 1350;
 const modeTitles: Record<Attempt['mode'], TranslationKey> = {
   full: 'exam.full', subject: 'exam.subject', custom: 'exam.custom',
   diagnostic: 'diagnostic.title', form: 'forms.title', weekly: 'weekly.title',
+  duel: 'duel.reportTitle', teacher: 'teacher.reportTitle',
 };
 
 export function resultCardDetails(attempt: Attempt, lang: AppLang, averageSec?: number) {
