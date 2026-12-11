@@ -1,4 +1,5 @@
-import ContextNavigation from '../components/ContextNavigation';
+import ContextNavigation, { ContextBackLink } from '../components/ContextNavigation';
+import DetailPage from '../components/DetailPage';
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useSearchParams } from 'react-router-dom';
@@ -52,9 +53,13 @@ export default function Choices() {
   }
 
   return (
-    <div className="reading-list stack choice-simulator">
-      <h1 className="page-title">{t('choices.title', { count: limit, year })}</h1>
-      <ContextNavigation section="plan" current="/choices" />
+    <DetailPage className="choice-simulator" header={<>
+        <div className="row spread bank-browse-header">
+          <h1 className="page-title">{t('choices.title', { count: limit, year })}</h1>
+          <ContextBackLink compact to="/plan" label="context.backPlan" />
+        </div>
+        <ContextNavigation section="plan" current="/choices" />
+    </>}>
       <p className="small muted guide-note">{t('choices.guide', { count: limit })}</p>
       <p className="goal-disclaimer choice-history small" id={HISTORY_ID}>{t('choices.historyNote', { year })}</p>
 
@@ -194,6 +199,6 @@ export default function Choices() {
         {matches.length > searchLimit && <button type="button" className="btn" onClick={() =>
           setSearchLimit((limit) => limit + SEARCH_PAGE_SIZE)}>{t('choices.more')}</button>}
       </section>
-    </div>
+    </DetailPage>
   );
 }

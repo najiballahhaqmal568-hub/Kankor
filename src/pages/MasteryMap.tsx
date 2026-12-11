@@ -1,4 +1,5 @@
 import BankNavigation from '../components/BankNavigation';
+import ProgressRing from '../components/ProgressRing';
 import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -70,7 +71,10 @@ export default function MasteryMap() {
       {finished && <p className="small muted" role="status">{t('mastery.saved')}</p>}
       {map && <>
         <section className="inset-group group-content stack" aria-labelledby="mastery-summary">
-          <h2 id="mastery-summary">{t('mastery.summary', { count: faNum(map.installedNodesCount), total: faNum(map.totalNodesCount) })}</h2>
+          <div className="mastery-summary-heading">
+            <h2 id="mastery-summary">{t('mastery.summary', { count: faNum(map.installedNodesCount), total: faNum(map.totalNodesCount) })}</h2>
+            <ProgressRing ratio={map.totalNodesCount ? map.masteredCount / map.totalNodesCount : 0} label={t('mastery.status.mastered')} />
+          </div>
           <dl className="memory-metrics num-tabular">
             {([['mastered', map.masteredCount], ['rusting', map.rustingCount], ['fragile', map.fragileCount],
               ['unstarted', map.unstartedCount]] as const).map(([key, count]) => (

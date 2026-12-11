@@ -1,4 +1,6 @@
 import { ContextBackLink } from '../components/ContextNavigation';
+import ChromeIcon from '../components/ChromeIcon';
+import DetailPage from '../components/DetailPage';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useLocation } from 'react-router-dom';
@@ -82,9 +84,16 @@ export default function Survival() {
     onEnd={({ answers }) => { setUpdated(answers.size > 0); setRun(undefined); }} />;
 
   return (
-    <div className="reading-list stack memory-page survival-page">
-      <div className="survival-interactive"><ContextBackLink to="/bank" label="context.backBank" /></div>
-      <h1 className="page-title">{title}</h1>
+    <DetailPage className="memory-page survival-page" header={<>
+        <div className="detail-toolbar survival-interactive">
+          <ContextBackLink compact to="/bank" label="context.backBank" />
+          {booklet && <button type="button" className="btn circle-control detail-share" onClick={() => void share()}>
+            <span className="circle-face"><ChromeIcon name="share" /></span>
+            <span className="sr-only">{t('share.survival')}</span>
+          </button>}
+        </div>
+        <h1 className="page-title">{title}</h1>
+    </>}>
       <p className="small muted guide-note">{t('survival.intro', { count: faNum(RECOVERY_STREAK, lang) })}</p>
       {stars === null && <p role="alert" className="small">{t('lesson.starsLoadError')}</p>}
       {savedFormulas.length > 0 && <section id="lesson-stars" tabIndex={-1}
@@ -108,7 +117,6 @@ export default function Survival() {
         {playlist.length > 0 && <VoicePlaylist items={playlist} />}
         <div className="row survival-toolbar">
           <button type="button" className="btn" onClick={() => window.print()}>{t('survival.print')}</button>
-          <button type="button" className="btn" onClick={() => void share()}>{t('share.survival')}</button>
         </div>
         {(shareStatus === 'copied' || shareStatus === 'shared') && <p className="small survival-interactive" role="status">{t(`share.${shareStatus}`)}</p>}
         {shareStatus === 'manual' && <label className="stack survival-interactive">
@@ -184,6 +192,6 @@ export default function Survival() {
           </>}
         </section>
       </>}
-    </div>
+    </DetailPage>
   );
 }

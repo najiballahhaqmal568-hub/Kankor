@@ -3,6 +3,7 @@ import type { Attempt } from '../data/schema';
 import { downloadFile, tryShare } from '../lib/appShare';
 import { useI18n, type TranslationKey } from '../lib/i18n';
 import { renderResultCard, resultCardDetails, resultCardSummary } from '../lib/resultCard';
+import ChromeIcon from './ChromeIcon';
 
 export default function ResultShare({ attempt, averageSec }: { attempt: Attempt; averageSec?: number }) {
   const { lang, t } = useI18n();
@@ -47,18 +48,19 @@ export default function ResultShare({ attempt, averageSec }: { attempt: Attempt;
   }
 
   return (
-    <div className="inset-group group-content stack">
-      <button type="button" className="btn" onClick={share} disabled={busy}>
-        {t(busy ? 'shareResult.preparing' : 'shareResult.action')}
+    <>
+      <button type="button" className="btn circle-control detail-share" onClick={share} disabled={busy}>
+        <span className="circle-face"><ChromeIcon name="share" /></span>
+        <span className="sr-only">{t(busy ? 'shareResult.preparing' : 'shareResult.action')}</span>
       </button>
-      {summary && (
-        <>
+      <div className="result-share-feedback inset-group group-content stack" hidden={!summary && !feedback}>
+        {summary && <>
           <textarea className="share-text" dir="auto" aria-label={t('shareResult.summary')}
             readOnly rows={5} value={summary} onFocus={(event) => event.target.select()} />
           <button type="button" className="btn" onClick={copy}>{t('shareResult.copy')}</button>
-        </>
-      )}
-      <p className="small muted" role="status" hidden={!feedback}>{feedback && t(feedback)}</p>
-    </div>
+        </>}
+        <p className="small muted" role="status" hidden={!feedback}>{feedback && t(feedback)}</p>
+      </div>
+    </>
   );
 }

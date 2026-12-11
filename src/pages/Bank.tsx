@@ -1,4 +1,6 @@
 import BankNavigation from '../components/BankNavigation';
+import ChromeIcon from '../components/ChromeIcon';
+import { ContextBackLink } from '../components/ContextNavigation';
 import EmptyState from '../components/EmptyState';
 import { useI18n } from '../lib/i18n';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -178,6 +180,7 @@ function BankPractice({ initialFilters, formId, autoPractice, practiceCount, rec
   } : undefined;
   const [topic, setTopic] = useState(initialFilters.topic);
   const [difficulty, setDifficulty] = useState<string>('all');
+  const [advancedFiltersOpen, setAdvancedFiltersOpen] = useState(false);
   const [scope, setScope] = useState(initialFilters.scope);
   const [cause, setCause] = useState(initialFilters.cause);
   const [group, setGroup] = useState(initialFilters.group);
@@ -326,6 +329,11 @@ function BankPractice({ initialFilters, formId, autoPractice, practiceCount, rec
   // ---------- نمای فیلتر ----------
   const searchField = <fieldset className="bank-header-search" disabled={starting}>
     <BankSearch key={searchReset} search={search} onSearch={settleSearch} />
+    <button className="btn circle-control bank-filter-toggle" type="button" aria-label={t('bank.moreFilters')}
+      aria-controls="bank-advanced-filters" aria-expanded={advancedFiltersOpen}
+      onClick={() => setAdvancedFiltersOpen((open) => !open)}>
+      <span className="circle-face"><ChromeIcon name="filter" /></span>
+    </button>
   </fieldset>;
   const heading = <h1 className="page-title">{gradeScope ? t('bank.gradeSubjectTitle', gradeScope) : t('bank.title')}</h1>;
 
@@ -336,7 +344,7 @@ function BankPractice({ initialFilters, formId, autoPractice, practiceCount, rec
           {heading}
           <div className="row spread">
             <span className="chip form-title" dir="auto">{result?.items[0]?.form_title ?? t('bank.formScope')}</span>
-            <Link className="btn" to="/forms">{t('forms.backToForms')}</Link>
+            <ContextBackLink compact to="/forms" label="forms.backToForms" />
           </div>
           {searchField}
         </header>
@@ -344,9 +352,8 @@ function BankPractice({ initialFilters, formId, autoPractice, practiceCount, rec
         <BankNavigation current="/bank" showCalculation heading={
           <div className="row spread bank-browse-header">
             {heading}
-            <Link className="btn" to={gradeScope && grade ? gradeBankPath(grade) : '/bank'}>
-              {t(gradeScope ? 'bank.changeSubject' : 'bank.browseByGrade')}
-            </Link>
+            <ContextBackLink compact to={gradeScope && grade ? gradeBankPath(grade) : '/bank'}
+              label={gradeScope ? 'bank.changeSubject' : 'bank.browseByGrade'} />
           </div>
         } search={searchField} />
       )}
@@ -415,8 +422,7 @@ function BankPractice({ initialFilters, formId, autoPractice, practiceCount, rec
             </select>
           </label>
         </div>
-        <details className="bank-advanced">
-          <summary>{t('bank.moreFilters')}</summary>
+        <div id="bank-advanced-filters" hidden={!advancedFiltersOpen}>
           <div className="bank-filter-fields">
             <label>
               <span>{t('common.topic')} <GradeLabel grade={topicNodes.get(topic)?.grade} /></span>
@@ -433,7 +439,7 @@ function BankPractice({ initialFilters, formId, autoPractice, practiceCount, rec
               </select>
             </label>
           </div>
-        </details>
+        </div>
       </fieldset>
 
       {!formId && <LessonLink nodeId={selectedLessonId} />}

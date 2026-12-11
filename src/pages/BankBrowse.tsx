@@ -1,4 +1,6 @@
 import BankNavigation from '../components/BankNavigation';
+import { ForwardBadge } from '../components/ChromeIcon';
+import { ContextBackLink } from '../components/ContextNavigation';
 import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router-dom';
@@ -43,7 +45,7 @@ export function BankGrades() {
             </svg></span>
             <strong>{t('bank.allQuestions')}</strong>
             <span className="subject-dot-strip" aria-hidden="true"><i /><i /><i /><i /></span>
-            <span className="row-chevron" aria-hidden="true" />
+            <ForwardBadge />
           </Link>
         </li>
       </ul>
@@ -124,7 +126,7 @@ export function BankSubjects({ grade }: { grade: GradeLevel }) {
       <BankNavigation current="/bank" showCalculation heading={
         <div className="row spread bank-browse-header">
           <h1 className="page-title">{t('common.gradeNumber', { grade: faNum(grade) })}</h1>
-          <Link to="/bank" className="btn">{t('bank.changeGrade')}</Link>
+          <ContextBackLink compact to="/bank" label="bank.changeGrade" />
         </div>
       } />
       <h2 className="bank-choice-heading">{t('bank.chooseSubject')}</h2>

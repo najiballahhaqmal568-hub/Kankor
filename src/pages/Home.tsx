@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import DailyGoalRing from '../components/DailyGoalRing';
+import ChromeIcon, { ForwardBadge } from '../components/ChromeIcon';
 import OnboardingFlow from '../components/OnboardingFlow';
 import Skeleton, { SkeletonBar } from '../components/Skeleton';
 import { CUTOFFS_1405, getCutoffProgram } from '../data/cutoffs';
@@ -141,6 +142,11 @@ export default function Home() {
   return (
     <div className="home-study home-surface stack">
       <section className="inset-group group-content stack home-mission" aria-labelledby="mission-heading" data-mission={mission?.kind}>
+        <svg className="mission-engraving" viewBox="0 0 170 140" fill="none" stroke="currentColor"
+          strokeWidth="1.75" aria-hidden="true" focusable="false">
+          <path d="m25 69 47-46 47 46-47 46zM45 69l47-46 47 46-47 46zM65 69l47-46 47 46-47 46zM72 23h40M72 115h40" />
+          <path d="M92 42v54M64 69h57" strokeDasharray="2 5" />
+        </svg>
         <div className="home-mission-header">
           <div className="home-mission-title">
             <h1 id="mission-heading" tabIndex={-1} ref={homeHeading}>{t('surface.today')}</h1>
@@ -160,10 +166,7 @@ export default function Home() {
             <Link className="btn btn-primary home-study-primary" to={shortReview ? '/review?batch=short' : mission.to}>
               <span>{shortReview ? t('surface.shortReview', { count: faNum(SHORT_REVIEW_LIMIT, lang) }) : t(mission.title, params)}</span>
               <span className="mission-arrow" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
-                  strokeLinecap="round" strokeLinejoin="round" focusable="false">
-                  <path d="M19 12H5m7-7-7 7 7 7" />
-                </svg>
+                <ChromeIcon name="forward" />
               </span>
             </Link>
           </>
@@ -190,14 +193,23 @@ export default function Home() {
           <span className="row-chevron" aria-hidden="true" />
         </Link>
         <Link to="/stats" className="inset-group quiet-link home-weekly" data-has-activity={context?.surface.showWeeklyMomentum || undefined}>
+          {context?.surface.showWeeklyMomentum && progress && <>
+            <div className="home-week-caption">
+              <strong>{t('surface.weekSummary')}</strong>
+              <span className="quiet-meta">{t('surface.weekWindow')}</span>
+            </div>
+            <span className="sr-only home-weekly-momentum">
+              {t('surface.weekly', { count: faNum(context.weeklySolvedCount, lang) })}
+            </span>
+            <dl className="home-weekly-metrics num-tabular">
+              <div><dt>{t('surface.weekAnswers')}<ChromeIcon name="answers" /></dt><dd>{faNum(context.weeklySolvedCount, lang)}</dd></div>
+              <div><dt>{t('family.activeDays')}<ChromeIcon name="calendar" /></dt><dd>{faNum(context.week.filter(({ count }) => count > 0).length, lang)}</dd></div>
+              <div><dt>{t('surface.todayGoal')}<ChromeIcon name="target" /></dt><dd><bdi>{faNum(progress.todayAnsweredCount, lang)}/{faNum(progress.dailyTarget, lang)}</bdi></dd></div>
+            </dl>
+          </>}
           <div className="home-weekly-header">
             <div className="home-goal-copy stack">
               <strong>{t('home.stats')}</strong>
-              {context?.surface.showWeeklyMomentum && (
-                <span className="sr-only home-weekly-momentum">
-                  {t('surface.weekly', { count: faNum(context.weeklySolvedCount, lang) })}
-                </span>
-              )}
             </div>
             {context?.surface.showWeeklyMomentum && <svg className="home-week-bars" width="73" height="28"
               viewBox="0 0 73 28" role="img" aria-label={t('surface.weeklyStrip')} aria-describedby="home-week-bars-details">
@@ -211,35 +223,28 @@ export default function Home() {
                   rx="2" data-active={count > 0} data-today={dateIso === today} />;
               })}
             </svg>}
-            <span className="row-chevron" aria-hidden="true" />
+            <ForwardBadge />
           </div>
-          {context?.surface.showWeeklyMomentum && progress && (
-            <dl className="home-weekly-metrics num-tabular">
-              <div><dt>{t('surface.weekAnswers')}</dt><dd>{faNum(context.weeklySolvedCount, lang)}</dd></div>
-              <div><dt>{t('family.activeDays')}</dt><dd>{faNum(context.week.filter(({ count }) => count > 0).length, lang)}</dd></div>
-              <div><dt>{t('surface.todayGoal')}</dt><dd><bdi>{faNum(progress.todayAnsweredCount, lang)}/{faNum(progress.dailyTarget, lang)}</bdi></dd></div>
-            </dl>
-          )}
         </Link>
       </section>
 
       <section className="home-quiet-actions stack" aria-label={t('surface.actions')}>
-        <div className="home-action-row">
-          <Link className="inset-group home-action" to="/exam">
+        <div className="inset-group home-action-row">
+          <Link className="home-action" to="/exam">
             <span className="desk-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false">
               <circle cx="16" cy="18" r="10" /><path d="M13 3h6m-3 0v5m8 2 2-2M16 12v6l4-3" />
               <path className="desk-illustration-fill" d="M16 18v-9a9 9 0 0 1 7 3z" />
             </svg></span>
             <strong>{t('surface.quickExam')}</strong>
-            <span className="quiet-meta">{t('surface.examActionHint')}</span>
+            <span className="sr-only">{t('surface.examActionHint')}</span>
           </Link>
-          <Link className="inset-group home-action" to="/sos">
+          <Link className="home-action" to="/sos">
             <span className="desk-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false">
               <circle className="calm-action-ring" cx="16" cy="16" r="12" />
               <circle cx="16" cy="16" r="8" /><circle className="desk-illustration-fill" cx="16" cy="16" r="3" />
             </svg></span>
             <strong>{t('surface.calm')}</strong>
-            <span className="quiet-meta">{t('surface.calmActionHint')}</span>
+            <span className="sr-only">{t('surface.calmActionHint')}</span>
           </Link>
         </div>
       </section>

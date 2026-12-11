@@ -1,4 +1,5 @@
 import { useI18n, type TranslationKey } from './lib/i18n';
+import ChromeIcon from './components/ChromeIcon';
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import Home from './pages/Home';
@@ -83,7 +84,7 @@ function Navigation({ mobile }: { mobile?: boolean }) {
             <path className="dock-icon-fill" d={tabFills[to]} />
             <path d={tabPaths[to]} />
           </svg>}
-          {t(mobile && shortLabel ? shortLabel : label)}
+          <span className={mobile ? 'dock-label' : undefined}>{t(mobile && shortLabel ? shortLabel : label)}</span>
         </NavLink>
       ))}
     </nav>
@@ -141,10 +142,7 @@ function AppShell({ exitHint }: { exitHint: boolean }) {
       data-survival={pathname === '/survival' || undefined} data-family-report={pathname === '/family-report' || undefined}>
       {!studySurface && <header ref={header} className="app-header" data-scrolled={scrolled}>
         <NavLink to="/" end className="brand">
-          <svg className="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-            <path d="M12 7c-2-2-5-2.5-8-2v13c3-.5 6 0 8 2 2-2 5-2.5 8-2V5c-3-.5-6 0-8 2Zm0 0v13M7 9h2m6 0h2M7 12h2" />
-          </svg>
+          <ChromeIcon name="book" className="brand-mark" />
           {t('app.brand')}
         </NavLink>
         {!focusedStudy && <Navigation />}
@@ -155,7 +153,7 @@ function AppShell({ exitHint }: { exitHint: boolean }) {
             onClick={() => applyTheme(nextTheme)}
             aria-label={t(nextTheme === 'light' ? 'app.lightTheme' : 'app.darkTheme')}
           >
-            <span className="theme-icon" aria-hidden="true" />
+            <ChromeIcon name="theme" />
           </button>
         </div>
       </header>}

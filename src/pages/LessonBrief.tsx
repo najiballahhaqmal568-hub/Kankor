@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { ConfusionCard, FormulaRecallCard } from '../components/LessonCards';
 import { ContextBackLink } from '../components/ContextNavigation';
+import DetailPage from '../components/DetailPage';
 import MathText from '../components/MathText';
 import SubjectBadge from '../components/SubjectBadge';
 import { briefText, getLessonBrief, lessonTitle } from '../data/lessonBriefs';
@@ -26,9 +27,10 @@ export default function LessonBrief() {
   const { node, formulas, confusions } = lesson;
   const starred = new Set(stars?.filter((star) => star.nodeId === node.id).map(({ formulaId }) => formulaId));
 
-  return <div className="reading-list stack lesson-page">
-    <ContextBackLink to="/cheat-sheets" label="lesson.backToSheets" />
+  return <DetailPage className="lesson-page" header={<>
+    <ContextBackLink compact to="/cheat-sheets" label="lesson.backToSheets" />
     <h1 className="page-title"><MathText text={faNum(lessonTitle(lesson, lang))} /></h1>
+    </>}>
     <div className="row">
       <SubjectBadge subject={node.subject} />
       <span className="small muted num-tabular">{t('common.gradeNumber', { grade: faNum(node.grade) })}</span>
@@ -49,5 +51,5 @@ export default function LessonBrief() {
     <Link className="btn" to={`/bank?${new URLSearchParams({ subject: node.subject, topic: node.title, grade: String(node.grade) })}`}>
       {t('lesson.relatedQuestions')}
     </Link>
-  </div>;
+  </DetailPage>;
 }
