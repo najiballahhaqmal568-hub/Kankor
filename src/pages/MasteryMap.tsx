@@ -64,8 +64,7 @@ export default function MasteryMap() {
   const matching = map?.entries.some((entry) => (!subject || entry.node.subject === subject) && (!status || entry.status === status));
   return (
     <div className="reading-list stack memory-page">
-      <h1 className="page-title">{title}</h1>
-      <BankNavigation current="/mastery-map" />
+      <BankNavigation current="/mastery-map" heading={<h1 className="page-title">{title}</h1>} />
       {model === undefined && <p role="status">{t('common.loading')}</p>}
       {model === null && <p role="alert">{t('memory.loadError')}</p>}
       {finished && <p className="small muted" role="status">{t('mastery.saved')}</p>}

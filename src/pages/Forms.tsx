@@ -55,8 +55,10 @@ export default function Forms() {
 
   return (
     <div className="reading-list stack">
-      <h1 className="page-title">{t('forms.title')}</h1>
-      <ContextNavigation section="forms" current="/forms" />
+      <header className="page-sheet stack">
+        <h1 className="page-title">{t('forms.title')}</h1>
+        <ContextNavigation section="forms" current="/forms" />
+      </header>
       {forms === undefined ? <p className="muted" role="status">{t('common.loading')}</p> : forms === null ? (
         <div className="card stack">
           <p role="alert">{t('forms.loadError')}</p>

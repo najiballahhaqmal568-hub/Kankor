@@ -158,7 +158,13 @@ export default function Home() {
                 : firstDay && context.hasPracticeQuestions ? 'surface.firstPractice' : mission.subtitle, params,
             )}</p>
             <Link className="btn btn-primary home-study-primary" to={shortReview ? '/review?batch=short' : mission.to}>
-              {shortReview ? t('surface.shortReview', { count: faNum(SHORT_REVIEW_LIMIT, lang) }) : t(mission.title, params)}
+              <span>{shortReview ? t('surface.shortReview', { count: faNum(SHORT_REVIEW_LIMIT, lang) }) : t(mission.title, params)}</span>
+              <span className="mission-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
+                  strokeLinecap="round" strokeLinejoin="round" focusable="false">
+                  <path d="M19 12H5m7-7-7 7 7 7" />
+                </svg>
+              </span>
             </Link>
           </>
         ) : context === null
@@ -170,6 +176,51 @@ export default function Home() {
             </div>
             <SkeletonBar className="skeleton-control home-study-primary" />
           </Skeleton>}
+      </section>
+
+      <section className="home-goal stack" aria-labelledby="home-goal-heading">
+        <Link to="/plan" className="inset-group quiet-link inset-row home-target">
+          <div className="home-goal-copy stack">
+            <h2 id="home-goal-heading">{t('surface.goal')}</h2>
+            <span>{program?.program ?? (plan ? fieldLabel(plan.targetField) : t('surface.setGoal'))}</span>
+            {program && <span className="quiet-meta num-tabular home-cutoff">
+              {t('surface.cutoff', { year, score: faNum(program.cutoff, lang) })}
+            </span>}
+          </div>
+          <span className="row-chevron" aria-hidden="true" />
+        </Link>
+        <Link to="/stats" className="inset-group quiet-link home-weekly" data-has-activity={context?.surface.showWeeklyMomentum || undefined}>
+          <div className="home-weekly-header">
+            <div className="home-goal-copy stack">
+              <strong>{t('home.stats')}</strong>
+              {context?.surface.showWeeklyMomentum && (
+                <span className="sr-only home-weekly-momentum">
+                  {t('surface.weekly', { count: faNum(context.weeklySolvedCount, lang) })}
+                </span>
+              )}
+            </div>
+            {context?.surface.showWeeklyMomentum && <svg className="home-week-bars" width="73" height="28"
+              viewBox="0 0 73 28" role="img" aria-label={t('surface.weeklyStrip')} aria-describedby="home-week-bars-details">
+              <desc id="home-week-bars-details">{context.week.map(({ dateIso, count }) => t('surface.weekDay', {
+                day: faDate(new Date(dateIso + 'T12:00:00').getTime(), { weekday: 'long' }, lang),
+                count: faNum(count, lang),
+              })).join(' · ')}</desc>
+              {context.week.map(({ dateIso, count }, index) => {
+                const height = count === 0 ? 3 : 7 + Math.round(19 * count / peak);
+                return <rect key={dateIso} x={(6 - index) * 11} y={28 - height} width="7" height={height}
+                  rx="2" data-active={count > 0} data-today={dateIso === today} />;
+              })}
+            </svg>}
+            <span className="row-chevron" aria-hidden="true" />
+          </div>
+          {context?.surface.showWeeklyMomentum && progress && (
+            <dl className="home-weekly-metrics num-tabular">
+              <div><dt>{t('surface.weekAnswers')}</dt><dd>{faNum(context.weeklySolvedCount, lang)}</dd></div>
+              <div><dt>{t('family.activeDays')}</dt><dd>{faNum(context.week.filter(({ count }) => count > 0).length, lang)}</dd></div>
+              <div><dt>{t('surface.todayGoal')}</dt><dd><bdi>{faNum(progress.todayAnsweredCount, lang)}/{faNum(progress.dailyTarget, lang)}</bdi></dd></div>
+            </dl>
+          )}
+        </Link>
       </section>
 
       <section className="home-quiet-actions stack" aria-label={t('surface.actions')}>
@@ -191,42 +242,6 @@ export default function Home() {
             <span className="quiet-meta">{t('surface.calmActionHint')}</span>
           </Link>
         </div>
-      </section>
-
-      <section className="inset-group home-goal" aria-labelledby="home-goal-heading">
-        <Link to="/plan" className="quiet-link inset-row">
-          <div className="home-goal-copy stack">
-            <h2 id="home-goal-heading">{t('surface.goal')}</h2>
-            <span>{program?.program ?? (plan ? fieldLabel(plan.targetField) : t('surface.setGoal'))}</span>
-            {program && <span className="quiet-meta num-tabular home-cutoff">
-              {t('surface.cutoff', { year, score: faNum(program.cutoff, lang) })}
-            </span>}
-          </div>
-          <span className="row-chevron" aria-hidden="true" />
-        </Link>
-        <Link to="/stats" className="quiet-link inset-row home-weekly">
-          <div className="home-goal-copy stack">
-            <strong>{t('home.stats')}</strong>
-            {context?.surface.showWeeklyMomentum && (
-              <span className="quiet-meta num-tabular home-weekly-momentum">
-                {t('surface.weekly', { count: faNum(context.weeklySolvedCount, lang) })}
-              </span>
-            )}
-          </div>
-          {context?.surface.showWeeklyMomentum && <svg className="home-week-bars" width="73" height="28"
-            viewBox="0 0 73 28" role="img" aria-label={t('surface.weeklyStrip')} aria-describedby="home-week-bars-details">
-            <desc id="home-week-bars-details">{context.week.map(({ dateIso, count }) => t('surface.weekDay', {
-              day: faDate(new Date(dateIso + 'T12:00:00').getTime(), { weekday: 'long' }, lang),
-              count: faNum(count, lang),
-            })).join(' · ')}</desc>
-            {context.week.map(({ dateIso, count }, index) => {
-              const height = count === 0 ? 3 : 7 + Math.round(19 * count / peak);
-              return <rect key={dateIso} x={(6 - index) * 11} y={28 - height} width="7" height={height}
-                rx="2" data-active={count > 0} data-today={dateIso === today} />;
-            })}
-          </svg>}
-          <span className="row-chevron" aria-hidden="true" />
-        </Link>
       </section>
 
       {context?.surface.showSurvivalShortcutOnHome && (

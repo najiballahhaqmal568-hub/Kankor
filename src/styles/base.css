@@ -8,7 +8,6 @@ html {
   -webkit-text-size-adjust: 100%;
   font-size: 16px;
   background-color: var(--bg);
-  background-image: var(--paper-grain);
   scrollbar-gutter: stable;
   scroll-padding-block: calc(var(--header-height) + var(--space-2)) var(--space-2);
 }
@@ -30,8 +29,8 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-:root[data-theme='blackout'] {
-  background-image: none;
+:root[data-theme='sepia'] {
+  background-image: var(--paper-grain);
 }
 
 :root[data-theme='blackout'] *,

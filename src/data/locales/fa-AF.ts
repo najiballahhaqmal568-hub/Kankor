@@ -292,6 +292,8 @@ export const faAF = {
   'surface.missionTime': 'حدود {minutes} دقیقه',
   'surface.reviewQueue': '{count} سؤال در صف مرور امروز',
   'surface.shortReview': 'شروع مرور کوتاه ({count} سؤال)',
+  'surface.weekAnswers': 'پاسخ‌های هفته',
+  'surface.todayGoal': 'هدف امروز',
   'surface.weeklyStrip': 'فعالیت مطالعه از شنبه تا جمعه',
   'surface.weekDay': '{day}، {count} پاسخ',
   'lesson.brief': 'خلاصهٔ درس',

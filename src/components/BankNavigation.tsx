@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router-dom';
 import { LESSON_BRIEFS } from '../data/lessonBriefs';
@@ -10,8 +11,10 @@ import { useLocalStudyDay } from '../lib/useLocalStudyDay';
 import { computeSurvivalBooklet } from '../logic/survivalBooklet';
 import ContextNavigation from './ContextNavigation';
 
-export default function BankNavigation({ current, showCalculation = false }: {
+export default function BankNavigation({ current, heading, search, showCalculation = false }: {
   current: '/bank' | '/mastery-map';
+  heading: ReactNode;
+  search?: ReactNode;
   showCalculation?: boolean;
 }) {
   const { t, lang } = useI18n();
@@ -24,7 +27,11 @@ export default function BankNavigation({ current, showCalculation = false }: {
   }, [day]);
   return (
     <div className="context-bank-tools stack">
-      <ContextNavigation section="bank" current={current} stubbornCount={count} />
+      <header className="page-sheet stack">
+        {heading}
+        <ContextNavigation section="bank" current={current} stubbornCount={count} />
+        {search}
+      </header>
       {current === '/bank' && LESSON_BRIEFS.length > 0 && (
         <Link to="/cheat-sheets" className="lesson-shelf-link inset-group quiet-link inset-row">
           <span>{t('lesson.sheets')}</span><span className="row-chevron" aria-hidden="true" />

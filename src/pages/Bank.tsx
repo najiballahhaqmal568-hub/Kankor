@@ -324,20 +324,31 @@ function BankPractice({ initialFilters, formId, autoPractice, practiceCount, rec
   }
 
   // ---------- نمای فیلتر ----------
+  const searchField = <fieldset className="bank-header-search" disabled={starting}>
+    <BankSearch key={searchReset} search={search} onSearch={settleSearch} />
+  </fieldset>;
+  const heading = <h1 className="page-title">{gradeScope ? t('bank.gradeSubjectTitle', gradeScope) : t('bank.title')}</h1>;
+
   return (
     <div className="reading-list stack">
-      <div className="row spread bank-browse-header">
-        <h1 className="page-title">{gradeScope ? t('bank.gradeSubjectTitle', gradeScope) : t('bank.title')}</h1>
-        {!formId && <Link className="btn" to={gradeScope && grade ? gradeBankPath(grade) : '/bank'}>
-          {t(gradeScope ? 'bank.changeSubject' : 'bank.browseByGrade')}
-        </Link>}
-      </div>
-      {!formId && <BankNavigation current="/bank" showCalculation />}
-      {formId && (
-        <div className="row spread">
-          <span className="chip form-title" dir="auto">{result?.items[0]?.form_title ?? t('bank.formScope')}</span>
-          <Link className="btn" to="/forms">{t('forms.backToForms')}</Link>
-        </div>
+      {formId ? (
+        <header className="page-sheet stack">
+          {heading}
+          <div className="row spread">
+            <span className="chip form-title" dir="auto">{result?.items[0]?.form_title ?? t('bank.formScope')}</span>
+            <Link className="btn" to="/forms">{t('forms.backToForms')}</Link>
+          </div>
+          {searchField}
+        </header>
+      ) : (
+        <BankNavigation current="/bank" showCalculation heading={
+          <div className="row spread bank-browse-header">
+            {heading}
+            <Link className="btn" to={gradeScope && grade ? gradeBankPath(grade) : '/bank'}>
+              {t(gradeScope ? 'bank.changeSubject' : 'bank.browseByGrade')}
+            </Link>
+          </div>
+        } search={searchField} />
       )}
 
       <fieldset className="bank-filters" disabled={starting}>
@@ -389,13 +400,13 @@ function BankPractice({ initialFilters, formId, autoPractice, practiceCount, rec
             </select>
           </label>}
         </div>}
-        <div className="bank-filter-fields">
+        <div className="bank-filter-fields bank-subject-filter">
           <label>
             <span className="bank-subject-label">
               {t('common.subject')}
               {subject !== 'all' && <span aria-hidden="true"><SubjectBadge subject={subject} variant="icon" /></span>}
             </span>
-            <select className="num-tabular" value={subject} onChange={(event) => selectSubject(event.target.value)}>
+            <select className="num-tabular" data-filtered={subject !== 'all' || undefined} value={subject} onChange={(event) => selectSubject(event.target.value)}>
               <option value="all">{t('common.all')}</option>
               {subject !== 'all' && !subjectOptions.includes(subject) && <option value={subject}>{subjectLabel(subject)}</option>}
               {subjectOptions.map((id) => <option key={id} value={id}>
@@ -403,21 +414,20 @@ function BankPractice({ initialFilters, formId, autoPractice, practiceCount, rec
               </option>)}
             </select>
           </label>
-          <BankSearch key={searchReset} search={search} onSearch={settleSearch} />
         </div>
         <details className="bank-advanced">
           <summary>{t('bank.moreFilters')}</summary>
           <div className="bank-filter-fields">
             <label>
               <span>{t('common.topic')} <GradeLabel grade={topicNodes.get(topic)?.grade} /></span>
-              <select value={topic} onChange={(event) => { setTopic(event.target.value); setPage(1); }}>
+              <select data-filtered={topic !== 'all' || undefined} value={topic} onChange={(event) => { setTopic(event.target.value); setPage(1); }}>
                 <option value="all">{t('common.all')}</option>
                 {topicOptions.map((title) => <option key={title} value={title}>{title}</option>)}
               </select>
             </label>
             <label>
               <span>{t('bank.difficulty')}</span>
-              <select value={difficulty} onChange={(event) => { setDifficulty(event.target.value); setPage(1); }}>
+              <select data-filtered={difficulty !== 'all' || undefined} value={difficulty} onChange={(event) => { setDifficulty(event.target.value); setPage(1); }}>
                 <option value="all">{t('common.all')}</option>
                 {difficultyOptions.map((value) => <option key={value} value={value}>{difficultyLabel(value)}</option>)}
               </select>

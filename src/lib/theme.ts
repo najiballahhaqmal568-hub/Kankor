@@ -4,7 +4,7 @@ import { getSavedTheme, saveThemePreference, type Theme } from './settings';
 
 export { getSavedTheme, isTheme, THEMES, type Theme } from './settings';
 
-const COLORS: Record<Theme, string> = { dark: '#111214', light: '#F5F5F2', blackout: '#000000', sepia: '#F4ECD8' };
+const COLORS: Record<Theme, string> = { dark: '#111214', light: '#F4F7FB', blackout: '#000000', sepia: '#F4ECD8' };
 const listeners = new Set<(theme: Theme) => void>();
 
 export function getTheme(): Theme {

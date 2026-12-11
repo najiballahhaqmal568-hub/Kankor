@@ -127,7 +127,7 @@ describe('native theme', () => {
     document.head.append(meta);
     try {
       applyTheme('light');
-      expect(meta.content).toBe('#F5F5F2');
+      expect(meta.content).toBe('#F4F7FB');
       expect(document.documentElement.dataset.theme).toBe('light');
       applyTheme('dark');
       expect(meta.content).toBe('#111214');
@@ -144,8 +144,8 @@ describe('native theme', () => {
     vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
     vi.spyOn(Capacitor, 'getPlatform').mockReturnValue('android');
     vi.mocked(StatusBar.setStyle).mockRejectedValueOnce(new Error('Unavailable'));
-    await Promise.all([syncStatusBar('light', '#F5F5F2'), syncStatusBar('dark', '#111214')]);
+    await Promise.all([syncStatusBar('light', '#F4F7FB'), syncStatusBar('dark', '#111214')]);
     expect(vi.mocked(StatusBar.setStyle).mock.calls).toEqual([[{ style: Style.Light }], [{ style: Style.Dark }]]);
-    expect(vi.mocked(StatusBar.setBackgroundColor).mock.calls).toEqual([[{ color: '#F5F5F2' }], [{ color: '#111214' }]]);
+    expect(vi.mocked(StatusBar.setBackgroundColor).mock.calls).toEqual([[{ color: '#F4F7FB' }], [{ color: '#111214' }]]);
   });
 });

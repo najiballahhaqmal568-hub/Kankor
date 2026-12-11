@@ -293,6 +293,8 @@ export const psAF = {
   'surface.missionTime': 'شاوخوا {minutes} دقیقې',
   'surface.reviewQueue': 'نن {count} پوښتنې بیاکتنې ته پاتې دي',
   'surface.shortReview': 'لنډه بیاکتنه پیل کړئ ({count} پوښتنې)',
+  'surface.weekAnswers': 'د اونۍ ځوابونه',
+  'surface.todayGoal': 'د نن موخه',
   'surface.weeklyStrip': 'له شنبې تر جمعې د مطالعې فعالیت',
   'surface.weekDay': '{day}، {count} ځوابونه',
   'lesson.brief': 'د درس لنډیز',
