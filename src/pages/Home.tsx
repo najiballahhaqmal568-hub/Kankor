@@ -16,7 +16,7 @@ import { readStudyActivity } from '../db/studyActivity';
 import { loadStudyEvidence } from '../db/studyEvidence';
 import { loadStudyRoi } from '../db/studyRoi';
 import { localStudyDate, summarizeDailyGoal } from '../lib/dailyGoal';
-import { faDate, faNum } from '../lib/format';
+import { faDate, faNum, faPercent } from '../lib/format';
 import { useI18n } from '../lib/i18n';
 import { localizePlanTaskTitle } from '../lib/planCopy';
 import { readPlanDraft } from '../lib/planDraft';
@@ -49,6 +49,12 @@ async function readHome(today: string) {
       if (answered > 0) activity.push({ dateIso: localStudyDate(attempt.finishedAt), count: answered });
     }
     const saturday = shiftDate(today, -((new Date(now).getDay() + 1) % 7));
+    const weekAnswers = evidence.answers.filter(({ answeredAt }) => {
+      if (answeredAt == null) return false;
+      const date = localStudyDate(answeredAt);
+      return date >= saturday && date <= today;
+    });
+    const accuracy = weekAnswers.length ? weekAnswers.filter(({ correct }) => correct).length / weekAnswers.length : undefined;
     const countsByDay = new Map<string, number>();
     let totalAnswers = 0;
     for (const { dateIso, count } of activity) {
@@ -77,7 +83,7 @@ async function readHome(today: string) {
       await db.practiceRecalls.count());
     return {
       active, activePractice, due, plan, todayTask, hasHistory, rustingNodesCount: mastery.rustingCount, quickWin: roi?.bestQuickWin,
-      activity, week, weeklySolvedCount, surface, hasPracticeQuestions: evidence.questions.length > 0,
+      activity, week, weeklySolvedCount, accuracy, surface, hasPracticeQuestions: evidence.questions.length > 0,
     };
   });
 }
@@ -148,20 +154,16 @@ export default function Home() {
 
   return (
     <div className="home-study home-surface stack">
+      <div className="academic-greeting">
+        <span className="small muted">{t('surface.welcome')} {learner && <span className="home-learner"><span className="sr-only">{t('profiles.current')} </span><bdi>{learner.name || t('profiles.first')}</bdi></span>}</span>
+        <p>{t('surface.studyToday')}</p>
+      </div>
       <section className="inset-group group-content stack home-mission" aria-labelledby="mission-heading" data-mission={mission?.kind}>
-        <svg className="mission-engraving" viewBox="0 0 170 140" fill="none" stroke="currentColor"
-          strokeWidth="1.75" aria-hidden="true" focusable="false">
-          <path d="m25 69 47-46 47 46-47 46zM45 69l47-46 47 46-47 46zM65 69l47-46 47 46-47 46zM72 23h40M72 115h40" />
-          <path d="M92 42v54M64 69h57" strokeDasharray="2 5" />
-        </svg>
         <div className="home-mission-header">
           <div className="home-mission-title">
             <h1 id="mission-heading" tabIndex={-1} ref={homeHeading}>{t('surface.today')}</h1>
             {typeof estimatedMinutes === 'number' && <span className="mission-time num-tabular">
               {t('surface.missionTime', { minutes: faNum(estimatedMinutes, lang) })}
-            </span>}
-            {learner && <span className="home-learner small muted">
-              <span className="sr-only">{t('profiles.current')} </span><bdi>{learner.name || t('profiles.first')}</bdi>
             </span>}
           </div>
           {progress ? <DailyGoalRing compact progress={progress} />
@@ -213,8 +215,10 @@ export default function Home() {
             </span>
             <dl className="home-weekly-metrics num-tabular">
               <div><dt>{t('surface.weekAnswers')}<ChromeIcon name="answers" /></dt><dd>{faNum(context.weeklySolvedCount, lang)}</dd></div>
+              {context.accuracy !== undefined && <div><dt>{t('surface.accuracy')}<ChromeIcon name="target" /></dt>
+                <dd>{faPercent(context.accuracy, lang)}</dd></div>}
               <div><dt>{t('family.activeDays')}<ChromeIcon name="calendar" /></dt><dd>{faNum(context.week.filter(({ count }) => count > 0).length, lang)}</dd></div>
-              <div><dt>{t('surface.todayGoal')}<ChromeIcon name="target" /></dt><dd><bdi>{faNum(progress.todayAnsweredCount, lang)}/{faNum(progress.dailyTarget, lang)}</bdi></dd></div>
+              {context.accuracy === undefined && <div><dt>{t('surface.todayGoal')}<ChromeIcon name="target" /></dt><dd><bdi>{faNum(progress.todayAnsweredCount, lang)}/{faNum(progress.dailyTarget, lang)}</bdi></dd></div>}
             </dl>
           </>}
           <div className="home-weekly-header">
@@ -240,6 +244,7 @@ export default function Home() {
 
       <section className="home-quiet-actions stack" aria-label={t('surface.actions')}>
         <div className="inset-group home-action-row">
+          <h2>{t('surface.actions')}</h2>
           <Link className="home-action" to="/exam">
             <span className="desk-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false">
               <circle cx="16" cy="18" r="10" /><path d="M13 3h6m-3 0v5m8 2 2-2M16 12v6l4-3" />
@@ -247,6 +252,10 @@ export default function Home() {
             </svg></span>
             <strong>{t('surface.quickExam')}</strong>
             <span className="sr-only">{t('surface.examActionHint')}</span>
+          </Link>
+          <Link className="home-action" to="/plan">
+            <span className="desk-icon" aria-hidden="true"><ChromeIcon name="calendar" /></span>
+            <strong>{t('plan.title')}</strong>
           </Link>
           <Link className="home-action" to="/sos">
             <span className="desk-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false">

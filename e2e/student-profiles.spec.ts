@@ -4,6 +4,7 @@ import { t } from '../src/lib/i18n';
 
 for (const lang of ['fa-AF', 'ps-AF'] as const) {
   test(`two learners can share a phone offline without mixing progress in ${lang}`, async ({ page, context }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
     const button = (key: Parameters<typeof t>[0]) => page.getByRole('button', { name: t(key, undefined, lang), exact: true });
     const mission = page.locator('.home-mission');
     const goal = mission.getByRole('progressbar');

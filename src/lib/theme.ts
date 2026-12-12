@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { isNativePlatform, syncStatusBar } from '../platform/native';
+import { syncStatusBar } from '../platform/native';
 import { getSavedTheme, saveThemePreference, type Theme } from './settings';
 
 export { getSavedTheme, isTheme, THEMES, type Theme } from './settings';
@@ -9,7 +9,7 @@ const listeners = new Set<(theme: Theme) => void>();
 
 export function getTheme(): Theme {
   return getSavedTheme() ??
-    (isNativePlatform() && window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
 }
 
 export function subscribeTheme(listener: (theme: Theme) => void): () => void {

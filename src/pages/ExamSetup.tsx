@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
-  buildFullExamBlueprintFromCounts, FULL_EXAM_MAX_QUESTIONS, facetSubjectCounts, getQuestionFacets, getQuickDiagnosticBlueprint,
+  buildDiagnosticBlueprintFromCounts, buildFullExamBlueprintFromCounts, FULL_EXAM_MAX_QUESTIONS, facetSubjectCounts, getQuestionFacets, getQuickDiagnosticBlueprint,
 } from '../db/questionQueries';
 import type { ExamBlueprint, ExamMode, SubjectId } from '../data/schema';
 import { getActiveExam, startExam } from '../db/examSession';
@@ -12,6 +12,7 @@ import { DIAGNOSTIC_SIZE } from '../lib/diagnostic';
 import { buildWeeklyChallenge, currentChallengeId } from '../lib/weeklyChallenge';
 import { faDuration, faNum } from '../lib/format';
 
+import ChromeIcon from '../components/ChromeIcon';
 import SubjectBadge from '../components/SubjectBadge';
 import WeeklyChallengeCard from '../components/WeeklyChallengeCard';
 
@@ -27,9 +28,11 @@ export default function ExamSetup() {
   const confirm = useConfirmSheet();
   const [params] = useSearchParams();
   const preset = params.get('mode');
-  const [mode, setMode] = useState<Exclude<ExamMode, 'form' | 'duel' | 'teacher'>>(
-    preset === 'weekly' || preset === 'diagnostic' ? preset : 'full',
+  const [selectedMode, setMode] = useState<Exclude<ExamMode, 'form' | 'duel' | 'teacher'> | 'mixed'>(
+    preset === 'weekly' || preset === 'diagnostic' || preset === 'full' ? preset : 'mixed',
   );
+  const [size, setSize] = useState(20);
+  const [minutes, setMinutes] = useState(25);
   const [subject, setSubject] = useState<SubjectId>('');
   const [custom, setCustom] = useState<Partial<Record<SubjectId, number>>>({});
   const [hasActive, setHasActive] = useState(false);
@@ -41,8 +44,8 @@ export default function ExamSetup() {
     getActiveExam().then((a) => setHasActive(!!a)).catch(() => setError('exam.checkIncompleteError'));
   }, []);
 
-  const quick = useLiveQuery(() => mode === 'diagnostic'
-    ? getQuickDiagnosticBlueprint().catch(() => null) : Promise.resolve(undefined), [mode]);
+  const quick = useLiveQuery(() => selectedMode === 'diagnostic'
+    ? getQuickDiagnosticBlueprint().catch(() => null) : Promise.resolve(undefined), [selectedMode]);
   const facets = useLiveQuery(() => getQuestionFacets().catch(() => null), []);
   const counts = useMemo(() => facets ? facetSubjectCounts(facets) : facets, [facets]);
   const subjects = Object.keys(counts ?? {}).filter((id) => counts![id] > 0);
@@ -50,8 +53,17 @@ export default function ExamSetup() {
   const full = useMemo(() => buildFullExamBlueprintFromCounts(counts ?? {}), [counts]);
   const fullTotal = sumCounts(full.counts);
 
+  const mode = selectedMode === 'mixed' && size > fullTotal ? 'full' : selectedMode;
+  const modeLabel = {
+    mixed: 'exam.mix', full: 'exam.full', subject: 'exam.subject', custom: 'exam.custom',
+    weekly: 'weekly.title', diagnostic: 'diagnostic.title',
+  } as const;
+
   const challengeId = currentChallengeId();
   const blueprint: ExamBlueprint = useMemo(() => {
+    if (mode === 'mixed') {
+      return { ...buildDiagnosticBlueprintFromCounts(counts ?? {}, size), durationSec: minutes * 60 };
+    }
     if (mode === 'weekly') return buildWeeklyChallenge(challengeId).blueprint;
     if (mode === 'full') return full;
     if (mode === 'diagnostic') return quick ?? { mode, counts: {}, durationSec: 0 };
@@ -67,7 +79,7 @@ export default function ExamSetup() {
       return [id, count];
     }));
     return { mode, counts: selected, durationSec: (FULL_EXAM_MAX_QUESTIONS - remaining) * 60 };
-  }, [mode, challengeId, quick, custom, counts, selectedSubject, full, fullTotal]);
+  }, [mode, size, minutes, challengeId, quick, custom, counts, selectedSubject, full, fullTotal]);
 
   const totalQuestions = sumCounts(blueprint.counts);
 
@@ -98,17 +110,38 @@ export default function ExamSetup() {
   };
 
   return (
-    <div className="reading-list stack">
-      <h1 className="page-title">{t('exam.title')}</h1>
-      <div className="inset-group">
-        <Link className="quiet-link inset-row" to="/forms">
-          {t('forms.title')}<span className="row-chevron" aria-hidden="true" />
-        </Link>
-        <Link className="quiet-link inset-row" to="/duel">
-          {t('duel.title')}<span className="row-chevron" aria-hidden="true" />
-        </Link>
-      </div>
-
+    <div className="reading-list stack exam-setup">
+      <div className="exam-photo" aria-hidden="true" />
+      <section className="exam-panel stack" aria-labelledby="exam-heading">
+        <h1 id="exam-heading" className="page-title">{t('exam.title')}</h1>
+        <p className="small muted">{t(modeLabel[mode])}</p>
+        <dl className="exam-facts num-tabular" aria-live="polite">
+          <div><dt>{t('common.questionCount')}</dt><dd>{faNum(totalQuestions, lang)}</dd></div>
+          <div><dt>{t('exam.time')}</dt><dd>{faDuration(blueprint.durationSec, lang)}</dd></div>
+          <div><dt>{t('app.brand')}</dt><dd>{t('exam.offline')}</dd></div>
+        </dl>
+        <h2 className="sr-only">{t('exam.preset')}</h2>
+        <fieldset className="exam-presets">
+          <legend>{t('common.questionCount')}</legend>
+          {[20, 40, 80].map(n => (
+            <button type="button" className="btn" key={n} disabled={n > fullTotal}
+              aria-pressed={mode === 'mixed' && size === n}
+              onClick={() => { setSize(n); setMode('mixed'); }}>
+              {t('packs.count', { count: faNum(n, lang) })}
+            </button>
+          ))}
+        </fieldset>
+        <fieldset className="exam-presets">
+          <legend>{t('exam.time')}</legend>
+          {[25, 50, 90].map(n => (
+            <button type="button" className="btn" key={n} disabled={fullTotal < 20}
+              aria-pressed={mode === 'mixed' && minutes === n}
+              onClick={() => { setMinutes(n); if (size > fullTotal) setSize(20); setMode('mixed'); }}>
+              {faNum(n, lang)} {t('common.minute')}
+            </button>
+          ))}
+        </fieldset>
+      </section>
       {mode === 'weekly' && <WeeklyChallengeCard />}
       {error && <p className="card" role="alert">{t(error)}</p>}
       {counts === undefined && <p role="status">{t('common.loading')}</p>}
@@ -125,6 +158,7 @@ export default function ExamSetup() {
         </div>
       )}
 
+      <h2 className="exam-other">{t('exam.modes')}</h2>
       <div className="inset-group exam-modes">
         <button
           className="quiet-link inset-row exam-mode"
@@ -219,18 +253,23 @@ export default function ExamSetup() {
         </div>
       )}
 
-      <div className="inset-group group-content row spread">
-        <div>
-          <div className="small muted">{t('common.questionCount')}</div>
-          <strong className="num-tabular">{faNum(totalQuestions)}</strong>
-        </div>
-        <div>
-          <div className="small muted">{t('exam.time')}</div>
-          <strong className="num-tabular">{faDuration(blueprint.durationSec, lang)}</strong>
-        </div>
-        <button className="btn btn-primary btn-lg" onClick={begin} disabled={starting || totalQuestions === 0}>
-          {t('common.startExam')}
+      <div className="inset-group">
+        <Link className="quiet-link inset-row" to="/forms">
+          {t('forms.title')}<span className="row-chevron" aria-hidden="true" />
+        </Link>
+        <Link className="quiet-link inset-row" to="/duel">
+          {t('duel.title')}<span className="row-chevron" aria-hidden="true" />
+        </Link>
+      </div>
+
+      <div className="exam-launch">
+        <button className="btn btn-primary" onClick={begin} disabled={starting || totalQuestions === 0}
+          aria-describedby="exam-summary">
+          {t('common.startExam')}<ChromeIcon name="forward" />
         </button>
+        <span id="exam-summary" className="small num-tabular">{t('exam.fullDetails', {
+          count: faNum(totalQuestions, lang), duration: faDuration(blueprint.durationSec, lang),
+        })}</span>
       </div>
     </div>
   );

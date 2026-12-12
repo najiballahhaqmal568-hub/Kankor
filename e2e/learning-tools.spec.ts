@@ -138,7 +138,7 @@ test('a matched formula opens in recall mode and cancelling replacement keeps th
   await page.keyboard.press('Escape');
   await expect(practice).toBeFocused();
   await page.goBack();
-  await page.locator('.bank-row').filter({ hasNotText: question.question }).first().click();
+  await page.locator('button.bank-row').filter({ hasNotText: question.question }).first().click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'انصراف' }).click();
   await page.getByRole('link', { name: 'ادامهٔ تمرین' }).click();
   await expect(page.locator('.question-stem')).toHaveText(question.question);

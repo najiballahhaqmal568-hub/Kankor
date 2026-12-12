@@ -71,7 +71,8 @@ for (const lang of ['fa-AF', 'ps-AF'] as const) {
     await bottom('/').click();
     await expect(page.getByRole('region', { name: translate('surface.today') }).locator('.btn-primary')).toHaveCount(1);
     await expect(page.locator('.home-surface > section')).toHaveCount(3);
-    await expect(page.locator('.home-action-row a')).toHaveCount(2);
+    await expect(page.locator('.home-action-row a')).toHaveCount(3);
+    await expect(page.locator('.home-action-row a').nth(1)).toHaveAttribute('href', '#/plan');
     await expect(page.locator('.home-survival')).toHaveCount(0);
     await fits();
 

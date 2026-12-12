@@ -60,6 +60,19 @@ export default function QuestionView({
   const node = getCurriculumNode(question.curriculum_node_id);
   const contentLang = question.language === 'dari' ? 'fa-AF' : undefined;
   const detailsId = useId();
+  const optionsId = useId();
+  const [allOptions, setAllOptions] = useState(false);
+  const compactAnswer = revealed && gradedOnSelect && selected != null;
+  const feedbackRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const first = feedbackRef.current;
+    if (!first || !compactAnswer) return;
+    const last = first.nextElementSibling?.matches('.is-wrong-selected') ? first.nextElementSibling : first;
+    const dock = first.closest('.study-session')?.querySelector('.study-dock');
+    if (last.getBoundingClientRect().bottom > (dock?.getBoundingClientRect().top ?? window.innerHeight)) {
+      first.scrollIntoView?.({ block: 'start' });
+    }
+  }, [compactAnswer]);
   const solutionNotice = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
     if (solutionOnly) solutionNotice.current?.focus();
@@ -103,15 +116,7 @@ export default function QuestionView({
       <h3 className="question-stem" lang={contentLang}><MathText text={question.question} /></h3>
       {question.diagram?.placement !== 'above-stem' && diagram}
 
-      {canUseHints && <HintLadder question={question} removed={hintRemoved} contentLang={contentLang} {...hints} />}
-      {guess && !revealed && question.source_type !== 'kankor_form' && (
-        <label className="question-guess small">
-          <input type="checkbox" checked={guess.checked} disabled={guess.disabled || !onSelect}
-            onChange={(event) => guess.onChange(event.currentTarget.checked)} />
-          {t('question.guessed')}
-        </label>
-      )}
-      <div className="options">
+      <div className="options" id={optionsId} data-summary={compactAnswer && !allOptions || undefined}>
         {question.options.map((opt, i) => {
           const isCorrect = i === correctIndex;
           const isSelected = i === selected;
@@ -126,7 +131,7 @@ export default function QuestionView({
           }
           if (isEliminated || removedByHint) cls += ' option-eliminated';
           return (
-            <div key={i} className={canEliminate ? 'option-choice has-elimination' : 'option-choice'}>
+            <div key={i} hidden={!!compactAnswer && !allOptions && !isSelected && !isCorrect} className={canEliminate ? 'option-choice has-elimination' : 'option-choice'}>
               <button
                 type="button"
                 className={cls}
@@ -161,6 +166,20 @@ export default function QuestionView({
         })}
       </div>
 
+      {canUseHints && <HintLadder question={question} removed={hintRemoved} contentLang={contentLang} {...hints} />}
+      {guess && !revealed && question.source_type !== 'kankor_form' && (
+        <label className="question-guess small">
+          <input type="checkbox" checked={guess.checked} disabled={guess.disabled || !onSelect}
+            onChange={(event) => guess.onChange(event.currentTarget.checked)} />
+          {t('question.guessed')}
+        </label>
+      )}
+      {compactAnswer && (
+        <button type="button" className="btn small option-disclosure" aria-expanded={allOptions}
+          aria-controls={optionsId} onClick={() => setAllOptions(!allOptions)}>
+          {t('question.allOptions')}<span className="disclosure-chevron" aria-hidden="true" />
+        </button>
+      )}
       {revealed && (
         <div className="explanations">
           {solutionOnly && <p className="small muted" role="status" tabIndex={-1} ref={solutionNotice}>{t('guide.stepTitle', { step: faNum(3, lang), title: t('hint.solutionOnly') })}</p>}
@@ -168,7 +187,7 @@ export default function QuestionView({
             <h4>{t('question.textbookExplanation')}</h4>
             {textbook && <span className="textbook-tag small num-tabular">{textbook}</span>}
           </div>
-          <div className="explanation-callout">
+          <div className="explanation-callout" ref={feedbackRef}>
             <strong>{t('question.correctExplanation')}</strong>
             <p lang={contentLang}><MathText text={question.explanation || correctReason || ''} /></p>
             {question.explanation && correctReason && correctReason !== question.explanation && (

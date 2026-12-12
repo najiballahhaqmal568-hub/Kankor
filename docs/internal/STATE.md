@@ -124,9 +124,9 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Dexie and external pack manifest | Dexie v9 and progress backup v3. Voice notes stay outside JSON. Manifest schema 1 with SHA-256 and exact byte sizes. `history-001` v9 contains 312 questions in 454,969 bytes. The manifest and shard are excluded from precache. |
 | Wayfinder Ticket 004 | Closed |
 | `npm run test` | 746 passed across 82 files, 0 failures |
-| `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox precaches 35 entries (1,471.59 KiB). `packs/**` and `download.html` stay outside precache. Production assets exclude DevFactory. |
+| `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox precaches 47 entries (1,915.72 KiB). `packs/**` and `download.html` stay outside precache. Production assets exclude DevFactory. |
 | `npm run cap:sync` | Default Android build and sync passed with 0 errors and 0 chunk-size warnings. The package check verified the landing page byte-for-byte, the History shard and SHA-256 manifest, and the absence of DevFactory and Workbox. Stage 2B separately verified slim packaging. |
-| `npm run test:e2e` | 46 Chromium tests passed against the production preview, including offline multi-tab exam conflicts and bilingual restore previews at 320 px. |
+| `npm run test:e2e` | 48 Chromium tests passed against the production preview, including Academic Blue in both languages, offline multi-tab exam conflicts and bilingual restore previews at 320 px. |
 | Android Java compile | Gradle 8.11.1 `:app:compileDebugJavaWithJavac` passed on JDK 21 with Android SDK 35. The native toolchain reported existing `flatDir` warnings and a cloud metrics diagnostic. |
 | Standalone download page | 8,621 UTF-8 bytes. Included in web and Android builds outside precache. |
 | Android APK workflow | All 3 workflows passed actionlint 1.7.7 and YAML validation. All 15 Bash steps passed syntax checks. The synchronized Android assets passed the CI packaging gate. The missing-secrets check exited 1 for a version tag and preserved the optional manual debug path. A signed Android release awaits signing credentials and a version tag. |
@@ -460,9 +460,16 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 - [x] Backup v3 names files with an opaque code. The phone resolves it locally to the source profile and shows the destination and a warning before replacing another learner's progress. Old files and codes absent from this device display an unknown owner. Existing v1–v3 files still import. Names and profile database keys are not added to exports.
 - [ ] APK publication remains deferred at the owner's request. The derivative lab stays on its own local branch. No changes to questions or packs.
 
+## Academic Blue web update
+
+- [x] Updated Home, the grade and subject library, exam setup and practice feedback. Home uses the learner's own activity. The desk photograph shows an answer sheet, pencil and set square. Twelve local WebP assets are precached for offline use. Blackout omits the photographs.
+- [x] Added 20, 40 and 80 question presets with 25, 50 and 90 minute timers, respecting installed question counts. Full, subject, custom, diagnostic and weekly exams remain available. No database or backup schema changes.
+- [x] Verified offline navigation, both languages, the new search and timer, and expandable graded choices in Chromium at 320 px. Separately checked 320, 360, 390 and 768 px across the four themes and switched from an 80-question mixed exam to the 115-question full exam.
+- [x] Tested a service worker update from `967c1af` under the same local `/Kankor/` scope. After an offline reload the original question, graded response, daily count of one and saved Sepia preference were preserved.
+
 **Next Recommended Action**
 
-1. Check the web deployment and its offline bank, multi-tab exam and backup behaviour. When the owner supplies a sample formula sheet and companion book, compare one chapter with the school textbook and existing lesson cards before proposing any content changes.
+1. Verify the Academic Blue deployment on a previously installed PWA. Check the saved profile and theme, offline images, grade navigation and practice feedback after the update. When the owner supplies a sample formula sheet and companion book, compare one chapter with the school textbook and existing lesson cards before proposing any content changes.
 2. When the owner is ready, run the Dari and Pashto field pilot on student Android devices. Close the app during offline practice, reopen it and confirm the same question, previous answers, and one daily count per answer. Verify the compact dock, the Bank filter disclosure, circular controls on detail pages, both exam feedback panels, the four native system-bar palettes, the native microphone prompt and earphone playback. Verify lesson recall, restoring a backup with a saved voice note, and sharing a friend match result, teacher JSON, family report and booklet with the installed share targets. Verify the first official form against the source booklet before publishing it. [HANDOFF.md](HANDOFF.md)
 3. The owner will reconcile pending Grade 11 History candidates (batch 04 questions 050–100 and batch 05 questions 001–051) with the v9 pack and the textbook. Recover the two missing bank options before submitting affected rows to the factory. [Factory guide](../../content/factory/PROMPTS.md)
 4. If distributing packs through a CDN, set the Actions repository variable `VITE_PACKS_BASE_URL` to the HTTPS directory that serves the manifest and shards.

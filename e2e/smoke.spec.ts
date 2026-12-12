@@ -243,6 +243,7 @@ test('Settings backup export, reset and restore preserve weekly attempts', async
 });
 
 test('320px welcome and daily mission lead to practice, and Stats retains the daily goal', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/');
   const welcome = page.locator('.onboarding-flow');
   await expect(welcome.getByRole('button', { name: 'رد شدن', exact: true })).toBeVisible();
@@ -282,7 +283,9 @@ test('320px welcome and daily mission lead to practice, and Stats retains the da
   const dock = page.getByRole('navigation', { name: 'ناوبری اصلی' });
   await expect(dock.getByRole('link')).toHaveCount(4);
   await expect(dock.locator('[aria-current="page"] .dock-label')).not.toHaveCSS('clip-path', 'inset(50%)');
-  await expect(dock.locator('a:not([aria-current="page"]) .dock-label').first()).toHaveCSS('clip-path', 'inset(50%)');
+  for (const label of await dock.locator('a:not([aria-current="page"]) .dock-label').all()) {
+    await expect(label).toHaveCSS('clip-path', 'none');
+  }
   await page.locator('.bottom-nav a[href="#/settings"]').click();
   await page.locator('main a[href="#/stats"]').click();
   await expect(goal).toHaveAttribute('aria-valuemax', '10');

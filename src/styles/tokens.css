@@ -168,7 +168,7 @@
 
   --bg: #f4f7fb;
   --surface: #ffffff;
-  --surface-2: #eaf1fa;
+  --surface-2: #eff4fc;
   --border: rgba(11, 30, 63, 0.06);
   --border-strong: #73859e;
 
@@ -176,16 +176,16 @@
   --text-2: #435775;
   --text-3: #526782;
 
-  --accent: #0b1e3f;
+  --accent: #071d3b;
   --accent-hover: #132b52;
   --accent-pressed: #091831;
   --accent-ink: #194b83;
-  --accent-bg: #eaf1fa;
+  --accent-bg: #eff4fc;
   --on-accent: #ffffff;
 
-  --selected-bg: #e4edf9;
-  --selected-border: #0b1e3f;
-  --selected-ink: #0b1e3f;
+  --selected-bg: #dfeafb;
+  --selected-border: #071d3b;
+  --selected-ink: #071d3b;
 
   --correct: #156334;
   --correct-bg: #eef7f1;
@@ -197,18 +197,18 @@
   --warning-bg: #fef9ec;
   --flag: #9d5b13;
 
-  --feature-bg: #0b1e3f;
+  --feature-bg: #071d3b;
   --feature-secondary: #132b52;
   --feature-border: #324b70;
   --feature-text: #ffffff;
   --feature-muted: #cbd9ee;
   --feature-focus: #e1edff;
   --feature-action: #ffffff;
-  --feature-action-hover: #eaf1fa;
-  --feature-action-ink: #0b1e3f;
-  --feature-action-icon: #eaf1fa;
-  --activity-surface: #eaf1fa;
-  --dock-active-bg: #0b1e3f;
+  --feature-action-hover: #eff4fc;
+  --feature-action-ink: #071d3b;
+  --feature-action-icon: #eff4fc;
+  --activity-surface: #eff4fc;
+  --dock-active-bg: #071d3b;
   --dock-active-ink: #ffffff;
 }
 

@@ -520,7 +520,7 @@ describe('focused study surfaces', () => {
     expect(home.querySelectorAll('.btn-primary')).toHaveLength(1);
     expect(home.querySelector('.home-weekly-momentum, .home-survival, .plain-stats')).toBeNull();
     expect(home.querySelector('.home-goal a')?.getAttribute('href')).toBe('/plan');
-    expect([...home.querySelectorAll('.home-action-row a')].map(link => link.getAttribute('href'))).toEqual(['/exam', '/sos']);
+    expect([...home.querySelectorAll('.home-action-row a')].map(link => link.getAttribute('href'))).toEqual(['/exam', '/plan', '/sos']);
   });
 
   it('shows the historical goal and reveals Survival only when the exam is near and there is a stubborn question', async () => {

@@ -152,23 +152,14 @@
   outline-color: var(--dock-active-ink);
 }
 
-@media (max-width: 22rem) {
-  .bottom-nav { display: flex; }
-  .bottom-nav a { flex: 1; grid-template-rows: auto; }
+@media (max-width: 55.999rem) {
+  .bottom-nav { display: flex; block-size: 60px; border-radius: var(--radius-pill); }
+  .bottom-nav a { flex: 1; font-size: .75rem; padding-inline: 1px; }
   .bottom-nav a[aria-current='page'] {
     display: flex;
-    flex: 2;
+    flex: 1.55;
     justify-content: center;
     gap: var(--space-1);
-    white-space: nowrap;
-  }
-  .bottom-nav a:not([aria-current='page']) .dock-label {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 }
 
@@ -3494,7 +3485,7 @@
 }
 .home-dial-placeholder { inline-size: 52px; block-size: 52px; }
 .home-mission-copy-placeholder { display: grid; align-content: space-around; }
-.home-mission-placeholder { gap: var(--space-4); }
+.home-mission-placeholder { gap: var(--space-2); }
 .home-mission .home-study-primary.skeleton-control { block-size: var(--tap-target); }
 
 .home-mission .daily-goal-compact { inline-size: 52px; min-block-size: 52px; padding: 0; }
@@ -3772,19 +3763,6 @@
   position: relative;
   isolation: isolate;
 }
-.mission-engraving {
-  position: absolute;
-  inset-inline-end: 0;
-  inset-block-start: var(--space-1);
-  inline-size: min(45%, 170px);
-  block-size: auto;
-  z-index: -1;
-  color: var(--feature-text);
-  opacity: .14;
-  pointer-events: none;
-}
-:root[data-theme='blackout'] .mission-engraving { display: none; }
-
 .forward-badge,
 .circle-face {
   display: grid;

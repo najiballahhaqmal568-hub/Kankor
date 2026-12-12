@@ -22,7 +22,7 @@ import {
   type PracticeDraftContext, type PracticeDraftStatus,
 } from '../db/practiceDraft';
 import PracticeResult from './PracticeResult';
-import { BankGrades, BankSubjects } from './BankBrowse';
+import { BankSubjects } from './BankBrowse';
 import type { PracticeRun } from '../logic/practiceResult';
 import { faDate, faNum } from '../lib/format';
 import { BANK_SCOPES, gradeBankPath, readBankFilters } from '../lib/bankFilters';
@@ -133,7 +133,7 @@ export default function Bank() {
   if (!formId && !autoPractice && filters.subject === 'all' && filters.scope === 'all' &&
       !filters.group && params.get('view') !== 'all') {
     const resume = <BankResumeLink />;
-    return filters.grade ? <BankSubjects key={filters.grade} grade={filters.grade} resume={resume} /> : <BankGrades resume={resume} />;
+    return <BankSubjects key={filters.grade ?? 12} grade={filters.grade ?? 12} resume={resume} />;
   }
   const requested = Number(params.get('count'));
   const practiceCount = autoPractice && Number.isInteger(requested) && requested >= 1 && requested <= 30
@@ -251,7 +251,8 @@ function BankPractice({ initialFilters, formId, autoKey, practiceCount, recallSe
   const [selectedSource, setSelectedSource] = useState<QuestionSourceFilter>(resumeSession?.draft.context.sourceType ?? (grade ? 'bank' : 'all'));
   const sourceType = formId ? 'kankor_form' : selectedSource;
 
-  const [search, setSearch] = useState('');
+  const initialSearch = useLocation().state?.bankSearch;
+  const [search, setSearch] = useState<string>(typeof initialSearch === 'string' ? initialSearch : '');
   const [searchReset, setSearchReset] = useState(0);
   const [page, setPage] = useState(1);
   const [queryVersion, setQueryVersion] = useState(0);
