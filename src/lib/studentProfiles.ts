@@ -74,6 +74,32 @@ export function getProfiles(): StudentProfile[] {
   catch { return [{ id: DEFAULT_PROFILE_ID, name: '' }]; }
 }
 
+// Keep profile names on this phone. A short random code labels exports without
+// exposing the profile's database key or linking default profiles across devices.
+const BACKUP_CODE_KEY = 'kankor-backup-code';
+export function isBackupCode(value: unknown): value is string {
+  return typeof value === 'string' && /^[a-f0-9]{12}$/.test(value);
+}
+
+export function backupCode(): string {
+  const key = profileStorageKey(BACKUP_CODE_KEY);
+  const code = randomId().slice(0, 12);
+  try {
+    const saved = localStorage.getItem(key);
+    if (isBackupCode(saved)) return saved;
+    localStorage.setItem(key, code);
+  } catch { /* Even when storage is unavailable, allow a portable backup. */ }
+  return code;
+}
+
+export function findBackupOwner(code: string | undefined): StudentProfile | undefined {
+  if (!isBackupCode(code)) return;
+  try {
+    const matches = getProfiles().filter(p => localStorage.getItem(keyForProfile(p.id, BACKUP_CODE_KEY)) === code);
+    return matches.length === 1 ? matches[0] : undefined;
+  } catch { return; }
+}
+
 function checkDuplicate(name: string, ownId?: string): void {
   const folded = name.toLowerCase();
   if (readProfiles().some((profile) => profile.id !== ownId && profile.name.toLowerCase() === folded)) {

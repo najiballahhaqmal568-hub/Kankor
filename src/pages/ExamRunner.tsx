@@ -4,7 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useNavigate } from 'react-router-dom';
 import { isSharedExam, type ActiveExam, type Question } from '../data/schema';
 import { getExamQuestions } from '../db/questions';
-import { clearActiveExam, finishExam, getActiveExam, saveActiveExam } from '../db/examSession';
+import { clearActiveExam, ExamChangedError, finishExam, getActiveExam, saveActiveExam } from '../db/examSession';
 import QuestionView from '../components/QuestionView';
 import ExamCountdown from '../components/ExamCountdown';
 import Scratchpad from '../components/Scratchpad';
@@ -43,6 +43,9 @@ export default function ExamRunner() {
   const [busy, setBusy] = useState(false);
   const latest = useRef<ActiveExam | null>(null);
   const committed = useRef<ActiveExam | null>(null);
+  // A conflict replaces this writer, invalidating every queued snapshot from the stale tab.
+  const [recovery, restartSession] = useReducer((i: number) => i + 1, 0);
+  const writer = useRef<{ revision?: string }>({});
   const pendingWrite = useRef(Promise.resolve());
   const [clock] = useState(createQuestionTimer);
   const submittingRef = useRef(false);
@@ -54,6 +57,7 @@ export default function ExamRunner() {
       if (!mounted) return;
       latest.current = active ?? null;
       committed.current = latest.current;
+      writer.current = { revision: active?.revision };
       setExam(latest.current);
     }).catch(() => {
       if (mounted) setError('runner.loadError');
@@ -77,19 +81,44 @@ export default function ExamRunner() {
   const questionId = questionsMissing ? undefined : questions[index]?.id;
   useAnnouncement(questionId ? t('question.position', { current: faNum(index + 1), total: faNum(questions.length) }) : undefined);
 
+  const recoverConflict = useCallback((failure: unknown) => {
+    if (!(failure instanceof ExamChangedError)) return false;
+    const saved = failure.current ?? null;
+    writer.current = { revision: saved?.revision };
+    clock.clear();
+    latest.current = committed.current = saved;
+    submittingRef.current = false;
+    automaticSubmitFailed.current = false;
+    setBusy(false);
+    setSubmitFailed(false);
+    setShowGrid(false);
+    setScratchOpen(false);
+    restartSession();
+    setExam(saved);
+    setError(saved ? 'runner.changed' : 'runner.noExam');
+    return true;
+  }, [clock]);
+
   const persist = useCallback((next: ActiveExam) => {
+    const owner = writer.current;
     pendingWrite.current = pendingWrite.current
       .then(async () => {
-        await saveActiveExam(next);
+        if (owner !== writer.current) return;
+        const saved = await saveActiveExam({ ...next, revision: owner.revision });
+        owner.revision = saved.revision;
         committed.current = next;
       })
-      .catch(() => setError('runner.saveError'));
-  }, []);
+      .catch(failure => {
+        if (!recoverConflict(failure)) setError('runner.saveError');
+      });
+  }, [recoverConflict]);
 
   useEffect(() => {
     if (!attemptId || !questionId) return;
 
+    const owner = writer.current;
     const storeTiming = (stop: boolean) => {
+      if (submittingRef.current || owner !== writer.current) return;
       const current = latest.current;
       if (current?.attemptId !== attemptId) return;
       const next = stop ? clock.pause(current) : clock.checkpoint(current);
@@ -101,7 +130,7 @@ export default function ExamRunner() {
 
     const syncVisibility = () => {
       if (document.visibilityState === 'hidden') pause();
-      else if (!submittingRef.current) clock.start(questionId);
+      else if (!submittingRef.current && owner === writer.current) clock.start(questionId);
     };
     syncVisibility();
     const checkpoint = window.setInterval(() => {
@@ -117,7 +146,7 @@ export default function ExamRunner() {
       window.removeEventListener('pageshow', syncVisibility);
       pause();
     };
-  }, [attemptId, questionId, persist, clock]);
+  }, [attemptId, questionId, persist, clock, recovery]);
 
   const submit = useCallback(async (play?: ReturnType<typeof prepareMicroAudio>) => {
     const current = latest.current;
@@ -127,15 +156,18 @@ export default function ExamRunner() {
     setSubmitFailed(false);
     setError(undefined);
     const now = Date.now();
+    const owner = writer.current;
     const snapshot = clock.pause(current, now);
     latest.current = snapshot;
     try {
       await pendingWrite.current;
-      const attempt = await finishExam(snapshot, now);
+      if (owner !== writer.current) return;
+      const attempt = await finishExam({ ...snapshot, revision: owner.revision }, now);
       haptics('celebrate');
       play?.('celebrate');
       navigate(`/report/${attempt.id}`, { replace: true });
-    } catch {
+    } catch (failure) {
+      if (recoverConflict(failure)) return;
       automaticSubmitFailed.current = true;
       submittingRef.current = false;
       setBusy(false);
@@ -145,7 +177,7 @@ export default function ExamRunner() {
       setError('runner.submitError');
       setSubmitFailed(true);
     }
-  }, [navigate, questionId, clock]);
+  }, [navigate, questionId, clock, recoverConflict]);
 
   const expire = useCallback(() => {
     if (!automaticSubmitFailed.current) void submit();
@@ -165,18 +197,21 @@ export default function ExamRunner() {
   const cancel = async () => {
     const current = latest.current;
     if (!current || submittingRef.current) return;
+    const owner = writer.current;
     if (!await confirm({
       title: t('runner.discardTitle'), description: t('runner.cancelConfirm'),
       confirmLabel: t('runner.cancelExam'), variant: 'destructive',
-    }) || submittingRef.current) return;
+    }) || submittingRef.current || owner !== writer.current) return;
     submittingRef.current = true;
     setBusy(true);
     try {
       await pendingWrite.current;
-      await clearActiveExam(current.attemptId);
+      if (owner !== writer.current) return;
+      await clearActiveExam({ ...current, revision: owner.revision });
       clock.clear();
       navigate(current.blueprint.form ? '/forms' : isSharedExam(current.mode) ? '/duel' : '/exam');
-    } catch {
+    } catch (failure) {
+      if (recoverConflict(failure)) return;
       submittingRef.current = false;
       setBusy(false);
       setError('runner.cancelError');
@@ -196,12 +231,13 @@ export default function ExamRunner() {
 
   async function requestSubmit() {
     if (submittingRef.current) return;
+    const owner = writer.current;
     const play = prepareMicroAudio();
     if (await confirm({
       title: t('runner.submit'),
       description: unanswered ? t('runner.submitUnanswered', { count: faNum(unanswered) }) : t('runner.submitConfirm'),
       confirmLabel: t('runner.confirmSubmit'),
-    })) void submit(play);
+    }) && owner === writer.current) void submit(play);
   }
 
   const requestPause = useCallback(async () => {
@@ -215,21 +251,25 @@ export default function ExamRunner() {
 
     submittingRef.current = true;
     setBusy(true);
+    const owner = writer.current;
     const snapshot = clock.pause(current);
     latest.current = snapshot;
     try {
       await pendingWrite.current;
-      await saveActiveExam(snapshot);
+      if (owner !== writer.current) return;
+      const saved = await saveActiveExam({ ...snapshot, revision: owner.revision });
+      owner.revision = saved.revision;
       committed.current = snapshot;
       navigate('/', { replace: true });
-    } catch {
+    } catch (failure) {
+      if (recoverConflict(failure)) return;
       submittingRef.current = false;
       setBusy(false);
       setError('runner.saveError');
       if (snapshot.blueprint.durationSec > 0 && Date.now() >= snapshot.deadline) void submit();
       else if (questionId && document.visibilityState !== 'hidden') clock.start(questionId);
     }
-  }, [clock, confirm, navigate, questionId, submit, t]);
+  }, [clock, confirm, navigate, questionId, submit, t, recoverConflict]);
 
   useBackHandler('exam', () => { void requestPause(); }, loading || !!attemptId);
 
@@ -319,7 +359,7 @@ export default function ExamRunner() {
           {t('study.pause')}
         </button>}
         end={<div className="exam-bar-tools">
-          {exam.blueprint.durationSec > 0 && <ExamCountdown key={exam.attemptId} attemptId={exam.attemptId} deadline={exam.deadline}
+          {exam.blueprint.durationSec > 0 && <ExamCountdown key={`${exam.attemptId}-${recovery}`} attemptId={exam.attemptId} deadline={exam.deadline}
             durationSec={exam.blueprint.durationSec} onExpire={expire} />}
           <button type="button" className="btn small" ref={scratchTrigger} aria-label={t('scratch.title')}
             aria-haspopup="dialog" aria-expanded={scratchOpen} disabled={busy} onClick={() => setScratchOpen(true)}>

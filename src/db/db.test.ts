@@ -19,7 +19,7 @@ import {
 import publishedHistory from '../../public/packs/history-001.json';
 import publishedManifest from '../../public/packs/manifest.json';
 import { getQuestions } from './questions';
-import { finishExam, getActiveExam, saveActiveExam, startDiagnosticExam, startExam, startFormExam, startWeeklyExam } from './examSession';
+import { clearActiveExam, ExamChangedError, finishExam, getActiveExam, saveActiveExam, startDiagnosticExam, startExam, startFormExam, startWeeklyExam } from './examSession';
 import {
   activateFinalMonthPlan, appendCourseRevisionTasks, applyReplan, clearPlannerData, getActiveCommitment,
   getPlanTasks, getTasksForDate, ReplanPreviewChangedError, saveCommitmentAndPlan, togglePlanTaskDone,
@@ -639,9 +639,9 @@ describe('exam transactions', () => {
     expect(exam.questionIds).toContain(packQuestion.id);
     expect(exam.questionIds).not.toContain('diagnostic-unverified');
     exam.timeSpentMsByQuestion = { [packQuestion.id]: 3207 };
-    await saveActiveExam(exam);
+    const saved = await saveActiveExam(exam);
     expect(validateBackupPayload(await exportProgressBackup()).data.activeExam[0].timeSpentMsByQuestion).toEqual({ [packQuestion.id]: 3207 });
-    const attempt = await finishExam(exam);
+    const attempt = await finishExam(saved);
     expect(attempt.mode).toBe('diagnostic');
     const before = await exportProgressBackup();
     expect(before.schemaVersion).toBe(3);
@@ -695,16 +695,51 @@ describe('exam transactions', () => {
     expect(await getActiveExam()).toEqual(exam);
   });
 
+  it('rejects stale saves, submission and discard while retaining the latest answers', async () => {
+    const original = await startExam(blueprint);
+    const id = original.questionIds[0];
+    const saved = await saveActiveExam({ ...original, answers: { [id]: 0 } });
+    await expect(saveActiveExam({ ...original, currentIndex: 1 })).rejects.toBeInstanceOf(ExamChangedError);
+    await expect(clearActiveExam(original)).rejects.toBeInstanceOf(ExamChangedError);
+    await expect(finishExam(original)).rejects.toBeInstanceOf(ExamChangedError);
+    expect(await db.attempts.count()).toBe(0);
+    expect(await getActiveExam()).toEqual(saved);
+    await clearActiveExam(saved);
+    await expect(finishExam(saved)).rejects.toBeInstanceOf(ExamChangedError);
+    expect(await db.attempts.count()).toBe(0);
+  });
+
+  it('does not reject an answer because another tab wrote only the clock', async () => {
+    const exam = await startExam(blueprint);
+    const id = exam.questionIds[0];
+    await saveActiveExam({ ...exam, questionTimesMs: { [id]: 1000 } });
+    const saved = await saveActiveExam({ ...exam, answers: { [id]: 0 } });
+    expect(saved.answers[id]).toBe(0);
+    expect(saved.questionTimesMs?.[id]).toBe(1000);
+  });
+
+  it('allows exactly one writer for a revision and protects a replacement exam', async () => {
+    const exam = await startExam(blueprint);
+    const writes = await Promise.allSettled([0, 1].map(i =>
+      saveActiveExam({ ...exam, answers: { [exam.questionIds[0]]: i } })));
+    expect(writes.filter(r => r.status === 'fulfilled')).toHaveLength(1);
+    const saved = (await getActiveExam())!;
+    const replacement = await startExam(blueprint, saved.attemptId);
+    await expect(finishExam(saved)).rejects.toBeInstanceOf(ExamChangedError);
+    expect(await getActiveExam()).toEqual(replacement);
+  });
+
   it('grades once across concurrent submissions, preserves a newer exam, and only queues answered-wrong questions', async () => {
     await db.open();
     const exam = await startExam(blueprint);
     exam.questionIds = [question.id, otherQuestion.id];
     exam.answers = { [question.id]: question.options.findIndex((option) => !option.correct) };
     exam.questionTimes = { [question.id]: 2.8, [otherQuestion.id]: 1.1 };
-    const newer = await startExam(blueprint, exam.attemptId);
     const finishedAt = exam.startedAt + 5000;
     const [first, second] = await Promise.all([finishExam(exam, finishedAt), finishExam(exam, finishedAt)]);
     expect(second).toEqual(first);
+    const newer = await startExam(blueprint, null);
+    expect(await finishExam(exam, finishedAt)).toEqual(first);
     expect(await db.attempts.toArray()).toEqual([first]);
     expect(await db.activeExam.toArray()).toEqual([newer]);
     expect(await db.answers.toArray()).toEqual([

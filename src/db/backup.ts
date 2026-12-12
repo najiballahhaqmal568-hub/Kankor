@@ -1,3 +1,4 @@
+import { backupCode, isBackupCode } from '../lib/studentProfiles';
 import { BANK_VERSION } from '../data/bank';
 import { isCalcClubRecordList, type CalcClubRecord } from '../data/calcClub';
 import type { PlanCommitment, PlanTask } from '../data/plannerSchema';
@@ -32,6 +33,7 @@ export interface KankorBackupV1 {
   schemaVersion: 1;
   exportedAt: number;
   bankVersion: number;
+  ownerCode?: string;
   data: {
     attempts: Attempt[];
     answers: Omit<AnswerRecord, 'id'>[];
@@ -205,6 +207,7 @@ const legacyTables: Record<keyof KankorBackupV1['data'], TableShape> = {
     },
     optional: {
       challengeId: isChallengeId,
+      revision: (value) => typeof value === 'string' && /^[a-f0-9]{32}$/.test(value),
       questionTimes: (value) => mapOf(value, seconds),
       timeSpentMsByQuestion: (value) => mapOf(value, integer),
       questionTimesMs: (value) => mapOf(value, integer),
@@ -269,6 +272,11 @@ const recallTable: TableShape = {
   },
 };
 
+const backupPreferences: Check = value => shape(value, {}, {
+  theme: isTheme, hapticsEnabled: enabled => typeof enabled === 'boolean', soundEnabled: enabled => typeof enabled === 'boolean',
+  highContrast: enabled => typeof enabled === 'boolean', lineSpacing: isLineSpacing,
+});
+
 export function validateBackupPayload(raw: unknown): KankorBackupV3 {
   if (!isRecord(raw) || (raw.schemaVersion !== 1 && raw.schemaVersion !== 2 && raw.schemaVersion !== 3)) {
     throw new BackupValidationError('backup.invalidStructure');
@@ -293,10 +301,10 @@ export function validateBackupPayload(raw: unknown): KankorBackupV3 {
         ...(schemaVersion === 3 && { savedChoices: () => true, calcClubRecords: isCalcClubRecordList, lessonStars: Array.isArray }),
       } : {},
     ),
-  }, schemaVersion >= 2 ? { preferences: (value) => shape(value, {}, {
-    theme: isTheme, hapticsEnabled: (enabled) => typeof enabled === 'boolean', soundEnabled: (enabled) => typeof enabled === 'boolean',
-    highContrast: (enabled) => typeof enabled === 'boolean', lineSpacing: isLineSpacing,
-  }) } : {})) {
+  }, {
+    ownerCode: isBackupCode,
+    ...(schemaVersion >= 2 && { preferences: backupPreferences }),
+  })) {
     throw new BackupValidationError('backup.invalidStructure');
   }
 
@@ -417,20 +425,24 @@ export async function exportProgressBackup(): Promise<KankorBackupV3> {
   const theme = getSavedTheme();
   const mistakeReflections = getMistakeReflections();
   return {
-    format: 'kankor-backup', schemaVersion: 3, exportedAt: Date.now(), bankVersion: BANK_VERSION,
+    format: 'kankor-backup', schemaVersion: 3, ownerCode: backupCode(), exportedAt: Date.now(), bankVersion: BANK_VERSION,
     data: { ...data, ...(mistakeReflections.length > 0 && { mistakeReflections: [...mistakeReflections] }) },
     preferences: { ...(theme && { theme }), hapticsEnabled: getHapticsEnabled(), soundEnabled: getSoundEnabled(), ...getReadingPreferences() },
   };
 }
 
-export async function importProgressBackup(jsonText: string): Promise<void> {
+export async function importProgressBackup(
+  jsonText: string,
+  approve?: (ownerCode?: string) => Promise<boolean>,
+): Promise<void | false> {
   let raw: unknown;
   try {
     raw = JSON.parse(jsonText);
   } catch {
     throw new BackupValidationError('backup.invalidJson');
   }
-  const { data, preferences } = validateBackupPayload(raw);
+  const { data, preferences, ownerCode } = validateBackupPayload(raw);
+  if (approve && !await approve(ownerCode)) return false;
   await db.transaction('rw', [...progressTables, db.meta], async () => {
     await clearProgressTables();
     await db.attempts.bulkAdd(data.attempts);

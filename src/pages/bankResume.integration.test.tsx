@@ -164,15 +164,15 @@ it('asks before replacing a draft that contains answers', async () => {
   await clickButton('Bank route');
   await ready(() => expect(done('a[href="/bank?view=all"]')).not.toBeNull());
   await click(done('a[href="/bank?view=all"]'));
-  await ready(() => expect(done('.bank-row')).not.toBeNull());
+  await ready(() => expect(done('button.bank-row')).not.toBeNull());
 
-  await click(done('.bank-row'));
+  await click(done('button.bank-row'));
   await ready(() => expect(done('[role="alertdialog"] h2')?.textContent).toBe(t('bank.replaceDraft')));
   await clickButton(t('common.cancel'), done('[role="alertdialog"]')!);
   await ready(() => expect(done('[role="alertdialog"]')).toBeNull());
   expect((await draft()).sessionId).toBe(original.sessionId);
 
-  await click(done('.bank-row'));
+  await click(done('button.bank-row'));
   await ready(() => expect(done('[role="alertdialog"]')).not.toBeNull());
   await clickButton(t('bank.startPractice'), done('[role="alertdialog"]')!);
   await ready(() => expect(qStem()).toBeDefined());

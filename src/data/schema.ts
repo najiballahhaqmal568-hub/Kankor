@@ -191,6 +191,8 @@ export interface Attempt {
 
 /** وضعیت آزمونِ در جریان (برای ادامه بعد از بستن اپ) */
 export interface ActiveExam {
+  /** Opaque token for optimistic concurrency. Legacy drafts have no token. */
+  revision?: string;
   attemptId: string;
   mode: ExamMode;
   blueprint: ExamBlueprint;

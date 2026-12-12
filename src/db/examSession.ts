@@ -124,20 +124,54 @@ export async function getActiveExam(): Promise<ActiveExam | undefined> {
   return db.activeExam.toCollection().first();
 }
 
-export async function saveActiveExam(active: ActiveExam): Promise<void> {
-  // به‌روزرسانی با کلید فعلی، تا یک تب قدیمی آزمون پاک‌شده را دوباره نسازد.
-  await db.transaction('rw', db.activeExam, async () => {
-    if (!(await db.activeExam.get(active.attemptId))) {
-      throw new Error('این آزمون دیگر فعال نیست.');
+export class ExamChangedError extends Error {
+  constructor(readonly current?: ActiveExam) {
+    super('The saved exam has changed');
+  }
+}
+
+// Call only inside the transaction that writes, discards or grades the attempt.
+async function checkRevision(active: ActiveExam) {
+  const saved = await db.activeExam.get(active.attemptId);
+  if (!saved || saved.revision !== active.revision) throw new ExamChangedError(saved);
+  return saved;
+}
+
+function preserveElapsedTime(active: ActiveExam, prior: ActiveExam): ActiveExam {
+  if (!prior.questionTimesMs) return active;
+  const questionTimesMs = { ...active.questionTimesMs };
+  for (const [id, ms] of Object.entries(prior.questionTimesMs)) {
+    questionTimesMs[id] = Math.max(ms, questionTimesMs[id] ?? 0);
+  }
+  return { ...active, questionTimesMs };
+}
+
+export async function saveActiveExam(active: ActiveExam): Promise<ActiveExam> {
+  return db.transaction('rw', db.activeExam, async () => {
+    const prior = await checkRevision(active);
+    // Clock checkpoints alone should never invalidate another tab's next answer.
+    const checkpoint = prior.currentIndex === active.currentIndex &&
+      JSON.stringify(prior.answers) === JSON.stringify(active.answers) &&
+      JSON.stringify(prior.flagged) === JSON.stringify(active.flagged) &&
+      JSON.stringify(prior.fiftyFiftyQuestionIds) === JSON.stringify(active.fiftyFiftyQuestionIds);
+    const saved = { ...preserveElapsedTime(active, prior) };
+    if (!checkpoint) {
+      saved.revision = Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, '0')).join('');
+    } else if (!prior.revision) {
+      delete saved.revision;
     }
-    await db.activeExam.put(active);
+    await db.activeExam.put(saved);
+    return saved;
   });
 }
 
-export async function clearActiveExam(attemptId: string): Promise<void> {
-  await db.activeExam.delete(attemptId);
-  clearExamScratch(attemptId);
-  clearExamOptionElimination(attemptId);
+export async function clearActiveExam(active: ActiveExam): Promise<void> {
+  await db.transaction('rw', db.activeExam, async () => {
+    await checkRevision(active);
+    await db.activeExam.delete(active.attemptId);
+  });
+  clearExamScratch(active.attemptId);
+  clearExamOptionElimination(active.attemptId);
 }
 
 /** ثبت کارنامه و صف مرور در یک تراکنش، حتی با ثبت هم‌زمان در چند تب */
@@ -145,6 +179,7 @@ export async function finishExam(active: ActiveExam, now = Date.now()): Promise<
   const saved = await db.transaction('rw', db.attempts, db.answers, db.srsCards, db.activeExam, db.questions, async () => {
     const existing = await db.attempts.get(active.attemptId);
     if (existing) return existing;
+    const prior = await checkRevision(active);
 
     const questions = await getExamQuestions(active.mode, active.questionIds);
     if (!questions.length || questions.length !== active.questionIds.length) {
@@ -158,7 +193,7 @@ export async function finishExam(active: ActiveExam, now = Date.now()): Promise<
       { startedAt: active.startedAt, finishedAt: Math.max(active.startedAt,
         active.blueprint.durationSec ? Math.min(now, active.deadline) : now) },
       active.questionTimes,
-      { ...active.timeSpentMsByQuestion, ...active.questionTimesMs },
+      { ...active.timeSpentMsByQuestion, ...preserveElapsedTime(active, prior).questionTimesMs },
     );
     const flagged = new Set(active.flagged);
     const fiftyFifty = new Set(active.fiftyFiftyQuestionIds);

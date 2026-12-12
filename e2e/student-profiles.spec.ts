@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { t } from '../src/lib/i18n';
 
@@ -93,3 +94,56 @@ test('Back stays within the current learner even after a switch from a direct ha
   await expect(page).toHaveURL(/#\/$/);
   await expect(page.locator('.home-learner bdi')).toHaveText('سارا');
 });
+
+for (const lang of ['fa-AF', 'ps-AF'] as const) {
+  test(`offline backup names and restore confirmation distinguish two learners in ${lang}`, async ({ page, context }) => {
+    const profiles = page.locator('#student-profiles');
+    const nameProfile = async (action: 'rename' | 'create', value: string) => {
+      await profiles.locator(`[data-profile-action="${action}"]`).click();
+      await profiles.locator('input').fill(value);
+      await profiles.locator('[data-profile-action="submit"]').click();
+    };
+    const download = async () => {
+      await page.locator('.settings-advanced > summary').click();
+      await page.locator('summary').getByText(t('settings.backupRestore', undefined, lang), { exact: true }).click();
+      const result = page.waitForEvent('download');
+      await page.getByRole('button', { name: t('settings.downloadBackup', undefined, lang) }).click();
+      return result;
+    };
+    await page.addInitScript((locale) => {
+      if (!localStorage.getItem('kankor-lang')) localStorage.setItem('kankor-lang', locale);
+    }, lang);
+    await page.goto('/#/settings');
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+    await context.setOffline(true);
+    await profiles.locator('summary').click();
+    await nameProfile('rename', 'مریم');
+    await expect(profiles.locator('summary')).toContainText('مریم');
+    const first = await download();
+    await nameProfile('create', 'احمد');
+    await page.getByRole('button', { name: t('onboarding.skip', undefined, lang), exact: true }).click();
+    await expect(page.locator('.home-learner bdi')).toHaveText('احمد');
+    await page.goto('/#/settings');
+    const second = await download();
+    expect(first.suggestedFilename()).not.toBe(second.suggestedFilename());
+    expect(first.suggestedFilename()).not.toContain('مریم');
+    expect(second.suggestedFilename()).not.toContain('احمد');
+    await page.locator('input[accept=".json,application/json"]').setInputFiles(await first.path());
+    const dialog = page.getByRole('alertdialog');
+    await expect(dialog).toContainText('مریم');
+    await expect(dialog).toContainText('احمد');
+    expect(await dialog.evaluate(el => el.scrollWidth)).toBeLessThanOrEqual(320);
+    await dialog.getByRole('button', { name: t('common.cancel', undefined, lang), exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+    const legacy = JSON.parse(await readFile(await first.path(), 'utf8'));
+    delete legacy.ownerCode;
+    await page.locator('input[accept=".json,application/json"]').setInputFiles({
+      name: 'legacy.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(legacy)),
+    });
+    await expect(dialog).toContainText(t('settings.unknownOwner', undefined, lang));
+    await expect(dialog).toContainText('احمد');
+    await dialog.getByRole('button', { name: t('common.cancel', undefined, lang), exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(profiles.locator('summary')).toContainText('احمد');
+  });
+}

@@ -4,9 +4,10 @@ import { afterEach, expect, it } from 'vitest';
 import { ALL_QUESTIONS } from '../data/bank';
 import { CUTOFFS_1405 } from '../data/cutoffs';
 import { getCorrectIndex } from '../data/schema';
+import { findBackupOwner, renameProfile } from '../lib/studentProfiles';
 import { applyTheme, getSavedTheme } from '../lib/theme';
 import { createDuelCode, DUEL_ALL } from '../logic/duelEngine';
-import { exportProgressBackup, importProgressBackup } from './backup';
+import { BackupValidationError, exportProgressBackup, importProgressBackup, validateBackupPayload } from './backup';
 import { replaceCalcClubRecords } from './calcClubRecords';
 import { db } from './db';
 import { finishExam, startDuelExam } from './examSession';
@@ -70,4 +71,19 @@ it('round-trips the integrated release and restores the original v1 and v2 progr
   expect(await db.questionReports.count()).toBe(1);
   expect(await db.questions.count()).toBe(pool.length);
   expect(db.verno).toBe(9);
+});
+
+it('recognizes local backups without exporting the learner name and accepts older anonymous files', async () => {
+  await db.open();
+  await renameProfile('default', 'مریم');
+  const backup = await exportProgressBackup();
+  const { ownerCode, ...legacy } = backup;
+  expect(ownerCode).toMatch(/^[a-f0-9]{12}$/);
+  expect((await exportProgressBackup()).ownerCode).toBe(ownerCode);
+  expect(JSON.stringify(backup)).not.toContain('مریم');
+  expect(findBackupOwner(ownerCode)?.name).toBe('مریم');
+  expect(findBackupOwner(validateBackupPayload(legacy).ownerCode)).toBeUndefined();
+  expect(() => validateBackupPayload({ ...backup, ownerCode: 'invalid' })).toThrow(BackupValidationError);
+  localStorage.clear();
+  expect(findBackupOwner(ownerCode)).toBeUndefined();
 });

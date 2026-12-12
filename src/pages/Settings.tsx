@@ -14,6 +14,7 @@ import ReadingSize from '../components/ReadingSize';
 import StudentProfiles from '../components/StudentProfiles';
 import { applyReadingPreferences, useReadingPreferences } from '../lib/readingPreferences';
 import { applyTheme, useTheme, type Theme } from '../lib/theme';
+import { CURRENT_PROFILE_ID, findBackupOwner, getProfiles } from '../lib/studentProfiles';
 import { BackupValidationError, clearAllProgress, exportProgressBackup, importProgressBackup } from '../db/backup';
 import { clearPlanDraft } from '../lib/planDraft';
 import { useConfirmSheet } from '../components/ConfirmSheet';
@@ -61,12 +62,12 @@ export default function Settings() {
   };
 
   const runProgressAction = (
-    action: () => Promise<void>, success: TranslationKey, failure: TranslationKey,
+    action: () => Promise<void | false>, success: TranslationKey, failure: TranslationKey,
     authorize?: () => Promise<boolean>,
   ) => runExclusive(async () => {
     setFeedback(null);
     try {
-      await action();
+      if (await action() === false) return;
       setFeedback({ ok: true, message: success });
     } catch (error) {
       setFeedback({ ok: false, message: error instanceof BackupValidationError ? error : failure });
@@ -80,7 +81,7 @@ export default function Settings() {
     try {
       const link = document.createElement('a');
       link.href = url;
-      link.download = `kankor-backup-${new Date(backup.exportedAt).toISOString().slice(0, 10)}.json`;
+      link.download = `kankor-backup-${new Date(backup.exportedAt).toISOString().slice(0, 10)}-${backup.ownerCode}.json`;
       document.body.append(link);
       link.click();
       link.remove();
@@ -94,12 +95,24 @@ export default function Settings() {
     event.currentTarget.value = '';
     if (!file) return;
     void runProgressAction(async () => {
-      await importProgressBackup(await file.text());
+      const result = await importProgressBackup(await file.text(), ownerCode => {
+        const source = findBackupOwner(ownerCode);
+        const destination = getProfiles().find(profile => profile.id === CURRENT_PROFILE_ID);
+        return confirm({
+          title: t('settings.restoreBackup'),
+          description: <>
+            {t('settings.backupSource')} <bdi>{source ? source.name || t('profiles.first') : t('settings.unknownOwner')}</bdi>
+            {ownerCode && <> · <bdi dir="ltr">{ownerCode}</bdi></>}<br />
+            {t('settings.backupDestination')} <bdi>{destination?.name || t('profiles.first')}</bdi><br />
+            {source && source.id !== CURRENT_PROFILE_ID && <><strong>{t('settings.differentOwner')}</strong><br /></>}
+            {t('settings.restoreConfirm')}
+          </>,
+          confirmLabel: t('settings.restoreBackup'), variant: 'destructive',
+        });
+      });
+      if (result === false) return false;
       clearPlanDraft();
-    }, 'settings.restoreDone', 'settings.restoreError', () => confirm({
-      title: t('settings.restoreBackup'), description: t('settings.restoreConfirm'),
-      confirmLabel: t('settings.restoreBackup'), variant: 'destructive',
-    }));
+    }, 'settings.restoreDone', 'settings.restoreError');
   };
 
   const clearProgress = () => runProgressAction(async () => {
