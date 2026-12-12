@@ -44,11 +44,13 @@ function indexMastery<Q extends MasteryQuestion>({ questions, answers, srsCards,
 function measureNode(questions: readonly MasteryQuestion[], answers: readonly StudyEvidence[],
   dueByQuestion: ReadonlyMap<string, number>, nowMs: number) {
   let correct = 0;
+  let independentCorrect = 0;
   let previouslyMastered = false;
   for (const [index, answer] of answers.entries()) {
     correct += Number(answer.correct);
+    independentCorrect += Number(answer.correct && !answer.guessed);
     const count = index + 1;
-    if (count >= MIN_MASTERY_ANSWERS && correct / count >= MASTERY_ACCURACY) previouslyMastered = true;
+    if (count >= MIN_MASTERY_ANSWERS && independentCorrect / count >= MASTERY_ACCURACY) previouslyMastered = true;
   }
   const attempts = answers.length;
   const accuracy = attempts ? correct / attempts : undefined;
@@ -59,7 +61,7 @@ function measureNode(questions: readonly MasteryQuestion[], answers: readonly St
   if (!questions.length) status = 'no_content';
   else if (!attempts) status = 'unstarted';
   else if (previouslyMastered && (overdue || inactive)) status = 'rusting';
-  else if (attempts >= MIN_MASTERY_ANSWERS && correct / attempts >= MASTERY_ACCURACY) status = 'mastered';
+  else if (attempts >= MIN_MASTERY_ANSWERS && independentCorrect / attempts >= MASTERY_ACCURACY) status = 'mastered';
   else status = 'fragile';
   return { status, attempts, accuracy, lastPracticedAt, installedQuestionCount: questions.length,
     realFormCount: questions.filter(({ source_type }) => source_type === 'kankor_form').length };

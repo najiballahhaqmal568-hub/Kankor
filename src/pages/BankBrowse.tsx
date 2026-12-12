@@ -1,7 +1,7 @@
 import BankNavigation from '../components/BankNavigation';
 import { ForwardBadge } from '../components/ChromeIcon';
 import { ContextBackLink } from '../components/ContextNavigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router-dom';
 import { CURRICULUM_GRADES } from '../data/curriculum';
@@ -16,7 +16,7 @@ import { isNativePlatform } from '../platform/native';
 
 import RecallShelf from './RecallShelf';
 
-export function BankGrades() {
+export function BankGrades({ resume }: { resume?: ReactNode }) {
   const { t, lang } = useI18n();
   const gradeCounts = useLiveQuery(() => Promise.all(CURRICULUM_GRADES.map(async (grade) => {
     const counts = await getQuestionCountsBySubject(undefined, 'bank', undefined, grade);
@@ -25,6 +25,7 @@ export function BankGrades() {
   return (
     <div className="reading-list stack">
       <BankNavigation current="/bank" showCalculation heading={<h1 className="page-title">{t('bank.title')}</h1>} />
+      {resume}
       <h2 className="bank-choice-heading">{t('bank.chooseGrade')}</h2>
       <ul className="bank-tile-grid bank-grade-grid">
         {CURRICULUM_GRADES.map((grade, index) => (
@@ -54,7 +55,7 @@ export function BankGrades() {
   );
 }
 
-export function BankSubjects({ grade }: { grade: GradeLevel }) {
+export function BankSubjects({ grade, resume }: { grade: GradeLevel; resume?: ReactNode }) {
   const { t, lang, subjectLabel } = useI18n();
   const [retry, setRetry] = useState(0);
   const [catalog, setCatalog] = useState<PackCatalog | null>();
@@ -129,6 +130,7 @@ export function BankSubjects({ grade }: { grade: GradeLevel }) {
           <ContextBackLink compact to="/bank" label="bank.changeGrade" />
         </div>
       } />
+      {resume}
       <h2 className="bank-choice-heading">{t('bank.chooseSubject')}</h2>
       {database === undefined && <p className="muted" role="status">{t('common.loading')}</p>}
       {database === null && <p role="alert">{t('bank.loadError')}</p>}

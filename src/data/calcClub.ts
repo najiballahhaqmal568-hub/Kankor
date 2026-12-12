@@ -6,6 +6,17 @@ export type CalcCategory = typeof CALC_CATEGORIES[number];
 export const CALC_ROUND_SIZE = 10;
 export const CALC_PACE_TARGET_SECONDS = 60;
 
+const categoryByNode = new Map<string, CalcCategory>([
+  ['math-10-trigonometry', 'trig_angles'],
+  ['math-10-logarithms', 'logs_exponents'],
+  ['phys-10-measurement', 'units_chem'],
+  ['chem-11-solutions', 'units_chem'],
+]);
+
+export function calcCategoryForNode(nodeId: string): CalcCategory {
+  return categoryByNode.get(nodeId) ?? 'fast_percent_digits';
+}
+
 export interface CalcClubRecord {
   category: CalcCategory;
   correct: number;

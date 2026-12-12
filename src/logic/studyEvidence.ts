@@ -1,6 +1,6 @@
 import type { AnswerRecord } from '../data/schema';
 
-export type StudyEvidence = Pick<AnswerRecord, 'questionId' | 'selectedIndex' | 'correct' | 'answeredAt' | 'mistakeTag' | 'mistakeTaggedAt'> &
+export type StudyEvidence = Pick<AnswerRecord, 'questionId' | 'selectedIndex' | 'correct' | 'answeredAt' | 'guessed' | 'mistakeTag' | 'mistakeTaggedAt'> &
   Partial<Pick<AnswerRecord, 'subject'>>;
 
 /** Input order breaks timestamp ties and survives backup export and restore. */

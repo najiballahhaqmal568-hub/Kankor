@@ -35,10 +35,15 @@ function StarButton({ card, nodeId, saved }: { card: FormulaBlankCard; nodeId: s
   </div>;
 }
 
-export function FormulaRecallCard({ card, nodeId, saved }: { card: FormulaBlankCard; nodeId: string; saved: boolean | undefined }) {
+export function FormulaRecallCard({ card, nodeId, saved, startInRecall = false }: {
+  card: FormulaBlankCard;
+  nodeId: string;
+  saved?: boolean;
+  startInRecall?: boolean;
+}) {
   const { t, lang } = useI18n();
   const heading = useId();
-  const [testing, setTesting] = useState(false);
+  const [testing, setTesting] = useState(startInRecall);
   const [picked, setPicked] = useState<string>();
   const selectedWrong = card.distractors.find(({ text }) => text === picked);
   const options = card.distractors.map(({ text }) => text);
@@ -50,9 +55,10 @@ export function FormulaRecallCard({ card, nodeId, saved }: { card: FormulaBlankC
     setTesting(!testing);
   }
 
-  return <article id={`formula-${card.id}`} tabIndex={-1} aria-labelledby={heading} className="inset-group group-content stack lesson-card">
+  return <article id={startInRecall ? undefined : `formula-${card.id}`} tabIndex={-1} aria-labelledby={heading}
+    className="inset-group group-content stack lesson-card">
     <h3 id={heading}><MathText text={faNum(briefText(card.title, lang))} /></h3>
-    <StarButton card={card} nodeId={nodeId} saved={saved} />
+    {!startInRecall && <StarButton card={card} nodeId={nodeId} saved={saved} />}
     <p className="lesson-equation"><LessonFormula text={testing && picked === undefined ? card.clozeExpression : card.expression} /></p>
     {!testing && <p className="small muted"><MathText text={faNum(briefText(card.note, lang))} /></p>}
     {testing && <>

@@ -24,13 +24,14 @@ export function computeSurvivalBooklet({ questions, answers, srsCards, nowMs }: 
     const wrong = history.filter(({ correct }) => !correct);
     const lastWrong = wrong[wrong.length - 1];
     if (lastWrong?.selectedIndex == null) return [];
-    const lastIsCorrect = history[history.length - 1].correct;
+    const lastAnswer = history[history.length - 1];
+    const lastIsCorrect = lastAnswer.correct;
     const recent = history.slice(-RECOVERY_STREAK);
-    const recovered = recent.length === RECOVERY_STREAK && recent.every(({ correct }) => correct);
+    const recovered = recent.length === RECOVERY_STREAK && recent.every(({ correct, guessed }) => correct && !guessed);
     const card = cards.get(questionId);
     // Quality zero is a new card. Failing a scheduled review or resetting a card writes 1 or 2.
     const hard = card && (card.easiness <= HARD_CARD_EASINESS || (card.lastQuality > 0 && card.lastQuality < 3));
-    if (recovered || (wrong.length < 2 && (lastIsCorrect || !hard))) return [];
+    if (recovered || (wrong.length < 2 && ((lastIsCorrect && !lastAnswer.guessed) || !hard))) return [];
     const latestTagged = wrong.reduce<StudyEvidence | undefined>((latest, answer) => {
       if (!answer.mistakeTag) return latest;
       const taggedAt = answer.mistakeTaggedAt ?? answer.answeredAt ?? 0;

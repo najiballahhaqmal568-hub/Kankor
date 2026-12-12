@@ -3,6 +3,7 @@ import { isMistakeTag, type AnswerRecord, type MistakeTag, type Question } from 
 import { computeMistakeDna } from '../logic/mistakeAnalytics';
 import { reviewCard } from '../logic/sm2';
 import type { MistakeReflection, StudyMistakeReflection } from '../lib/mistakeReflection';
+import { scheduleGuessedReview } from './reviewQueue';
 
 export function isWrongAnswer(answer: AnswerRecord): boolean {
   return answer.selectedIndex != null && answer.correct === false;
@@ -13,11 +14,12 @@ export function createStudyAnswerSession(): string {
 }
 
 export function studyMistakeAnswer(
-  attemptId: string, question: Question, selectedIndex: number, studyContext: 'practice' | 'review',
+  attemptId: string, question: Question, selectedIndex: number, studyContext: 'practice' | 'review', guessed = false,
 ): AnswerRecord {
   return {
     attemptId, questionId: question.id, subject: question.subject, topic: question.topic, selectedIndex,
     correct: question.options[selectedIndex]?.correct === true, studyContext, timeSpentSec: 0,
+    ...(guessed && studyContext === 'practice' && question.source_type !== 'kankor_form' && { guessed: true }),
   };
 }
 
@@ -26,11 +28,14 @@ export function getMistakeAnswer(attemptId: string, questionId: string) {
 }
 
 export function recordStudyResponse(answer: AnswerRecord, now = Date.now(), repair = false) {
-  return db.transaction('rw', repair ? [db.answers, db.srsCards] : [db.answers], async () => {
+  const guessedCorrect = answer.studyContext === 'practice' && answer.guessed === true && answer.correct;
+  return db.transaction('rw', repair || guessedCorrect ? [db.answers, db.srsCards] : [db.answers], async () => {
     const saved = await getMistakeAnswer(answer.attemptId, answer.questionId);
     if (saved?.answeredAt !== undefined) return;
     await db.answers.put({ ...saved, ...answer, answeredAt: now });
-    if (repair && answer.correct) {
+    if (guessedCorrect) {
+      await scheduleGuessedReview(answer.questionId, answer.subject, now);
+    } else if (repair && answer.correct) {
       const card = await db.srsCards.get(answer.questionId);
       if (card && card.dueDate <= now) {
         const updated = { ...card, ...reviewCard(card, 4, now) };

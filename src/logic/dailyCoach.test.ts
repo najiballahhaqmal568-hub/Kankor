@@ -11,10 +11,18 @@ const withRoi = { ...withPlan, quickWin };
 const withRust = { ...withRoi, rustingNodesCount: 2 };
 const withDue = { ...withRust, dueReviewCount: 5 };
 
+const withPractice = { ...withDue, activePractice: { answered: 3, total: 10 } };
+
 describe('the single daily coach action', () => {
   it('resumes an unfinished exam before all other work', () => {
-    expect(pickNextBestAction({ ...withDue, activeExam: { answered: 0, total: 16 } }))
+    expect(pickNextBestAction({ ...withPractice, activeExam: { answered: 0, total: 16 } }))
       .toMatchObject({ kind: 'resume_exam', to: '/exam/run', params: { count: 0, total: 16 } });
+  });
+
+  it('resumes saved practice before due review', () => {
+    expect(pickNextBestAction(withPractice)).toMatchObject({
+      kind: 'resume_practice', to: '/bank?resume=1', params: { count: 3, total: 10 },
+    });
   });
 
   it('opens due review before repair, ROI and the plan', () => {

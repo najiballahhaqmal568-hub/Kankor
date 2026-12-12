@@ -64,7 +64,7 @@ function ReviewCard({ question, card, onGrade, scratchPages, saving, saveError }
           solutionOnly={solutionOnly}
           hints={{ level: hintLevel, onAdvance: setHintLevel, onSolve: () => setSolutionOnly(true) }}
           mistakeFeedback={selected != null && !correct &&
-            <MistakeCausePicker answer={studyMistakeAnswer(sessionId, question, selected, 'review')} />}
+            <MistakeCausePicker answer={studyMistakeAnswer(sessionId, question, selected, 'review')} question={question} />}
           onSelect={savingAnswer ? undefined : async (index) => {
             if (selectedRef.current) return;
             selectedRef.current = true;

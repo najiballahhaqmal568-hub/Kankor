@@ -10,6 +10,7 @@ import { ALL_CURRICULUM_NODES, getCurriculumNode } from '../data/curriculum';
 import { db } from '../db/db';
 import { getActiveExam } from '../db/examSession';
 import { getActiveCommitment, getTasksForDate } from '../db/planner';
+import { readPracticeDraftStatus } from '../db/practiceDraft';
 import { getDueCount } from '../db/reviewQueue';
 import { readStudyActivity } from '../db/studyActivity';
 import { loadStudyEvidence } from '../db/studyEvidence';
@@ -31,13 +32,15 @@ import { computeSurvivalBooklet } from '../logic/survivalBooklet';
 async function readHome(today: string) {
   const now = Date.now();
   return db.transaction('r', [db.activeExam, db.attempts, db.answers, db.srsCards, db.questions, db.commitments, db.planTasks, db.meta, db.practiceRecalls], async () => {
-    const [active, due, plan, activity, evidence] = await Promise.all([
-      getActiveExam(), getDueCount(now), getActiveCommitment(), readStudyActivity(), loadStudyEvidence(now),
+    const [active, due, plan, activity, evidence, practice] = await Promise.all([
+      getActiveExam(), getDueCount(now), getActiveCommitment(), readStudyActivity(), loadStudyEvidence(now), readPracticeDraftStatus(),
     ]);
+    const activePractice = practice.status === 'ready'
+      ? { answered: practice.draft.answers.length, total: practice.draft.questionIds.length } : undefined;
     const todayTask = plan && (await getTasksForDate(plan.id, today)).find(({ status }) => status === 'pending');
     const mastery = computeMasteryMap({ ...evidence, nodes: ALL_CURRICULUM_NODES });
     const installedTopics = new Set(evidence.questions.map(({ subject, topic }) => JSON.stringify([subject, topic])));
-    const roi = !active && !due && !mastery.rustingCount && evidence.attempts.length
+    const roi = !active && !activePractice && !due && !mastery.rustingCount && evidence.attempts.length
       ? await loadStudyRoi(now, installedTopics) : undefined;
 
     for (const attempt of evidence.attempts) {
@@ -68,11 +71,11 @@ async function readHome(today: string) {
       totalAnswers: Math.max(totalAnswers, evidence.answers.length), hasActiveExam: !!active,
       weeklySolvedCount, stubbornCount, daysUntilExam: upcoming?.daysRemaining, finalMonthActive,
     });
-    const hasHistory = !!(active || evidence.attempts.length || totalAnswers || evidence.answers.length || plan ||
+    const hasHistory = !!(active || activePractice || evidence.attempts.length || totalAnswers || evidence.answers.length || plan ||
       readPlanDraft() || evidence.srsCards.length || await db.commitments.count() || await db.planTasks.count() ||
       await db.practiceRecalls.count());
     return {
-      active, due, plan, todayTask, hasHistory, rustingNodesCount: mastery.rustingCount, quickWin: roi?.bestQuickWin,
+      active, activePractice, due, plan, todayTask, hasHistory, rustingNodesCount: mastery.rustingCount, quickWin: roi?.bestQuickWin,
       activity, week, weeklySolvedCount, surface, hasPracticeQuestions: evidence.questions.length > 0,
     };
   });
@@ -111,6 +114,7 @@ export default function Home() {
   const task = context?.todayTask;
   const firstDay = context?.surface.isFirstDay;
   const mission = context && pickNextBestAction({
+    activePractice: context.activePractice,
     activeExam: active && {
       answered: active.questionIds.filter((id) => active.answers[id] != null).length,
       total: active.questionIds.length,
@@ -161,7 +165,7 @@ export default function Home() {
           <>
             <p className="muted num-tabular home-mission-copy">{t(
               shortReview ? 'surface.reviewQueue'
-                : firstDay && context.hasPracticeQuestions ? 'surface.firstPractice' : mission.subtitle, params,
+                : firstDay && mission.kind === 'starter_practice' && context.hasPracticeQuestions ? 'surface.firstPractice' : mission.subtitle, params,
             )}</p>
             <Link className="btn btn-primary home-study-primary" to={shortReview ? '/review?batch=short' : mission.to}>
               <span>{shortReview ? t('surface.shortReview', { count: faNum(SHORT_REVIEW_LIMIT, lang) }) : t(mission.title, params)}</span>

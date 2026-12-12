@@ -55,6 +55,17 @@ export async function enqueueOrResetWrong(
   });
 }
 
+export function scheduleGuessedReview(questionId: string, subject: SubjectId, now: number): Promise<void> {
+  return db.transaction('rw', db.srsCards, async () => {
+    const existing = await db.srsCards.get(questionId);
+    const card = existing ?? newDueCard(questionId, subject, now);
+    const scheduled = reviewCard(card, 2, now);
+    if (!existing || scheduled.dueDate < existing.dueDate) {
+      await db.srsCards.put({ ...card, ...scheduled });
+    }
+  });
+}
+
 export function getDueCards(now = Date.now()): Promise<SrsCard[]> {
   return db.transaction('r', db.srsCards, db.questions, async () => {
     const cards = await db.srsCards.where('dueDate').belowOrEqual(now).toArray();

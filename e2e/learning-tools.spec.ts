@@ -92,6 +92,57 @@ test('offline practice and review preserve both explanations, draw locally, and 
   await expect.poll(async () => (await readCard(page, question.id))?.lastQuality).toBe(2);
   expect((await readCard(page, question.id))?.lastMistakeAt).toBe(before?.lastMistakeAt);
   expect(await page.locator('html').evaluate((html) => html.scrollWidth)).toBeLessThanOrEqual(320);
+  await page.goto('/');
+  await expect(page.locator('.home-mission [role=progressbar]')).toHaveAttribute('aria-valuenow', '2');
+});
+
+test('repair a mistake offline without losing the answer or adding to the daily goal', async ({ page }) => {
+  const question = await openQuestionOffline(page);
+  const wrong = question.options.findIndex((option) => !option.correct);
+  await page.locator('.question-view .option').nth(wrong).click();
+  await page.getByRole('button', { name: 'تردید بین دو گزینه', exact: true }).click();
+  const compare = page.getByRole('button', { name: 'دو گزینه را مقایسه کنید' });
+  await compare.click();
+  const repair = page.getByRole('dialog');
+  await expect(repair.locator('.is-wrong-selected')).toContainText(question.options[wrong].why_wrong!);
+  await expect(repair.locator('.is-correct')).toContainText(question.explanation);
+  await page.keyboard.press('Escape');
+  await expect(compare).toBeFocused();
+  await page.getByRole('button', { name: 'اشتباه محاسبه', exact: true }).click();
+  await page.getByRole('button', { name: 'تمرین کوتاه محاسبه', exact: true }).click();
+  await repair.locator('.calc-options button').first().click();
+  await expect(repair.locator('.calc-feedback')).toBeVisible();
+  expect(await repair.evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(320);
+  await page.keyboard.press('Escape');
+  await expect(repair).toHaveCount(0);
+  await expect(page.locator('.is-wrong-selected')).toContainText(question.options[wrong].why_wrong!);
+  await page.goto('/');
+  await expect(page.locator('.home-mission [role=progressbar]')).toHaveAttribute('aria-valuenow', '1');
+});
+
+test('a matched formula opens in recall mode and cancelling replacement keeps the saved answer', async ({ page, context }) => {
+  const bank = JSON.parse(await readFile('src/data/bank/questions.json', 'utf8')) as { questions: Question[] };
+  const question = bank.questions.find(({ id }) => id === 'rahnamoon-1405-q30')!;
+  await page.goto('/#/bank?' + new URLSearchParams({ subject: question.subject, topic: question.topic }));
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await context.setOffline(true);
+  await page.locator('.bank-row').filter({ hasText: question.question }).first().click();
+  await page.locator('.question-view .option').nth(question.options.findIndex((option) => !option.correct)).click();
+  await page.getByRole('button', { name: 'فراموشی فرمول/نکته', exact: true }).click();
+  const practice = page.getByRole('button', { name: 'یادآوری فورمول' });
+  await practice.click();
+  const dialog = page.getByRole('dialog');
+  await dialog.locator('.lesson-options button').first().click();
+  await expect(dialog.locator('.lesson-wrong-options')).toBeVisible();
+  expect(await dialog.evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(320);
+  await page.keyboard.press('Escape');
+  await expect(practice).toBeFocused();
+  await page.goBack();
+  await page.locator('.bank-row').filter({ hasNotText: question.question }).first().click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'انصراف' }).click();
+  await page.getByRole('link', { name: 'ادامهٔ تمرین' }).click();
+  await expect(page.locator('.question-stem')).toHaveText(question.question);
+  await expect(practice).toBeVisible();
 });
 
 test('seeing the full solution does not record an answer or start a scored recap', async ({ page }) => {

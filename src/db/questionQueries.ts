@@ -2,7 +2,7 @@ import Dexie from 'dexie';
 import { ALL_CURRICULUM_NODES, CURRICULUM_GRADES, getCurriculumByGrade, getCurriculumNode } from '../data/curriculum';
 import { compareCurriculumTopics, computeQuestionFacets } from '../data/facets';
 import type { Difficulty, ExamBlueprint, GradeLevel, Question, QuestionSourceType, SubjectId } from '../data/schema';
-import { FULL_EXAM_DURATION_SEC, FULL_EXAM_MAX_QUESTIONS } from '../data/subjects';
+import { bookletSectionFor, FULL_EXAM_DURATION_SEC, FULL_EXAM_MAX_QUESTIONS } from '../data/subjects';
 import { buildDiagnosticBlueprintFromCounts } from '../logic/planner';
 import { shuffle } from '../logic/examEngine';
 import type { BankScope } from '../lib/bankFilters';
@@ -204,10 +204,46 @@ export async function queryQuestionsPage(filter: QuestionPageFilter, database = 
   });
 }
 
-export function samplePracticeQuestions(
-  filter: QuestionFilters & { excludeIds?: ReadonlySet<string>; chapterRef?: string; verifiedNodeId?: string },
-  limit: number, database = db,
-): Promise<Question[]> {
+type PracticeFilters = QuestionFilters & { excludeIds?: ReadonlySet<string>; chapterRef?: string; verifiedNodeId?: string };
+
+async function sampleMixedPracticeIds(filter: PracticeFilters, count: number, database: typeof db): Promise<string[]> {
+  const { excludeIds, ...filters } = filter;
+  const subjectKeys = await database.questions.orderBy('subject').uniqueKeys();
+  const installedSubjects = subjectKeys.filter((key): key is string => typeof key === 'string');
+  const subjectPools = await Promise.all(installedSubjects.map(async (subject) => {
+    const keys = await matchingQuestions({ ...filters, subject }, database).primaryKeys();
+    return { subject, keys: excludeIds?.size ? keys.filter((id) => !excludeIds.has(id)) : keys };
+  }));
+  const byGroup = new Map<ReturnType<typeof bookletSectionFor>, string[][]>();
+  for (const { subject, keys } of subjectPools) {
+    if (!keys.length) continue;
+    const group = bookletSectionFor(subject);
+    const pools = byGroup.get(group) ?? [];
+    pools.push(keys);
+    byGroup.set(group, pools);
+  }
+
+  // Give each available group one slot per round and rotate through its subjects.
+  // Shuffle both orders so a partial round does not always favor the same subjects.
+  let groups = shuffle([...byGroup.values()]).map((pools) => shuffle(pools));
+  const selected: string[] = [];
+  while (selected.length < count && groups.length) {
+    for (const pools of groups) {
+      const keys = pools.shift()!;
+      const index = Math.floor(Math.random() * keys.length);
+      selected.push(keys[index]);
+      // Remove the chosen ID in constant time without shuffling the whole pool.
+      keys[index] = keys[keys.length - 1];
+      keys.pop();
+      if (keys.length) pools.push(keys);
+      if (selected.length === count) break;
+    }
+    groups = groups.filter((pools) => pools.length > 0);
+  }
+  return shuffle(selected);
+}
+
+export function samplePracticeQuestions(filter: PracticeFilters, limit: number, database = db): Promise<Question[]> {
   const { chapterRef, excludeIds, verifiedNodeId } = filter;
   const eligible = (question: Question) =>
     (!verifiedNodeId || (question.verified && question.curriculum_node_id === verifiedNodeId)) &&
@@ -224,8 +260,11 @@ export function samplePracticeQuestions(
       });
       return selected;
     }
-    const keys = await matchingQuestions(filter, database).and(eligible).primaryKeys();
-    const selected = shuffle(keys).slice(0, count);
+    const mixed = (!filter.subject || filter.subject === 'all') &&
+      (!filter.topic || filter.topic === 'all') && !filter.group && !filter.formId && !chapterRef && !verifiedNodeId;
+    const selected = mixed
+      ? await sampleMixedPracticeIds(filter, count, database)
+      : shuffle(await matchingQuestions(filter, database).and(eligible).primaryKeys()).slice(0, count);
     return (await questions.bulkGet(selected)).filter((question): question is Question => question !== undefined);
   });
 }

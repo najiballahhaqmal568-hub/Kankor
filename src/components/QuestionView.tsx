@@ -32,6 +32,7 @@ interface Props {
   gradedOnSelect?: boolean;
   mistakeFeedback?: ReactNode;
   hints?: HintControls;
+  guess?: { checked: boolean; onChange: (checked: boolean) => void; disabled?: boolean };
   solutionOnly?: boolean;
 }
 
@@ -51,6 +52,7 @@ export default function QuestionView({
   gradedOnSelect,
   mistakeFeedback,
   hints,
+  guess,
   solutionOnly = false,
 }: Props) {
   const { lang, t, subjectLabel, difficultyLabel } = useI18n();
@@ -102,6 +104,13 @@ export default function QuestionView({
       {question.diagram?.placement !== 'above-stem' && diagram}
 
       {canUseHints && <HintLadder question={question} removed={hintRemoved} contentLang={contentLang} {...hints} />}
+      {guess && !revealed && question.source_type !== 'kankor_form' && (
+        <label className="question-guess small">
+          <input type="checkbox" checked={guess.checked} disabled={guess.disabled || !onSelect}
+            onChange={(event) => guess.onChange(event.currentTarget.checked)} />
+          {t('question.guessed')}
+        </label>
+      )}
       <div className="options">
         {question.options.map((opt, i) => {
           const isCorrect = i === correctIndex;

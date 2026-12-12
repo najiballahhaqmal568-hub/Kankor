@@ -158,6 +158,8 @@ export interface AnswerRecord {
   answeredAt?: number;
   /** Practice and review answers use a local session ID in attemptId. */
   studyContext?: 'practice' | 'review';
+  /** Set only when the learner marked a Bank practice answer as a guess. */
+  guessed?: true;
   /** Topic snapshot for reports after a pack is removed. */
   topic?: string;
 }

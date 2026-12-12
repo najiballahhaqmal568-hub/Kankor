@@ -1,7 +1,7 @@
 import { ContextBackLink } from '../components/ContextNavigation';
 import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import MathText from '../components/MathText';
+import CalcExercise from '../components/CalcExercise';
 import { StudyBar, StudyDock, useStudyStart } from '../components/StudyControls';
 import { CALC_CATEGORIES, CALC_ROUND_SIZE, type CalcCategory, type CalcClubRecord } from '../data/calcClub';
 import { getCalcClubRecords, saveCalcClubRecord } from '../db/calcClubRecords';
@@ -11,10 +11,6 @@ import { useI18n } from '../lib/i18n';
 import { generateCalcDrill, type CalcDrillQuestion } from '../logic/calcClubEngine';
 import { ScratchpadControl } from '../components/Scratchpad';
 import type { ScratchPages } from '../logic/scratchpad';
-
-function Formula({ text }: { text: string }) {
-  return <MathText text={'$' + text + '$'} />;
-}
 
 function pauseClock(clock: { elapsedMs: number; startedAt?: number }) {
   if (clock.startedAt === undefined) return;
@@ -38,7 +34,6 @@ export default function CalcClub() {
   const clock = useRef<{ elapsedMs: number; startedAt?: number }>({ elapsedMs: 0 });
   const [scratchPages] = useState<ScratchPages>(() => new Map());
   const resultHeading = useRef<HTMLHeadingElement>(null);
-  const feedbackHeading = useRef<HTMLHeadingElement>(null);
   const question = questions[index];
   const revealed = selection !== undefined;
   const running = !!question && !result;
@@ -69,10 +64,8 @@ export default function CalcClub() {
     if (result) {
       resultHeading.current?.focus();
       resultHeading.current?.scrollIntoView?.({ block: 'start' });
-    } else if (revealed) {
-      feedbackHeading.current?.focus();
     }
-  }, [result, revealed]);
+  }, [result]);
 
   function begin(category: CalcCategory) {
     scratchPages.clear();
@@ -145,8 +138,6 @@ export default function CalcClub() {
   });
 
   if (running) {
-    const selected = selection === undefined ? undefined : question.options[selection];
-    const otherTraps = question.options.filter((option) => !option.correct && option !== selected);
     return (
       <div className="study-session calc-session" ref={study.ref}>
         <StudyBar index={index} total={questions.length} completed={index + Number(revealed)}
@@ -160,47 +151,7 @@ export default function CalcClub() {
           <div className="study-question question-view calc-question stack" key={question.id} ref={study.questionRef} tabIndex={-1}
             data-turn={study.direction}>
             <p className="muted small">{t(`calc.category.${question.category}`)}</p>
-            <h2>{t(question.promptKey)}</h2>
-            <p className="calc-expression"><Formula text={question.expression} /></p>
-            <div className="options calc-options">
-              {question.options.map((option, position) => (
-                <button key={option.text} type="button" disabled={revealed}
-                  className={`option${revealed && option.correct ? ' option-correct' : selected === option ? ' option-wrong' : ''}`}
-                  onClick={() => answer(position)} aria-pressed={selected === option}>
-                  <span className="option-label">{faNum(position + 1)}</span>
-                  <span className="option-text"><Formula text={option.text} /></span>
-                  <span className="option-mark" aria-label={revealed && option.correct ? t('report.correctAnswers') : undefined}>
-                    {revealed && (option.correct ? '✓' : selected === option ? '✕' : '')}
-                  </span>
-                </button>
-              ))}
-            </div>
-            {revealed && (
-              <div className="explanations calc-feedback">
-                <section className="explanation-callout">
-                  <h3 ref={feedbackHeading} tabIndex={-1}>{t('calc.shortcut')}</h3>
-                  <p><MathText text={t(question.shortcutKey, question.shortcutParams)} /></p>
-                  {question.shortcutExpression && <p><Formula text={question.shortcutExpression} /></p>}
-                </section>
-                {!!selected?.whyWrongKey && (
-                  <section className="explanation is-wrong-selected">
-                    <h3>{t('calc.trap')}</h3>
-                    <p><MathText text={t(selected.whyWrongKey, selected.whyWrongParams)} /></p>
-                  </section>
-                )}
-                <details>
-                  <summary>{t('calc.otherTraps')}</summary>
-                  <ul className="calc-traps">
-                    {otherTraps.map((option) => option.whyWrongKey && (
-                      <li key={option.text}>
-                        <strong><Formula text={option.text} /></strong>
-                        <p><MathText text={t(option.whyWrongKey, option.whyWrongParams)} /></p>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              </div>
-            )}
+            <CalcExercise question={question} selection={selection} onAnswer={answer} />
           </div>
         </div>
         <StudyDock>

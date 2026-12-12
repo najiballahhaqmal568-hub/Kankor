@@ -1,10 +1,11 @@
 import BankNavigation from '../components/BankNavigation';
 import ChromeIcon from '../components/ChromeIcon';
+import { useConfirmSheet } from '../components/ConfirmSheet';
 import { ContextBackLink } from '../components/ContextNavigation';
 import EmptyState from '../components/EmptyState';
 import { useI18n } from '../lib/i18n';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { getCurriculumBySubject, getCurriculumNode, resolveCurriculumNodeId } from '../data/curriculum';
 import {
@@ -16,6 +17,10 @@ import GradeLabel from '../components/GradeLabel';
 import LessonLink from '../components/LessonLink';
 import MathText from '../components/MathText';
 import { loadPracticeRecall, schedulePracticeRecall, type RecallSession } from '../db/practiceRecall';
+import {
+  PracticeDraftChangedError, preparePracticeDraftStart, readPracticeDraftStatus, startPracticeDraft,
+  type PracticeDraftContext, type PracticeDraftStatus,
+} from '../db/practiceDraft';
 import PracticeResult from './PracticeResult';
 import { BankGrades, BankSubjects } from './BankBrowse';
 import type { PracticeRun } from '../logic/practiceResult';
@@ -34,6 +39,7 @@ import Skeleton, { SkeletonBar } from '../components/Skeleton';
 
 const PAGE_SIZE = 20;
 const FOLLOW_UP_SIZE = 5;
+const RESUME_PATH = '/bank?resume=1';
 const SCOPE_LABELS = { all: 'common.all', saved: 'bank.saved', recentMistakes: 'bank.recentMistakes' } as const;
 
 function BankListSkeleton() {
@@ -115,22 +121,76 @@ function BankSearch({ search, onSearch }: { search: string; onSearch: (value: st
 
 export default function Bank() {
   const [params] = useSearchParams();
+  const { key } = useLocation();
   const retry = params.get('retry');
   if (retry) return <RetryPractice key={retry} attemptId={retry} />;
   const recallId = params.get('recall');
   if (recallId) return <BankRecall key={recallId} id={recallId} />;
+  if (params.get('resume') === '1') return <BankResume key={key} />;
   const filters = readBankFilters(params);
   const formId = params.get('formId')?.trim() || undefined;
   const autoPractice = params.get('practice') === '1';
   if (!formId && !autoPractice && filters.subject === 'all' && filters.scope === 'all' &&
       !filters.group && params.get('view') !== 'all') {
-    return filters.grade ? <BankSubjects key={filters.grade} grade={filters.grade} /> : <BankGrades />;
+    const resume = <BankResumeLink />;
+    return filters.grade ? <BankSubjects key={filters.grade} grade={filters.grade} resume={resume} /> : <BankGrades resume={resume} />;
   }
   const requested = Number(params.get('count'));
   const practiceCount = autoPractice && Number.isInteger(requested) && requested >= 1 && requested <= 30
     ? requested : PAGE_SIZE;
   return <BankPractice key={params.toString()} initialFilters={filters} formId={formId}
-    autoPractice={autoPractice} practiceCount={practiceCount} />;
+    autoKey={autoPractice ? params.toString() : undefined} practiceCount={practiceCount} />;
+}
+
+function BankResumeLink() {
+  const { t } = useI18n();
+  const saved = useLiveQuery(() => readPracticeDraftStatus().catch(() => undefined), []);
+  if (!saved || saved.status === 'missing') return null;
+  return <div><Link className="btn btn-primary" to={RESUME_PATH}>{t('bank.resumePractice')}</Link></div>;
+}
+
+function draftBrowsePath({ grade, subject, topic }: PracticeDraftContext) {
+  const params = new URLSearchParams({ view: 'all' });
+  if (grade) params.set('grade', String(grade));
+  if (subject !== 'all') params.set('subject', subject);
+  if (topic !== 'all') params.set('topic', topic);
+  return `/bank?${params}`;
+}
+
+function BankResume() {
+  const { t } = useI18n();
+  const [saved, setSaved] = useState<PracticeDraftStatus | 'error'>();
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    let active = true;
+    void readPracticeDraftStatus().then((value) => { if (active) setSaved(value); })
+      .catch(() => { if (active) setSaved('error'); });
+    return () => { active = false; };
+  }, [retry]);
+
+  if (saved === undefined) return <p className="muted" role="status">{t('common.loading')}</p>;
+  if (saved !== 'error' && saved.status === 'ready') {
+    const { grade, subject, topic } = saved.draft.context;
+    return <BankPractice initialFilters={{ grade, subject, topic, scope: 'all' }}
+      practiceCount={PAGE_SIZE} resumeSession={saved} />;
+  }
+  const unavailable = saved !== 'error' && saved.status === 'unavailable';
+  return (
+    <div className="reading-list stack">
+      <h1 className="page-title">{t('bank.resumePractice')}</h1>
+      <p className="card" role={saved === 'error' ? 'alert' : 'status'}>
+        {t(saved === 'error' ? 'bank.loadError' : unavailable ? 'bank.practiceDraftUnavailable' : 'bank.practiceDraftMissing')}
+      </p>
+      <div className="row">
+        <Link className="btn" to="/bank" replace>{t('context.backBank')}</Link>
+        {unavailable && <Link className="btn" to="/settings#packs">{t('packs.title')}</Link>}
+        {saved === 'error' && <button className="btn" type="button" onClick={() => {
+          setSaved(undefined);
+          setRetry((value) => value + 1);
+        }}>{t('common.retry')}</button>}
+      </div>
+    </div>
+  );
 }
 
 function BankRecall({ id }: { id: string }) {
@@ -148,7 +208,7 @@ function BankRecall({ id }: { id: string }) {
     const node = getCurriculumNode(recall.session.task.nodeId);
     const sample = recall.session.questions[0];
     const initialFilters = { scope: 'all' as const, subject: sample.subject, grade: node?.grade, topic: sample.topic };
-    return <BankPractice initialFilters={initialFilters} autoPractice={false} practiceCount={PAGE_SIZE} recallSession={recall.session} />;
+    return <BankPractice initialFilters={initialFilters} practiceCount={PAGE_SIZE} recallSession={recall.session} />;
   }
 
   return (
@@ -167,12 +227,14 @@ function BankRecall({ id }: { id: string }) {
   );
 }
 
-function BankPractice({ initialFilters, formId, autoPractice, practiceCount, recallSession }: {
-  initialFilters: ReturnType<typeof readBankFilters>; formId?: string; autoPractice: boolean; practiceCount: number;
+function BankPractice({ initialFilters, formId, autoKey, practiceCount, recallSession, resumeSession }: {
+  initialFilters: ReturnType<typeof readBankFilters>; formId?: string; autoKey?: string; practiceCount: number;
   recallSession?: RecallSession;
+  resumeSession?: Extract<PracticeDraftStatus, { status: 'ready' }>;
 }) {
   const { t, subjectLabel, difficultyLabel } = useI18n();
   const navigate = useNavigate();
+  const confirm = useConfirmSheet();
   const { grade } = initialFilters;
   const [subject, setSubject] = useState<SubjectId | 'all'>(initialFilters.subject);
   const gradeScope = grade && subject !== 'all' && !formId ? {
@@ -186,7 +248,7 @@ function BankPractice({ initialFilters, formId, autoPractice, practiceCount, rec
   const [group, setGroup] = useState(initialFilters.group);
   const reflections = useMistakeReflections();
   const recentReflections = scope === 'recentMistakes' ? reflections : undefined;
-  const [selectedSource, setSelectedSource] = useState<QuestionSourceFilter>(grade ? 'bank' : 'all');
+  const [selectedSource, setSelectedSource] = useState<QuestionSourceFilter>(resumeSession?.draft.context.sourceType ?? (grade ? 'bank' : 'all'));
   const sourceType = formId ? 'kankor_form' : selectedSource;
 
   const [search, setSearch] = useState('');
@@ -194,42 +256,50 @@ function BankPractice({ initialFilters, formId, autoPractice, practiceCount, rec
   const [page, setPage] = useState(1);
   const [queryVersion, setQueryVersion] = useState(0);
   const [starting, setStarting] = useState(false);
-  const [practiceError, setPracticeError] = useState(false);
+  const [practiceError, setPracticeError] = useState<'bank.loadError' | 'bank.practiceDraftChanged'>();
   const startLock = useRef(false);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
 
   const settleSearch = useCallback((value: string) => {
     setSearch(value);
     setPage(1);
   }, []);
 
-  const [practice, setPractice] = useState<readonly Question[] | null>(recallSession?.questions ?? null);
+  const [practice, setPractice] = useState<readonly Question[] | null>(resumeSession?.questions ?? recallSession?.questions ?? null);
+  const [activeDraft, setActiveDraft] = useState(resumeSession?.draft);
   const [recall, setRecall] = useState(recallSession?.task);
   const [completed, setCompleted] = useState<PracticeRun>();
   const precedingAnswers = useRef<ReadonlyMap<string, number>>();
-  const seenInSeries = useRef(new Set(recallSession?.task.questionIds));
+  const seenInSeries = useRef(new Set(resumeSession?.draft.questionIds ?? recallSession?.task.questionIds));
   const autoStarted = useRef(false);
 
+  // The resume route already has its questions and returns to a separate browse route.
+  const browsing = !resumeSession;
   const facetKey = JSON.stringify([sourceType, formId, grade, queryVersion]);
-  const queriedFacets = useLiveQuery(async () => ({
+  const queriedFacets = useLiveQuery(async () => !browsing ? undefined : ({
     key: facetKey, result: await getQuestionFacets(undefined, sourceType, formId, grade).catch(() => null),
-  }), [facetKey]);
+  }), [browsing, facetKey]);
   const facets = queriedFacets?.key === facetKey ? queriedFacets.result : undefined;
   const counts = useMemo(() => facets ? facetSubjectCounts(facets) : facets, [facets]);
   const filter = { subject, topic, difficulty, grade, sourceType, formId, search, scope, group, cause: scope === 'recentMistakes' ? cause : undefined };
   const queryKey = JSON.stringify([filter, page, queryVersion]);
-  const queried = useLiveQuery(async () => ({
+  const queried = useLiveQuery(async () => !browsing ? undefined : ({
     key: queryKey,
     result: await queryQuestionsPage({ ...filter, page, pageSize: PAGE_SIZE }).catch(() => null),
-  }), [queryKey, recentReflections]);
+  }), [browsing, queryKey, recentReflections]);
   const result = queried?.key === queryKey ? queried.result : undefined;
   const resultLabel = result ? t('bank.matchCount', { count: faNum(result.totalCount) }) : undefined;
-  useAnnouncement(!practice && (!autoPractice || autoStarted.current || result?.totalCount === 0) &&
+  useAnnouncement(!practice && (!autoKey || autoStarted.current || result?.totalCount === 0) &&
     counts !== null ? resultLabel : undefined, JSON.stringify(filter));
   const shownIds = useMemo(() => result?.items.map(({ id }) => id) ?? [], [result]);
-  const bookmarks = useLiveQuery(async () => ({
+  const bookmarks = useLiveQuery(async () => !browsing ? undefined : ({
     ids: shownIds,
     records: shownIds.length ? await db.questionBookmarks.bulkGet(shownIds).catch(() => undefined) : [],
-  }), [shownIds]);
+  }), [browsing, shownIds]);
   const totalPages = Math.max(1, Math.ceil((result?.totalCount ?? 0) / PAGE_SIZE));
 
   useEffect(() => {
@@ -269,19 +339,43 @@ function BankPractice({ initialFilters, formId, autoPractice, practiceCount, rec
     return true;
   }
 
-  async function startRandomPractice() {
+  async function launchPractice(load: () => readonly Question[] | Promise<readonly Question[]>, single?: Question, automatic = false) {
     if (startLock.current) return;
     startLock.current = true;
     setStarting(true);
-    setPracticeError(false);
+    setPracticeError(undefined);
     try {
-      const questions = await samplePracticeQuestions(filter, practiceCount);
-      if (questions.length) startPractice(questions);
-    } catch {
-      setPracticeError(true);
+      const canSave = !recallSession && !formId && !group && scope === 'all' && sourceType !== 'kankor_form';
+      const existing = canSave ? await preparePracticeDraftStart() : undefined;
+      if (!mounted.current) return;
+      if (automatic && existing && existing.status !== 'missing' && existing.draft.autoKey === autoKey) {
+        navigate(RESUME_PATH, { replace: true });
+        return;
+      }
+      const questions = await load();
+      if (!mounted.current || !questions.length) return;
+      if (!existing || sourceType === 'kankor_form' || questions.some(({ source_type }) => source_type === 'kankor_form')) {
+        startPractice(questions);
+        return;
+      }
+      if (existing.status !== 'missing' && existing.draft.answers.length && !await confirm({
+        title: t('bank.replaceDraft'), description: t('bank.replaceDraftBody'),
+        confirmLabel: t('bank.startPractice'), variant: 'destructive',
+      })) return;
+      if (!mounted.current) return;
+      const context: PracticeDraftContext = {
+        grade: grade ?? (single && getCurriculumNode(single.curriculum_node_id)?.grade),
+        subject: single?.subject ?? subject, topic: single?.topic ?? topic,
+        lessonId: single?.curriculum_node_id ?? selectedLessonId, sourceType,
+      };
+      await startPracticeDraft(questions.map(({ id }) => id), context,
+        existing.status === 'missing' ? existing.revision : existing.draft.revision, automatic ? autoKey : undefined);
+      if (mounted.current) navigate(RESUME_PATH, { replace: automatic });
+    } catch (error) {
+      if (mounted.current) setPracticeError(error instanceof PracticeDraftChangedError ? 'bank.practiceDraftChanged' : 'bank.loadError');
     } finally {
       startLock.current = false;
-      setStarting(false);
+      if (mounted.current) setStarting(false);
     }
   }
 
@@ -303,14 +397,18 @@ function BankPractice({ initialFilters, formId, autoPractice, practiceCount, rec
   }
 
   useEffect(() => {
-    if (!autoPractice || autoStarted.current || !result?.totalCount) return;
+    if (!autoKey || autoStarted.current || !result) return;
     autoStarted.current = true;
-    void startRandomPractice();
-  }, [autoPractice, result, startRandomPractice]);
+    void launchPractice(() => result.totalCount ? samplePracticeQuestions(filter, practiceCount) : [], undefined, true);
+  }, [autoKey, result, launchPractice]);
 
   if (practice) {
-    return <PracticeSession questions={practice} enableHints={!formId} recall={recall} onLeaveRecall={() => navigate('/bank')} onEnd={(run) => {
+    return <PracticeSession questions={practice} enableHints={!formId} enableGuess={!!activeDraft} draft={activeDraft}
+      onPause={() => { if (mounted.current) navigate('/', { replace: true }); }}
+      recall={recall} onLeaveRecall={() => navigate('/bank')} onEnd={(run) => {
       if (run.answers.size > 0) setCompleted({ ...run, previousAnswers: precedingAnswers.current });
+      else if (activeDraft) navigate(draftBrowsePath(activeDraft.context), { replace: true });
+      setActiveDraft(undefined);
       setRecall(undefined);
       setPractice(null);
     }} />;
@@ -318,11 +416,15 @@ function BankPractice({ initialFilters, formId, autoPractice, practiceCount, rec
 
   if (completed) {
     return <PracticeResult run={completed} scope={gradeScope} returnHome={!!recallSession}
-      onClose={() => { if (recallSession) navigate('/bank'); else setCompleted(undefined); }}
+      onClose={() => {
+        if (recallSession) navigate('/bank');
+        else if (resumeSession) navigate(draftBrowsePath(resumeSession.draft.context), { replace: true });
+        else setCompleted(undefined);
+      }}
       onRepeat={(questions) => startPractice(questions, completed.answers, true)} onFresh={startFreshPractice}
-      onSchedule={async ({ sample, title, lesson }) => (await schedulePracticeRecall({
+      onSchedule={async ({ sample, title, lesson, recallEvidence }) => (await schedulePracticeRecall({
         sample, title, chapterRef: lesson ? sample.chapter_ref.trim() : undefined, sourceType, formId,
-        excludeIds: new Set(seenInSeries.current),
+        excludeIds: new Set(seenInSeries.current), evidence: recallEvidence,
       }))?.dueAt} />;
   }
 
@@ -357,6 +459,7 @@ function BankPractice({ initialFilters, formId, autoPractice, practiceCount, rec
           </div>
         } search={searchField} />
       )}
+      {!formId && <BankResumeLink />}
 
       <fieldset className="bank-filters" disabled={starting}>
         {!formId && (
@@ -443,7 +546,7 @@ function BankPractice({ initialFilters, formId, autoPractice, practiceCount, rec
       </fieldset>
 
       {!formId && <LessonLink nodeId={selectedLessonId} />}
-      {practiceError && <p className="card" role="alert">{t('bank.loadError')}</p>}
+      {practiceError && <p className="card" role="alert">{t(practiceError)}</p>}
       {result === null || counts === null || activeFacets === null ? (
         <div className="card stack">
           <p role="alert">{t('bank.loadError')}</p>
@@ -456,7 +559,8 @@ function BankPractice({ initialFilters, formId, autoPractice, practiceCount, rec
           <div className="row spread bank-result-heading">
             <span className="muted num-tabular">{resultLabel}</span>
             {result.totalCount > 0 && (
-              <button type="button" className="btn btn-primary" disabled={starting} onClick={startRandomPractice}>
+              <button type="button" className="btn btn-primary" disabled={starting}
+                onClick={() => void launchPractice(() => samplePracticeQuestions(filter, practiceCount))}>
                 {starting ? t('common.loading') : gradeScope ? t('bank.startScopedPractice', gradeScope) : t('bank.startPractice')}
               </button>
             )}
@@ -489,7 +593,7 @@ function BankPractice({ initialFilters, formId, autoPractice, practiceCount, rec
                 return (
                   <li key={question.id}>
                     <button type="button" className="bank-row quiet-link inset-row" disabled={starting}
-                      onClick={() => startPractice([question])}>
+                      onClick={() => void launchPractice(() => [question], question)}>
                       <span>
                         <span className="bank-stem"><MathText text={question.question} search={searchKey} /></span>
                         <span className="bank-card-meta">

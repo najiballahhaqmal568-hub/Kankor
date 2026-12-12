@@ -358,6 +358,21 @@
   line-height: inherit;
 }
 
+.question-guess {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--tap-target);
+  cursor: pointer;
+}
+
+.question-guess input {
+  inline-size: 1em;
+  block-size: 1em;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
 .math-inline {
   display: inline;
   direction: ltr;
@@ -2870,6 +2885,22 @@
   text-align: center;
   line-height: 1.4;
 }
+
+.mistake-picker > .btn,
+.mistake-repair-content .btn {
+  min-inline-size: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.mistake-repair-content {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.mistake-repair-content h2 { font-size: var(--fs-lg); }
+.mistake-repair-content h3 { margin: 0; font-size: var(--fs-base); }
+.mistake-repair-content .calc-feedback { margin-block-start: 0; }
 
 .study-coach { min-block-size: 6rem; border-inline-start: 3px solid var(--accent-ink); }
 .study-chart { display: grid; gap: var(--space-3); min-inline-size: 0; }

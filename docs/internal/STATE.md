@@ -123,10 +123,10 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Ingest Gates #3 and #4 | Curriculum validation and normalized/near-duplicate stem checks active |
 | Dexie and external pack manifest | Dexie v9 and progress backup v3. Voice notes stay outside JSON. Manifest schema 1 with SHA-256 and exact byte sizes. `history-001` v9 contains 312 questions in 454,969 bytes. The manifest and shard are excluded from precache. |
 | Wayfinder Ticket 004 | Closed |
-| `npm run test` | 706 passed across 74 files, 0 failures |
-| `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox precaches 35 entries. `packs/**` and `download.html` stay outside precache. Production assets exclude DevFactory. |
+| `npm run test` | 734 passed across 80 files, 0 failures |
+| `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox precaches 34 entries (1,454.97 KiB). `packs/**` and `download.html` stay outside precache. Production assets exclude DevFactory. |
 | `npm run cap:sync` | Default Android build and sync passed with 0 errors and 0 chunk-size warnings. The package check verified the landing page byte-for-byte, the History shard and SHA-256 manifest, and the absence of DevFactory and Workbox. Stage 2B separately verified slim packaging. |
-| `npm run test:e2e` | 33 existing Chromium smoke tests and 2 lesson scenarios passed against the production preview. Mobile scenarios use a 320 px viewport. |
+| `npm run test:e2e` | 39 Chromium tests passed against the production preview, including 4 new offline practice scenarios at 320 px. |
 | Android Java compile | Gradle 8.11.1 `:app:compileDebugJavaWithJavac` passed on JDK 21 with Android SDK 35. The native toolchain reported existing `flatDir` warnings and a cloud metrics diagnostic. |
 | Standalone download page | 8,341 UTF-8 bytes. Included in web and Android builds outside precache. |
 | Android APK workflow | All 3 workflows passed actionlint 1.7.7 and YAML validation. All 15 Bash steps passed syntax checks. The synchronized Android assets passed the CI packaging gate. The missing-secrets check exited 1 for a version tag and preserved the optional manual debug path. A signed APK and live release await real signing credentials and a version tag. |
@@ -192,6 +192,18 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 - [x] Verified that the public shard matches the canonical source and preserves all 291 previous questions in order. The shard has 312 verified questions, with 86 in Grade 10 and 226 in Grade 11. All 391 tests passed across 18 files. Both production builds include the shard, and the web precache has 26 entries and excludes packs.
 - [x] Chromium at 320 px updated the installed History pack from v8 to v9, showed 226 Grade 11 questions, and confirmed a new question and its explanations were available in IndexedDB after an offline reload.
 
+## Grade 11 History batch 04, questions 050–100
+
+- [x] Prepared the Pass 1 review instructions and Pass 2 blind prompt in the shared `kankor-history-11` download folder. Verified all 51 IDs and the order of the four options in each question.
+- [x] Matched 050 to the previously quarantined question 350. Documented the bank key conflicts in 062 and 065, the missing options in 095 and 098, and the 31 rows without textbook quotations. No matches were found against published stems at the factory threshold.
+- [ ] Obtain both independent passes with the complete textbook, including printed pages 111–112 and 115–120. Check the original bank for the two missing options before re-auditing any repaired question.
+
+## Grade 11 History batch 05, questions 001–051
+
+- [x] Prepared the Pass 1 review instructions and Pass 2 blind prompt in the shared `kankor-history-11` download folder. Verified all 51 IDs and the order of the four options in each question.
+- [x] Matched 001 to pending question `hist-11-b04-100`. Found no matching published stem at the factory threshold. Recorded the bank key conflict in 019, the continent mismatch in 050, and historical and wording issues in the Pass 1 instructions.
+- [ ] Obtain both reviews with the printed source and reconcile the results before publication. The working sources still need verbatim comparison with the textbook, particularly on printed pages 118–132.
+
 ## Bank browsing by grade and subject
 
 - [x] The Bank opens with grade tiles, then shows subject tiles with live installed question counts for the selected grade and downloads available from the tiles.
@@ -206,7 +218,7 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 
 ## Practice recall after two days
 
-- [x] A learner can schedule three verified questions from the same lesson or topic from the practice result. Dexie v6 keeps the 48-hour deadline, the questions selected outside that practice series, and submitted answers. Home displays the upcoming date, opens the recall when due, and offers resume until completion.
+- [x] A learner can schedule three verified questions from the same lesson or topic from the practice result. The Bank shows the scheduled date, opens the recall when due and offers resume until completion. ADR-063 updates the original two-day interval for ordinary practice.
 - [x] Progress backup v3 includes pending recalls and accepts v1 and v2 backups. Reset clears recalls in the same transaction as the other progress tables.
 - [x] Chromium verified the real Grade 11 History pack at 320 px and 1280 px in Dari and Pashto across light and dark themes. Advancing the clock unlocked exactly three questions after the deadline, an interrupted recall resumed at question two after reload, and the final report showed two of three correct. The 320 px Dari run also passed offline.
 
@@ -421,9 +433,18 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 - [x] Rechecked 706 unit tests across 74 files and the production build without TypeScript errors or chunk-size warnings. The PWA still precaches 35 entries. An additional 112 offline screen checks passed at 320 px across both languages and all four themes.
 - [x] All 35 Chromium tests passed, including keyboard disclosure and search retention, accessible dock links, the first-day activity gate, and result sharing. Capacitor sync and the Android packaged-asset check passed.
 
+## Offline practice and adaptive review
+
+- [x] Home gives an active exam priority, then offers the single saved ordinary Bank practice. A draft preserves order, answers, flags, hints, eliminated choices, guesses and elapsed time at each checkpoint. The Bank asks before replacing an answered draft. Missing packs can be reinstalled. Reset and backup restore clear the local draft.
+- [x] An ordinary practice response or three-question recall response updates the answer, daily count and review state in the same transaction. The daily goal and weekly count include practice, review and finished exams. Exam scores remain separate.
+- [x] Mixed practice rotates among available curriculum groups and subjects. Specific filters and exam blueprints retain their selection rules. No questions or packs changed.
+- [x] Guessed answers retain full scoring credit. Correct guesses come up for review within one day. Optional three-question recall uses 24, 48 or 72 hours. Six verified questions have an exact formula link. Other forgotten items use their original explanation. The calculator-free exercise and option comparison leave the original score and activity unchanged. [ADR-063](DECISIONS.md#adr-063--ادامه-تمرین-و-زمان-مرور)
+- [x] Verified 734 tests in 80 files and 39 Chromium scenarios. The PWA precaches 34 entries. Android web build, Capacitor sync and the workflow's packaged-asset checks passed. No signed APK or public release was produced.
+- [ ] Owner-led field testing on student phones is deferred until the owner is ready.
+
 **Next Recommended Action**
 
-1. Run the Dari and Pashto field pilot on student Android devices. Verify the compact dock, the Bank filter disclosure, circular controls on detail pages, both exam feedback panels, the four native system-bar palettes, the native microphone prompt and earphone playback. Verify lesson recall, restoring a backup with a saved voice note, and sharing a friend match result, teacher JSON, family report and booklet with the installed share targets. Verify the first official form against the source booklet before publishing it. [HANDOFF.md](HANDOFF.md)
-2. Reconcile the unpublished History candidates against the current v9 pack before submitting additional verified rows to the factory. [Factory guide](../../content/factory/PROMPTS.md)
+1. When the owner is ready, run the Dari and Pashto field pilot on student Android devices. Close the app during offline practice, reopen it and confirm the same question, previous answers, and one daily count per answer. Verify the compact dock, the Bank filter disclosure, circular controls on detail pages, both exam feedback panels, the four native system-bar palettes, the native microphone prompt and earphone playback. Verify lesson recall, restoring a backup with a saved voice note, and sharing a friend match result, teacher JSON, family report and booklet with the installed share targets. Verify the first official form against the source booklet before publishing it. [HANDOFF.md](HANDOFF.md)
+2. Reconcile the pending Grade 11 History candidates (batch 04 questions 050–100 and batch 05 questions 001–051) with the v9 pack and the textbook. Recover the two missing bank options before submitting affected rows to the factory. [Factory guide](../../content/factory/PROMPTS.md)
 3. Configure the signing secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`. After CI passes on the launch commit, push the authorized `v1.0.0` tag and verify both signed APK downloads. [APK workflow](../../.github/workflows/android-apk.yml)
 4. If distributing packs through a CDN, set the Actions repository variable `VITE_PACKS_BASE_URL` to the HTTPS directory that serves the manifest and shards.

@@ -392,7 +392,7 @@ describe('practice results and follow-up', () => {
     const current = rows.find((question) => question.question === host.querySelector('.question-stem')?.textContent)!;
     await pick(current, true);
     await act(async () => button(t('bank.endPractice')).click());
-    expect(host.querySelector('.practice-score-number strong')?.textContent).toBe('۱۰۰٪');
+    await ready(() => expect(host.querySelector('.practice-score-number strong')?.textContent).toBe('۱۰۰٪'));
     expect(host.querySelector('.practice-counts [data-kind="wrong"] dd')?.textContent).toBe('۰');
     expect(host.querySelector('.practice-counts [data-kind="unanswered"] dd')?.textContent).toBe('۱');
     await act(async () => button(t('practice.resume', { count: '۱' })).click());
@@ -409,9 +409,11 @@ describe('practice results and follow-up', () => {
     await act(async () => {
       [...host.querySelectorAll<HTMLButtonElement>('.bank-row')].find((row) => row.textContent?.includes(original.question))!.click();
     });
+    await ready(() => expect(host.querySelector('.question-stem')?.textContent).toBe(original.question));
     await act(async () => host.querySelector<HTMLButtonElement>('.flag-button')!.click());
     await pick(original, true);
     await act(async () => button(t('bank.finish')).click());
+    await ready(() => expect(host.querySelector('.practice-result')).not.toBeNull());
     await act(async () => button(t('practice.revisit', { count: '۱' })).click());
     expect(host.querySelector('.question-stem')?.textContent).toBe(original.question);
     await pick(original, true);
@@ -421,7 +423,31 @@ describe('practice results and follow-up', () => {
     expect(host.querySelector('.study-counter')?.textContent).toBe('۱ / ۱');
   });
 
-  it('schedules a two-day recall from the report, resumes it from Home and shows its result', async () => {
+  it.each([[true, 24], [false, 72]] as const)('uses the displayed recall interval when guessed=%s', async (guess, hours) => {
+    const rows = Array.from({ length: 5 }, (_, i) => history(`practice-interval-${i}`, firstLesson));
+    await seedBankIfNeeded(db, rows, BANK_VERSION, 'prod');
+    await show(`${scopedPath}&practice=1&count=2`);
+    await ready(() => expect(host.querySelector('.question-guess input')).not.toBeNull());
+    if (guess) await act(async () => host.querySelector<HTMLInputElement>('.question-guess input')!.click());
+    // All five fixtures have the same options and key.
+    await pick(rows[0], true);
+    await act(async () => button(t('runner.next')).click());
+    await pick(rows[0], true);
+    await act(async () => button(t('bank.finish')).click());
+    await ready(() => expect(host.querySelector('.practice-score-number strong')?.textContent).toBe('۱۰۰٪'));
+    expect(host.querySelector('.practice-recall p')?.textContent).toBe(t('recall.offer', {
+      hours: hours === 24 ? '۲۴' : '۷۲', topic: firstLesson,
+    }));
+    const start = Date.now();
+    await act(async () => button(t('recall.schedule')).click());
+    await ready(() => expect(host.querySelector('.practice-recall [role="status"]')?.textContent).toContain('مرور ثبت شد'));
+    const [scheduled] = await getPracticeRecalls();
+    const scheduledAt = scheduled.dueAt - hours * 3600000;
+    expect(scheduledAt).toBeGreaterThanOrEqual(start);
+    expect(scheduledAt).toBeLessThanOrEqual(Date.now());
+  });
+
+  it('uses a two-day recall for one answer, resumes it from the Bank and shows its result', async () => {
     let now = Date.now();
     const clock = vi.spyOn(Date, 'now').mockImplementation(() => now);
     try {
@@ -433,8 +459,10 @@ describe('practice results and follow-up', () => {
       await act(async () => {
         [...host.querySelectorAll<HTMLButtonElement>('.bank-row')].find((row) => row.textContent?.includes(original.question))!.click();
       });
+      await ready(() => expect(host.querySelector('.question-stem')?.textContent).toBe(original.question));
       await pick(original, false);
       await act(async () => button(t('bank.finish')).click());
+      await ready(() => expect(host.querySelector('.practice-result')).not.toBeNull());
       await act(async () => button(t('recall.schedule')).click());
       await ready(() => expect(host.querySelector('.practice-recall [role="status"]')?.textContent).toContain('مرور ثبت شد'));
       const [task] = await getPracticeRecalls();
@@ -1351,7 +1379,9 @@ describe('focused study preferences and answer elimination', () => {
     expect(options()[getCorrectIndex(base)].className).toContain('option-correct');
     expect(host.querySelector('.explanation-callout')).not.toBeNull();
     await act(async () => button(t('bank.finish')).click());
+    await ready(() => expect(host.querySelector('.practice-result')).not.toBeNull());
     await act(async () => button(t('practice.back')).click());
+    await ready(() => expect(button(t('bank.startPractice')).disabled).toBe(false));
     await act(async () => button(t('bank.startPractice')).click());
     await ready(() => expect(strikes()).toHaveLength(4));
     expect(strikes().every((button) => button.getAttribute('aria-pressed') === 'false')).toBe(true);

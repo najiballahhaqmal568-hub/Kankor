@@ -12,6 +12,7 @@ import { MAX_QUESTION_NOTE, type QuestionBookmark } from './bookmarks';
 import { db } from './db';
 import { getCalcClubRecords, replaceCalcClubRecords } from './calcClubRecords';
 import { getLessonStars, replaceLessonStars, sanitizeLessonStars, type LessonStar } from './lessonStars';
+import { clearPracticeDraft } from './practiceDraft';
 import { getSavedChoices, replaceSavedChoices, sanitizeSavedChoices, type SavedChoice } from './savedChoices';
 import { PRACTICE_RECALL_SIZE } from './practiceRecall';
 import { clearExamOptionElimination } from '../lib/optionElimination';
@@ -181,7 +182,7 @@ const legacyTables: Record<keyof KankorBackupV1['data'], TableShape> = {
       correct: (value: unknown) => typeof value === 'boolean', timeSpentSec: integer,
     },
     optional: { timeSpentMs: integer, topic: text, mistakeTag: isMistakeTag, mistakeTaggedAt: timestamp, answeredAt: timestamp,
-      studyContext: oneOf('practice', 'review') },
+      studyContext: oneOf('practice', 'review'), guessed: (value) => value === true },
   },
   srsCards: {
     key: 'questionId',
@@ -313,6 +314,7 @@ export function validateBackupPayload(raw: unknown): KankorBackupV3 {
       if (table === 'answers' && (('mistakeTag' in row && (row.correct || row.selectedIndex === null)) ||
           ('mistakeTaggedAt' in row && !('mistakeTag' in row)) ||
           ('studyContext' in row && !('mistakeTag' in row) && !('answeredAt' in row)) ||
+          ('guessed' in row && (row.studyContext !== 'practice' || !('answeredAt' in row))) ||
           ('answeredAt' in row && row.selectedIndex === null))) {
         throw new BackupValidationError('backup.invalidRecord', { label, index: index + 1 });
       }
@@ -374,6 +376,7 @@ const progressTables = [db.attempts, db.answers, db.srsCards, db.activeExam, db.
 
 async function clearProgressTables(): Promise<void> {
   for (const table of progressTables) await table.clear();
+  await clearPracticeDraft();
 }
 
 export async function clearAllProgress(): Promise<void> {

@@ -24,7 +24,7 @@ import {
   activateFinalMonthPlan, appendCourseRevisionTasks, applyReplan, clearPlannerData, getActiveCommitment,
   getPlanTasks, getTasksForDate, ReplanPreviewChangedError, saveCommitmentAndPlan, togglePlanTaskDone,
 } from './planner';
-import { completePracticeRecall, loadPracticeRecall, PRACTICE_RECALL_DELAY, saveRecallAnswer, schedulePracticeRecall } from './practiceRecall';
+import { completePracticeRecall, loadPracticeRecall, PRACTICE_RECALL_DELAY, recordRecallResponse, saveRecallAnswer, schedulePracticeRecall } from './practiceRecall';
 import { enqueueManualReview, enqueueOrResetWrong, getDueCards, getDueCount, getSrsQuestionIds, gradeCard, ReviewScheduleChangedError } from './reviewQueue';
 import { seedBankIfNeeded } from './seed';
 import { fetchAndInstallPack, fetchPackManifest, getInstalledPacks, installQuestionPack, removeQuestionPack } from './packs';
@@ -988,6 +988,31 @@ describe('planner persistence', () => {
 });
 
 describe('delayed practice recall', () => {
+  it('saves a recall selection, answer, wrong card and activity together only once across tabs', async () => {
+    await db.open();
+    const task = { id: 'two-tabs', nodeId: question.curriculum_node_id, title: question.topic,
+      dueAt: now + PRACTICE_RECALL_DELAY, questionIds: [question.id, 'two', 'three'],
+      selections: [null, null, null] };
+    await db.practiceRecalls.add(task);
+    const wrong = question.options.findIndex((option) => !option.correct);
+    const submit = (answer: number) => recordRecallResponse(task, 'recall-two-tabs', question, answer, task.dueAt, 10);
+    const failCount = () => { throw new Error('test counter failure'); };
+    db.meta.hook('creating', failCount);
+    try {
+      await expect(submit(wrong)).rejects.toThrow('test counter failure');
+    } finally {
+      db.meta.hook('creating').unsubscribe(failCount);
+    }
+    expect(await db.practiceRecalls.get(task.id)).toEqual(task);
+    expect(await db.answers.count()).toBe(0);
+    expect(await db.srsCards.count()).toBe(0);
+    const pair = await Promise.all([submit(wrong), submit(getCorrectIndex(question))]);
+    expect(pair.map((result) => result?.selected)).toEqual([wrong, wrong]);
+    expect(await db.answers.count()).toBe(1);
+    expect(await db.srsCards.get(question.id)).toMatchObject({ lastMistakeAt: task.dueAt });
+    expect(await readStudyActivity()).toMatchObject([{ count: 1 }]);
+  });
+
   it('reserves one set of exactly three fresh questions per lesson and preserves its deadline and answers', async () => {
     await db.open();
     const sample: Question = { ...question, chapter_ref: 'درس اول: آغاز', source_type: 'bank', verified: true };

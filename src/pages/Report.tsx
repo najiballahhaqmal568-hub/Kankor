@@ -284,7 +284,7 @@ export default function Report() {
                       inReviewQueue={ids.has(qid)}
                       addingToReview={pending.has(qid)}
                       onAddToReview={() => addToReview(q)}
-                      mistakeFeedback={rec && isWrongAnswer(rec) && <MistakeCausePicker answer={rec} />}
+                      mistakeFeedback={rec && isWrongAnswer(rec) && <MistakeCausePicker answer={rec} question={q} />}
                     />
                     <LiveQuestionBookmarkNote key={qid} questionId={qid} />
                     {reviewError && <p className="small muted" role="alert">{t(reviewError)}</p>}

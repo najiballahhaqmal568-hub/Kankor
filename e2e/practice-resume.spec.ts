@@ -1,0 +1,53 @@
+import { expect, test } from '@playwright/test';
+import { faNum } from '../src/lib/format';
+import { t } from '../src/lib/i18n';
+
+for (const lang of ['fa-AF', 'ps-AF'] as const) {
+  test(`offline practice survives reload and counts each answer once in ${lang}`, async ({ page, context }) => {
+    const translate = (key: Parameters<typeof t>[0], args?: Parameters<typeof t>[1]) => t(key, args, lang);
+    const button = (key: Parameters<typeof t>[0]) => page.getByRole('button', { name: translate(key), exact: true });
+    const mission = page.locator('.home-mission');
+    const goal = mission.getByRole('progressbar');
+    const stem = page.locator('.question-stem');
+    const checkWidth = () => expect(page.locator('html').evaluate((html) => html.scrollWidth)).resolves.toBeLessThanOrEqual(320);
+    await page.addInitScript((locale) => localStorage.setItem('kankor-lang', locale), lang);
+    await page.goto('/');
+    await button('onboarding.skip').click();
+    await expect(mission).toHaveAttribute('data-mission', 'starter_practice');
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+    await context.setOffline(true);
+    await mission.getByRole('link').click();
+    await expect(page).toHaveURL(/#\/bank\?resume=1$/);
+    const first = await stem.innerText();
+    await button('study.flag').click();
+    const guess = page.getByRole('checkbox', { name: translate('question.guessed') });
+    await guess.check();
+    await page.locator('.question-view .option').first().click();
+    await expect(page.locator('.explanation-callout')).toBeVisible();
+    await button('runner.next').click();
+    await expect(stem).not.toHaveText(first);
+    const second = await stem.innerText();
+    await expect(guess).not.toBeChecked();
+    await checkWidth();
+    await page.reload();
+    await expect(stem).toHaveText(second);
+    await button('back.saveHome').click();
+    await expect(mission).toHaveAttribute('data-mission', 'resume_practice');
+    await expect(mission).toContainText(translate('mission.examProgress', { count: faNum(1, lang), total: faNum(10, lang) }));
+    await expect(goal).toHaveAttribute('aria-valuenow', '1');
+    await checkWidth();
+    await mission.getByRole('link', { name: translate('bank.resumePractice') }).click();
+    await expect(stem).toHaveText(second);
+    await button('runner.previous').click();
+    await expect(stem).toHaveText(first);
+    await expect(button('study.flag')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.explanation-callout')).toBeVisible();
+    await expect(page.locator('.question-view .option:enabled')).toHaveCount(0);
+    await button('bank.endPractice').click();
+    await expect(page.locator('.practice-result')).toContainText(translate('practice.guessedCount', { count: faNum(1, lang) }));
+    await checkWidth();
+    await page.goto('/');
+    await expect(goal).toHaveAttribute('aria-valuenow', '1');
+    await expect(mission).not.toHaveAttribute('data-mission', 'resume_practice');
+  });
+}

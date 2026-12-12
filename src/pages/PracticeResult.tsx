@@ -8,7 +8,7 @@ import { getCorrectIndex } from '../data/schema';
 import { studyMistakeAnswer } from '../db/mistakeAnswers';
 import { faDate, faDuration, faNum, faPercent } from '../lib/format';
 import { useI18n } from '../lib/i18n';
-import { summarizePractice, type PracticeRun } from '../logic/practiceResult';
+import { getPracticeRecallDelayHours, summarizePractice, type PracticeRun } from '../logic/practiceResult';
 
 type Topic = ReturnType<typeof summarizePractice>['topics'][number];
 
@@ -26,7 +26,7 @@ export default function PracticeResult({ run, scope, returnHome, onRepeat, onFre
   const [fresh, setFresh] = useState<'loading' | 'empty' | 'error'>();
   const [recallStatus, setRecallStatus] = useState<'loading' | 'unavailable' | 'error' | number>();
   const heading = useRef<HTMLHeadingElement>(null);
-  const { answered, correct, missed, unanswered, revisit, topics, strength, priority, extension, comparison } = summarizePractice(run);
+  const { answered, correct, guessed, missed, unanswered, revisit, topics, strength, priority, extension, recallTopic, comparison } = summarizePractice(run);
   const ratio = correct / answered;
   const segments = [
     { key: 'practice.correct', value: correct, kind: 'correct' },
@@ -34,7 +34,6 @@ export default function PracticeResult({ run, scope, returnHome, onRepeat, onFre
     { key: 'practice.unanswered', value: unanswered.length, kind: 'unanswered' },
   ] as const;
   const action = missed.length ? 'retry' : unanswered.length ? 'resume' : revisit.length ? 'revisit' : 'fresh';
-  const recallTopic = priority ?? extension;
 
   useEffect(() => {
     heading.current?.focus();
@@ -99,6 +98,7 @@ export default function PracticeResult({ run, scope, returnHome, onRepeat, onFre
             <div key={kind} data-kind={kind}><dt>{t(key)}</dt><dd>{faNum(value)}</dd></div>
           ))}
         </dl>
+        {guessed > 0 && <p className="small muted">{t('practice.guessedCount', { count: faNum(guessed, lang) })}</p>}
         {comparison.total > 0 && (
           <div className="practice-comparison">
             <strong>{t('practice.comparison')}</strong>
@@ -153,7 +153,7 @@ export default function PracticeResult({ run, scope, returnHome, onRepeat, onFre
             <p role="status">{t('recall.scheduled', { date: faDate(recallStatus, { dateStyle: 'medium', timeStyle: 'short' }, lang) })}</p>
           ) : (
             <>
-              <p>{t('recall.offer', { topic: recallTopic.title })}</p>
+              <p>{t('recall.offer', { topic: recallTopic.title, hours: faNum(getPracticeRecallDelayHours(recallTopic.recallEvidence), lang) })}</p>
               <button type="button" className="btn" disabled={recallStatus === 'loading'} onClick={() => void scheduleRecall()}>
                 {t(recallStatus === 'loading' ? 'common.loading' : 'recall.schedule')}
               </button>
@@ -209,7 +209,8 @@ export default function PracticeResult({ run, scope, returnHome, onRepeat, onFre
                 {open && <div className="practice-review-question">
                   <QuestionView question={question} selected={selected} revealed
                     mistakeFeedback={selected !== null && !isCorrect &&
-                      <MistakeCausePicker answer={studyMistakeAnswer(run.sessionId, question, selected, 'practice')} />} />
+                      <MistakeCausePicker answer={studyMistakeAnswer(run.sessionId, question, selected, 'practice', run.guessed?.has(question.id))}
+                        question={question} />} />
                 </div>}
               </li>
             );
