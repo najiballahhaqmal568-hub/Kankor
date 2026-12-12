@@ -3471,7 +3471,12 @@
   align-items: center;
   gap: var(--space-2);
 }
+.home-learner {
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
+}
 .home-mission-title {
+  min-width: 0;
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
@@ -3899,6 +3904,63 @@
 .settings-list .settings-section { padding: var(--space-2) var(--space-3); }
 .settings-list .settings-section h3 { font-size: 1rem; }
 .settings-section .language-options { flex: 0 1 11rem; }
+.student-profiles > summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--tap-target);
+  cursor: pointer;
+  list-style: none;
+}
+.student-profiles > summary::-webkit-details-marker { display: none; }
+.student-profiles[open] > summary .row-chevron { rotate: 180deg; }
+.student-profile-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: var(--radius-circle);
+  background: var(--accent-bg);
+  color: var(--accent-ink);
+}
+.student-profile-icon svg {
+  inline-size: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+.student-profile-title {
+  display: grid;
+  padding-block: 2px;
+  line-height: 1.45;
+}
+.student-profile-current {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+.student-profile-current bdi { color: var(--text); font-weight: 650; }
+.student-profile-body, .student-profile-form { display: grid; gap: var(--space-2); }
+.student-profile-body {
+  margin-block-start: var(--space-2);
+  padding-block-start: var(--space-2);
+  border-block-start: 1px solid var(--paper-divider);
+}
+.student-profile-body p, .student-profile-list { margin: 0; }
+.student-profile-list { list-style: none; padding: 0; }
+.student-profile-list button {
+  min-block-size: var(--tap-target);
+  border-color: var(--paper-divider);
+  font-size: var(--fs-sm);
+}
+.student-profile-form { gap: var(--space-1); }
+.student-profile-form label, .student-profile-body .btn { font-size: var(--fs-sm); }
+.student-profile-body .btn { min-block-size: var(--tap-target); padding-inline: var(--space-2); }
+.student-profile-form input[aria-invalid='true'] { border-color: var(--wrong); }
+.student-profile-feedback[role='alert'] { color: var(--wrong); }
+.student-profile-feedback[role='status'] { color: var(--accent-ink); }
 .settings-theme,
 .reading-spacing { display: grid; gap: var(--space-1); }
 .settings-theme { margin-block-start: var(--space-1); }

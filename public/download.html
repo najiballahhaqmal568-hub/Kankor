@@ -121,7 +121,13 @@
   </main>
   <script>
     (() => {
-      const storageKey = 'kankor-lang';
+      let storageKey = 'kankor-lang';
+      try {
+        const id = localStorage.getItem('kankor-active-student-profile');
+        if (id && /^[a-f0-9]{32}$/.test(id) && localStorage.getItem('kankor-student-profile:' + id)) {
+          storageKey = 'kankor-profile:' + id + ':' + storageKey;
+        }
+      } catch {}
       const text = [...document.querySelectorAll('[data-text]')];
       const buttons = [...document.querySelectorAll('.languages button')];
       const dari = Object.fromEntries(text.map(node => [node.dataset.text, node.textContent]));

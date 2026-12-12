@@ -1,9 +1,10 @@
+import { profileStorageKey } from './studentProfiles';
 import { useSyncExternalStore } from 'react';
 import { DEFAULT_DAILY_TARGET, normalizeDailyTarget, type DailyTarget } from './dailyGoal';
 export const THEMES = ['dark', 'light', 'blackout', 'sepia'] as const;
 export type Theme = (typeof THEMES)[number];
 
-const THEME_KEY = 'kankor-theme';
+const THEME_KEY = profileStorageKey('kankor-theme');
 let sessionTheme: Theme | undefined;
 
 export function isTheme(value: unknown): value is Theme {
@@ -28,7 +29,7 @@ export function saveThemePreference(theme: Theme) {
 export const FONT_SIZES = ['sm', 'md', 'lg'] as const;
 export type FontSize = typeof FONT_SIZES[number];
 
-const FONT_KEY = 'kankor-fontsize';
+const FONT_KEY = profileStorageKey('kankor-fontsize');
 const listeners = new Set<() => void>();
 let currentFontSize: FontSize | undefined;
 
@@ -63,8 +64,8 @@ export function useFontSize() {
   return useSyncExternalStore(subscribeFontSize, () => currentFontSize ?? getFontSize(), (): FontSize => 'md');
 }
 
-const DAILY_TARGET_KEY = 'kankor-daily-target';
-const ONBOARDING_KEY = 'kankor-onboarding-complete';
+const DAILY_TARGET_KEY = profileStorageKey('kankor-daily-target');
+const ONBOARDING_KEY = profileStorageKey('kankor-onboarding-complete');
 const dailyTargetListeners = new Set<() => void>();
 let sessionDailyTarget = DEFAULT_DAILY_TARGET;
 let sessionOnboardingComplete = false;
@@ -108,7 +109,7 @@ export function completeOnboarding(): void {
   catch { /* The welcome remains dismissed for this session. */ }
 }
 
-const SWIPE_KEY = 'kankor-swipe-navigation';
+const SWIPE_KEY = profileStorageKey('kankor-swipe-navigation');
 const swipeListeners = new Set<() => void>();
 let sessionSwipe = true;
 
@@ -137,7 +138,7 @@ export function useSwipeNavigation() {
   return useSyncExternalStore(subscribeSwipe, getSwipeNavigation, () => true);
 }
 
-const TIMER_HIDDEN_KEY = 'kankor-hide-exam-timer';
+const TIMER_HIDDEN_KEY = profileStorageKey('kankor-hide-exam-timer');
 let sessionTimerHidden = false;
 
 export function getExamTimerHidden(): boolean {
@@ -178,8 +179,8 @@ function feedbackPreference(key: string, defaultValue: boolean) {
   return { get, save, subscribe };
 }
 
-const hapticPreference = feedbackPreference('kankor-haptics', DEFAULT_HAPTICS_ENABLED);
-const soundPreference = feedbackPreference('kankor-sound', DEFAULT_SOUND_ENABLED);
+const hapticPreference = feedbackPreference(profileStorageKey('kankor-haptics'), DEFAULT_HAPTICS_ENABLED);
+const soundPreference = feedbackPreference(profileStorageKey('kankor-sound'), DEFAULT_SOUND_ENABLED);
 
 export const getHapticsEnabled = hapticPreference.get;
 export const saveHapticsEnabled = hapticPreference.save;

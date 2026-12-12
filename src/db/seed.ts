@@ -1,10 +1,7 @@
-import { db, type KankorDB } from './db';
+import { BANK_ENV_KEY, BANK_VERSION_KEY, db, type KankorDB } from './db';
 import { writePackQuestions } from './packs';
 import { ALL_QUESTIONS, BANK_VERSION, validateBank } from '../data/bank';
 import type { Question } from '../data/schema';
-
-const BANK_VERSION_KEY = 'bankVersion';
-const BANK_ENV_KEY = 'bankEnv';
 
 export async function seedBankIfNeeded(
   database: KankorDB,

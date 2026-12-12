@@ -1,6 +1,7 @@
+import { profileStorageKey } from './studentProfiles';
 import type { LearnerStage, StudyMode } from '../data/plannerSchema';
 
-export const PLAN_DRAFT_KEY = 'kankor-plan-draft';
+export const PLAN_DRAFT_KEY = profileStorageKey('kankor-plan-draft');
 
 export interface PlanSetupValues {
   programId: string;

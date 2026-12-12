@@ -1,3 +1,4 @@
+import { profileStorageKey } from './studentProfiles';
 import { useSyncExternalStore } from 'react';
 import { isMistakeTag, MISTAKE_TAGS, type MistakeTag } from '../data/schema';
 
@@ -20,7 +21,7 @@ export function isStudyMistakeCause(value: unknown): value is StudyMistakeCause 
 }
 
 export const MAX_MISTAKE_REFLECTIONS = 1000;
-const KEY = 'kankor-mistake-reflections';
+const KEY = profileStorageKey('kankor-mistake-reflections');
 const EMPTY: readonly MistakeReflection[] = [];
 const listeners = new Set<() => void>();
 let cached = EMPTY;

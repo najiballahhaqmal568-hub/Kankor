@@ -11,6 +11,7 @@ import InstallShare from '../components/InstallShare';
 import MathText from '../components/MathText';
 import SettingsDisclosure from '../components/SettingsDisclosure';
 import ReadingSize from '../components/ReadingSize';
+import StudentProfiles from '../components/StudentProfiles';
 import { applyReadingPreferences, useReadingPreferences } from '../lib/readingPreferences';
 import { applyTheme, useTheme, type Theme } from '../lib/theme';
 import { BackupValidationError, clearAllProgress, exportProgressBackup, importProgressBackup } from '../db/backup';
@@ -46,25 +47,31 @@ export default function Settings() {
     if (hash === '#daily-goal') dailyGoalHeading.current?.focus();
   }, [hash]);
 
-  const runProgressAction = async (
-    action: () => Promise<void>,
-    success: TranslationKey,
-    failure: TranslationKey,
-  ) => {
+  const runExclusive = async (action: () => Promise<void>, authorize?: () => Promise<boolean>) => {
     if (busyRef.current) return;
     busyRef.current = true;
-    setBusy(true);
+    try {
+      if (authorize && !await authorize()) return;
+      setBusy(true);
+      await action();
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  };
+
+  const runProgressAction = (
+    action: () => Promise<void>, success: TranslationKey, failure: TranslationKey,
+    authorize?: () => Promise<boolean>,
+  ) => runExclusive(async () => {
     setFeedback(null);
     try {
       await action();
       setFeedback({ ok: true, message: success });
     } catch (error) {
       setFeedback({ ok: false, message: error instanceof BackupValidationError ? error : failure });
-    } finally {
-      busyRef.current = false;
-      setBusy(false);
     }
-  };
+  }, authorize);
 
   const downloadBackup = () => runProgressAction(async () => {
     const backup = await exportProgressBackup();
@@ -82,31 +89,27 @@ export default function Settings() {
     }
   }, 'settings.backupReady', 'settings.backupError');
 
-  const restoreBackup = async (event: ChangeEvent<HTMLInputElement>) => {
+  const restoreBackup = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.currentTarget.files?.[0];
     event.currentTarget.value = '';
-    if (!file || busyRef.current) return;
-    if (!await confirm({
-      title: t('settings.restoreBackup'), description: t('settings.restoreConfirm'),
-      confirmLabel: t('settings.restoreBackup'), variant: 'destructive',
-    })) return;
+    if (!file) return;
     void runProgressAction(async () => {
       await importProgressBackup(await file.text());
       clearPlanDraft();
-    }, 'settings.restoreDone', 'settings.restoreError');
+    }, 'settings.restoreDone', 'settings.restoreError', () => confirm({
+      title: t('settings.restoreBackup'), description: t('settings.restoreConfirm'),
+      confirmLabel: t('settings.restoreBackup'), variant: 'destructive',
+    }));
   };
 
-  const clearProgress = async () => {
-    if (busyRef.current || !await confirm({
-      title: t('settings.resetTitle'), description: `${t('settings.resetConfirm')} ${t('voice.keepOnReset')}`,
-      confirmLabel: t('settings.clearProgress'), variant: 'destructive',
-    })) return;
-    void runProgressAction(async () => {
-      await clearAllProgress();
-      completeOnboarding();
-      clearPlanDraft();
-    }, 'settings.resetDone', 'settings.resetError');
-  };
+  const clearProgress = () => runProgressAction(async () => {
+    await clearAllProgress();
+    completeOnboarding();
+    clearPlanDraft();
+  }, 'settings.resetDone', 'settings.resetError', () => confirm({
+    title: t('settings.resetTitle'), description: `${t('settings.resetConfirm')} ${t('voice.keepOnReset')}`,
+    confirmLabel: t('settings.clearProgress'), variant: 'destructive',
+  }));
 
   return (
     <div className="reading-list settings-list stack">
@@ -127,6 +130,8 @@ export default function Settings() {
           ))}
         </div>
       </section>
+
+      <StudentProfiles busy={busy} runExclusive={runExclusive} />
 
       <div className="inset-group settings-section">
         <h3>{t('settings.appearance')}</h3>

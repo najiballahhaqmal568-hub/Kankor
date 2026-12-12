@@ -1,3 +1,4 @@
+import { profileStorageKey } from './studentProfiles';
 import { useSyncExternalStore } from 'react';
 import * as dari from '../data/locales/fa-AF';
 import * as pashto from '../data/locales/ps-AF';
@@ -9,7 +10,7 @@ export type { TranslationKey };
 type Variables = Record<string, string | number>;
 type Listener = (lang: AppLang) => void;
 
-const STORAGE_KEY = 'kankor-lang';
+const STORAGE_KEY = profileStorageKey('kankor-lang');
 const DEFAULT_LANG: AppLang = 'fa-AF';
 const messages = { 'fa-AF': dari.faAF, 'ps-AF': pashto.psAF };
 const labels = { 'fa-AF': dari, 'ps-AF': pashto };

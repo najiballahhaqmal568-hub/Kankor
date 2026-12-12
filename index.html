@@ -14,14 +14,21 @@
       // Match the native launch theme before the app's first paint.
       (() => {
         let saved;
-        try { saved = localStorage.getItem('kankor-theme'); } catch {}
+        let prefix = '';
+        try {
+          const id = localStorage.getItem('kankor-active-student-profile');
+          if (id && /^[a-f0-9]{32}$/.test(id) && localStorage.getItem('kankor-student-profile:' + id)) {
+            prefix = 'kankor-profile:' + id + ':';
+          }
+          saved = localStorage.getItem(prefix + 'kankor-theme');
+        } catch {}
         const colors = { dark: '#111214', light: '#F4F7FB', sepia: '#F4ECD8', blackout: '#000000' };
         const nativeLight = window.Capacitor?.isNativePlatform?.() && matchMedia('(prefers-color-scheme: light)').matches;
         const theme = Object.prototype.hasOwnProperty.call(colors, saved) ? saved : nativeLight ? 'light' : 'dark';
         document.documentElement.dataset.theme = theme;
         document.querySelector('meta[name="theme-color"]').content = colors[theme];
         try {
-          const reading = JSON.parse(localStorage.getItem('kankor-reading'));
+          const reading = JSON.parse(localStorage.getItem(prefix + 'kankor-reading'));
           if (reading?.highContrast === true) document.documentElement.dataset.contrast = 'high';
           if (reading?.lineSpacing === 'relaxed') document.documentElement.dataset.lineSpacing = 'relaxed';
         } catch {}

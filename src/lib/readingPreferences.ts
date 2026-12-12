@@ -1,9 +1,10 @@
+import { profileStorageKey } from './studentProfiles';
 import { useSyncExternalStore } from 'react';
 
 export type LineSpacing = 'normal' | 'relaxed';
 export interface ReadingPreferences { highContrast: boolean; lineSpacing: LineSpacing }
 export const DEFAULT_READING: ReadingPreferences = { highContrast: false, lineSpacing: 'normal' };
-const KEY = 'kankor-reading';
+const KEY = profileStorageKey('kankor-reading');
 const listeners = new Set<() => void>();
 let cached = DEFAULT_READING;
 let previousRaw: string | null | undefined;

@@ -1,12 +1,13 @@
-import React from 'react';
+import React, { useLayoutEffect } from 'react';
 import ReactDOM from 'react-dom/client';
-import { HashRouter } from 'react-router-dom';
+import { HashRouter, useLocation } from 'react-router-dom';
 import App from './App';
 import { startPwaInstallCapture } from './lib/pwaInstall';
 import { initLang } from './lib/i18n';
 import { applyTheme, getTheme } from './lib/theme';
 import { applyFontSize, getFontSize } from './lib/settings';
 import { initReadingPreferences } from './lib/readingPreferences';
+import { initProfileHistory, markProfileRoute } from './lib/studentProfiles';
 import { seedIfNeeded } from './db/seed';
 import { registerWebServiceWorker } from './platform/native';
 import './styles/fonts.css';
@@ -26,10 +27,18 @@ void seedIfNeeded();
 
 if (import.meta.env.KANKOR_WEB_PWA === true) registerWebServiceWorker(import.meta.env.BASE_URL);
 
+initProfileHistory();
+
+function ProfileApp() {
+  const location = useLocation();
+  useLayoutEffect(markProfileRoute, [location]);
+  return <App />;
+}
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <HashRouter>
-      <App />
+      <ProfileApp />
     </HashRouter>
   </React.StrictMode>,
 );

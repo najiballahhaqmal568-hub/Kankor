@@ -1,4 +1,5 @@
 import Dexie, { type Table } from 'dexie';
+import { CURRENT_PROFILE_ID, DEFAULT_PROFILE_ID } from '../lib/studentProfiles';
 import type { QuestionBookmark } from './bookmarks';
 import type { QuestionReport } from './questionReports';
 import type { VoiceNoteRecord } from '../logic/voiceNotes';
@@ -17,6 +18,9 @@ export interface MetaRecord {
   key: string;
   value: number | string | boolean;
 }
+
+export const BANK_VERSION_KEY = 'bankVersion';
+export const BANK_ENV_KEY = 'bankEnv';
 
 /**
  * پایگاه داده محلی اپ (IndexedDB از طریق Dexie).
@@ -38,8 +42,8 @@ export class KankorDB extends Dexie {
   questionBookmarks!: Table<QuestionBookmark, string>;
   voiceNotes!: Table<VoiceNoteRecord, string>;
 
-  constructor() {
-    super('kankor');
+  constructor(profileId = DEFAULT_PROFILE_ID) {
+    super(profileId === DEFAULT_PROFILE_ID ? 'kankor' : `kankor-profile-${profileId}`);
     this.version(1).stores({
       questions: 'id, subject, topic, difficulty',
       attempts: 'id, mode, finishedAt',
@@ -106,4 +110,4 @@ export class KankorDB extends Dexie {
   }
 }
 
-export const db = new KankorDB();
+export const db = new KankorDB(CURRENT_PROFILE_ID);

@@ -21,6 +21,7 @@ import { useI18n } from '../lib/i18n';
 import { localizePlanTaskTitle } from '../lib/planCopy';
 import { readPlanDraft } from '../lib/planDraft';
 import { completeOnboarding, isOnboardingComplete, useDailyTarget } from '../lib/settings';
+import { CURRENT_PROFILE_ID, getProfiles } from '../lib/studentProfiles';
 import { useLocalStudyDay } from '../lib/useLocalStudyDay';
 import { pickNextBestAction, SHORT_REVIEW_LIMIT } from '../logic/dailyCoach';
 import { getFinalMonthProgress } from '../logic/finalMonth';
@@ -84,6 +85,8 @@ async function readHome(today: string) {
 export default function Home() {
   const { lang, t, fieldLabel } = useI18n();
   const [welcomed, setWelcomed] = useState(isOnboardingComplete);
+  const [profiles] = useState(getProfiles);
+  const learner = profiles.length > 1 ? profiles.find(({ id }) => id === CURRENT_PROFILE_ID) : undefined;
   const homeHeading = useRef<HTMLHeadingElement>(null);
   const focusHome = useRef(false);
   const target = useDailyTarget();
@@ -156,6 +159,9 @@ export default function Home() {
             <h1 id="mission-heading" tabIndex={-1} ref={homeHeading}>{t('surface.today')}</h1>
             {typeof estimatedMinutes === 'number' && <span className="mission-time num-tabular">
               {t('surface.missionTime', { minutes: faNum(estimatedMinutes, lang) })}
+            </span>}
+            {learner && <span className="home-learner small muted">
+              <span className="sr-only">{t('profiles.current')} </span><bdi>{learner.name || t('profiles.first')}</bdi>
             </span>}
           </div>
           {progress ? <DailyGoalRing compact progress={progress} />

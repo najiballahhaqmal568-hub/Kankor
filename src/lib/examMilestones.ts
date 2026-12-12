@@ -1,7 +1,8 @@
+import { profileStorageKey } from './studentProfiles';
 const THRESHOLDS = [300, 600, 1800] as const;
 type Milestone = (typeof THRESHOLDS)[number];
 
-const STORAGE_KEY = 'kankor-exam-milestones';
+const STORAGE_KEY = profileStorageKey('kankor-exam-milestones');
 let history: { attemptId: string; delivered: number[] } | undefined;
 
 export function nextExamMilestone(attemptId: string, durationSec: number, previous: number, remaining: number): Milestone | undefined {
