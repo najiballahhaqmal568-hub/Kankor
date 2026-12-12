@@ -192,8 +192,9 @@ export async function queryQuestionsPage(filter: QuestionPageFilter, database = 
       await visitSmartMatches(filter, database, collect);
     } else {
       const results = matchingQuestions(filter, database);
-      if (normalizeSearchText(filter.search ?? '')) {
-        // Count and collect only the requested page in one pass over text matches.
+      if (filter.grade || filter.group || normalizeSearchText(filter.search ?? '')) {
+        // Dexie anyOf advances an internal key cursor. A second traversal after
+        // count() can skip earlier nodes. Keep only the requested page in one pass.
         await results.each(collect);
       } else {
         totalCount = await results.count();

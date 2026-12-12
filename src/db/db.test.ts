@@ -496,6 +496,16 @@ describe('indexed question queries', () => {
     await installQuestionPack({ ...packMeta, id: 'physics-002' }, [physicsRows[1]]);
   });
 
+  it('shows every counted question when a grade lookup spans several curriculum nodes', async () => {
+    const filter = { grade: 10, subject: 'فزیک', sourceType: 'bank', pageSize: 1 } as const;
+    const first = await queryQuestionsPage(filter);
+    const second = await queryQuestionsPage({ ...filter, page: 2 });
+    expect(first.totalCount).toBe(2);
+    expect([...first.items, ...second.items].map(({ id }) => id).sort()).toEqual(physicsRows.map(({ id }) => id));
+    const onlyMeasurement = await queryQuestionsPage({ ...filter, topic: physicsRows[1].topic });
+    expect(onlyMeasurement.items.map(({ id }) => id)).toEqual([physicsRows[1].id]);
+  });
+
   it('paginates combined indexed filters and applies normalized search before counting', async () => {
     const filter = { subject: 'فزیک', difficulty: packQuestion.difficulty, search: 'کاربرد', pageSize: 1 };
     const first = await queryQuestionsPage(filter);
