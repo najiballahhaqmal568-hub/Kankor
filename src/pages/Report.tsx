@@ -20,11 +20,14 @@ import {
 import { computeMistakeDna, computeTimeAutopsy } from '../logic/mistakeAnalytics';
 import SubjectBadge from '../components/SubjectBadge';
 import SubjectAccuracy, { SubjectAccuracySkeleton } from '../components/SubjectAccuracy';
-import Skeleton, { SkeletonBar } from '../components/Skeleton';
+import { SkeletonBar } from '../components/Skeleton';
 import StatsStrip from '../components/StatsStrip';
 import StudyPriorityMap from '../components/StudyPriorityMap';
 import SpeedAccuracy from '../components/SpeedAccuracy';
 import ResultShare from '../components/ResultShare';
+import ProgressRing from '../components/ProgressRing';
+import { ContextBackLink } from '../components/ContextNavigation';
+import DetailPage from '../components/DetailPage';
 import { challengeDateRange } from '../lib/weeklyChallenge';
 import { analyzeExamPace } from '../lib/examTiming';
 import { examConfidence } from '../lib/examConfidence';
@@ -70,17 +73,17 @@ export default function Report() {
   const labels = [t('report.totalPercent'), t('report.correctAnswers'), t('report.elapsed')];
 
   if (report === undefined) return (
-    <div className="reading-list stack">
-      <h1 className="page-title report-heading">{t('report.title')}</h1>
-      <Skeleton className="stack">
-        <StatsStrip labels={labels} />
-        <p className="quiet-meta report-details" aria-hidden="true"><SkeletonBar width="85%" /><br />
-          <SkeletonBar width="55%" /></p>
-        <SkeletonBar className="skeleton-control report-retry" />
-        <div className="inset-group group-content stack" aria-hidden="true"><SkeletonBar className="skeleton-control" /></div>
-        <SubjectAccuracySkeleton />
-      </Skeleton>
-    </div>
+    <DetailPage pending header={<>
+        <div className="detail-toolbar"><ContextBackLink compact to="/exam" label="app.exam" /></div>
+        <h1 className="page-title report-heading">{t('report.title')}</h1>
+    </>}>
+      <StatsStrip labels={labels} firstValueRing />
+      <p className="quiet-meta report-details" aria-hidden="true"><SkeletonBar width="85%" /><br />
+        <SkeletonBar width="55%" /></p>
+      <SkeletonBar className="skeleton-control report-retry" />
+      <div className="inset-group group-content stack" aria-hidden="true"><SkeletonBar className="skeleton-control" /></div>
+      <SubjectAccuracySkeleton />
+    </DetailPage>
   );
   if (report === 'error') return <p className="card" role="alert">{t('report.loadError')}</p>;
   if (!report) {
@@ -127,11 +130,16 @@ export default function Report() {
   }
 
   return (
-    <div className="reading-list report-list stack">
-      <h1 className="page-title report-heading">{t(attempt.mode === 'weekly' ? 'weekly.title' : diagnostic ? 'diagnostic.title'
-        : attempt.mode === 'duel' ? 'duel.reportTitle' : attempt.mode === 'teacher' ? 'teacher.reportTitle' : 'report.title')}</h1>
-      <StatsStrip labels={labels} values={[
-        faPercent(ratio), `${faNum(attempt.score)} / ${faNum(attempt.total)}`, faDuration(attempt.durationSec, lang),
+    <DetailPage className="report-list" header={<>
+        <div className="detail-toolbar">
+          <ContextBackLink compact to="/exam" label="app.exam" />
+          <ResultShare key={attempt.id} attempt={attempt} averageSec={pace?.averageSec} />
+        </div>
+        <h1 className="page-title report-heading">{t(attempt.mode === 'weekly' ? 'weekly.title' : diagnostic ? 'diagnostic.title'
+          : attempt.mode === 'duel' ? 'duel.reportTitle' : attempt.mode === 'teacher' ? 'teacher.reportTitle' : 'report.title')}</h1>
+    </>}>
+      <StatsStrip labels={labels} firstValueRing values={[
+        <ProgressRing ratio={ratio} />, `${faNum(attempt.score)} / ${faNum(attempt.total)}`, faDuration(attempt.durationSec, lang),
       ]} firstValueStyle={{ color: BAND_COLOR[perfBand(ratio)] }} />
       <div className="quiet-meta report-details num-tabular">
         {attempt.challengeId && <div>{challengeDateRange(attempt.challengeId, lang)}</div>}
@@ -176,7 +184,6 @@ export default function Report() {
       {attempt.mode === 'duel' && <Link className="btn report-duel" to={`/duel?${new URLSearchParams({ attempt: attempt.id })}`}>
         {t('duel.resultEntry')}
       </Link>}
-      <ResultShare key={attempt.id} attempt={attempt} averageSec={pace?.averageSec} />
 
       {diagnostic
         ? <StudyPriorityMap subjects={attempt.perSubject} answers={answers} />
@@ -296,6 +303,6 @@ export default function Report() {
         <Link to="/exam" className="btn btn-primary">{t('common.newExam')}</Link>
         <Link to="/review" className="btn">{t('common.goToReview')}</Link>
       </div>
-    </div>
+    </DetailPage>
   );
 }

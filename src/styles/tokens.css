@@ -70,6 +70,7 @@
 
   --feature-bg: #192e4e;
   --feature-secondary: #253e60;
+  --feature-control-bg: rgb(255 255 255 / 12%);
   --feature-border: #415a7c;
   --feature-text: #f3f7ff;
   --feature-muted: #c7d7ef;
@@ -116,6 +117,7 @@
 
   --feature-bg: var(--bg);
   --feature-secondary: var(--surface-2);
+  --feature-control-bg: var(--bg);
   --feature-border: var(--border);
   --feature-text: var(--text);
   --feature-muted: var(--text-2);
@@ -278,6 +280,7 @@
 
   --feature-bg: var(--surface-2);
   --feature-secondary: var(--surface);
+  --feature-control-bg: var(--surface);
   --feature-border: var(--border);
   --feature-text: var(--text);
   --feature-muted: var(--text-2);
@@ -308,6 +311,13 @@
   --radius-hero: 24px;
   --radius-goal: 20px;
   --radius-dock: 26px;
+  --radius-detail-sheet: 26px;
+  --size-forward-badge: 32px;
+  --size-circle-control: 38px;
+  --size-home-action: 48px;
+  --size-progress-ring: 60px;
+  --detail-sheet-inset: 12px;
+  --stroke-chrome: 1.75;
   --radius-sheet: 24px;
   --sheet-grabber-size: 24px;
   --radius-group: 18px;

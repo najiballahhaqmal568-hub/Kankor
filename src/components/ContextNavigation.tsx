@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import ChromeIcon from './ChromeIcon';
 import { CUTOFFS_1405 } from '../data/cutoffs';
 import { MAX_CHOICES } from '../logic/choiceSimulator';
 import { faNum } from '../lib/format';
@@ -39,7 +40,10 @@ export default function ContextNavigation({ section, current, stubbornCount }: {
   );
 }
 
-export function ContextBackLink({ to, label }: { to: string; label: TranslationKey }) {
+export function ContextBackLink({ to, label, compact = false }: { to: string; label: TranslationKey; compact?: boolean }) {
   const { t } = useI18n();
-  return <Link className="btn context-back" to={to}><span aria-hidden="true">→</span>{t(label)}</Link>;
+  return <Link className={compact ? 'btn context-back circle-control detail-back' : 'btn context-back'} to={to}>
+    {compact ? <><span className="circle-face"><ChromeIcon name="back" /></span><span className="sr-only">{t(label)}</span></>
+      : <><ChromeIcon name="back" />{t(label)}</>}
+  </Link>;
 }

@@ -10,6 +10,7 @@ import { useI18n } from '../lib/i18n';
 import { useLocalStudyDay } from '../lib/useLocalStudyDay';
 import { computeSurvivalBooklet } from '../logic/survivalBooklet';
 import ContextNavigation from './ContextNavigation';
+import { ForwardBadge } from './ChromeIcon';
 
 export default function BankNavigation({ current, heading, search, showCalculation = false }: {
   current: '/bank' | '/mastery-map';
@@ -34,7 +35,7 @@ export default function BankNavigation({ current, heading, search, showCalculati
       </header>
       {current === '/bank' && LESSON_BRIEFS.length > 0 && (
         <Link to="/cheat-sheets" className="lesson-shelf-link inset-group quiet-link inset-row">
-          <span>{t('lesson.sheets')}</span><span className="row-chevron" aria-hidden="true" />
+          <span>{t('lesson.sheets')}</span><ForwardBadge />
         </Link>
       )}
       {showCalculation && (
@@ -46,7 +47,7 @@ export default function BankNavigation({ current, heading, search, showCalculati
           <bdi className="context-calc-time num-tabular" title={t('context.calculation', { seconds: faNum(CALC_PACE_TARGET_SECONDS, lang) })}>
             {faNum(CALC_PACE_TARGET_SECONDS, lang)} {t('common.second')}
           </bdi>
-          <span className="row-chevron" aria-hidden="true" />
+          <ForwardBadge />
         </Link>
       )}
     </div>

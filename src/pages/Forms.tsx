@@ -1,4 +1,5 @@
-import ContextNavigation from '../components/ContextNavigation';
+import ContextNavigation, { ContextBackLink } from '../components/ContextNavigation';
+import { ForwardBadge } from '../components/ChromeIcon';
 import EmptyState from '../components/EmptyState';
 import { useConfirmSheet } from '../components/ConfirmSheet';
 import { useId, useRef, useState } from 'react';
@@ -56,7 +57,10 @@ export default function Forms() {
   return (
     <div className="reading-list stack">
       <header className="page-sheet stack">
-        <h1 className="page-title">{t('forms.title')}</h1>
+        <div className="row spread bank-browse-header">
+          <h1 className="page-title">{t('forms.title')}</h1>
+          <ContextBackLink compact to="/" label="context.backHome" />
+        </div>
         <ContextNavigation section="forms" current="/forms" />
       </header>
       {forms === undefined ? <p className="muted" role="status">{t('common.loading')}</p> : forms === null ? (
@@ -111,7 +115,7 @@ export default function Forms() {
                       {t('forms.startTimed')}
                     </button>
                     <Link className="btn" to={`/bank?${new URLSearchParams({ formId: form.formId, practice: '1' })}`}>
-                      {t('forms.practice')}
+                      <span>{t('forms.practice')}</span><ForwardBadge />
                     </Link>
                   </div>
                 </li>

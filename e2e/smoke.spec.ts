@@ -100,6 +100,7 @@ test('320px RTL weekly exam works offline with scratchpad, timing, and PNG fallb
   await expect(page.getByRole('heading', { name: weeklyTitle })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'تحلیل سرعت و دقت' })).toBeVisible();
   await expect(page.locator('.plain-stats dd').first()).toHaveCSS('font-variant-numeric', 'tabular-nums');
+  await expect(page.locator('.plain-stats .progress-ring svg')).toBeVisible();
   const png = page.waitForEvent('download');
   await page.getByRole('button', { name: 'اشتراک کارنامه' }).click();
   const download = await png;
@@ -262,7 +263,7 @@ test('320px welcome and daily mission lead to practice, and Stats retains the da
   const goal = page.getByRole('progressbar', { name: 'هدف روزانهٔ مطالعه' });
   await expect(goal).toHaveAttribute('aria-valuenow', '0');
   await expect(goal).toHaveAttribute('aria-valuemax', '10');
-  await expect(page.locator('.home-weekly-momentum, .home-survival')).toHaveCount(0);
+  await expect(page.locator('.home-week-caption, .home-weekly-momentum, .home-survival')).toHaveCount(0);
   await noOverflow(page);
   await page.getByRole('button', { name: 'تغییر به تم روشن', exact: true }).click();
   await expect(mission).toBeVisible();
@@ -276,6 +277,12 @@ test('320px welcome and daily mission lead to practice, and Stats retains the da
   }
   await page.getByRole('link', { name: 'خانه', exact: true }).click();
   await expect(page.locator('.home-weekly-momentum')).toHaveText('این هفته به ۱۰ سؤال پاسخ دادید.');
+  await expect(page.locator('.home-week-caption')).toContainText('شنبه تا جمعه');
+  await expect(page.locator('.home-weekly-metrics dd')).toHaveCount(3);
+  const dock = page.getByRole('navigation', { name: 'ناوبری اصلی' });
+  await expect(dock.getByRole('link')).toHaveCount(4);
+  await expect(dock.locator('[aria-current="page"] .dock-label')).not.toHaveCSS('clip-path', 'inset(50%)');
+  await expect(dock.locator('a:not([aria-current="page"]) .dock-label').first()).toHaveCSS('clip-path', 'inset(50%)');
   await page.locator('.bottom-nav a[href="#/settings"]').click();
   await page.locator('main a[href="#/stats"]').click();
   await expect(goal).toHaveAttribute('aria-valuemax', '10');
@@ -654,6 +661,14 @@ test('320px Bank folds Afghan keyboard variants and highlights the original text
   await page.getByRole('searchbox', { name: 'جست‌وجوی سؤالات' }).fill('كيميا');
   await expect(page.locator('.bank-results mark').filter({ hasText: 'کیمیا' }).first()).toBeVisible();
   await expect(page.locator('[data-study-announcer]')).toHaveText(/سؤال یافت شد/);
+  const filters = page.locator('.bank-filter-toggle');
+  await expect(filters).toHaveAttribute('aria-expanded', 'false');
+  await filters.press('Enter');
+  await expect(filters).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#bank-advanced-filters')).toBeVisible();
+  await filters.press('Enter');
+  await expect(page.locator('#bank-advanced-filters')).toBeHidden();
+  await expect(page.getByRole('searchbox', { name: 'جست‌وجوی سؤالات' })).toHaveValue('كيميا');
   expect(await page.locator('.bank-results li').count()).toBeLessThanOrEqual(20);
   await noOverflow(page);
 });
