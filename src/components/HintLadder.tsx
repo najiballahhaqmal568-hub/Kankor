@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import type { Question } from '../data/schema';
 import { faNum } from '../lib/format';
 import { useI18n } from '../lib/i18n';
@@ -16,10 +16,16 @@ export default function HintLadder({ question, level, onAdvance, onSolve, remove
 }) {
   const { t, lang } = useI18n();
   const heading = useId();
+  const ladder = useRef<HTMLElement>(null);
+  const previous = useRef(level);
+  useEffect(() => {
+    if (level > previous.current) ladder.current?.scrollIntoView?.({ block: 'nearest' });
+    previous.current = level;
+  }, [level]);
   const { topic, chapterRef, conceptCue } = level > 0 ? buildHintStepOne(question)
     : { topic: '', chapterRef: '', conceptCue: null };
   const step = (number: number, title: string) => t('guide.stepTitle', { step: faNum(number, lang), title });
-  return <section className="hint-ladder stack" aria-labelledby={heading}>
+  return <section ref={ladder} data-level={level} className="hint-ladder stack" aria-labelledby={heading}>
     <h4 id={heading}>{t('hint.title')}</h4>
     <p className="small muted guide-note">{t('hint.guide')}</p>
     {level > 0 && <div className="stack hint-evidence" role="status">

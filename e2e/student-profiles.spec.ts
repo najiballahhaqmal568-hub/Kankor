@@ -4,6 +4,7 @@ import { t } from '../src/lib/i18n';
 
 for (const lang of ['fa-AF', 'ps-AF'] as const) {
   test(`two learners can share a phone offline without mixing progress in ${lang}`, async ({ page, context }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
     const button = (key: Parameters<typeof t>[0]) => page.getByRole('button', { name: t(key, undefined, lang), exact: true });
     const mission = page.locator('.home-mission');
     const goal = mission.getByRole('progressbar');
@@ -54,12 +55,12 @@ for (const lang of ['fa-AF', 'ps-AF'] as const) {
     await expect(goal).toHaveAttribute('aria-valuenow', '1');
     await openProfiles();
     expect(await page.locator('html').evaluate((html) => html.scrollWidth)).toBeLessThanOrEqual(320);
+    await page.locator('[data-setting="reading"] > summary').click();
     await button('settings.sepia').click();
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'sepia');
     await expect(profiles.locator('summary')).toContainText('احمد');
     const reset = t('settings.clearProgress', undefined, lang);
-    await page.locator('.settings-advanced > summary').click();
     await page.locator('.settings-disclosure > summary').filter({ hasText: reset }).click();
     await button('settings.clearProgress').click();
     await page.getByRole('alertdialog').getByRole('button', { name: reset }).click();
@@ -104,7 +105,6 @@ for (const lang of ['fa-AF', 'ps-AF'] as const) {
       await profiles.locator('[data-profile-action="submit"]').click();
     };
     const download = async () => {
-      await page.locator('.settings-advanced > summary').click();
       await page.locator('summary').getByText(t('settings.backupRestore', undefined, lang), { exact: true }).click();
       const result = page.waitForEvent('download');
       await page.getByRole('button', { name: t('settings.downloadBackup', undefined, lang) }).click();

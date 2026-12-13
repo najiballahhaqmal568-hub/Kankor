@@ -11,6 +11,7 @@ import { getCurriculumByGrade } from '../data/curriculum';
 import type { QuestionPackMeta } from '../data/packSchema';
 import { getCorrectIndex, type Question } from '../data/schema';
 import { exportProgressBackup, importProgressBackup, validateBackupPayload } from '../db/backup';
+import { getSavedChoices } from '../db/savedChoices';
 import { CUTOFFS_1405 } from '../data/cutoffs';
 import { shiftDate } from '../logic/planner';
 import { recordStudyAnswer } from '../db/studyActivity';
@@ -507,7 +508,7 @@ describe('practice results and follow-up', () => {
 
 describe('focused study surfaces', () => {
   function primary() {
-    return host.querySelector<HTMLAnchorElement>('.home-study-primary');
+    return host.querySelector<HTMLAnchorElement>('a.home-study-primary');
   }
 
   it('shows exactly three blocks and no empty stats or tool grid on a fresh Home', async () => {
@@ -520,7 +521,7 @@ describe('focused study surfaces', () => {
     expect(home.querySelectorAll('.btn-primary')).toHaveLength(1);
     expect(home.querySelector('.home-weekly-momentum, .home-survival, .plain-stats')).toBeNull();
     expect(home.querySelector('.home-goal a')?.getAttribute('href')).toBe('/plan');
-    expect([...home.querySelectorAll('.home-action-row a')].map(link => link.getAttribute('href'))).toEqual(['/exam', '/sos']);
+    expect([...home.querySelectorAll('.home-action-row a')].map(link => link.getAttribute('href'))).toEqual(['/exam', '/plan', '/sos']);
   });
 
   it('shows the historical goal and reveals Survival only when the exam is near and there is a stubborn question', async () => {
@@ -620,6 +621,28 @@ describe('focused study surfaces', () => {
     await act(async () => primary()!.click());
     await ready(() => expect(host.querySelector('.question-view')).not.toBeNull());
     expect(host.querySelector('.bottom-nav')).toBeNull();
+  });
+
+  it('keeps a revealed review answer when filtering to the same question and resumes the remaining subjects', async () => {
+    const other = ALL_QUESTIONS.find(q => q.verified && q.subject !== base.subject)!;
+    await seedBankIfNeeded(db, [base, other], BANK_VERSION, 'prod');
+    await enqueueManualReview(base.id, base.subject, Date.now() - 2000);
+    await enqueueManualReview(other.id, other.subject, Date.now() - 1000);
+    await show('/review');
+    const progress = () => host.querySelector('.study-progress');
+    await ready(() => expect(progress()?.getAttribute('aria-valuemax')).toBe('2'));
+    await act(async () => host.querySelectorAll<HTMLButtonElement>('.question-view .option')[getCorrectIndex(base)].click());
+    await ready(() => expect(host.querySelectorAll('.review-rating')).toHaveLength(3));
+    await choose(0, base.subject);
+    await ready(() => expect(progress()?.getAttribute('aria-valuemax')).toBe('1'));
+    expect(host.querySelectorAll('.review-rating')).toHaveLength(3);
+    await act(async () => host.querySelectorAll<HTMLButtonElement>('.review-rating')[1].click());
+    await ready(() => expect(host.querySelector('.actionable-empty h2')?.textContent).toBe(t('review.subjectDone')));
+    await act(async () => { expect((await db.srsCards.get(base.id))?.lastQuality).toBe(4); });
+    await act(async () => host.querySelector<HTMLButtonElement>('.actionable-empty button')!.click());
+    await ready(() => expect(host.querySelector('.question-stem')?.textContent).toBe(other.question));
+    expect(progress()?.getAttribute('aria-valuenow')).toBe('1');
+    expect(progress()?.getAttribute('aria-valuemax')).toBe('2');
   });
 
   it('resumes the timed exam before due review, and handles RTL keys and neutral choices', async () => {
@@ -761,12 +784,13 @@ describe('confirmation and first-run preferences', () => {
   it.each(['fa-AF', 'ps-AF'] as const)('hides empty counts on a fresh Home and keeps study actions in Stats in %s', async (lang) => {
     setLang(lang);
     await show('/');
-    await ready(() => expect(host.querySelector('.home-study-primary')).not.toBeNull());
+    await ready(() => expect(host.querySelector('a.home-study-primary')).not.toBeNull());
     expect(host.querySelector('.home-weekly-momentum, .home-study .plain-stats')).toBeNull();
     await act(async () => host.querySelector<HTMLAnchorElement>('.bottom-nav a[href="/settings"]')!.click());
     await act(async () => host.querySelector<HTMLAnchorElement>('main a[href="/stats"]')!.click());
     await ready(() => expect(host.textContent).toContain(t('stats.startFirst')));
-    expect(host.querySelector('main .plain-stats div:last-child dd')?.textContent).toBe('—');
+    expect(host.querySelector('main .plain-stats')).toBeNull();
+    expect(host.querySelector('.study-trend')).toBeNull();
     expect(host.querySelector('main a[href="/exam?mode=diagnostic"]')?.textContent).toBe(t('diagnostic.start'));
     expect(host.querySelector('.subject-progress')).toBeNull();
   });
@@ -863,7 +887,6 @@ describe('visual STEM and offline feedback', () => {
       await act(async () => button(t('bank.endPractice')).click());
       await act(async () => host.querySelector<HTMLAnchorElement>('a[href="/settings"]')!.click());
       await act(async () => {
-        host.querySelector<HTMLDetailsElement>('.settings-advanced')!.open = true;
         const summary = Array.from(host.querySelectorAll('summary')).find((entry) => entry.textContent === t('reports.title'));
         expect(summary).toBeDefined();
         (summary!.parentElement as HTMLDetailsElement).open = true;
@@ -1007,6 +1030,8 @@ describe('quick diagnostic, timing, and render isolation', () => {
     await act(async () => host.querySelector<HTMLAnchorElement>('.bottom-nav a[href="/settings"]')!.click());
     await act(async () => host.querySelector<HTMLAnchorElement>('main a[href="/stats"]')!.click());
     await ready(() => expect(host.querySelector('.reading-list .readiness-map')).not.toBeNull());
+    await act(async () => host.querySelector<HTMLElement>('[data-stats="diagnostic"] summary')!.click());
+    expect(host.querySelector('[data-stats="diagnostic"][open]')).not.toBeNull();
     await act(async () => host.querySelector<HTMLAnchorElement>('.readiness-map a[href^="/bank?"]')!.click());
     await ready(() => expect(host.querySelector('.study-question')).not.toBeNull());
     await act(async () => { expect(await db.attempts.count()).toBe(1); });
@@ -1281,6 +1306,57 @@ describe('first launch and daily goal', () => {
     expect(host.querySelector('.home-weekly-momentum')?.textContent).toBe(t('surface.weekly', { count: '۱' }));
   });
 
+  it('adds the linked study goal once and keeps its historical details available when the catalog is closed', async () => {
+    const program = CUTOFFS_1405.programs[0];
+    await show('/choices?program=' + program.id);
+    const addGoal = t('choices.addProgram', { program: program.program });
+    await ready(() => expect(button(addGoal)).toBeDefined());
+    expect(host.querySelector('dialog')).toBeNull();
+    expect(host.querySelector('.choice-score-counts')).toBeNull();
+    await act(async () => button(addGoal).click());
+    await ready(() => expect(host.querySelector('.choice-item summary')?.textContent).toContain(program.program));
+    expect(await getSavedChoices()).toEqual([{ programId: program.id, rank: 1 }]);
+    expect(host.querySelector('.choice-list')?.textContent).not.toContain(addGoal);
+    await act(async () => host.querySelector('summary')!.click());
+    expect(host.querySelectorAll('.choice-item details[open] dd')).toHaveLength(4);
+    expect(host.querySelector('.choice-history')?.textContent).toContain('سهمیه');
+  });
+
+  it('shows Saturday to Friday, counts only scheduled lessons and switches between study and free days', async () => {
+    const dateIso = localStudyDate(Date.now());
+    const neighbor = shiftDate(dateIso, new Date(dateIso).getUTCDay() === 5 ? -1 : 1);
+    const program = CUTOFFS_1405.programs[0];
+    const commitment = {
+      id: 'week-plan', targetField: program.field, targetProgramId: program.id, examDateIso: shiftDate(dateIso, 90),
+      dailyMinutes: 60, learnerStage: 'grade12', studyMode: 'independent', active: true,
+      createdAt: Date.now(), updatedAt: Date.now(),
+    } as const;
+    const task = {
+      id: 'today', commitmentId: commitment.id, dateIso, subject: base.subject,
+      activity: 'study_practice', title: 'درس امروز', estMinutes: 20, status: 'pending', order: 1,
+    } as const;
+    await saveCommitmentAndPlan(commitment, [
+      task,
+      { ...task, id: 'done', status: 'done', order: 2 },
+      { ...task, id: 'dropped', status: 'dropped', order: 3 },
+      { ...task, id: 'moved', status: 'rescheduled', order: 4 },
+      { ...task, id: 'neighbor', dateIso: neighbor, title: 'درس دیگر' },
+    ]);
+    await show('/plan');
+    await ready(() => expect(host.querySelectorAll('.plan-week button')).toHaveLength(7));
+    const days = Array.from(host.querySelectorAll<HTMLTimeElement>('.plan-week time'));
+    expect(days.map(day => new Date(day.dateTime).getUTCDay())).toEqual([6, 0, 1, 2, 3, 4, 5]);
+    const progress = host.querySelector<HTMLProgressElement>('.plan-week [aria-current=date] progress')!;
+    expect([progress.value, progress.max]).toEqual([1, 2]);
+    expect(host.querySelectorAll('.plan-task-card')).toHaveLength(2);
+    await act(async () => days.find(day => day.dateTime === neighbor)!.click());
+    expect(host.querySelectorAll('.plan-task-card')).toHaveLength(1);
+    expect(host.querySelector('.plan-task-card')?.textContent).toContain('درس دیگر');
+    await act(async () => days.find(day => day.dateTime !== neighbor && day.dateTime !== dateIso)!.click());
+    expect(host.querySelector('.plan-task-card')).toBeNull();
+    expect(host.querySelector('.plan-agenda')?.textContent).toContain(t('plan.free'));
+  });
+
   it('bypasses onboarding for a saved plan and opens the first pending task for the local day', async () => {
     fresh();
     const dateIso = localStudyDate(Date.now());
@@ -1302,7 +1378,7 @@ describe('first launch and daily goal', () => {
     await ready(() => expect(host.querySelector('[data-mission=today_plan]')).not.toBeNull());
     expect(host.querySelector('.onboarding-flow')).toBeNull();
     expect(host.querySelectorAll('.home-study .btn-primary')).toHaveLength(1);
-    await act(async () => host.querySelector<HTMLAnchorElement>('.home-study-primary')!.click());
+    await act(async () => host.querySelector<HTMLAnchorElement>('a.home-study-primary')!.click());
     await ready(() => {
       const currentTask = host.querySelector('.plan-task-card[aria-current="true"]');
       expect(currentTask?.textContent).toContain(task.title);
@@ -1319,8 +1395,8 @@ describe('first launch and daily goal', () => {
     await act(async () => host.querySelector<HTMLAnchorElement>('main a[href="/stats"]')!.click());
     await ready(() => expect(host.querySelector('.daily-goal-ring')?.getAttribute('aria-valuemax')).toBe('30'));
     await act(async () => host.querySelector<HTMLAnchorElement>('.bottom-nav a[href="/"]')!.click());
-    await ready(() => expect(host.querySelector('.home-study-primary')).not.toBeNull());
-    await act(async () => host.querySelector<HTMLAnchorElement>('.home-study-primary')!.click());
+    await ready(() => expect(host.querySelector('a.home-study-primary')).not.toBeNull());
+    await act(async () => host.querySelector<HTMLAnchorElement>('a.home-study-primary')!.click());
     await ready(() => expect(host.querySelector('.study-question')).not.toBeNull());
     const option = host.querySelectorAll<HTMLButtonElement>('.option')[getCorrectIndex(base)];
     await act(async () => { option.click(); option.click(); });
@@ -1526,7 +1602,7 @@ it('guards a dirty exam from unload after a failed pause and stays until the sav
 
   await act(async () => { window.dispatchEvent(new Event('kankor:hardware-back')); });
   await act(async () => button(t('back.saveHome')).click());
-  await ready(() => expect(host.querySelector('.home-study-primary')?.textContent).toBe(t('home.resumeExam')));
+  await ready(() => expect(host.querySelector('a.home-study-primary')?.textContent).toBe(t('home.resumeExam')));
   expect((await getActiveExam())?.attemptId).toBe(active.attemptId);
   expect(window.dispatchEvent(new Event('beforeunload', { cancelable: true }))).toBe(true);
 });

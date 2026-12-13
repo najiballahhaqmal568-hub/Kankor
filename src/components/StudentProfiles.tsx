@@ -86,7 +86,7 @@ export default function StudentProfiles({ busy, runExclusive }: {
         <span className="student-profile-title">
           <strong>{t('profiles.manage')}</strong>
           <span className="student-profile-current">
-            {t('profiles.current')} <bdi>{current?.name || t('profiles.first')}</bdi>
+            {t('profiles.current')} · <bdi>{current?.name || t('profiles.first')}</bdi>
           </span>
         </span>
         <span className="row-chevron" aria-hidden="true" />

@@ -123,10 +123,10 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Ingest Gates #3 and #4 | Curriculum validation and normalized/near-duplicate stem checks active |
 | Dexie and external pack manifest | Dexie v9 and progress backup v3. Voice notes stay outside JSON. Manifest schema 1 with SHA-256 and exact byte sizes. `history-001` v9 contains 312 questions in 454,969 bytes. The manifest and shard are excluded from precache. |
 | Wayfinder Ticket 004 | Closed |
-| `npm run test` | 791 passed across 84 files, 0 failures |
-| `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox precaches 35 entries (1,471.59 KiB). `packs/**` and `download.html` stay outside precache. Production assets exclude DevFactory. |
+| `npm run test` | 755 passed across 84 files, 0 failures |
+| `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox precaches 47 entries (1,956.77 KiB). `packs/**` and `download.html` stay outside precache. Production assets exclude DevFactory. |
 | `npm run cap:sync` | Default Android build and sync passed with 0 errors and 0 chunk-size warnings. The package check verified the landing page byte-for-byte, the History shard and SHA-256 manifest, and the absence of DevFactory and Workbox. Stage 2B separately verified slim packaging. |
-| `npm run test:e2e` | 46 Chromium tests passed against the production preview, including offline multi-tab exam conflicts and bilingual restore previews at 320 px. |
+| `npm run test:e2e` | 57 Chromium tests passed against the production preview, including offline daily review, university selection, reordering, planner setup, daily progress, study trends and latest report navigation in both languages, offline multi-tab exam conflicts and bilingual restore previews at 320 px. |
 | Android Java compile | Gradle 8.11.1 `:app:compileDebugJavaWithJavac` passed on JDK 21 with Android SDK 35. The native toolchain reported existing `flatDir` warnings and a cloud metrics diagnostic. |
 | Standalone download page | 8,621 UTF-8 bytes. Included in web and Android builds outside precache. |
 | Android APK workflow | All 3 workflows passed actionlint 1.7.7 and YAML validation. All 15 Bash steps passed syntax checks. The synchronized Android assets passed the CI packaging gate. The missing-secrets check exited 1 for a version tag and preserved the optional manual debug path. A signed Android release awaits signing credentials and a version tag. |
@@ -458,8 +458,53 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 - [x] Included `f4216d2` on the web release branch. Rechecked all 50 populated filters offline on the production build with zero mismatches.
 - [x] Active exams now check their saved revision inside save, finish and discard transactions. On conflict the runner drops stale queued writes, returns to the saved question and warns the learner. Time-only checkpoints retain the revision. Duplicate submissions return the existing report. Discarded and replaced attempts cannot be submitted.
 - [x] Backup v3 names files with an opaque code. The phone resolves it locally to the source profile and shows the destination and a warning before replacing another learner's progress. Old files and codes absent from this device display an unknown owner. Existing v1–v3 files still import. Names and profile database keys are not added to exports.
-- [x] Published web commit `967c1af` in [run 48967410300](https://github.com/najiballahhaqmal568-hub/Kankor/actions/runs/48967410300). Build, mobile tests and deploy all passed. Matched the live HTML, service worker, entry and locale bundles byte for byte with the downloaded artifact. Confirmed all 50 populated bank first pages offline with that artifact.
 - [ ] APK publication remains deferred at the owner's request. The derivative lab stays on its own local branch. No changes to questions or packs.
+
+## Academic Blue web update
+
+- [x] Updated Home, the grade and subject library, exam setup and practice feedback. Home uses the learner's own activity. The desk photograph shows an answer sheet, pencil and set square. Twelve local WebP assets are precached for offline use. Blackout omits the photographs.
+- [x] Added 20, 40 and 80 question presets with 25, 50 and 90 minute timers, respecting installed question counts. Full, subject, custom, diagnostic and weekly exams remain available. No database or backup schema changes.
+- [x] Verified offline navigation, both languages, the new search and timer, and expandable graded choices in Chromium at 320 px. Separately checked 320, 360, 390 and 768 px across the four themes and switched from an 80-question mixed exam to the 115-question full exam.
+- [x] Tested a service worker update from `967c1af` under the same local `/Kankor/` scope. After an offline reload the original question, graded response, daily count of one and saved Sepia preference were preserved.
+
+## Academic Blue settings
+
+- [x] Kept language and student switching visible. Grouped reading, the daily target and gestures in short expandable rows. Backup is directly accessible next to offline packs. Reset stays separate behind confirmation.
+- [x] Preserved the direct links to packs and daily goals, existing backup format and profile separation. Verified 746 tests across 82 files, the production build and 50 Chromium scenarios. All nine expandable settings rows fit offline at 320 px across both languages and four themes.
+- [x] Owner approved the web and PWA update. Signed APK publication remains deferred.
+
+## Academic Blue exam report
+
+- [x] Put accuracy, elapsed time and separate correct, incorrect and unanswered counts above the practice action. Rank subjects by accuracy within this attempt and avoid ranking a tie or a single subject. Group detailed analysis in expandable rows below question review.
+- [x] Kept offline retry, both explanations, mistake tags, voice controls and direct review from time analysis. No changes to scoring, the question bank, IndexedDB or backups.
+- [x] Owner approved the comparison for web and PWA publication. Verified 749 tests across 83 files, the production build and 50 Chromium scenarios. Checked offline in Dari and Pashto in four themes at 320 px. Signed APK publication remains deferred.
+
+## Academic Blue study progress
+
+- [x] Show answered questions over seven local days or four consecutive seven-day periods ending today. Keep the daily goal, cumulative exam results and latest report link near the top. Expand the calendar, group and subject results, mistakes, diagnostic and recent reports on demand.
+- [x] Verified offline at 320 px in Dari and Pashto in light, dark, sepia and blackout. With six sample exams, a learner three answers short of the daily goal could open a three-question practice session. No changes to student storage, scoring or backups.
+- [x] Owner approved the Stats comparison for web and PWA publication. Verified 752 unit and integration tests across 84 files, the production build and 51 Chromium scenarios. Signed APK publication remains deferred.
+
+## Academic Blue study planner
+
+- [x] Show the selected program and historical cutoff with the provincial quota caveat. Expand the goal for detailed admission figures. Choose the field from a single list during setup.
+- [x] Put the Saturday–Friday calendar and daily checklist above the overall progress and replanning controls. Daily counts exclude moved and dropped lessons. Keep the full calendar, history, course and final-month actions available.
+- [x] Checked the planner offline at 320 px in Dari and Pashto in light, dark, sepia and blackout. Verified 753 tests across 84 files, the production build and 53 Chromium scenarios. No changes to scheduling rules, student storage or backups.
+- [x] Owner approved the study planner and goal card for web and PWA publication. Signed APK publication remains deferred.
+
+## Academic Blue university choices
+
+- [x] Bring search and the field filter into a sheet that stays open for multiple selections. Show the saved count and ranked programs, and expand a row for statistics, reordering and removal.
+- [x] Keep the historical results and provincial quota caveat visible. Expand the ordering review or compare a learner-selected hypothetical score. No change to cutoff data, comparison rules, student records or backups.
+- [x] Tested adding the linked planner goal in Vitest and the five-choice limit, reordering, removal and offline reload in the production preview. Checked Dari and Pashto at 320 px across light, dark, sepia and blackout.
+- [x] Owner approved the university choices update for web and PWA publication. Signed APK publication remains deferred.
+
+## Academic Blue daily review
+
+- [x] Put the subject selector in a compact header and reuse the study bar for Home, progress, reading size, theme and scratch work. Keep the answer visible when the filter still shows the same question.
+- [x] Reserve space for the rating controls and show the actual next review interval. Preserve both explanations, mistake tags, voice notes and bookmarks. Scheduling, storage and backup formats are unchanged.
+- [x] Checked the offline question and feedback screens at 320 px in Dari and Pashto in light, dark, sepia and blackout. Checked the end of a four-question review in Dari.
+- [x] Owner approved daily review for web and PWA publication. Signed APK publication remains deferred.
 
 ## پلان محتوا و آزمایش ۸۰/۲۰
 
@@ -476,7 +521,21 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 
 **Next Recommended Action**
 
-1. Reconcile the repeated choices in `rahnamoon-1405-r1-q11` and `rahnamoon-1405-r1-q27` against the original form. Keep q21 disabled. Extend the evidence and computation checks to optics and lenses using the indexed Grade 10 text. Keep the Newton v2 pilot local pending the owner's distribution decision.
+Reconcile the repeated choices in `rahnamoon-1405-r1-q11` and `rahnamoon-1405-r1-q27` against the original form. Keep q21 disabled. Extend the evidence and computation checks to optics and lenses using the indexed Grade 10 text. Keep the Newton v2 pilot local pending the owner's distribution decision.
+
+On a previously installed PWA, open daily review offline after the update. Check subject filtering, both explanations and the next scheduled review after reopening.
+
+On an updated PWA with existing choices, check the saved order, search by university, move a program and reopen the list offline. Verify the historical results notice remains visible.
+
+On a previously installed PWA, reopen a saved study plan after the update. Check the selected goal, switch days, mark a lesson complete and verify progress after reopening offline.
+
+On an updated, previously installed PWA, switch between seven days and four weeks offline and open the latest report. Check that the daily goal and study history are intact.
+
+On a previously installed PWA, reopen a saved report and check the new summary, retry and detailed explanations offline.
+
+Check the updated Settings on a previously installed PWA. Try changing the daily goal, finding a subject pack and saving a backup for the current student.
+
+1. Verify the Academic Blue deployment on a previously installed PWA. Check the saved profile and theme, offline images, grade navigation and practice feedback after the update. When the owner supplies a sample formula sheet and companion book, compare one chapter with the school textbook and existing lesson cards before proposing any content changes.
 2. When the owner is ready, run the Dari and Pashto field pilot on student Android devices. Close the app during offline practice, reopen it and confirm the same question, previous answers, and one daily count per answer. Verify the compact dock, the Bank filter disclosure, circular controls on detail pages, both exam feedback panels, the four native system-bar palettes, the native microphone prompt and earphone playback. Verify lesson recall, restoring a backup with a saved voice note, and sharing a friend match result, teacher JSON, family report and booklet with the installed share targets. Verify the first official form against the source booklet before publishing it. [HANDOFF.md](HANDOFF.md)
 3. The owner will reconcile pending Grade 11 History candidates (batch 04 questions 050–100 and batch 05 questions 001–051) with the v9 pack and the textbook. Recover the two missing bank options before submitting affected rows to the factory. [Factory guide](../../content/factory/PROMPTS.md)
 4. If distributing packs through a CDN, set the Actions repository variable `VITE_PACKS_BASE_URL` to the HTTPS directory that serves the manifest and shards.

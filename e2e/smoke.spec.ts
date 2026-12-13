@@ -98,9 +98,10 @@ test('320px RTL weekly exam works offline with scratchpad, timing, and PNG fallb
   await expect(scratch).toBeFocused();
   await finishCurrentExam(page);
   await expect(page.getByRole('heading', { name: weeklyTitle })).toBeVisible();
+  await page.locator('.report-fold > summary').filter({ hasText: 'وقت هر سؤال و سرعت حل' }).click();
   await expect(page.getByRole('heading', { name: 'تحلیل سرعت و دقت' })).toBeVisible();
   await expect(page.locator('.plain-stats dd').first()).toHaveCSS('font-variant-numeric', 'tabular-nums');
-  await expect(page.locator('.plain-stats .progress-ring svg')).toBeVisible();
+  await expect(page.locator('.report-list .progress-ring svg')).toBeVisible();
   const png = page.waitForEvent('download');
   await page.getByRole('button', { name: 'اشتراک کارنامه' }).click();
   const download = await png;
@@ -119,6 +120,7 @@ test('320px subject badges and reading surfaces fit Light, Dark and Sepia', asyn
   const cards = page.locator('.bank-results:not([aria-hidden])');
   for (const [label, theme] of [['روشن', 'light'], ['تاریک', 'dark'], ['کاغذ گرم', 'sepia']]) {
     await page.goto('/#/settings');
+    await page.locator('[data-setting="reading"] > summary').click();
     await page.locator('.theme-options').getByRole('button', { name: label, exact: true }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     await page.goto('/#/bank?view=all');
@@ -181,6 +183,10 @@ test('320px pending IndexedDB views reserve their loaded card geometry', async (
     const before = await placeholder.boundingBox();
     const retained = keep && await page.locator(keep).boundingBox();
     const charts = path === '/#/stats' ? ['.heatmap-card', '.group-mastery', '.mistake-breakdown'] : [];
+    // Open the same panels before and after the database resolves to compare full chart geometry.
+    if (charts.length) {
+      await page.locator('.stats-section').evaluateAll(rows => rows.forEach(row => row.setAttribute('open', '')));
+    }
     const chartBounds = await Promise.all(charts.map((selector) => page.locator(selector).boundingBox()));
     await page.evaluate(() => window.dispatchEvent(new Event('test:resume-db')));
     await expect(page.locator('[role=status][aria-busy=true]')).toHaveCount(0);
@@ -204,7 +210,6 @@ test('Settings backup export, reset and restore preserve weekly attempts', async
   await finishCurrentExam(page);
   const reportUrl = page.url();
   await page.getByRole('link', { name: 'تنظیمات', exact: true }).click();
-  await page.locator('.settings-advanced > summary').click();
   await page.locator('summary').getByText('پشتیبان‌گیری و بازیابی', { exact: true }).click();
   const downloaded = page.waitForEvent('download');
   await page.getByRole('button', { name: 'ذخیرهٔ پشتیبان' }).click();
@@ -224,7 +229,6 @@ test('Settings backup export, reset and restore preserve weekly attempts', async
   await expect(weeklyCard(page).getByRole('button', { name: 'شروع آزمون هفتگی' })).toBeEnabled();
 
   await page.getByRole('link', { name: 'تنظیمات', exact: true }).click();
-  await page.locator('.settings-advanced > summary').click();
   await page.locator('summary').getByText('پشتیبان‌گیری و بازیابی', { exact: true }).click();
   await page.locator('input[accept=".json,application/json"]').setInputFiles(backupPath);
   await page.getByRole('alertdialog').getByRole('button', { name: 'بازیابی پشتیبان' }).click();
@@ -235,6 +239,7 @@ test('Settings backup export, reset and restore preserve weekly attempts', async
   await weeklyCard(page).getByRole('link', { name: /کارنامهٔ این هفته/ }).click();
   await expect(page).toHaveURL(reportUrl);
   await expect(page.getByRole('heading', { name: weeklyTitle })).toBeVisible();
+  await page.locator('.report-fold > summary').filter({ hasText: 'وقت هر سؤال و سرعت حل' }).click();
   await expect(page.getByRole('heading', { name: 'تحلیل سرعت و دقت' })).toBeVisible();
   await page.locator('.report-list a[href="#/family-report"]').click();
   await expect(page).toHaveURL(/#\/family-report$/);
@@ -243,6 +248,7 @@ test('Settings backup export, reset and restore preserve weekly attempts', async
 });
 
 test('320px welcome and daily mission lead to practice, and Stats retains the daily goal', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/');
   const welcome = page.locator('.onboarding-flow');
   await expect(welcome.getByRole('button', { name: 'رد شدن', exact: true })).toBeVisible();
@@ -282,7 +288,9 @@ test('320px welcome and daily mission lead to practice, and Stats retains the da
   const dock = page.getByRole('navigation', { name: 'ناوبری اصلی' });
   await expect(dock.getByRole('link')).toHaveCount(4);
   await expect(dock.locator('[aria-current="page"] .dock-label')).not.toHaveCSS('clip-path', 'inset(50%)');
-  await expect(dock.locator('a:not([aria-current="page"]) .dock-label').first()).toHaveCSS('clip-path', 'inset(50%)');
+  for (const label of await dock.locator('a:not([aria-current="page"]) .dock-label').all()) {
+    await expect(label).toHaveCSS('clip-path', 'none');
+  }
   await page.locator('.bottom-nav a[href="#/settings"]').click();
   await page.locator('main a[href="#/stats"]').click();
   await expect(goal).toHaveAttribute('aria-valuemax', '10');
@@ -297,12 +305,14 @@ test('320px welcome and daily mission lead to practice, and Stats retains the da
 
 test('320px Sepia persists and exam elimination, hidden timer and touch swipes coexist', async ({ page, context }) => {
   await page.goto('/#/settings');
+  await page.locator('[data-setting="reading"] > summary').click();
   const sepia = page.getByRole('button', { name: 'کاغذ گرم', exact: true });
   await sepia.click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'sepia');
   await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(244, 236, 216)');
   await noOverflow(page);
   await page.reload();
+  await page.locator('[data-setting="reading"] > summary').click();
   await expect(sepia).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('meta[name=theme-color]')).toHaveAttribute('content', '#f4ecd8');
 
@@ -372,6 +382,10 @@ test('320px report opens a focused retry of missed exam questions', async ({ pag
   const original = await page.locator('.study-question .question-stem').textContent();
   await page.getByRole('button', { name: 'ثبت زودهنگام آزمون' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'ثبت آزمون', exact: true }).click();
+  await expect(page.locator('.report-list .plain-stats dd')).toHaveText(['۰', '۰', '۲۰']);
+  await expect(page.locator('.report-tip')).toContainText('بی‌پاسخ');
+  await expect(page.locator('.report-fold[open]')).toHaveCount(0);
+  await noOverflow(page);
   await page.getByRole('link', { name: 'تمرین دوبارهٔ اشتباهات (۲۰ سؤال)', exact: true }).click();
   await expect(page).toHaveURL(/#\/bank\?retry=/);
   await expect(page.getByRole('heading', { name: 'تمرین دوبارهٔ اشتباهات', exact: true })).toBeVisible();
@@ -523,6 +537,7 @@ test('320px feedback preferences stay quiet by default and persist after reload'
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
   await page.goto('/#/settings');
+  await page.locator('[data-setting="sound"] > summary').click();
   const haptics = page.getByRole('switch', { name: 'بازخورد لمسی (لرزش)', exact: true });
   const sound = page.getByRole('switch', { name: 'افکت صوتی آرام', exact: true });
   await expect(haptics).toHaveAttribute('aria-checked', 'true');
@@ -530,6 +545,7 @@ test('320px feedback preferences stay quiet by default and persist after reload'
   await haptics.click();
   await sound.click();
   await page.reload();
+  await page.locator('[data-setting="sound"] > summary').click();
   await expect(haptics).toHaveAttribute('aria-checked', 'false');
   await expect(sound).toHaveAttribute('aria-checked', 'true');
   await noOverflow(page);
@@ -607,6 +623,7 @@ test('320px mistake reflection persists from Report through Stats and filtered B
   await expect(rushed).toHaveAttribute('aria-pressed', 'true');
 
   await page.goto('/#/stats');
+  await page.locator('[data-stats=mistakes] > summary').click();
   const breakdown = page.locator('.mistake-breakdown');
   await expect(breakdown.locator('[data-cause="rushed"] bdi')).toHaveText('۱۰۰٪');
   await expect(page.locator('.group-mastery .chart-action')).toHaveAttribute('href', /\/bank\?group=\w+&practice=1/);
@@ -632,9 +649,12 @@ test('320px mistake reflection persists from Report through Stats and filtered B
 test('320px Light, Dark and Sepia show the Jalali heatmap and all four mastery charts without overflow', async ({ page }) => {
   for (const [label, theme] of [['روشن', 'light'], ['تاریک', 'dark'], ['کاغذ گرم', 'sepia']]) {
     await page.goto('/#/settings');
+    await page.locator('[data-setting="reading"] > summary').click();
     await page.locator('.theme-options').getByRole('button', { name: label, exact: true }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     await page.goto('/#/stats');
+    await page.locator('[data-stats=calendar] > summary').click();
+    await page.locator('[data-stats=groups] > summary').click();
     const heatmap = page.locator('.heatmap-card');
     const mastery = page.locator('.group-mastery');
     await expect(heatmap.getByRole('img')).toBeVisible();
@@ -722,6 +742,7 @@ test('320px booklet navigator distinguishes 50/50 marks and reports confidence a
 test('320px outdoor contrast and relaxed reading spacing persist on reload in all themes', async ({ page }) => {
   await page.goto('/#/settings');
   const root = page.locator('html');
+  await page.locator('[data-setting="reading"] > summary').click();
   const contrast = page.getByRole('switch', { name: 'تضاد بلند (فضای باز)' });
   const relaxed = page.getByRole('button', { name: 'بازتر', exact: true });
   const specimen = page.locator('.reading-specimen-text');
@@ -748,6 +769,7 @@ test('320px outdoor contrast and relaxed reading spacing persist on reload in al
     await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', canvas);
     await expect(root).toHaveAttribute('data-contrast', 'high');
     await expect(root).toHaveAttribute('data-line-spacing', 'relaxed');
+    await page.locator('[data-setting="reading"] > summary').click();
     await expect(contrast).toHaveAttribute('aria-checked', 'true');
     await expect(relaxed).toHaveAttribute('aria-pressed', 'true');
     await noOverflow(page);
@@ -927,4 +949,33 @@ test('the daily dossier caps a large due queue at fifteen, then offers the remai
   await expect(page).toHaveURL(/#\/review$/);
   await expect(page.locator('.question-view')).toBeVisible();
   await noOverflow(page);
+});
+
+test('320px offline progress switches periods and reopens the latest exam in both languages', async ({ page, context }) => {
+  await page.goto('/#/exam?mode=weekly');
+  await page.getByRole('button', { name: 'شروع آزمون', exact: true }).click();
+  await finishCurrentExam(page);
+  const report = page.url();
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await context.setOffline(true);
+  for (const language of ['fa-AF', 'ps-AF']) {
+    await page.evaluate(lang => localStorage.setItem('kankor-lang', lang), language);
+    await page.goto('/#/stats');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('lang', language);
+    const trend = page.locator('.study-trend');
+    await expect(trend.locator('h2 bdi')).toHaveText('۱');
+    await expect(trend.locator('svg text')).toHaveText(['۰', '۰', '۰', '۰', '۰', '۰', '۱']);
+    const weeks = trend.getByRole('button').last();
+    await weeks.click();
+    await expect(weeks).toHaveAttribute('aria-pressed', 'true');
+    await expect(trend.locator('svg text')).toHaveText(['۰', '۰', '۰', '۱']);
+    await expect(page.locator('.stats-exams dd').first()).toHaveText('۱');
+    await noOverflow(page);
+    await page.locator('[data-stats=reports] summary').click();
+    await expect(page.locator('[data-stats=reports] a')).toBeVisible();
+    await page.locator('.stats-last').click();
+    await expect(page).toHaveURL(report);
+    await expect(page.locator('.report-snapshot')).toBeVisible();
+  }
 });

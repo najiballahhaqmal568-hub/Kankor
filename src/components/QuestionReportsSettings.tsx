@@ -83,7 +83,7 @@ export default function QuestionReportsSettings() {
   }
 
   return (
-    <SettingsDisclosure label={t('reports.title')}>
+    <SettingsDisclosure icon="report" label={t('reports.title')}>
       <p className="small muted">
         {counts ? t('reports.counts', { pending: faNum(counts.pending), sent: faNum(counts.sent) })
           : t(counts === null ? 'reports.readError' : 'common.loading')}

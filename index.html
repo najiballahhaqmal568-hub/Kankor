@@ -11,7 +11,7 @@
       html[data-theme="blackout"] { background-color: var(--bg, #000000); color-scheme: dark; }
     </style>
     <script>
-      // Match the native launch theme before the app's first paint.
+      // Match the launch theme before the app's first paint.
       (() => {
         let saved;
         let prefix = '';
@@ -23,8 +23,8 @@
           saved = localStorage.getItem(prefix + 'kankor-theme');
         } catch {}
         const colors = { dark: '#111214', light: '#F4F7FB', sepia: '#F4ECD8', blackout: '#000000' };
-        const nativeLight = window.Capacitor?.isNativePlatform?.() && matchMedia('(prefers-color-scheme: light)').matches;
-        const theme = Object.prototype.hasOwnProperty.call(colors, saved) ? saved : nativeLight ? 'light' : 'dark';
+        const deviceLight = window.matchMedia?.('(prefers-color-scheme: light)').matches;
+        const theme = Object.prototype.hasOwnProperty.call(colors, saved) ? saved : deviceLight ? 'light' : 'dark';
         document.documentElement.dataset.theme = theme;
         document.querySelector('meta[name="theme-color"]').content = colors[theme];
         try {

@@ -276,10 +276,13 @@ export default function PlanSetup() {
         <div className="plan-goal-layout">
           <section className="card stack">
             <h2>{t('planSetup.chooseGoal')}</h2>
-            <div className="filter-group" role="group" aria-label={t('planSetup.fieldFilter')}>
-              <Choice active={!field} onClick={() => setField('')}>{t('planSetup.allFields')}</Choice>
-              {CUTOFF_FIELDS.map((name) => <Choice key={name} active={field === name} onClick={() => setField(name)}>{fieldLabel(name)}</Choice>)}
-            </div>
+            <label className="plan-input">
+              {t('planSetup.fieldFilter')}
+              <select value={field} onChange={event => setField(event.target.value)}>
+                <option value="">{t('planSetup.allFields')}</option>
+                {CUTOFF_FIELDS.map(name => <option key={name} value={name}>{fieldLabel(name)}</option>)}
+              </select>
+            </label>
             <label className="plan-input">
               {t('planSetup.searchProgram')}
               <input type="search" placeholder={t('planSetup.searchProgram')} value={query} onChange={(event) => setQuery(event.target.value)} />
@@ -295,7 +298,7 @@ export default function PlanSetup() {
             </div>
             {!program && <p className="goal-disclaimer small">{t('goal.cutoffDisclaimer')}</p>}
           </section>
-          {program && <GoalCard programId={program.id} compact />}
+          {program && <GoalCard programId={program.id} />}
         </div>
       )}
 
@@ -374,7 +377,7 @@ export default function PlanSetup() {
 
       {step === 4 && preview && (
         <>
-          {program && <GoalCard programId={program.id} compact />}
+          {program && <GoalCard programId={program.id} />}
           {diagnosticScores && (
             <section className="card stack">
               <h2>{t('planSetup.diagnosticResult')}</h2>
