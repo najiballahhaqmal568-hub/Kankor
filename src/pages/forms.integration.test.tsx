@@ -507,7 +507,7 @@ describe('practice results and follow-up', () => {
 
 describe('focused study surfaces', () => {
   function primary() {
-    return host.querySelector<HTMLAnchorElement>('.home-study-primary');
+    return host.querySelector<HTMLAnchorElement>('a.home-study-primary');
   }
 
   it('shows exactly three blocks and no empty stats or tool grid on a fresh Home', async () => {
@@ -761,7 +761,7 @@ describe('confirmation and first-run preferences', () => {
   it.each(['fa-AF', 'ps-AF'] as const)('hides empty counts on a fresh Home and keeps study actions in Stats in %s', async (lang) => {
     setLang(lang);
     await show('/');
-    await ready(() => expect(host.querySelector('.home-study-primary')).not.toBeNull());
+    await ready(() => expect(host.querySelector('a.home-study-primary')).not.toBeNull());
     expect(host.querySelector('.home-weekly-momentum, .home-study .plain-stats')).toBeNull();
     await act(async () => host.querySelector<HTMLAnchorElement>('.bottom-nav a[href="/settings"]')!.click());
     await act(async () => host.querySelector<HTMLAnchorElement>('main a[href="/stats"]')!.click());
@@ -1301,7 +1301,7 @@ describe('first launch and daily goal', () => {
     await ready(() => expect(host.querySelector('[data-mission=today_plan]')).not.toBeNull());
     expect(host.querySelector('.onboarding-flow')).toBeNull();
     expect(host.querySelectorAll('.home-study .btn-primary')).toHaveLength(1);
-    await act(async () => host.querySelector<HTMLAnchorElement>('.home-study-primary')!.click());
+    await act(async () => host.querySelector<HTMLAnchorElement>('a.home-study-primary')!.click());
     await ready(() => {
       const currentTask = host.querySelector('.plan-task-card[aria-current="true"]');
       expect(currentTask?.textContent).toContain(task.title);
@@ -1318,8 +1318,8 @@ describe('first launch and daily goal', () => {
     await act(async () => host.querySelector<HTMLAnchorElement>('main a[href="/stats"]')!.click());
     await ready(() => expect(host.querySelector('.daily-goal-ring')?.getAttribute('aria-valuemax')).toBe('30'));
     await act(async () => host.querySelector<HTMLAnchorElement>('.bottom-nav a[href="/"]')!.click());
-    await ready(() => expect(host.querySelector('.home-study-primary')).not.toBeNull());
-    await act(async () => host.querySelector<HTMLAnchorElement>('.home-study-primary')!.click());
+    await ready(() => expect(host.querySelector('a.home-study-primary')).not.toBeNull());
+    await act(async () => host.querySelector<HTMLAnchorElement>('a.home-study-primary')!.click());
     await ready(() => expect(host.querySelector('.study-question')).not.toBeNull());
     const option = host.querySelectorAll<HTMLButtonElement>('.option')[getCorrectIndex(base)];
     await act(async () => { option.click(); option.click(); });
@@ -1525,7 +1525,7 @@ it('guards a dirty exam from unload after a failed pause and stays until the sav
 
   await act(async () => { window.dispatchEvent(new Event('kankor:hardware-back')); });
   await act(async () => button(t('back.saveHome')).click());
-  await ready(() => expect(host.querySelector('.home-study-primary')?.textContent).toBe(t('home.resumeExam')));
+  await ready(() => expect(host.querySelector('a.home-study-primary')?.textContent).toBe(t('home.resumeExam')));
   expect((await getActiveExam())?.attemptId).toBe(active.attemptId);
   expect(window.dispatchEvent(new Event('beforeunload', { cancelable: true }))).toBe(true);
 });
