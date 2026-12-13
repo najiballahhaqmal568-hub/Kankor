@@ -7,6 +7,7 @@ import { activityLabels as dariActivities } from '../data/locales/fa-AF';
 import { activityLabels as pashtoActivities } from '../data/locales/ps-AF';
 import { localizePlanReason, localizePlanTaskTitle } from '../lib/planCopy';
 import { faNum } from '../lib/format';
+import SubjectBadge from './SubjectBadge';
 import LessonLink from './LessonLink';
 import { LESSON_BRIEFS } from '../data/lessonBriefs';
 import GradeLabel from './GradeLabel';
@@ -20,7 +21,7 @@ interface Props {
 }
 
 export default function PlanTaskCard({ task, busy, focused, onToggle, subjectQuestionCount }: Props) {
-  const { lang, t, subjectLabel } = useI18n();
+  const { lang, t } = useI18n();
   const item = useRef<HTMLLIElement>(null);
   useEffect(() => {
     if (focused) item.current?.focus();
@@ -39,31 +40,34 @@ export default function PlanTaskCard({ task, busy, focused, onToggle, subjectQue
 
   return (
     <li ref={item} tabIndex={focused ? -1 : undefined} aria-current={focused ? true : undefined} className={`inset-row plan-task-card${historical ? ' plan-task-historical' : ''}`}>
-      <div className="row spread">
-        <span className="small muted">{activity}</span>
-        <span className="small muted">{t('task.minutes', { minutes: faNum(task.estMinutes) })}</span>
+      <div className="plan-task-main">
+        {historical ? (
+          <strong>{title}</strong>
+        ) : (
+          <label className="plan-task-check">
+            <input type="checkbox" checked={task.status === 'done'} disabled={busy}
+              aria-label={node ? t('task.topicActivity', { topic: title, activity }) : title} onChange={() => onToggle(task.id)} />
+            <span>{title}</span>
+          </label>
+        )}
+        <span className="plan-duration small num-tabular">{t('task.minutes', { minutes: faNum(task.estMinutes) })}</span>
       </div>
-      {historical ? (
-        <strong>{title}</strong>
-      ) : (
-        <label className="plan-task-check">
-          <input type="checkbox" checked={task.status === 'done'} disabled={busy}
-            aria-label={node ? t('task.topicActivity', { topic: title, activity }) : title} onChange={() => onToggle(task.id)} />
-          <span>{title}</span>
-        </label>
-      )}
-      {node && <div className="small muted">{subjectLabel(task.subject)} <GradeLabel grade={node.grade} /></div>}
-      {targetedReview && task.subject !== 'mixed' && <p className="small muted">{subjectLabel(task.subject)}</p>}
+      <div className="plan-meta small muted">
+        {(node || targetedReview) && task.subject !== 'mixed' && <SubjectBadge subject={task.subject} variant="inline" />}
+        {node && <GradeLabel grade={node.grade} />}
+        <span>{activity}</span>
+      </div>
       {book && <p className="small muted">{faNum(book.edition)}{book.pages ? ` · ${faNum(book.pages)}` : ''}</p>}
-      {!historical && <LessonLink nodeId={node?.id} />}
+
       {historical ? (
         <p className="small">
           <strong>{t(task.status === 'rescheduled' ? 'task.moved' : 'task.dropped')}</strong>
           {task.reason && <> · {localizePlanReason(task.reason, lang)}</>}
         </p>
-      ) : (chapterPractice || targetedReview || formulaReview || task.activity === 'srs_review' ||
+      ) : (node || chapterPractice || targetedReview || formulaReview || task.activity === 'srs_review' ||
         task.activity === 'simulation') && (
         <div className="row">
+          <LessonLink nodeId={node?.id} />
           {(task.activity === 'srs_review' || formulaReview) && <Link className="btn" to="/review">{t('common.goToReview')}</Link>}
           {formulaReview && <p className="small muted">{t('task.calmReview')}</p>}
           {formulaReview && LESSON_BRIEFS.length > 0 && <Link className="btn" to="/cheat-sheets">{t('lesson.sheets')}</Link>}

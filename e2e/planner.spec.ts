@@ -1,0 +1,61 @@
+import { expect, test } from '@playwright/test';
+
+for (const lang of ['fa-AF', 'ps-AF']) {
+  test(`offline planner at 320px in ${lang} keeps the goal and daily progress after reload`, async ({ page, context }) => {
+    const noOverflow = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await page.addInitScript(language => {
+      localStorage.setItem('kankor-lang', language);
+      localStorage.setItem('kankor-theme', language === 'ps-AF' ? 'blackout' : 'light');
+    }, lang);
+    await page.goto('/#/plan');
+    await expect(page.locator('.plan-welcome')).toBeVisible();
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+    await context.setOffline(true);
+    await noOverflow();
+    await page.locator('.plan-welcome .btn-primary').click();
+    await page.locator('.plan-input select').selectOption({ index: 1 });
+    const first = page.locator('.plan-program').first();
+    const title = await first.locator('span').first().innerText();
+    await first.click();
+    const goal = page.locator('.goal-profile');
+    await expect(goal).toContainText(title);
+    await noOverflow();
+    const next = page.locator('.plan-setup > .plan-actions .btn-primary');
+    await next.click();
+    await page.locator('.plan-options .chip-btn').first().click();
+    await next.click();
+    await page.locator('.plan-setup section .plan-actions button').last().click();
+    await expect(goal).toBeVisible();
+    await noOverflow();
+    await next.click();
+    await expect(page).toHaveURL(/#\/plan$/);
+    await expect(goal).toContainText(title);
+    await goal.locator('summary').click();
+    await expect(goal.locator('.goal-metrics dd')).toHaveCount(4);
+    await expect(goal.locator('a')).toHaveAttribute('href', /#\/choices\?program=program-/);
+    await noOverflow();
+    await goal.locator('summary').click();
+    const week = page.locator('.plan-week');
+    await expect(week.getByRole('button')).toHaveCount(7);
+    const today = week.locator('[aria-current=date]');
+    const task = page.locator('.plan-task-card input').first();
+    await expect(today).toHaveAttribute('aria-pressed', 'true');
+    await task.tap();
+    await expect(task).toBeChecked();
+    await expect(today.locator('progress')).toHaveAttribute('value', '1');
+    await page.reload();
+    await expect(task).toBeChecked();
+    await week.locator('button:not([aria-current])').first().tap();
+    await expect(today).toHaveAttribute('aria-pressed', 'false');
+    await today.tap();
+    await expect(task).toBeChecked();
+    await page.locator('.plan-range select').selectOption('week');
+    await noOverflow();
+    await page.locator('.plan-range select').selectOption('calendar');
+    await expect(page.locator('.plan-history')).toBeVisible();
+    await page.locator('.plan-more summary').click();
+    await page.locator('.plan-more button[aria-expanded]').click();
+    await expect(page.locator('.plan-replan-preview')).toBeVisible();
+    await noOverflow();
+  });
+}

@@ -1,9 +1,12 @@
+import Campus from '../components/Campus';
+import PlanWeek from '../components/PlanWeek';
+import ChromeIcon from '../components/ChromeIcon';
 import ContextNavigation from '../components/ContextNavigation';
 import EmptyState from '../components/EmptyState';
 import { useI18n, type TranslationKey } from '../lib/i18n';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import CourseRevisionPanel from '../components/CourseRevisionPanel';
 import GoalCard from '../components/GoalCard';
 import PlanStatus from '../components/PlanStatus';
@@ -22,15 +25,10 @@ import { generateFinalMonthTasks, getFinalMonthProgress, isFirstCurriculumPassCo
 import { getTimeBand, replanTasks, shiftDate } from '../logic/planner';
 
 type ActivePlan = Extract<ReturnType<typeof useActivePlan>, { state: 'ready' }>;
-const tabs = [
-  { id: 'today', label: 'plan.today' },
-  { id: 'week', label: 'plan.week' },
-  { id: 'calendar', label: 'plan.calendar' },
-] as const;
 const daysPerPage = 7;
 
-function displayDate(dateIso: string) {
-  return faDate(Date.parse(dateIso), { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
+function displayDate(dateIso: string, withWeekday = true) {
+  return faDate(Date.parse(dateIso), { weekday: withWeekday ? 'long' : undefined, month: 'long', day: 'numeric', timeZone: 'UTC' });
 }
 
 function groupDays(tasks: readonly PlanTask[]) {
@@ -65,11 +63,10 @@ function ReplanPreview({ summary }: { summary: ReplanSummary }) {
 
 function PlanDashboard({ planner, todayIso }: { planner: ActivePlan; todayIso: string }) {
   const { lang, t } = useI18n();
-  const navigate = useNavigate();
   const { commitment, tasks, todayTasks, progress } = planner;
   const [params] = useSearchParams();
   const selectedTask = params.get('task');
-  const [tab, setTab] = useState<(typeof tabs)[number]['id']>('today');
+  const [range, setRange] = useState('today');
   const [showHistory, setShowHistory] = useState(false);
   const [visibleDays, setVisibleDays] = useState(daysPerPage);
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -95,10 +92,19 @@ function PlanDashboard({ planner, todayIso }: { planner: ActivePlan; todayIso: s
   const scheduled = tasks.filter(({ status }) => status === 'pending' || status === 'done');
   const weekStart = shiftDate(todayIso, -((new Date(todayIso).getUTCDay() + 1) % 7));
   const weekEnd = shiftDate(weekStart, 7);
+  const weekTasks = scheduled.filter(({ dateIso }) => dateIso >= weekStart && dateIso < weekEnd);
+  // A specific day stays selected within this week. Reset to today when the week changes.
+  const tab = range === 'calendar' || range === 'week' || (range !== todayIso && range >= weekStart && range < weekEnd) ? range : 'today';
+  const day = tab === 'today' ? todayIso : tab === 'calendar' || tab === 'week' ? undefined : tab;
   const calendar = tab === 'calendar' ? groupDays(scheduled.filter(({ dateIso }) => dateIso >= todayIso)) : [];
   const taskGroups = tab === 'today' ? groupDays(todayTasks)
-    : tab === 'week' ? groupDays(scheduled.filter(({ dateIso }) => dateIso >= weekStart && dateIso < weekEnd))
-    : calendar.slice(0, visibleDays);
+    : tab === 'week' ? groupDays(weekTasks)
+    : day ? groupDays(weekTasks.filter(task => task.dateIso === day)) : calendar.slice(0, visibleDays);
+  function completed(rows: readonly PlanTask[]) {
+    return t('plan.dayCount', {
+      done: faNum(rows.filter(task => task.status === 'done').length), total: faNum(rows.length),
+    });
+  }
   const history = showHistory && tab === 'calendar'
     ? groupDays(tasks.filter(({ status }) => status === 'rescheduled' || status === 'dropped'))
     : [];
@@ -160,7 +166,63 @@ function PlanDashboard({ planner, todayIso }: { planner: ActivePlan; todayIso: s
 
   return (
     <>
-      <GoalCard compact programId={commitment.targetProgramId} onChangeGoal={() => navigate('/plan/setup')} />
+      <GoalCard programId={commitment.targetProgramId} />
+      <section className="plan-agenda" aria-label={t('plan.tasks')}>
+        {tab !== 'calendar' && <PlanWeek start={weekStart} today={todayIso} selected={day}
+          tasks={weekTasks} onSelect={iso => setRange(iso === todayIso ? 'today' : iso)} />}
+        <div className="row spread plan-range">
+          <label>
+            <ChromeIcon name="calendar" />
+            <select aria-label={t('plan.range')} value={tab} onChange={event => setRange(event.target.value)}>
+              {day && tab !== 'today' && <option value={day}>{displayDate(day)}</option>}
+              <option value="today">{t('plan.today')} · {displayDate(todayIso, false)}</option>
+              <option value="week">{t('plan.week')}</option>
+              <option value="calendar">{t('plan.calendar')}</option>
+            </select>
+          </label>
+          {day && taskGroups.length > 0 && <span className="small num-tabular" role="status">
+            {completed(taskGroups[0][1])}
+          </span>}
+        </div>
+        {error && <p role="alert" className="plan-error">{t(error)}</p>}
+        {taskGroups.length ? taskGroups.map(([dateIso, rows]) => (
+          <section className="plan-day" key={dateIso}>
+            {day ? <h3 className="sr-only">{dateIso === todayIso ? t('plan.todayLessons') : displayDate(dateIso)}</h3> :
+              <div className="row spread plan-day-heading">
+                <h3><time dateTime={dateIso}>{displayDate(dateIso)}</time></h3>
+                <span className="small num-tabular">{completed(rows)}</span>
+              </div>}
+            <ul className="plan-task-list">
+              {rows.map((task) => (
+                <PlanTaskCard key={task.id} task={task} focused={tab === 'today' && task.id === selectedTask}
+                  subjectQuestionCount={questionCounts?.[task.subject]} busy={applying || pendingIds.has(task.id)} onToggle={toggle} />
+              ))}
+            </ul>
+          </section>
+        )) : <p className="muted">{t(tab === 'today' ? 'plan.noTasksToday' : day ? 'plan.free' : 'plan.noTasksInRange')}</p>}
+        {tab === 'calendar' && (
+          <div className="plan-history stack">
+            {visibleDays < calendar.length && (
+              <button type="button" className="btn" onClick={() => setVisibleDays((count) => count + daysPerPage)}>
+                {t('plan.laterDays')}
+              </button>
+            )}
+            <label className="plan-task-check">
+              <input type="checkbox" checked={showHistory} onChange={(event) => setShowHistory(event.target.checked)} />
+              {t('plan.showTaskHistory')}
+            </label>
+            {showHistory && (history.length ? history.map(([dateIso, rows]) => (
+              <section className="plan-day" key={dateIso}>
+                <h3><time dateTime={dateIso}>{displayDate(dateIso)}</time></h3>
+                <ul className="plan-task-list">
+                  {rows.map((task) => <PlanTaskCard key={task.id} task={task} onToggle={toggle} />)}
+                </ul>
+              </section>
+            )) : <p className="muted">{t('plan.noTaskHistory')}</p>)}
+          </div>
+        )}
+      </section>
+
       {inFinalMonth && (
         <section className="inset-group group-content stack plan-final-month" aria-labelledby="final-month-heading">
           <h2 id="final-month-heading">{t('plan.finalMonthHeading', { days: faNum(30) })}</h2>
@@ -204,86 +266,50 @@ function PlanDashboard({ planner, todayIso }: { planner: ActivePlan; todayIso: s
           <div className="row"><Link className="btn" to="/exam">{t('plan.goToFirstMock')}</Link></div>
         </section>
       )}
-      <section className="inset-group group-content stack" aria-label={t('plan.progressRegion')}>
-        <h2>{t('plan.progress')}</h2>
-        <div className="plan-progress-bars">
-          <label>
-            <span className="row spread"><span>{t('plan.progress')}</span><strong>{faPercent(progress.percentComplete / 100)}</strong></span>
-            <progress value={progress.percentComplete} max={100} aria-label={t('plan.progress')} />
-          </label>
-          <label>
-            <span className="row spread"><span>{t('plan.timeElapsed')}</span><strong>{faPercent(progress.percentTimeElapsed / 100)}</strong></span>
-            <progress value={progress.percentTimeElapsed} max={100} aria-label={t('plan.timeElapsed')} />
-          </label>
-        </div>
-        <PlanStatus progress={progress} />
-        <div className="row">
-          <button type="button" className={`btn${progress.status === 'needs_replan' ? ' btn-primary' : ''}`}
-            disabled={applying} aria-expanded={previewOpen} onClick={() => {
-              setPreviewOpen(true);
-              setSuccess(undefined);
-            }}>
-            {t('plan.replan')}
-          </button>
-        </div>
-        {preview && (
-          <div className="plan-replan-preview stack">
-            <h3>{t('plan.replanPreview')}</h3>
-            <ReplanPreview summary={preview} />
-            <p className="small muted">{t('plan.replanHistory')}</p>
-            <div className="row">
-              <button type="button" className="btn btn-primary" disabled={applying || pendingIds.size > 0}
-                onClick={confirmReplan}>{t('plan.applyReplan')}</button>
-              <button type="button" className="btn" disabled={applying} onClick={() => setPreviewOpen(false)}>{t('common.cancel')}</button>
-            </div>
-          </div>
-        )}
-        {success && <p role="status">
-          {t('plan.replanned', { moved: faNum(success.movedCount), dropped: faNum(success.droppedCount) })}
-        </p>}
-        {error && <p role="alert" className="plan-error">{t(error)}</p>}
-      </section>
-
-      <section className="inset-group group-content stack" aria-label={t('plan.tasks')}>
-        <div className="segmented-control" role="group" aria-label={t('plan.range')}>
-          {tabs.map(({ id, label }) => (
-            <button type="button" key={id}
-              aria-pressed={tab === id} onClick={() => setTab(id)}>{t(label)}</button>
-          ))}
-        </div>
-        {taskGroups.length ? taskGroups.map(([dateIso, rows]) => (
-          <section className="plan-day" key={dateIso}>
-            <h3><time dateTime={dateIso}>{displayDate(dateIso)}</time></h3>
-            <ul className="plan-task-list">
-              {rows.map((task) => (
-                <PlanTaskCard key={task.id} task={task} focused={tab === 'today' && task.id === selectedTask}
-                  subjectQuestionCount={questionCounts?.[task.subject]} busy={applying || pendingIds.has(task.id)} onToggle={toggle} />
-              ))}
-            </ul>
-          </section>
-        )) : <p className="muted">{t(tab === 'today' ? 'plan.noTasksToday' : 'plan.noTasksInRange')}</p>}
-        {tab === 'calendar' && (
-          <div className="plan-history stack">
-            {visibleDays < calendar.length && (
-              <button type="button" className="btn" onClick={() => setVisibleDays((count) => count + daysPerPage)}>
-                {t('plan.laterDays')}
-              </button>
-            )}
-            <label className="plan-task-check">
-              <input type="checkbox" checked={showHistory} onChange={(event) => setShowHistory(event.target.checked)} />
-              {t('plan.showTaskHistory')}
+      <details className="inset-group plan-more">
+        <summary className="quiet-link inset-row">
+          <ChromeIcon name="target" /><span>{t(progress.status === 'needs_replan' ? 'plan.replan' : 'plan.progressRegion')}</span>
+          <strong className="num-tabular">{faPercent(progress.percentComplete / 100)}</strong>
+          <span className="row-chevron" aria-hidden="true" />
+        </summary>
+        <div className="group-content stack">
+          <div className="plan-progress-bars">
+            <label>
+              <span className="row spread"><span>{t('plan.progress')}</span><strong>{faPercent(progress.percentComplete / 100)}</strong></span>
+              <progress value={progress.percentComplete} max={100} aria-label={t('plan.progress')} />
             </label>
-            {showHistory && (history.length ? history.map(([dateIso, rows]) => (
-              <section className="plan-day" key={dateIso}>
-                <h3><time dateTime={dateIso}>{displayDate(dateIso)}</time></h3>
-                <ul className="plan-task-list">
-                  {rows.map((task) => <PlanTaskCard key={task.id} task={task} onToggle={toggle} />)}
-                </ul>
-              </section>
-            )) : <p className="muted">{t('plan.noTaskHistory')}</p>)}
+            <label>
+              <span className="row spread"><span>{t('plan.timeElapsed')}</span><strong>{faPercent(progress.percentTimeElapsed / 100)}</strong></span>
+              <progress value={progress.percentTimeElapsed} max={100} aria-label={t('plan.timeElapsed')} />
+            </label>
           </div>
-        )}
-      </section>
+          <PlanStatus progress={progress} />
+          <div className="row">
+            <button type="button" className={`btn${progress.status === 'needs_replan' ? ' btn-primary' : ''}`}
+              disabled={applying} aria-expanded={previewOpen} onClick={() => {
+                setPreviewOpen(true);
+                setSuccess(undefined);
+              }}>
+              {t('plan.replan')}
+            </button>
+          </div>
+          {preview && (
+            <div className="plan-replan-preview stack">
+              <h3>{t('plan.replanPreview')}</h3>
+              <ReplanPreview summary={preview} />
+              <p className="small muted">{t('plan.replanHistory')}</p>
+              <div className="row">
+                <button type="button" className="btn btn-primary" disabled={applying || pendingIds.size > 0}
+                  onClick={confirmReplan}>{t('plan.applyReplan')}</button>
+                <button type="button" className="btn" disabled={applying} onClick={() => setPreviewOpen(false)}>{t('common.cancel')}</button>
+              </div>
+            </div>
+          )}
+          {success && <p role="status">
+            {t('plan.replanned', { moved: faNum(success.movedCount), dropped: faNum(success.droppedCount) })}
+          </p>}
+        </div>
+      </details>
 
       {commitment.studyMode === 'course' && !(inFinalMonth && finalMonth.active) && (
         <CourseRevisionPanel commitmentId={commitment.id} todayIso={todayIso} disabled={applying} />
@@ -298,15 +324,18 @@ export default function Plan() {
   const planner = useActivePlan(todayIso);
 
   return (
-    <div className="reading-list stack">
-      <h1 className="page-title">{t('plan.title')}</h1>
+    <div className="reading-list stack plan-page">
+      <header className="plan-heading row spread">
+        <h1 className="page-title">{t('plan.title')}</h1>
+        {planner?.state === 'ready' && <Link to="/plan/setup">{t('goal.change')}</Link>}
+      </header>
       <ContextNavigation section="plan" current="/plan" />
       {!planner ? <p className="muted" role="status">{t('common.planLoading')}</p>
         : planner.state === 'error' ? <p className="card" role="alert">{t('common.planReadError')}</p>
           : planner.state === 'ready' ? (
         <PlanDashboard key={planner.commitment.id} planner={planner} todayIso={todayIso} />
       ) : (
-        <EmptyState title={t('plan.personalPlan')} guidance={t('empty.planGuidance')}
+        <EmptyState className="plan-welcome" illustration={<Campus />} title={t('plan.personalPlan')} guidance={t('empty.planGuidance')}
           primary={{ to: '/plan/setup', label: t('plan.startPersonalPlan') }}
           secondary={{ to: '/bank?practice=1', label: t('home.startStudying') }} />
       )}

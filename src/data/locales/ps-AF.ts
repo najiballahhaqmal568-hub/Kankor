@@ -1137,6 +1137,11 @@ export const psAF = {
   'planSetup.backToPlan': 'پلان ته ستنېدل',
   'planSetup.confirm': 'پلان تایید او پیل کړئ',
 
+  'goal.shortCutoff': 'د {year} د بریا ټیټه نمره',
+  'goal.reference': 'د {year} په عمومي پایلو کې ولایتي سهمیې نشته. د بریا نمرې هر کال بدلېږي.',
+  'plan.todayLessons': 'د نن درسونه',
+  'plan.dayCount': 'له {total} څخه {done} بشپړ شول',
+  'plan.free': 'دې ورځې ته درس نه دی ټاکل شوی.',
   'plan.today': 'نن',
   'plan.week': 'دا اوونۍ',
   'plan.calendar': 'کلیزه او مخینه',

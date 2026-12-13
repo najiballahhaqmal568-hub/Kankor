@@ -1136,6 +1136,11 @@ export const faAF = {
   'planSetup.backToPlan': 'بازگشت به برنامه',
   'planSetup.confirm': 'تأیید و شروع برنامه',
 
+  'goal.shortCutoff': 'حداقل قبولی {year}',
+  'goal.reference': 'نتایج عمومی {year} بدون سهمیهٔ ولایتی است. نمرهٔ قبولی هر سال تغییر می‌کند.',
+  'plan.todayLessons': 'درس‌های امروز',
+  'plan.dayCount': '{done} از {total} انجام شد',
+  'plan.free': 'برای این روز درسی تعیین نشده است.',
   'plan.today': 'امروز',
   'plan.week': 'این هفته',
   'plan.calendar': 'تقویم و تاریخچه',

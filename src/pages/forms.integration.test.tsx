@@ -1283,6 +1283,41 @@ describe('first launch and daily goal', () => {
     expect(host.querySelector('.home-weekly-momentum')?.textContent).toBe(t('surface.weekly', { count: '۱' }));
   });
 
+  it('shows Saturday to Friday, counts only scheduled lessons and switches between study and free days', async () => {
+    const dateIso = localStudyDate(Date.now());
+    const neighbor = shiftDate(dateIso, new Date(dateIso).getUTCDay() === 5 ? -1 : 1);
+    const program = CUTOFFS_1405.programs[0];
+    const commitment = {
+      id: 'week-plan', targetField: program.field, targetProgramId: program.id, examDateIso: shiftDate(dateIso, 90),
+      dailyMinutes: 60, learnerStage: 'grade12', studyMode: 'independent', active: true,
+      createdAt: Date.now(), updatedAt: Date.now(),
+    } as const;
+    const task = {
+      id: 'today', commitmentId: commitment.id, dateIso, subject: base.subject,
+      activity: 'study_practice', title: 'درس امروز', estMinutes: 20, status: 'pending', order: 1,
+    } as const;
+    await saveCommitmentAndPlan(commitment, [
+      task,
+      { ...task, id: 'done', status: 'done', order: 2 },
+      { ...task, id: 'dropped', status: 'dropped', order: 3 },
+      { ...task, id: 'moved', status: 'rescheduled', order: 4 },
+      { ...task, id: 'neighbor', dateIso: neighbor, title: 'درس دیگر' },
+    ]);
+    await show('/plan');
+    await ready(() => expect(host.querySelectorAll('.plan-week button')).toHaveLength(7));
+    const days = Array.from(host.querySelectorAll<HTMLTimeElement>('.plan-week time'));
+    expect(days.map(day => new Date(day.dateTime).getUTCDay())).toEqual([6, 0, 1, 2, 3, 4, 5]);
+    const progress = host.querySelector<HTMLProgressElement>('.plan-week [aria-current=date] progress')!;
+    expect([progress.value, progress.max]).toEqual([1, 2]);
+    expect(host.querySelectorAll('.plan-task-card')).toHaveLength(2);
+    await act(async () => days.find(day => day.dateTime === neighbor)!.click());
+    expect(host.querySelectorAll('.plan-task-card')).toHaveLength(1);
+    expect(host.querySelector('.plan-task-card')?.textContent).toContain('درس دیگر');
+    await act(async () => days.find(day => day.dateTime !== neighbor && day.dateTime !== dateIso)!.click());
+    expect(host.querySelector('.plan-task-card')).toBeNull();
+    expect(host.querySelector('.plan-agenda')?.textContent).toContain(t('plan.free'));
+  });
+
   it('bypasses onboarding for a saved plan and opens the first pending task for the local day', async () => {
     fresh();
     const dateIso = localStudyDate(Date.now());
