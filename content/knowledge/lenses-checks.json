@@ -1,0 +1,82 @@
+{
+  "phys-10-lenses-pilot-01": {
+    "law": "distance",
+    "inputs": {
+      "p": 21,
+      "f": 14
+    },
+    "stemSha256": "3403ed237776f1047091f2c762bac311a02b09bf953d0a6ac8d1362a78660ba0"
+  },
+  "phys-10-lenses-pilot-02": {
+    "law": "distance",
+    "inputs": {
+      "p": 45,
+      "f": 18
+    },
+    "stemSha256": "e2e5b6a09d36c5b7d2ef5cfe8a0f2fb455e3d250607766b1ec5ae8ee48f64b46"
+  },
+  "phys-10-lenses-pilot-03": {
+    "law": "magnification",
+    "inputs": {
+      "p": 12,
+      "q": 36
+    },
+    "stemSha256": "c04a848b1c80711a97e1c7bb9e9a0e9b6f21f27260db167d39fc83fb42ed07fe"
+  },
+  "phys-10-lenses-pilot-04": {
+    "law": "magnification",
+    "inputs": {
+      "p": 14,
+      "q": 70
+    },
+    "stemSha256": "7938ce31949bba1205b8d7291f60304076728ce92f06eb1ee31fbbb1578a4d68"
+  },
+  "phys-10-lenses-pilot-05": {
+    "law": "height",
+    "inputs": {
+      "p": 16,
+      "q": 40,
+      "h": 6
+    },
+    "stemSha256": "047ee1d135ff8cf5068df1dbb1111044ea130be093431b2b702a006d924803d2"
+  },
+  "phys-10-lenses-pilot-06": {
+    "law": "height",
+    "inputs": {
+      "p": 36,
+      "q": 48,
+      "h": 9
+    },
+    "stemSha256": "366a6a4c5bead09d7b76175b302a780e69ca46b90397022a15c6964094ec7266"
+  },
+  "phys-10-lenses-pilot-07": {
+    "law": "focal",
+    "inputs": {
+      "p": 24,
+      "q": 48
+    },
+    "stemSha256": "b7c511d819a38f780c43f14f6c327fed2ba2ab698962db884c2d13c0c49078e5"
+  },
+  "phys-10-lenses-pilot-08": {
+    "law": "focal",
+    "inputs": {
+      "p": 42,
+      "q": 56
+    },
+    "stemSha256": "4027e8cbe69d0c605c827651e768b53be76441342b55cce00d6953eb64870d91"
+  },
+  "phys-10-lenses-pilot-09": {
+    "law": "power",
+    "inputs": {
+      "f": 20
+    },
+    "stemSha256": "9d1eb3130ddd2bce2a4caeb8adcc8cab9ec63c042ab9269d8c5f98ae05cdd96e"
+  },
+  "phys-10-lenses-pilot-10": {
+    "law": "power",
+    "inputs": {
+      "f": 25
+    },
+    "stemSha256": "bfe51e51d7d14d7cc0b6fcbe05e507d0fcfd9d664fd742d271251f7e2850129d"
+  }
+}

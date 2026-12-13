@@ -1,3 +1,4 @@
+import { checkLenses } from './lenses.mjs';
 import { read, digest, normalize, verifyCitations } from './evidence.mjs';
 import { checkMechanics } from './mechanics.mjs';
 
@@ -41,28 +42,39 @@ export function validCard(card) {
       bilingual(q.reason) && bilingual(q.statement));
 }
 
-export function loadPilot() {
-  const prefix = 'content/factory/inbox/phys-11-newton-';
-  const notes = read('content/pilots/phys-11-newton/notes.json');
-  const [lesson] = read('content/pilots/phys-11-newton/lessonBriefs.draft.json');
-  const report = read('content/factory/reports/phys-11-newton.json');
+export const pilots = [
+  { name:'newton', batch:'phys-11-newton', sourceId:'moe-physics-11', node:'phys-11-dynamics',
+    prefix:'phys-11-ch04-pilot-', receiptFile:'receipts.json', pdfFlag:'--pdf', hasLesson:true },
+  { name:'lenses', batch:'phys-10-lenses', sourceId:'moe-physics-10', node:'phys-10-optics',
+    prefix:'phys-10-lenses-pilot-', receiptFile:'lenses-receipts.json', pdfFlag:'--lenses-pdf' },
+];
+
+export function loadPilot(config = pilots[0]) {
+  const {batch,name,sourceId,receiptFile,hasLesson} = config;
+  const prefix = 'content/factory/inbox/'+batch+'-';
+  const folder = 'content/pilots/'+batch+'/';
+  const notes = read(folder+'notes.json');
+  const [lesson] = hasLesson ? read(folder+'lessonBriefs.draft.json') : [];
+  const report = read('content/factory/reports/'+batch+'.json');
   const items = report.autoVerifiedItems;
   const first = read(prefix+'pass1.json');
   const second = read(prefix+'pass2.json');
-  const critic = read('content/knowledge/newton-critic.json');
-  const specs = read('content/knowledge/newton-checks.json');
-  const source = sources.find(s => s.id === 'moe-physics-11');
-  const cards = lessonItems(lesson,notes);
-  const receipts = read('content/knowledge/receipts.json');
+  const critic = read('content/knowledge/'+name+'-critic.json');
+  const specs = read('content/knowledge/'+name+'-checks.json');
+  const source = sources.find(s => s.id === sourceId);
+  const cards = lesson ? lessonItems(lesson,notes) : [];
+  const receipts = read('content/knowledge/'+receiptFile);
   const all = [...items,...cards];
   const ids = list => list.map(x=>x.id).sort().join('|');
-  if (new Set(all.map(x=>x.id)).size !== all.length || ids(first)!==ids(items) ||
+  if (!source || !items.length || report.batchId !== batch ||
+      items.some(item=>item.curriculum_node_id!==config.node || !item.id.startsWith(config.prefix)) ||
+      new Set(all.map(x=>x.id)).size !== all.length || ids(first)!==ids(items) ||
       ids(second)!==ids(items) || ids(critic)!==ids(all) || ids(all)!==Object.keys(receipts).sort().join('|') ||
-      report.quarantinedItems.length || report.gateRejected.length) throw Error('فهرست بررسی نیوتن با محتوای بسته یکسان نیست.');
+      report.quarantinedItems.length || report.gateRejected.length) throw Error('فهرست بررسی با محتوای بسته یکسان نیست.');
   const p1 = lookup(first), p2 = lookup(second), reviews = lookup(critic);
   const evidence = new Map(all.map(({id})=>[id, {
     source, critic:reviews.get(id), first:p1.get(id), second:p2.get(id), spec:specs[id],
-    reference:notes.questionRefs[id] ?? notes.cardPrintPages[id] ?? null,
+    reference:notes.questionRefs[id] ?? notes.cardPrintPages?.[id] ?? null,
   }]));
   return {items, cards, source, receipts, evidence, lesson, notes};
 }
@@ -96,7 +108,7 @@ export function inspectItem(item, evidence, receipt, pages) {
       catch { reasons.push('citation'); }
     }
   }
-  const calculation = checkMechanics(question);
+  const calculation = source?.id === 'moe-physics-10' ? checkLenses(question,evidence.spec) : checkMechanics(question);
   if (calculation.status !== 'pass') reasons.push('calculation');
   checks['محاسبه'] = calculation.detail.replace(/Matches option ([1-4])\./u,
     (_,n)=>'گزینهٔ '+new Intl.NumberFormat('fa-AF',{numberingSystem:'arabext'}).format(Number(n)))
@@ -114,11 +126,12 @@ export function guardPublication(additions) {
       throw Error('ساختار یا کلید سؤال برای نشر معتبر نیست. ' + q.id);
     }
   }
-  const scoped = additions.filter(q => q.curriculum_node_id === 'phys-11-dynamics' ||
-    q.id?.startsWith('phys-11-ch04-pilot-'));
-  if (!scoped.length) return;
-  const {items, evidence, receipts} = loadPilot();
-  for (const q of scoped) {
+  const loaded = new Map();
+  for (const q of additions) {
+    const config = pilots.find(c=>q.curriculum_node_id === c.node || q.id?.startsWith(c.prefix));
+    if (!config) continue;
+    if (!loaded.has(config.name)) loaded.set(config.name,loadPilot(config));
+    const {items,evidence,receipts} = loaded.get(config.name);
     const item = items.find(t=>t.id === q.id);
     if (item) {
       const {audit, ...approved} = item;

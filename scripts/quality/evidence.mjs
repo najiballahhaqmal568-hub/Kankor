@@ -32,6 +32,11 @@ export function extractPages(file, source) {
       && source.printOffset === 9 && start === 100) {
     pages[14] = prose(pages[14]).replace('وحداکثرMaximumآنبرابرباMNیعنی', 'وحداکثرMaximumآنبرابرباμsNیعنی');
   }
+  // The Grade 10 magnification symbol in equation (5) is γ in the image.
+  if (source.sha256 === '0ff0fdf14b4c63f0ce41cd3aab54113af4af978ed6712d05c6508169f2c06755'
+      && source.printOffset === 9 && start === 95) {
+    pages[11] = prose(pages[11]).replace('عدسیهراتوسطGنشاندهیم', 'عدسیهراتوسطγنشاندهیم');
+  }
   return new Map(pages.slice(0, end-start+1).map((page, i) => [start+i, prose(page)]));
 }
 

@@ -1,37 +1,43 @@
 import { readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { read, digest, normalize, root, extractPages } from './evidence.mjs';
-import { sources, inspectItem, loadPilot, validCard, questionErrors } from './gate.mjs';
+import { sources, pilots, inspectItem, loadPilot, validCard, questionErrors } from './gate.mjs';
 import { renderDashboard } from './dashboard.mjs';
 
 const args = process.argv.slice(2);
 const arg = key => args.includes(key) ? args[args.indexOf(key)+1] : undefined;
-const {items,cards,source,evidence,receipts} = loadPilot();
-const pdf = arg('--pdf');
-if (args.includes('--pdf') && !pdf) throw Error('مسیر کتاب را بدهید.');
-const pages = pdf ? extractPages(resolve(pdf), source) : null;
 const registry = read('content/knowledge/errors.json');
 const rows = [];
 const numbers = new Intl.NumberFormat('fa-AF',{numberingSystem:'arabext'});
 const summary = {};
 const nf = i => numbers.format(i);
-for (const item of items) {
-  const {id,question,subject,topic} = item;
-  const result = inspectItem(item,evidence.get(id),receipts[id],pages);
-  result.checks['سند'] = source.file + (pages ? ' · تطبیق مستقیم با فایل' : ' · بررسی ثبت‌شدهٔ پیشین');
-  result.checks['الگو'] = evidence.get(id).reference.patternTag;
-  rows.push({id,question,subject,topic,group:'pilot',active:false,...result});
-}
-for (const item of cards) {
-  const e = evidence.get(item.id);
-  const reasons = ['draft'];
-  if (!validCard(item)) reasons.push('card');
-  if (digest({item,evidence:e}) !== receipts[item.id]) reasons.push('stale');
-  if (e.critic.verdict !== 'pass') reasons.push('critic');
-  rows.push({id:item.id,group:'lesson',active:false,subject:'فزیک',topic:'نمونهٔ نیوتن',
-    question:item.fa ?? item.title?.fa ?? (item.leftTitle?.fa ?? item.id)+' و '+(item.rightTitle?.fa ?? ''),
-    status:reasons.length>1?'quarantine':'review', reasons,
-    checks:{'نقد علمی':e.critic.note,'صفحه‌های چاپی':(e.reference ?? (item.page?[item.page]:[100,126])).map(nf).join('، ')}});
+const checkedPdfs = [];
+for (const config of pilots) {
+  const {items,cards,source,evidence,receipts} = loadPilot(config);
+  const pdf = arg(config.pdfFlag);
+  if (args.includes(config.pdfFlag) && (!pdf || pdf.startsWith('--'))) throw Error('مسیر کتاب را بدهید.');
+  const pages = pdf ? extractPages(resolve(pdf),source) : null;
+  if (pages) checkedPdfs.push(source.sha256);
+  for (const item of items) {
+    const {id,question,subject,topic} = item;
+    const result = inspectItem(item,evidence.get(id),receipts[id],pages);
+    result.checks['سند'] = source.file + (pages ? ' · تطبیق مستقیم با فایل' : ' · بررسی ثبت‌شدهٔ پیشین');
+    const ref = evidence.get(id).reference;
+    if (ref?.formula) result.checks['فورمول صفحهٔ '+nf(ref.formulaPage)] = ref.formula;
+    result.checks['الگو'] = ref?.patternTag ?? 'نامعلوم';
+    rows.push({id,question,subject,topic,group:'pilot',active:false,...result});
+  }
+  for (const item of cards) {
+    const e = evidence.get(item.id);
+    const reasons = ['draft'];
+    if (!validCard(item)) reasons.push('card');
+    if (digest({item,evidence:e}) !== receipts[item.id]) reasons.push('stale');
+    if (e.critic.verdict !== 'pass') reasons.push('critic');
+    rows.push({id:item.id,group:'lesson',active:false,subject:'فزیک',topic:'نمونهٔ نیوتن',
+      question:item.fa ?? item.title?.fa ?? (item.leftTitle?.fa ?? item.id)+' و '+(item.rightTitle?.fa ?? ''),
+      status:reasons.length>1?'quarantine':'review', reasons,
+      checks:{'نقد علمی':e.critic.note,'صفحه‌های چاپی':(e.reference ?? (item.page?[item.page]:[100,126])).map(nf).join('، ')}});
+  }
 }
 const files = dir => readdirSync(root+dir).filter(f=>f.endsWith('.json')).sort().map(f=>read(join(dir,f)));
 const oldReports = new Map();
@@ -90,7 +96,7 @@ for (const row of rows) {
   const counts = summary[row.group] ??= {total:0,active:0,eligible:0,review:0,quarantine:0,reject:0};
   counts.total++; counts.active+=Number(row.active); counts[row.status]++;
 }
-const report={summary, sources, rows, registry, checkedPdf:pdf?source.sha256:null};
+const report={summary, sources, rows, registry, checkedPdfs};
 console.log(JSON.stringify(summary));
 const out = arg('--out');
 if (out) {
