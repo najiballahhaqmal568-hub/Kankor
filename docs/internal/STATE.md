@@ -123,8 +123,8 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Ingest Gates #3 and #4 | Curriculum validation and normalized/near-duplicate stem checks active |
 | Dexie and external pack manifest | Dexie v9 and progress backup v3. Voice notes stay outside JSON. Manifest schema 1 with SHA-256 and exact byte sizes. `history-001` v9 contains 312 questions in 454,969 bytes. The manifest and shard are excluded from precache. |
 | Wayfinder Ticket 004 | Closed |
-| `npm run test` | 746 passed across 82 files, 0 failures |
-| `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox precaches 47 entries (1,917.14 KiB). `packs/**` and `download.html` stay outside precache. Production assets exclude DevFactory. |
+| `npm run test` | 749 passed across 83 files, 0 failures |
+| `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox precaches 47 entries (1,924.42 KiB). `packs/**` and `download.html` stay outside precache. Production assets exclude DevFactory. |
 | `npm run cap:sync` | Default Android build and sync passed with 0 errors and 0 chunk-size warnings. The package check verified the landing page byte-for-byte, the History shard and SHA-256 manifest, and the absence of DevFactory and Workbox. Stage 2B separately verified slim packaging. |
 | `npm run test:e2e` | 50 Chromium tests passed against the production preview, including Academic Blue in both languages, offline multi-tab exam conflicts and bilingual restore previews at 320 px. |
 | Android Java compile | Gradle 8.11.1 `:app:compileDebugJavaWithJavac` passed on JDK 21 with Android SDK 35. The native toolchain reported existing `flatDir` warnings and a cloud metrics diagnostic. |
@@ -473,7 +473,15 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 - [x] Preserved the direct links to packs and daily goals, existing backup format and profile separation. Verified 746 tests across 82 files, the production build and 50 Chromium scenarios. All nine expandable settings rows fit offline at 320 px across both languages and four themes.
 - [x] Owner approved the web and PWA update. Signed APK publication remains deferred.
 
+## Academic Blue exam report
+
+- [x] Put accuracy, elapsed time and separate correct, incorrect and unanswered counts above the practice action. Rank subjects by accuracy within this attempt and avoid ranking a tie or a single subject. Group detailed analysis in expandable rows below question review.
+- [x] Kept offline retry, both explanations, mistake tags, voice controls and direct review from time analysis. No changes to scoring, the question bank, IndexedDB or backups.
+- [x] Owner approved the comparison for web and PWA publication. Verified 749 tests across 83 files, the production build and 50 Chromium scenarios. Checked offline in Dari and Pashto in four themes at 320 px. Signed APK publication remains deferred.
+
 **Next Recommended Action**
+
+On a previously installed PWA, reopen a saved report and check the new summary, retry and detailed explanations offline.
 
 Check the updated Settings on a previously installed PWA. Try changing the daily goal, finding a subject pack and saving a backup for the current student.
 

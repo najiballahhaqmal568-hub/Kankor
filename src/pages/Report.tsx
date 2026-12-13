@@ -3,32 +3,25 @@ import MistakeCausePicker from '../components/MistakeCausePicker';
 import MistakeDnaCard from '../components/MistakeDnaCard';
 import StudyRoiCard from '../components/StudyRoiCard';
 import TimeAutopsyCard from '../components/TimeAutopsyCard';
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
 import { getExamQuestions } from '../db/questions';
 import { isWrongAnswer } from '../db/mistakeAnswers';
 import {
-  overallMessage,
-  perfBand,
   studyRecommendations,
   subjectTopicBreakdown,
   topicBreakdown,
   weakestTopics,
 } from '../logic/analytics';
-import { computeMistakeDna, computeTimeAutopsy } from '../logic/mistakeAnalytics';
+import { MISTAKE_ADVICE_MIN, computeMistakeDna, computeTimeAutopsy } from '../logic/mistakeAnalytics';
 import SubjectBadge from '../components/SubjectBadge';
 import SubjectAccuracy, { SubjectAccuracySkeleton } from '../components/SubjectAccuracy';
 import { SkeletonBar } from '../components/Skeleton';
-import StatsStrip from '../components/StatsStrip';
 import StudyPriorityMap from '../components/StudyPriorityMap';
 import SpeedAccuracy from '../components/SpeedAccuracy';
-import ResultShare from '../components/ResultShare';
-import ProgressRing from '../components/ProgressRing';
-import { ContextBackLink } from '../components/ContextNavigation';
 import DetailPage from '../components/DetailPage';
-import { challengeDateRange } from '../lib/weeklyChallenge';
 import { analyzeExamPace } from '../lib/examTiming';
 import { examConfidence } from '../lib/examConfidence';
 import GradeLabel from '../components/GradeLabel';
@@ -37,17 +30,21 @@ import { retryMissedIds } from '../lib/retryMissed';
 import QuestionView from '../components/QuestionView';
 import MathText from '../components/MathText';
 import { useReviewQueueActions } from '../lib/useReviewQueueActions';
-import { faDate, faDuration, faNum, faPercent } from '../lib/format';
+import { faNum, faPercent } from '../lib/format';
 import { matchesPlanDiagnostic, readPlanDraft } from '../lib/planDraft';
 
-const BAND_COLOR: Record<string, string> = {
-  good: 'var(--correct)',
-  mid: 'var(--warning)',
-  weak: 'var(--wrong)',
-};
+import { ReportHero, ReportSnapshot } from '../components/ReportSummary';
+import { reportSummary } from '../logic/reportSummary';
+
+function ReportFold({ title, children }: { title: string; children: ReactNode }) {
+  return <details className="report-fold inset-group">
+    <summary className="quiet-link inset-row">{title}<span className="row-chevron" aria-hidden="true" /></summary>
+    <div className="stack">{children}</div>
+  </details>;
+}
 
 export default function Report() {
-  const { lang, t } = useI18n();
+  const { t } = useI18n();
   const { attemptId } = useParams();
   const { ids, pending, errors, addToReview } = useReviewQueueActions();
   const [showQuestions, setShowQuestions] = useState(false);
@@ -70,16 +67,13 @@ export default function Report() {
       return { attempt, answers, questions };
     }).catch(() => 'error' as const);
   }, [attemptId]);
-  const labels = [t('report.totalPercent'), t('report.correctAnswers'), t('report.elapsed')];
 
   if (report === undefined) return (
-    <DetailPage pending header={<>
-        <div className="detail-toolbar"><ContextBackLink compact to="/exam" label="app.exam" /></div>
-        <h1 className="page-title report-heading">{t('report.title')}</h1>
-    </>}>
-      <StatsStrip labels={labels} firstValueRing />
-      <p className="quiet-meta report-details" aria-hidden="true"><SkeletonBar width="85%" /><br />
-        <SkeletonBar width="55%" /></p>
+    <DetailPage className="report-pending" pending header={<ReportHero />}>
+      <div className="report-snapshot stack" aria-hidden="true">
+        <SkeletonBar width="55%" /><SkeletonBar /><SkeletonBar /><SkeletonBar />
+      </div>
+      <SkeletonBar width="80%" />
       <SkeletonBar className="skeleton-control report-retry" />
       <div className="inset-group group-content stack" aria-hidden="true"><SkeletonBar className="skeleton-control" /></div>
       <SubjectAccuracySkeleton />
@@ -100,7 +94,6 @@ export default function Report() {
   const getQuestion = (id: string) => questionsById.get(id);
   const diagnostic = attempt.mode === 'diagnostic';
   const pace = analyzeExamPace(attempt, answers);
-  const ratio = attempt.total ? attempt.score / attempt.total : 0;
   const topics = topicBreakdown(answers, getQuestion);
   const bySubject = subjectTopicBreakdown(topics);
   const weakest = weakestTopics(topics);
@@ -129,40 +122,17 @@ export default function Report() {
     setJump({ position });
   }
 
+  const stats = reportSummary(attempt.perSubject);
+  const target = weakest.find(row => row.subject === stats.practice?.subject) ?? weakest[0];
+  const tip = dna.dominantTag && dna.taggedCount >= MISTAKE_ADVICE_MIN
+    ? t(`dna.advice.${dna.dominantTag}`)
+    : dna.totalWrong === 0 ? t('report.trySkipped')
+      : target ? t('report.tryTopic', { topic: target.topic }) : t('report.tryReview');
+
+  const summary = { attempt, stats, averageSec: pace?.averageSec };
   return (
-    <DetailPage className="report-list" header={<>
-        <div className="detail-toolbar">
-          <ContextBackLink compact to="/exam" label="app.exam" />
-          <ResultShare key={attempt.id} attempt={attempt} averageSec={pace?.averageSec} />
-        </div>
-        <h1 className="page-title report-heading">{t(attempt.mode === 'weekly' ? 'weekly.title' : diagnostic ? 'diagnostic.title'
-          : attempt.mode === 'duel' ? 'duel.reportTitle' : attempt.mode === 'teacher' ? 'teacher.reportTitle' : 'report.title')}</h1>
-    </>}>
-      <StatsStrip labels={labels} firstValueRing values={[
-        <ProgressRing ratio={ratio} />, `${faNum(attempt.score)} / ${faNum(attempt.total)}`, faDuration(attempt.durationSec, lang),
-      ]} firstValueStyle={{ color: BAND_COLOR[perfBand(ratio)] }} />
-      <div className="quiet-meta report-details num-tabular">
-        {attempt.challengeId && <div>{challengeDateRange(attempt.challengeId, lang)}</div>}
-        {attempt.blueprint.form && <div className="form-report-title form-title" dir="auto">{attempt.blueprint.form.title}</div>}
-        {attempt.blueprint.teacherTitle && <div className="form-report-title form-title" dir="auto">{attempt.blueprint.teacherTitle}</div>}
-        <div>{faDate(attempt.finishedAt, lang)} · {overallMessage(attempt, lang)}</div>
-      </div>
-      {(confidence.fiftyFifty.total > 0 || confidence.flagged.total > 0) && (
-        <section className="inset-group group-content confidence-card" aria-label={t('report.confidenceTitle')}>
-          <h2>{t('report.confidenceTitle')}</h2>
-          <dl>
-            {(['fiftyFifty', 'flagged'] as const).map((mark) => {
-              const { correct, answered, total } = confidence[mark];
-              return <div key={mark} className="confidence-result" data-confidence={mark}>
-                <dt>{t(mark === 'fiftyFifty' ? 'study.fiftyFifty' : 'study.map.flagged')}</dt>
-                <dd className="num-tabular">{t('report.confidenceResult', {
-                  correct: faNum(correct), answered: faNum(answered), total: faNum(total),
-                })}</dd>
-              </div>;
-            })}
-          </dl>
-        </section>
-      )}
+    <DetailPage className="report-list" header={<ReportHero {...summary} />}>
+      <ReportSnapshot {...summary} tip={missedIds.length ? tip : undefined} />
       {attempt.mode === 'custom' && matchesPlanDiagnostic(readPlanDraft(), attempt.id) && (
         <div className="inset-group group-content plan-diagnostic-banner">
           <Link className="btn btn-primary" to={`/plan/setup?diagnosticAttemptId=${encodeURIComponent(attempt.id)}`}>
@@ -184,63 +154,6 @@ export default function Report() {
       {attempt.mode === 'duel' && <Link className="btn report-duel" to={`/duel?${new URLSearchParams({ attempt: attempt.id })}`}>
         {t('duel.resultEntry')}
       </Link>}
-
-      {diagnostic
-        ? <StudyPriorityMap subjects={attempt.perSubject} answers={answers} />
-        : <SubjectAccuracy rows={attempt.perSubject} showCount />}
-      {pace && <SpeedAccuracy pace={pace} available={new Set(questionsById.keys())} onReview={reviewQuestion} />}
-      {autopsy.hasTimingData && <TimeAutopsyCard autopsy={autopsy} questions={reviewPositions} onReview={reviewQuestion} />}
-      <MistakeDnaCard key={`dna-${attempt.id}`} dna={dna} />
-      <StudyRoiCard />
-
-      {!diagnostic && weakest.length > 0 && (
-        <section className="inset-group">
-          <h2 className="inset-row group-heading">{t('report.weakestTopics')}</h2>
-          <ul className="report-topics">
-            {weakest.map(({ subject, topic, grade, ratio }) => (
-              <li key={`${subject}::${topic}`} className="inset-row row spread">
-                <span><SubjectBadge subject={subject} variant="inline" /> · {topic} <GradeLabel grade={grade} /></span>
-                <bdi className="muted num-tabular">{faPercent(ratio)}</bdi>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {bySubject.length > 0 && (
-        <section className="inset-group">
-          <h2 className="inset-row group-heading">{t('report.topicBreakdown')}</h2>
-          {bySubject.map(({ subject, topics }) => (
-            <div key={subject} className="inset-row group-content stack">
-              <strong><SubjectBadge subject={subject} variant="inline" /></strong>
-              <ul className="report-topics">
-                {topics.map(({ topic, grade, correct, total, ratio }) => (
-                  <li key={topic} className="row spread">
-                    <span>{topic} <GradeLabel grade={grade} /></span>
-                    <bdi className="muted num-tabular">{faNum(correct)} / {faNum(total)} · {faPercent(ratio)}</bdi>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </section>
-      )}
-
-      {study.length > 0 && (
-        <section className="inset-group">
-          <h2 className="inset-row group-heading">{t('report.studySuggestions')}</h2>
-          {study.map(({ subject, items }) => (
-            <div key={subject} className="inset-row group-content stack">
-              <strong><SubjectBadge subject={subject} variant="inline" /></strong>
-              <ul className="report-topics">
-                {items.map(({ questionId, hint }) => (
-                  <li key={questionId} className="muted"><MathText text={hint} /></li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </section>
-      )}
 
       {/* مرور سؤال‌به‌سؤال */}
       <section className="report-review quiet-list inset-group">
@@ -296,11 +209,93 @@ export default function Report() {
         </div>
       </section>
 
+      {diagnostic && <StudyPriorityMap subjects={attempt.perSubject} answers={answers} />}
+      {(confidence.fiftyFifty.total > 0 || confidence.flagged.total > 0) && (
+        <section className="inset-group group-content confidence-card" aria-label={t('report.confidenceTitle')}>
+          <h2>{t('report.confidenceTitle')}</h2>
+          <dl>
+            {(['fiftyFifty', 'flagged'] as const).map((mark) => {
+              const { correct, answered, total } = confidence[mark];
+              return <div key={mark} className="confidence-result" data-confidence={mark}>
+                <dt>{t(mark === 'fiftyFifty' ? 'study.fiftyFifty' : 'study.map.flagged')}</dt>
+                <dd className="num-tabular">{t('report.confidenceResult', {
+                  correct: faNum(correct), answered: faNum(answered), total: faNum(total),
+                })}</dd>
+              </div>;
+            })}
+          </dl>
+        </section>
+      )}
+      {(pace || autopsy.hasTimingData) && (
+        <ReportFold title={t('report.timeDetails')}>
+          {pace && <SpeedAccuracy pace={pace} available={new Set(questionsById.keys())} onReview={reviewQuestion} />}
+          {autopsy.hasTimingData && <TimeAutopsyCard autopsy={autopsy} questions={reviewPositions} onReview={reviewQuestion} />}
+        </ReportFold>
+      )}
+      <ReportFold title={t('report.patterns')}>
+        <MistakeDnaCard key={attempt.id} dna={dna} />
+      </ReportFold>
+      {(!diagnostic || bySubject.length > 0) && (
+        <ReportFold title={t('report.subjectDetails')}>
+          {!diagnostic && <SubjectAccuracy rows={attempt.perSubject} showCount />}
+          {!diagnostic && weakest.length > 0 && (
+            <section className="inset-group">
+              <h2 className="inset-row group-heading">{t('report.weakestTopics')}</h2>
+              <ul className="report-topics">
+                {weakest.map(({ subject, topic, grade, ratio }) => (
+                  <li key={`${subject}::${topic}`} className="inset-row row spread">
+                    <span><SubjectBadge subject={subject} variant="inline" /> · {topic} <GradeLabel grade={grade} /></span>
+                    <bdi className="muted num-tabular">{faPercent(ratio)}</bdi>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {bySubject.length > 0 && (
+            <section className="inset-group">
+              <h2 className="inset-row group-heading">{t('report.topicBreakdown')}</h2>
+              {bySubject.map(({ subject, topics }) => (
+                <div key={subject} className="inset-row group-content stack">
+                  <strong><SubjectBadge subject={subject} variant="inline" /></strong>
+                  <ul className="report-topics">
+                    {topics.map(({ topic, grade, correct, total, ratio }) => (
+                      <li key={topic} className="row spread">
+                        <span>{topic} <GradeLabel grade={grade} /></span>
+                        <bdi className="muted num-tabular">{faNum(correct)} / {faNum(total)} · {faPercent(ratio)}</bdi>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </section>
+          )}
+        </ReportFold>
+      )}
+      <ReportFold title={t('report.studyDetails')}>
+        <StudyRoiCard />
+        {study.length > 0 && (
+          <section className="inset-group">
+            <h2 className="inset-row group-heading">{t('report.studySuggestions')}</h2>
+            {study.map(({ subject, items }) => (
+              <div key={subject} className="inset-row group-content stack">
+                <strong><SubjectBadge subject={subject} variant="inline" /></strong>
+                <ul className="report-topics">
+                  {items.map(({ questionId, hint }) => (
+                    <li key={questionId} className="muted"><MathText text={hint} /></li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </section>
+        )}
+      </ReportFold>
+
       <Link to="/family-report" className="inset-group quiet-link inset-row">
         {t('family.title')}<span className="row-chevron" aria-hidden="true" />
       </Link>
       <div className="row">
-        <Link to="/exam" className="btn btn-primary">{t('common.newExam')}</Link>
+        <Link to="/exam" className="btn">{t('common.newExam')}</Link>
         <Link to="/review" className="btn">{t('common.goToReview')}</Link>
       </div>
     </DetailPage>

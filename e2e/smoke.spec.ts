@@ -98,9 +98,10 @@ test('320px RTL weekly exam works offline with scratchpad, timing, and PNG fallb
   await expect(scratch).toBeFocused();
   await finishCurrentExam(page);
   await expect(page.getByRole('heading', { name: weeklyTitle })).toBeVisible();
+  await page.locator('.report-fold > summary').filter({ hasText: 'وقت هر سؤال و سرعت حل' }).click();
   await expect(page.getByRole('heading', { name: 'تحلیل سرعت و دقت' })).toBeVisible();
   await expect(page.locator('.plain-stats dd').first()).toHaveCSS('font-variant-numeric', 'tabular-nums');
-  await expect(page.locator('.plain-stats .progress-ring svg')).toBeVisible();
+  await expect(page.locator('.report-list .progress-ring svg')).toBeVisible();
   const png = page.waitForEvent('download');
   await page.getByRole('button', { name: 'اشتراک کارنامه' }).click();
   const download = await png;
@@ -234,6 +235,7 @@ test('Settings backup export, reset and restore preserve weekly attempts', async
   await weeklyCard(page).getByRole('link', { name: /کارنامهٔ این هفته/ }).click();
   await expect(page).toHaveURL(reportUrl);
   await expect(page.getByRole('heading', { name: weeklyTitle })).toBeVisible();
+  await page.locator('.report-fold > summary').filter({ hasText: 'وقت هر سؤال و سرعت حل' }).click();
   await expect(page.getByRole('heading', { name: 'تحلیل سرعت و دقت' })).toBeVisible();
   await page.locator('.report-list a[href="#/family-report"]').click();
   await expect(page).toHaveURL(/#\/family-report$/);
@@ -376,6 +378,10 @@ test('320px report opens a focused retry of missed exam questions', async ({ pag
   const original = await page.locator('.study-question .question-stem').textContent();
   await page.getByRole('button', { name: 'ثبت زودهنگام آزمون' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'ثبت آزمون', exact: true }).click();
+  await expect(page.locator('.report-list .plain-stats dd')).toHaveText(['۰', '۰', '۲۰']);
+  await expect(page.locator('.report-tip')).toContainText('بی‌پاسخ');
+  await expect(page.locator('.report-fold[open]')).toHaveCount(0);
+  await noOverflow(page);
   await page.getByRole('link', { name: 'تمرین دوبارهٔ اشتباهات (۲۰ سؤال)', exact: true }).click();
   await expect(page).toHaveURL(/#\/bank\?retry=/);
   await expect(page.getByRole('heading', { name: 'تمرین دوبارهٔ اشتباهات', exact: true })).toBeVisible();

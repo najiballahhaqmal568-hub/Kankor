@@ -270,3 +270,101 @@
 .explanation.is-wrong-selected { border: 0; }
 .explanation.is-wrong-selected p { color: var(--text); }
 .study-reading .option, .study-reading .hint-ladder { scroll-margin-block-end: var(--space-3); }
+
+/* Exam report. Keep the saved result, the next action and review close together. */
+:is(.report-list, .report-pending) .detail-head {
+  gap: var(--space-1);
+  padding: var(--space-2);
+  overflow-wrap: anywhere;
+}
+:is(.report-list, .report-pending) .detail-toolbar {
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  text-align: center;
+}
+:is(.report-list, .report-pending) .report-heading { font-size: var(--fs-lg); }
+:is(.report-list, .report-pending) .detail-content {
+  gap: var(--space-2);
+  padding: 0;
+  margin-block-start: var(--space-2);
+  background: none;
+  border: none;
+}
+.result-art {
+  --size-progress-ring: 88px;
+  display: grid;
+  place-items: center;
+  gap: var(--space-1);
+  padding-block: var(--space-2);
+  padding-inline-end: 41%;
+  font-size: var(--fs-sm);
+}
+:root:is([data-theme='light'], [data-theme='dark']) :is(.report-list, .report-pending) .detail-head {
+  background: var(--desk-ink);
+}
+:root:is([data-theme='light'], [data-theme='dark']) .result-art {
+  background: linear-gradient(var(--desk-ink), transparent 12%, transparent 86%, var(--desk-ink)),
+    url('../assets/study/desk.webp') 0% 50% / 100% 100% no-repeat;
+  margin-inline: calc(-1 * var(--space-2));
+  min-block-size: clamp(128px, 40vi, 230px);
+}
+:root:is([data-theme='blackout'], [data-theme='sepia']) .result-art { padding-inline-end: 0; }
+.result-art .progress-ring bdi { font-size: 1.4rem; }
+.result-art .progress-ring-track { stroke: var(--feature-muted); opacity: .24; }
+.result-art .progress-ring-fill { stroke: var(--feature-focus); }
+.result-art .skeleton-ring { inline-size: var(--size-progress-ring); block-size: var(--size-progress-ring); }
+.result-time { color: var(--feature-muted); text-align: center; min-block-size: 1.7em; }
+.result-time bdi { color: var(--feature-text); font-weight: 700; }
+.detail-head .plain-stats.inset-group {
+  padding-block: var(--space-1);
+  background: var(--feature-control-bg);
+  color: var(--feature-text);
+  border-color: var(--feature-border);
+  box-shadow: none;
+}
+.detail-head .plain-stats > div { padding: 0 var(--space-1); border-color: var(--feature-border); }
+.detail-head .plain-stats dt { color: var(--feature-muted); }
+.detail-head .plain-stats dd { line-height: 1.55; }
+.report-snapshot {
+  border-radius: var(--radius-group);
+  background: var(--activity-surface);
+  border: 1px solid var(--border);
+  padding: var(--space-2) var(--space-3);
+  overflow-wrap: anywhere;
+}
+.report-snapshot h2 { font-size: 1rem; margin: 0; }
+.report-snapshot time, .report-snapshot dt { color: var(--text-2); }
+.report-snapshot dl { margin: var(--space-1) 0 0; font-size: var(--fs-sm); }
+.report-snapshot dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-block: 2px;
+}
+.report-snapshot dt { display: flex; align-items: center; gap: var(--space-2); }
+.report-snapshot dd { font-weight: 700; margin: 0; margin-inline-start: auto; }
+.report-snapshot bdi { color: var(--accent-ink); margin-inline-start: var(--space-1); }
+.report-snapshot svg, .report-tip svg { flex: none; inline-size: 18px; block-size: 18px; color: var(--accent-ink); }
+.report-tip {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding-block-start: var(--space-2);
+  border-block-start: 1px solid var(--border-strong);
+  font-size: var(--fs-sm);
+  margin: var(--space-1) 0 0;
+  overflow-wrap: anywhere;
+}
+.report-tip svg { align-self: flex-start; margin-block-start: var(--space-1); }
+.report-fold summary { cursor: pointer; list-style: none; min-block-size: 48px; }
+.report-fold summary::-webkit-details-marker { display: none; }
+.report-fold[open] .row-chevron { rotate: 180deg; }
+.report-fold > .stack { gap: var(--space-2); }
+.report-fold > .stack > .inset-group {
+  border: none;
+  border-block-start: 1px solid var(--border);
+  border-radius: 0;
+  box-shadow: none;
+}
