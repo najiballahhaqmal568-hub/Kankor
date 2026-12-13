@@ -671,3 +671,108 @@
 .plan-stepper [aria-current] .plan-step-number { background: var(--accent); color: var(--on-accent); }
 .plan-setup .plan-input select { inline-size: 100%; min-inline-size: 0; }
 .plan-setup .plan-program[aria-pressed=true] { background: var(--activity-surface); }
+
+/* University choices share the planner's two destinations and historical reference. */
+.choice-simulator { gap: var(--space-2); overflow-wrap: anywhere; }
+.choice-simulator .circle-face { background: var(--surface); color: var(--accent-ink); border-color: var(--border); }
+.choice-simulator .choice-item-heading { padding-block: var(--space-2); }
+.choice-simulator .plan-heading { margin-block-end: 0; }
+.choice-simulator .context-navigation > a { white-space: normal; line-height: 1.4; }
+.choice-cover {
+  position: relative;
+  display: grid;
+  gap: var(--space-1);
+  align-content: center;
+  padding: var(--space-3);
+  padding-inline-end: 38%;
+  min-block-size: 100px;
+  background: linear-gradient(135deg, var(--feature-secondary), var(--feature-bg) 70%);
+  border-radius: var(--radius-group);
+  color: var(--feature-text);
+}
+.choice-cap {
+  position: absolute;
+  inline-size: 37%;
+  max-block-size: 100%;
+  inset-inline-end: var(--space-1);
+  inset-block: 0;
+  margin-block: auto;
+  color: var(--feature-muted);
+}
+.choice-cover h2, .choice-catalog h2 { color: inherit; font-size: 1.02rem; line-height: 1.6; margin: 0; }
+.choice-cover .small { color: var(--feature-muted); }
+.choice-slots { display: flex; gap: var(--space-1); margin-block-start: var(--space-1); }
+.choice-slots span { flex: 1; block-size: 5px; border-radius: var(--radius-pill); background: var(--feature-border); }
+.choice-slots [data-filled=true] { background: var(--feature-text); }
+.choice-simulator .choice-history {
+  background: var(--bg);
+  margin: 0;
+  line-height: 1.55;
+  padding: var(--space-1) var(--space-2);
+}
+.choice-list, .choice-catalog > .stack { gap: var(--space-2); }
+.choice-list > p { margin: 0; padding-inline: var(--space-2); }
+.choice-simulator .choice-open { inline-size: 100%; gap: var(--space-2); }
+.choice-list .choice-items:empty { display: none; }
+.choice-list .choice-item { padding: 0; }
+.choice-list .choice-item:last-child { border: 0; }
+.choice-simulator summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  list-style: none;
+  cursor: pointer;
+  min-block-size: var(--tap-target);
+  scroll-margin-block-start: calc(var(--header-height) + 6rem);
+}
+.choice-simulator summary::-webkit-details-marker { display: none; }
+.choice-simulator summary > span:not(.row-chevron) { display: grid; gap: var(--space-1); min-inline-size: 0; }
+.choice-simulator summary strong { line-height: 1.6; font-size: 1rem; }
+.choice-simulator summary .quiet-meta { margin: 0; line-height: 1.55; }
+.choice-simulator .row-chevron { margin-inline-start: auto; }
+.choice-simulator details[open] > summary .row-chevron { rotate: 180deg; }
+.choice-rank, .choice-fold .chrome-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-pill);
+  inline-size: 32px;
+  block-size: 32px;
+  font-weight: 700;
+  background: var(--accent-bg);
+  color: var(--accent-ink);
+}
+.choice-fold .chrome-icon { padding: 6px; }
+.choice-simulator .choice-risk-badge {
+  justify-self: start;
+  font-size: var(--fs-sm);
+  padding: var(--space-1) var(--space-2);
+  line-height: 1.55;
+}
+.choice-extra { padding: var(--space-3); border-block-start: 1px solid var(--border); }
+.choice-order { gap: var(--space-2); }
+.choice-order .btn { padding-inline: var(--space-3); }
+.choice-order button:last-child { margin-inline-start: auto; color: var(--wrong); }
+.choice-fold[open] .choice-score-preview { display: none; }
+.choice-catalog > .stack { padding-inline: var(--space-3); padding-block-end: var(--space-4); }
+.choice-catalog-heading {
+  position: sticky;
+  inset-block-start: 0;
+  background: var(--surface);
+  border-block-end: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+  z-index: 1;
+}
+.choice-catalog .choice-filters { gap: var(--space-2); }
+.choice-catalog .choice-filters label { gap: var(--space-1); font-size: var(--fs-sm); }
+.choice-catalog .choice-filters :is(input,select) { min-block-size: var(--tap-target); font-size: 1rem; }
+.choice-simulator .choice-result { padding-block: var(--space-2); }
+.choice-simulator .choice-result > span { flex-basis: 10rem; }
+.choice-catalog .choice-result { flex-wrap: nowrap; scroll-margin-block-start: 6rem; }
+.choice-simulator .choice-result .quiet-meta { display: block; margin: 0; }
+.choice-simulator .choice-result .btn { max-inline-size: 100%; white-space: normal; }

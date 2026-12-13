@@ -11,6 +11,7 @@ import { getCurriculumByGrade } from '../data/curriculum';
 import type { QuestionPackMeta } from '../data/packSchema';
 import { getCorrectIndex, type Question } from '../data/schema';
 import { exportProgressBackup, importProgressBackup, validateBackupPayload } from '../db/backup';
+import { getSavedChoices } from '../db/savedChoices';
 import { CUTOFFS_1405 } from '../data/cutoffs';
 import { shiftDate } from '../logic/planner';
 import { recordStudyAnswer } from '../db/studyActivity';
@@ -1281,6 +1282,22 @@ describe('first launch and daily goal', () => {
     await ready(() => expect(host.querySelector('[data-mission=starter_practice]')).not.toBeNull());
     expect(host.querySelector('.onboarding-flow')).toBeNull();
     expect(host.querySelector('.home-weekly-momentum')?.textContent).toBe(t('surface.weekly', { count: '۱' }));
+  });
+
+  it('adds the linked study goal once and keeps its historical details available when the catalog is closed', async () => {
+    const program = CUTOFFS_1405.programs[0];
+    await show('/choices?program=' + program.id);
+    const addGoal = t('choices.addProgram', { program: program.program });
+    await ready(() => expect(button(addGoal)).toBeDefined());
+    expect(host.querySelector('dialog')).toBeNull();
+    expect(host.querySelector('.choice-score-counts')).toBeNull();
+    await act(async () => button(addGoal).click());
+    await ready(() => expect(host.querySelector('.choice-item summary')?.textContent).toContain(program.program));
+    expect(await getSavedChoices()).toEqual([{ programId: program.id, rank: 1 }]);
+    expect(host.querySelector('.choice-list')?.textContent).not.toContain(addGoal);
+    await act(async () => host.querySelector('summary')!.click());
+    expect(host.querySelectorAll('.choice-item details[open] dd')).toHaveLength(4);
+    expect(host.querySelector('.choice-history')?.textContent).toContain('سهمیه');
   });
 
   it('shows Saturday to Friday, counts only scheduled lessons and switches between study and free days', async () => {
