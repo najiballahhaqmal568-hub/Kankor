@@ -9,7 +9,7 @@ import ExamRunner from './pages/ExamRunner';
 import Report from './pages/Report';
 import Review from './pages/Review';
 import Settings from './pages/Settings';
-import { applyTheme, isLightTheme, useTheme } from './lib/theme';
+import ThemeButton from './components/ThemeButton';
 import { FocusedStudyContext } from './lib/focusedStudy';
 import { listenForAndroidBack } from './platform/native';
 import { haptics } from './lib/haptics';
@@ -93,13 +93,12 @@ function Navigation({ mobile }: { mobile?: boolean }) {
 
 function AppShell({ exitHint }: { exitHint: boolean }) {
   const { t } = useI18n();
-  const theme = useTheme();
   const [focusedStudy, setFocusedStudy] = useState(false);
   const { pathname, search } = useLocation();
   const header = useRef<HTMLElement>(null);
   const [routeSurface, setRouteSurface] = useState<HTMLDivElement | null>(null);
   const [scrolled, setScrolled] = useState(false);
-  const studySurface = focusedStudy && (pathname === '/bank' || pathname === '/exam/run' || pathname === '/calc-club' || pathname === '/sos');
+  const studySurface = focusedStudy && (pathname === '/bank' || pathname === '/review' || pathname === '/exam/run' || pathname === '/calc-club' || pathname === '/sos');
   useLayoutEffect(() => {
     const headerElement = header.current;
     if (!headerElement) return;
@@ -135,11 +134,9 @@ function AppShell({ exitHint }: { exitHint: boolean }) {
   const documentTitle = t('app.documentTitle');
   useEffect(() => { document.title = documentTitle; }, [documentTitle]);
 
-  const nextTheme = isLightTheme(theme) ? 'dark' : 'light';
-
   return (
     <div className={`app-shell${focusedStudy ? ' app-shell-focused' : ''}${studySurface ? ' app-shell-study' : ''}`}
-      data-survival={pathname === '/survival' || undefined} data-family-report={pathname === '/family-report' || undefined}>
+      data-review={pathname === '/review' || undefined} data-survival={pathname === '/survival' || undefined} data-family-report={pathname === '/family-report' || undefined}>
       {!studySurface && <header ref={header} className="app-header" data-scrolled={scrolled}>
         <NavLink to="/" end className="brand">
           <ChromeIcon name="book" className="brand-mark" />
@@ -147,14 +144,7 @@ function AppShell({ exitHint }: { exitHint: boolean }) {
         </NavLink>
         {!focusedStudy && <Navigation />}
         <div className="header-actions">
-          <button
-            type="button"
-            className="btn header-icon-button"
-            onClick={() => applyTheme(nextTheme)}
-            aria-label={t(nextTheme === 'light' ? 'app.lightTheme' : 'app.darkTheme')}
-          >
-            <ChromeIcon name="theme" />
-          </button>
+          <ThemeButton />
         </div>
       </header>}
 

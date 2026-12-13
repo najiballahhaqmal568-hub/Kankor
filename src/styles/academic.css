@@ -776,3 +776,98 @@
 .choice-catalog .choice-result { flex-wrap: nowrap; scroll-margin-block-start: 6rem; }
 .choice-simulator .choice-result .quiet-meta { display: block; margin: 0; }
 .choice-simulator .choice-result .btn { max-inline-size: 100%; white-space: normal; }
+
+/* Daily review uses the practice reading surface and the real review schedule. */
+.review-session, .review-finish { overflow-wrap: anywhere; }
+.app-shell-study[data-review] .app-main { padding-block-end: 0; }
+.review-session {
+  display: flex;
+  flex-direction: column;
+  padding-block-end: calc(var(--safe-bottom) + var(--space-2));
+}
+.review-session .study-bar-inner {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.review-session .study-position { justify-content: center; }
+.review-session .scratchpad-trigger { font-size: 1.25rem; }
+.review-session .study-scratch-actions { gap: 0; }
+.review-reading > * { flex: none; }
+@media (min-height: 521px) {
+  .review-session { block-size: 100vh; block-size: 100dvh; }
+  .review-reading { overflow-y: auto; overscroll-behavior-y: contain; flex: 1; }
+}
+
+.review-reading {
+  inline-size: 100%;
+  padding-block: var(--space-2);
+  padding-inline: max(var(--space-2), var(--safe-area-inline));
+  gap: var(--space-2);
+}
+.review-banner, .review-finish .review-art {
+  background: linear-gradient(135deg, var(--feature-secondary), var(--feature-bg) 70%);
+  color: var(--feature-muted);
+  border-radius: var(--radius-group);
+}
+.review-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32%;
+  gap: var(--space-1) var(--space-2);
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+}
+.review-banner .page-title {
+  color: var(--feature-text);
+  margin: 0;
+  font-size: 1.14rem;
+  line-height: 1.55;
+}
+.review-banner .review-art {
+  grid-area: 1 / 2 / 3;
+  inline-size: 100%;
+  max-block-size: 88px;
+}
+.review-filter {
+  grid-column: 1;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--tap-target);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--feature-action);
+  color: var(--feature-action-ink);
+  font-size: var(--fs-sm);
+  font-weight: 650;
+}
+.review-filter:focus-visible { outline-color: var(--feature-focus); }
+.review-paper { padding: var(--space-3); border-radius: var(--radius-group); min-inline-size: 0; }
+.review-paper .question-metadata > :first-child { white-space: normal; }
+.review-paper .question-stem { margin-block: var(--space-3); }
+.review-paper .explanation-callout { scroll-margin-block-start: var(--space-3); }
+.review-session .review-dock {
+  position: static;
+  inline-size: calc(100% - 2 * max(var(--space-2), var(--safe-area-inline)));
+  padding: var(--space-2);
+  text-align: center;
+  max-block-size: 40vh;
+  overflow-y: auto;
+  flex: none;
+}
+.review-dock .stack, .review-dock .review-ratings { gap: var(--space-1); }
+.review-dock p { margin: 0; line-height: 1.6; }
+.review-dock .review-prompt { color: var(--text); font-weight: 600; }
+.review-dock .review-rating {
+  gap: 0;
+  border-radius: var(--radius-control);
+  padding-block: var(--space-2);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.review-dock .review-ratings .btn { background: var(--accent-bg); color: var(--accent-ink); }
+.review-dock .review-rating small { font-weight: 500; font-size: .78rem; }
+.review-finish .page-title { font-size: 1.35rem; margin: 0; }
+.review-finish .review-art { inline-size: 100%; block-size: 144px; padding: var(--space-2); }
+.review-finish .empty-state-actions { grid-template-columns: 1fr; }
+@media (max-height: 520px) {
+  .review-session .review-dock { max-block-size: none; }
+  .review-paper .explanation-callout { scroll-margin-block-start: calc(var(--header-height) + var(--space-3)); }
+}

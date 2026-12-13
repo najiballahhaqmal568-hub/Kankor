@@ -623,6 +623,28 @@ describe('focused study surfaces', () => {
     expect(host.querySelector('.bottom-nav')).toBeNull();
   });
 
+  it('keeps a revealed review answer when filtering to the same question and resumes the remaining subjects', async () => {
+    const other = ALL_QUESTIONS.find(q => q.verified && q.subject !== base.subject)!;
+    await seedBankIfNeeded(db, [base, other], BANK_VERSION, 'prod');
+    await enqueueManualReview(base.id, base.subject, Date.now() - 2000);
+    await enqueueManualReview(other.id, other.subject, Date.now() - 1000);
+    await show('/review');
+    const progress = () => host.querySelector('.study-progress');
+    await ready(() => expect(progress()?.getAttribute('aria-valuemax')).toBe('2'));
+    await act(async () => host.querySelectorAll<HTMLButtonElement>('.question-view .option')[getCorrectIndex(base)].click());
+    await ready(() => expect(host.querySelectorAll('.review-rating')).toHaveLength(3));
+    await choose(0, base.subject);
+    await ready(() => expect(progress()?.getAttribute('aria-valuemax')).toBe('1'));
+    expect(host.querySelectorAll('.review-rating')).toHaveLength(3);
+    await act(async () => host.querySelectorAll<HTMLButtonElement>('.review-rating')[1].click());
+    await ready(() => expect(host.querySelector('.actionable-empty h2')?.textContent).toBe(t('review.subjectDone')));
+    await act(async () => { expect((await db.srsCards.get(base.id))?.lastQuality).toBe(4); });
+    await act(async () => host.querySelector<HTMLButtonElement>('.actionable-empty button')!.click());
+    await ready(() => expect(host.querySelector('.question-stem')?.textContent).toBe(other.question));
+    expect(progress()?.getAttribute('aria-valuenow')).toBe('1');
+    expect(progress()?.getAttribute('aria-valuemax')).toBe('2');
+  });
+
   it('resumes the timed exam before due review, and handles RTL keys and neutral choices', async () => {
     await seedBankIfNeeded(db, [base, { ...base, id: 'key-second' }], BANK_VERSION, 'prod');
     await enqueueManualReview(base.id, base.subject);
