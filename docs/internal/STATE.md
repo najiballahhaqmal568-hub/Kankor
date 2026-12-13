@@ -123,10 +123,10 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Ingest Gates #3 and #4 | Curriculum validation and normalized/near-duplicate stem checks active |
 | Dexie and external pack manifest | Dexie v9 and progress backup v3. Voice notes stay outside JSON. Manifest schema 1 with SHA-256 and exact byte sizes. `history-001` v9 contains 312 questions in 454,969 bytes. The manifest and shard are excluded from precache. |
 | Wayfinder Ticket 004 | Closed |
-| `npm run test` | 755 passed across 84 files, 0 failures |
-| `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox precaches 47 entries (1,956.77 KiB). `packs/**` and `download.html` stay outside precache. Production assets exclude DevFactory. |
+| `npm run test` | 759 passed across 85 files, 0 failures |
+| `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox precaches 47 entries (1,961.58 KiB). `packs/**` and `download.html` stay outside precache. Production assets exclude DevFactory. |
 | `npm run cap:sync` | Default Android build and sync passed with 0 errors and 0 chunk-size warnings. The package check verified the landing page byte-for-byte, the History shard and SHA-256 manifest, and the absence of DevFactory and Workbox. Stage 2B separately verified slim packaging. |
-| `npm run test:e2e` | 57 Chromium tests passed against the production preview, including offline daily review, university selection, reordering, planner setup, daily progress, study trends and latest report navigation in both languages, offline multi-tab exam conflicts and bilingual restore previews at 320 px. |
+| `npm run test:e2e` | 59 Chromium tests passed against the production preview, including offline curriculum search, grade and status filters, daily review, university selection, reordering, planner setup, daily progress, study trends and latest report navigation in both languages, offline multi-tab exam conflicts and bilingual restore previews at 320 px. |
 | Android Java compile | Gradle 8.11.1 `:app:compileDebugJavaWithJavac` passed on JDK 21 with Android SDK 35. The native toolchain reported existing `flatDir` warnings and a cloud metrics diagnostic. |
 | Standalone download page | 8,621 UTF-8 bytes. Included in web and Android builds outside precache. |
 | Android APK workflow | All 3 workflows passed actionlint 1.7.7 and YAML validation. All 15 Bash steps passed syntax checks. The synchronized Android assets passed the CI packaging gate. The missing-secrets check exited 1 for a version tag and preserved the optional manual debug path. A signed Android release awaits signing credentials and a version tag. |
@@ -506,7 +506,16 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 - [x] Checked the offline question and feedback screens at 320 px in Dari and Pashto in light, dark, sepia and blackout. Checked the end of a four-question review in Dari.
 - [x] Owner approved daily review for web and PWA publication. Signed APK publication remains deferred.
 
+## Academic Blue curriculum progress
+
+- [x] Group all curriculum lessons into expandable subject rows. Keep grade order, lesson summaries, practice, scheduled repair and the offline pack link. The progress ring counts mastered lessons among those with installed questions.
+- [x] Search by subject, title, alias and available Pashto lesson title. Place an exact subject match first. Filter by grade and lesson status and keep the subject open on grade changes.
+- [x] Confirmed in local Chromium that installing History v9 raised coverage from 44 to 50 lessons. Reopened offline and started Grade 11 History practice with one study bar. Checked 320, 390 and 768 px. No changes to question data, mastery rules, student records or backups.
+- [x] Owner approved curriculum progress for web and PWA publication. Verified the local PWA upgrade from `a55a831` with History v9 installed and Grade 11 practice offline. Signed APK publication remains deferred.
+
 **Next Recommended Action**
+
+On a previously installed PWA, check curriculum progress after the update. Search by subject, switch grades and reopen a lesson from an installed pack offline.
 
 On a previously installed PWA, open daily review offline after the update. Check subject filtering, both explanations and the next scheduled review after reopening.
 

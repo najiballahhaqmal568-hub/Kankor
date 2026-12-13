@@ -1,13 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import type { LessonBrief, LocalizedText } from '../src/data/lessonBriefs';
-import type { CurriculumFile } from '../src/data/schema';
+import type { CurriculumFile, Question } from '../src/data/schema';
 import { faNum } from '../src/lib/format';
-import { t, type AppLang } from '../src/lib/i18n';
+import { subjectLabel, t, type AppLang } from '../src/lib/i18n';
 
 const [lesson]: LessonBrief[] = JSON.parse(readFileSync(new URL('../src/data/lessonBriefs.json', import.meta.url), 'utf8'));
 const curriculum: CurriculumFile = JSON.parse(readFileSync(new URL('../src/data/curriculum.json', import.meta.url), 'utf8'));
-const nodeTitle = curriculum.nodes.find(({ id }) => id === lesson.nodeId)!.title;
+const lessonNode = curriculum.nodes.find(({ id }) => id === lesson.nodeId)!;
+const nodeTitle = lessonNode.title;
 const briefText = (value: LocalizedText, lang: AppLang) => lang === 'ps-AF' ? value.ps : value.fa;
 const [formula] = lesson.formulas;
 const [pair] = lesson.confusions;
@@ -30,7 +31,8 @@ for (const [lang, theme] of [['fa-AF', 'light'], ['ps-AF', 'blackout']] as const
     await context.setOffline(true);
 
     await page.locator('.context-navigation a[href="#/mastery-map"]').click();
-    const node = page.locator('.mastery-node').filter({ hasText: nodeTitle });
+    await page.locator('.mastery-toggle').filter({ hasText: subjectLabel(lessonNode.subject, lang) }).click();
+    const node = page.locator('.mastery-node').filter({ hasText: title });
     await expect(node.locator('summary')).toContainText(translate('lesson.brief'));
     await expect(page.locator('.mastery-node').filter({ hasText: 'منطق و استدلال ریاضی' }).locator('summary'))
       .not.toContainText(translate('lesson.brief'));
@@ -89,5 +91,64 @@ for (const [lang, theme] of [['fa-AF', 'light'], ['ps-AF', 'blackout']] as const
       .toHaveAttribute('href', `#/lesson/${lesson.nodeId}`);
     await fits();
     expect(errors).toEqual([]);
+  });
+}
+
+for (const lang of ['fa-AF', 'ps-AF'] as const) {
+  test(`offline curriculum filters at 320px lead to the selected lesson in ${lang}`, async ({ page, context }) => {
+    await page.addInitScript(language => {
+      localStorage.setItem('kankor-lang', language);
+      localStorage.setItem('kankor-theme', language === 'fa-AF' ? 'light' : 'blackout');
+    }, lang);
+    await page.goto('/#/mastery-map');
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+    await context.setOffline(true);
+    await page.reload();
+    const subjects = page.locator('.mastery-toggle');
+    const nodes = page.locator('.mastery-node');
+    const title = lang === 'ps-AF' ? lesson.titlePs! : nodeTitle;
+    const search = page.getByRole('searchbox');
+    const status = page.getByLabel(t('mastery.filterStatus', undefined, lang), { exact: true });
+    await expect(subjects).toHaveCount(new Set(curriculum.nodes.map(node => node.subject)).size);
+    await expect(subjects.first()).toBeInViewport({ ratio: 0.99 });
+    await expect(nodes).toHaveCount(0);
+    await expect(page.locator('.mastery-packs')).toHaveAttribute('href', '#/settings#packs');
+    const subject = subjects.filter({ hasText: subjectLabel(lessonNode.subject, lang) });
+    await search.fill('تاريخ');
+    await expect(subjects.first()).toContainText(subjectLabel('تاریخ', lang));
+    await expect(subjects.first()).toHaveAttribute('aria-expanded', 'true');
+    await search.clear();
+    await subject.tap();
+    await page.getByLabel(t('common.grade', undefined, lang), { exact: true }).selectOption(String(lessonNode.grade));
+    await expect(subject).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('.mastery-grade')).toHaveCount(1);
+    await search.fill(title);
+    await status.selectOption('unstarted');
+    await expect(nodes).toHaveCount(1);
+    await expect(nodes.locator('summary')).toContainText(title);
+    await status.selectOption('mastered');
+    await expect(page.locator('.mastery-results')).toContainText(t('mastery.noMatches', undefined, lang));
+    await page.locator('.mastery-results button').tap();
+    await expect(search).toHaveValue('');
+    await expect(status).toHaveValue('');
+    await status.selectOption('no_content');
+    const first = subjects.first();
+    if (await first.getAttribute('aria-expanded') === 'false') await first.tap();
+    await nodes.first().locator('summary').tap();
+    await expect(nodes.first().locator('a[href="#/settings#packs"]')).toBeVisible();
+    await expect(nodes.first().getByRole('button')).toHaveCount(0);
+    await page.locator('.mastery-results button').tap();
+    await search.fill(title);
+    await expect(nodes.locator('summary')).toBeInViewport({ ratio: 0.99 });
+    await nodes.locator('summary').tap();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await nodes.getByRole('button', { name: t('mastery.practiceNode', undefined, lang) }).tap();
+    await expect(page.locator('.question-stem')).toBeVisible();
+    await expect(page.locator('.study-bar')).toBeVisible();
+    await expect(page.locator('.app-header')).toHaveCount(0);
+    const bank = JSON.parse(readFileSync(new URL('../src/data/bank/questions.json', import.meta.url), 'utf8'));
+    const stems = bank.questions.filter((q: Question) => q.curriculum_node_id === lesson.nodeId && q.verified)
+      .map((q: Question) => q.question);
+    expect(stems).toContain(await page.locator('.question-stem').textContent());
   });
 }
