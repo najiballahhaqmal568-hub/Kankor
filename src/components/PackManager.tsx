@@ -1,6 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { useLocation } from 'react-router-dom';
 import type { PackCatalog, QuestionPackMeta } from '../data/packSchema';
 import {
   exportInstalledPack, fetchAndInstallPack, fetchPackManifest, getInstalledPacks, HAS_LOCAL_PACK_PAYLOADS,
@@ -61,8 +60,6 @@ function readPackFile(file: File): Promise<string> {
 export default function PackManager() {
   const { lang, subjectLabel, t } = useI18n();
   const confirm = useConfirmSheet();
-  const { hash } = useLocation();
-  const section = useRef<HTMLElement>(null);
   const locked = useRef(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const [online, setOnline] = useState(() => navigator.onLine);
@@ -74,10 +71,6 @@ export default function PackManager() {
   const [action, setAction] = useState<PackAction>();
   const [feedback, setFeedback] = useState<PackFeedback>();
   const installed = useLiveQuery(() => getInstalledPacks().catch(() => null), [refresh]);
-
-  useEffect(() => {
-    if (hash === '#packs') section.current?.scrollIntoView({ block: 'start' });
-  }, [hash]);
 
   useEffect(() => {
     const syncOnline = () => setOnline(navigator.onLine);
@@ -192,9 +185,8 @@ export default function PackManager() {
   };
 
   return (
-    <section ref={section} id="packs" className="inset-group settings-section stack" aria-labelledby="packs-title">
+    <div className="pack-manager stack">
       <div className="pack-heading">
-        <h2 id="packs-title">{t('packs.title')}</h2>
         <button type="button" className="btn" disabled={!installed || !!action} onClick={() => fileInput.current?.click()}>
           {t('packs.import')}
         </button>
@@ -289,6 +281,6 @@ export default function PackManager() {
         );
       })}
       {feedback && <p role={feedback.error ? 'alert' : 'status'}>{t(feedback.message, feedback.values)}</p>}
-    </section>
+    </div>
   );
 }

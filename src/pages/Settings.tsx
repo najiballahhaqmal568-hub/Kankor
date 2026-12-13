@@ -1,16 +1,16 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useI18n, t as translate, type AppLang, type TranslationKey } from '../lib/i18n';
-import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
+import { useId, useRef, useState, type ChangeEvent } from 'react';
 import DailyGoalChoices from '../components/DailyGoalChoices';
 import {
   completeOnboarding, saveDailyTarget, saveHapticsEnabled, saveSoundEnabled, saveSwipeNavigation,
-  useDailyTarget, useHapticsEnabled, useSoundEnabled, useSwipeNavigation,
+  useFontSize, useDailyTarget, useHapticsEnabled, useSoundEnabled, useSwipeNavigation,
 } from '../lib/settings';
 import { playMicroAudio } from '../lib/microAudio';
 import InstallShare from '../components/InstallShare';
 import MathText from '../components/MathText';
-import SettingsDisclosure from '../components/SettingsDisclosure';
-import ReadingSize from '../components/ReadingSize';
+import SettingsDisclosure, { SettingsIcon } from '../components/SettingsDisclosure';
+import ReadingSize, { readingSizeLabels } from '../components/ReadingSize';
 import StudentProfiles from '../components/StudentProfiles';
 import { applyReadingPreferences, useReadingPreferences } from '../lib/readingPreferences';
 import { applyTheme, useTheme, type Theme } from '../lib/theme';
@@ -35,18 +35,13 @@ export default function Settings() {
   const hapticsEnabled = useHapticsEnabled();
   const soundEnabled = useSoundEnabled();
   const reading = useReadingPreferences();
-  const { hash } = useLocation();
-  const dailyGoalHeading = useRef<HTMLHeadingElement>(null);
+  const fontSize = useFontSize();
   const theme = useTheme();
 
-  const [feedback, setFeedback] = useState<{ ok: boolean; message: TranslationKey | BackupValidationError } | null>(null);
+  const [feedback, setFeedback] = useState<{ group: 'backup' | 'reset'; ok: boolean; message: TranslationKey | BackupValidationError } | null>(null);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
   const backupInput = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (hash === '#daily-goal') dailyGoalHeading.current?.focus();
-  }, [hash]);
 
   const runExclusive = async (action: () => Promise<void>, authorize?: () => Promise<boolean>) => {
     if (busyRef.current) return;
@@ -62,19 +57,19 @@ export default function Settings() {
   };
 
   const runProgressAction = (
-    action: () => Promise<void | false>, success: TranslationKey, failure: TranslationKey,
+    group: 'backup' | 'reset', action: () => Promise<void | false>, success: TranslationKey, failure: TranslationKey,
     authorize?: () => Promise<boolean>,
   ) => runExclusive(async () => {
     setFeedback(null);
     try {
       if (await action() === false) return;
-      setFeedback({ ok: true, message: success });
+      setFeedback({ group, ok: true, message: success });
     } catch (error) {
-      setFeedback({ ok: false, message: error instanceof BackupValidationError ? error : failure });
+      setFeedback({ group, ok: false, message: error instanceof BackupValidationError ? error : failure });
     }
   }, authorize);
 
-  const downloadBackup = () => runProgressAction(async () => {
+  const downloadBackup = () => runProgressAction('backup', async () => {
     const backup = await exportProgressBackup();
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -94,7 +89,7 @@ export default function Settings() {
     const file = event.currentTarget.files?.[0];
     event.currentTarget.value = '';
     if (!file) return;
-    void runProgressAction(async () => {
+    void runProgressAction('backup', async () => {
       const result = await importProgressBackup(await file.text(), ownerCode => {
         const source = findBackupOwner(ownerCode);
         const destination = getProfiles().find(profile => profile.id === CURRENT_PROFILE_ID);
@@ -115,7 +110,7 @@ export default function Settings() {
     }, 'settings.restoreDone', 'settings.restoreError');
   };
 
-  const clearProgress = () => runProgressAction(async () => {
+  const clearProgress = () => runProgressAction('reset', async () => {
     await clearAllProgress();
     completeOnboarding();
     clearPlanDraft();
@@ -124,9 +119,16 @@ export default function Settings() {
     confirmLabel: t('settings.clearProgress'), variant: 'destructive',
   }));
 
+  const notice = feedback && (
+    <p className="settings-feedback" role={feedback.ok ? 'status' : 'alert'}>
+      {feedback.message instanceof BackupValidationError ? feedback.message.localizedMessage(lang) : t(feedback.message)}
+    </p>
+  );
+
   return (
     <div className="reading-list settings-list stack">
       <h1 className="page-title">{t('common.settings')}</h1>
+      <StudentProfiles busy={busy} runExclusive={runExclusive} />
       <section className="inset-group settings-section settings-language row spread" aria-labelledby="app-language">
         <h3 id="app-language">{t('settings.appLanguage')}</h3>
         <div className="segmented-control language-options" role="group" aria-labelledby="app-language">
@@ -144,97 +146,79 @@ export default function Settings() {
         </div>
       </section>
 
-      <StudentProfiles busy={busy} runExclusive={runExclusive} />
-
-      <div className="inset-group settings-section">
-        <h3>{t('settings.appearance')}</h3>
-        <div className="settings-theme">
-          <span id="settings-theme-label">{t('settings.theme')}</span>
-          <div className="theme-options" role="group" aria-labelledby="settings-theme-label">
-            {THEME_PREVIEWS.map((choice) => (
-              <button type="button" className="theme-choice" key={choice} aria-pressed={theme === choice}
-                aria-label={t(`settings.${choice}`)} onClick={() => applyTheme(choice)}>
-                <span className="theme-miniature" data-theme-preview={choice} aria-hidden="true">
-                  <i className="theme-miniature-header" /><i className="theme-miniature-paper" /><i className="theme-miniature-action" />
-                </span>
-                <span className="theme-choice-caption">
-                  <strong>{t(choice === 'blackout' ? 'settings.blackoutShort' : `settings.${choice}`)}</strong>
-                  {choice === 'blackout' && <small>{t('settings.batterySaver')}</small>}
-                </span>
-                <span className="theme-check" aria-hidden="true">
-                  <svg viewBox="0 0 16 16" focusable="false"><path d="m4 8 2.5 2.5L12 5" /></svg>
-                </span>
-              </button>
-            ))}
+      <h2 className="settings-heading">{t('settings.studyGroup')}</h2>
+      <div className="inset-group settings-group">
+        <SettingsDisclosure icon="reading" label={t('settings.appearance')}
+          value={t(theme === 'blackout' ? 'settings.blackoutShort' : `settings.${theme}`) + ' · ' +
+            t('settings.textSizeValue', { size: t(readingSizeLabels[fontSize]) })}>
+          <div className="settings-theme">
+            <span id="settings-theme-label">{t('settings.theme')}</span>
+            <div className="theme-options" role="group" aria-labelledby="settings-theme-label">
+              {THEME_PREVIEWS.map((choice) => (
+                <button type="button" className="theme-choice" key={choice} aria-pressed={theme === choice}
+                  aria-label={t(`settings.${choice}`)} onClick={() => applyTheme(choice)}>
+                  <span className="theme-miniature" data-theme-preview={choice} aria-hidden="true">
+                    <i className="theme-miniature-header" /><i className="theme-miniature-paper" /><i className="theme-miniature-action" />
+                  </span>
+                  <span className="theme-choice-caption">
+                    <strong>{t(choice === 'blackout' ? 'settings.blackoutShort' : `settings.${choice}`)}</strong>
+                    {choice === 'blackout' && <small>{t('settings.batterySaver')}</small>}
+                  </span>
+                  <span className="theme-check" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" focusable="false"><path d="m4 8 2.5 2.5L12 5" /></svg>
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-        <div className="settings-row reading-spacing">
-          <span>{t('settings.fontSize')}</span>
-          <ReadingSize />
-        </div>
-        <div className="settings-row reading-spacing">
-          <span id="reading-spacing-label">{t('settings.lineSpacing')}</span>
-          <div className="segmented-control" role="group" aria-labelledby="reading-spacing-label">
-            {(['normal', 'relaxed'] as const).map((lineSpacing) => (
-              <button type="button" key={lineSpacing} aria-pressed={reading.lineSpacing === lineSpacing}
-                onClick={() => applyReadingPreferences({ ...reading, lineSpacing })}>
-                {t(`settings.spacing.${lineSpacing}`)}
-              </button>
-            ))}
+          <div className="settings-row reading-spacing">
+            <span>{t('settings.fontSize')}</span>
+            <ReadingSize />
           </div>
-        </div>
-        <div className="reading-specimen">
-          <span className="quiet-meta">{t('settings.readingSpecimen')}</span>
-          <p className="reading-specimen-text"><MathText text={t('settings.readingSample')} /></p>
-        </div>
-        <InteractionSwitch label="settings.highContrast" description="settings.highContrastDescription"
-          enabled={reading.highContrast} onChange={(highContrast) => applyReadingPreferences({ ...reading, highContrast })} />
-      </div>
-
-      <section className="inset-group settings-section settings-controls stack" aria-labelledby="interaction-preferences">
-        <h3 id="interaction-preferences">{t('settings.interactions')}</h3>
-        <InteractionSwitch label="settings.swipeNavigation" enabled={swipeEnabled} onChange={saveSwipeNavigation} />
-        <InteractionSwitch label="settings.haptics" description="settings.hapticsDescription"
-          enabled={hapticsEnabled} onChange={saveHapticsEnabled} />
-        <InteractionSwitch label="settings.sound" description="settings.soundDescription"
-          enabled={soundEnabled} onChange={(enabled) => {
-            saveSoundEnabled(enabled);
-            if (enabled) playMicroAudio('toggle');
-          }} />
-        <div className="settings-daily-goal stack">
-          <h3 id="daily-goal" ref={dailyGoalHeading} tabIndex={-1}>{t('dailyGoal.title')}</h3>
+          <div className="settings-row reading-spacing">
+            <span id="reading-spacing-label">{t('settings.lineSpacing')}</span>
+            <div className="segmented-control" role="group" aria-labelledby="reading-spacing-label">
+              {(['normal', 'relaxed'] as const).map((lineSpacing) => (
+                <button type="button" key={lineSpacing} aria-pressed={reading.lineSpacing === lineSpacing}
+                  onClick={() => applyReadingPreferences({ ...reading, lineSpacing })}>
+                  {t(`settings.spacing.${lineSpacing}`)}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="reading-specimen">
+            <span className="quiet-meta">{t('settings.readingSpecimen')}</span>
+            <p className="reading-specimen-text"><MathText text={t('settings.readingSample')} /></p>
+          </div>
+          <InteractionSwitch label="settings.highContrast" description="settings.highContrastDescription"
+            enabled={reading.highContrast} onChange={(highContrast) => applyReadingPreferences({ ...reading, highContrast })} />
+        </SettingsDisclosure>
+        <SettingsDisclosure icon="goal" anchor="daily-goal" label={t('dailyGoal.title')}
+          value={t('dailyGoal.questionsPerDay', { count: faNum(target, lang) })}>
           <p className="small muted">{t('dailyGoal.settingsDescription')}</p>
           <DailyGoalChoices value={target} onChange={(choice) => {
             saveDailyTarget(choice);
             completeOnboarding();
           }} />
-        </div>
-      </section>
+        </SettingsDisclosure>
+        <SettingsDisclosure icon="sound" label={t('settings.interactions')} className="settings-controls">
+          <InteractionSwitch label="settings.swipeNavigation" enabled={swipeEnabled} onChange={saveSwipeNavigation} />
+          <InteractionSwitch label="settings.haptics" description="settings.hapticsDescription"
+            enabled={hapticsEnabled} onChange={saveHapticsEnabled} />
+          <InteractionSwitch label="settings.sound" description="settings.soundDescription"
+            enabled={soundEnabled} onChange={(enabled) => {
+              saveSoundEnabled(enabled);
+              if (enabled) playMicroAudio('toggle');
+            }} />
+        </SettingsDisclosure>
+      </div>
 
-      <PackManager />
-
-      <section className="inset-group settings-section settings-about stack" aria-labelledby="settings-about">
-        <h3 id="settings-about">{t('settings.about')}</h3>
-        <Link to="/family-report" className="quiet-link inset-row">
-          {t('family.title')}<span className="row-chevron" aria-hidden="true" />
-        </Link>
-        <div className="settings-about-links">
-          <Link to="/stats" className="quiet-link inset-row">
-            {t('home.stats')}<span className="row-chevron" aria-hidden="true" />
-          </Link>
-          <Link to="/stars" className="quiet-link inset-row">
-            {t('stars.title')}<span className="row-chevron" aria-hidden="true" />
-          </Link>
-        </div>
-        <p className="small muted">
-          {t('settings.description')} · {t('settings.bankVersion', { version: faNum(BANK_VERSION, lang) })}
-        </p>
-        <InstallShare />
-      </section>
-
-      <details className="inset-group settings-section settings-advanced">
-        <summary>{t('settings.advanced')}<span className="row-chevron" aria-hidden="true" /></summary>
-        <SettingsDisclosure label={t('settings.backupRestore')}>
+      <h2 className="settings-heading">{t('settings.storageGroup')}</h2>
+      <div className="inset-group settings-group">
+        <SettingsDisclosure icon="packs" anchor="packs" label={t('packs.title')}>
+          <PackManager />
+        </SettingsDisclosure>
+        <SettingsDisclosure icon="backup" label={t('settings.backupRestore')}>
           <p className="small muted">{t('settings.backupContents')} {t('voice.localOnly')}</p>
           <div className="settings-button-grid">
             <button type="button" className="btn" onClick={downloadBackup} disabled={busy}>{t('settings.downloadBackup')}</button>
@@ -243,21 +227,41 @@ export default function Settings() {
             </button>
           </div>
           <input ref={backupInput} type="file" accept=".json,application/json" onChange={restoreBackup} hidden />
+          {feedback?.group === 'backup' && notice}
         </SettingsDisclosure>
+      </div>
+
+      <h2 className="settings-heading">{t('settings.progressGroup')}</h2>
+      <div className="inset-group settings-group">
+        <Link to="/stats" className="quiet-link">
+          <SettingsIcon icon="stats" />{t('home.stats')}<span className="row-chevron" aria-hidden="true" />
+        </Link>
+        <Link to="/family-report" className="quiet-link">
+          <SettingsIcon icon="family" />{t('family.title')}<span className="row-chevron" aria-hidden="true" />
+        </Link>
+        <Link to="/stars" className="quiet-link">
+          <SettingsIcon icon="stars" />{t('stars.title')}<span className="row-chevron" aria-hidden="true" />
+        </Link>
+      </div>
+
+      <h2 className="settings-heading">{t('settings.appGroup')}</h2>
+      <div className="inset-group settings-group">
         <VoiceNotesSettings />
         <QuestionReportsSettings />
-        <SettingsDisclosure label={t('settings.clearProgress')}>
-          <p className="small muted">{t('settings.localData')}</p>
+        <InstallShare />
+      </div>
+      <p className="small muted settings-version">
+        {t('settings.description')} · {t('settings.bankVersion', { version: faNum(BANK_VERSION, lang) })}
+      </p>
+      <div className="inset-group settings-group settings-reset">
+        <SettingsDisclosure icon="reset" label={t('settings.clearProgress')}>
+          <p className="small muted">{t('settings.resetConfirm')} {t('voice.keepOnReset')}</p>
           <button type="button" className="btn btn-destructive" onClick={clearProgress} disabled={busy}>
             {t('settings.clearProgress')}
           </button>
+          {feedback?.group === 'reset' && notice}
         </SettingsDisclosure>
-        {feedback && (
-          <p className="settings-feedback" role={feedback.ok ? 'status' : 'alert'}>
-            {feedback.message instanceof BackupValidationError ? feedback.message.localizedMessage(lang) : t(feedback.message)}
-          </p>
-        )}
-      </details>
+      </div>
     </div>
   );
 }

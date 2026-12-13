@@ -53,7 +53,7 @@ export default function InstallShare() {
   }
 
   return (
-    <SettingsDisclosure label={t('install.title')}>
+    <SettingsDisclosure icon="share" label={t('install.title')}>
       {!dismissed && state !== 'hidden' && (
         <>
           {state === 'ios-hint' && <p className="small muted">{t('install.iosHint')}</p>}

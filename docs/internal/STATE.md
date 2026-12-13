@@ -124,9 +124,9 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Dexie and external pack manifest | Dexie v9 and progress backup v3. Voice notes stay outside JSON. Manifest schema 1 with SHA-256 and exact byte sizes. `history-001` v9 contains 312 questions in 454,969 bytes. The manifest and shard are excluded from precache. |
 | Wayfinder Ticket 004 | Closed |
 | `npm run test` | 746 passed across 82 files, 0 failures |
-| `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox precaches 47 entries (1,915.72 KiB). `packs/**` and `download.html` stay outside precache. Production assets exclude DevFactory. |
+| `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox precaches 47 entries (1,917.14 KiB). `packs/**` and `download.html` stay outside precache. Production assets exclude DevFactory. |
 | `npm run cap:sync` | Default Android build and sync passed with 0 errors and 0 chunk-size warnings. The package check verified the landing page byte-for-byte, the History shard and SHA-256 manifest, and the absence of DevFactory and Workbox. Stage 2B separately verified slim packaging. |
-| `npm run test:e2e` | 48 Chromium tests passed against the production preview, including Academic Blue in both languages, offline multi-tab exam conflicts and bilingual restore previews at 320 px. |
+| `npm run test:e2e` | 50 Chromium tests passed against the production preview, including Academic Blue in both languages, offline multi-tab exam conflicts and bilingual restore previews at 320 px. |
 | Android Java compile | Gradle 8.11.1 `:app:compileDebugJavaWithJavac` passed on JDK 21 with Android SDK 35. The native toolchain reported existing `flatDir` warnings and a cloud metrics diagnostic. |
 | Standalone download page | 8,621 UTF-8 bytes. Included in web and Android builds outside precache. |
 | Android APK workflow | All 3 workflows passed actionlint 1.7.7 and YAML validation. All 15 Bash steps passed syntax checks. The synchronized Android assets passed the CI packaging gate. The missing-secrets check exited 1 for a version tag and preserved the optional manual debug path. A signed Android release awaits signing credentials and a version tag. |
@@ -467,7 +467,15 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 - [x] Verified offline navigation, both languages, the new search and timer, and expandable graded choices in Chromium at 320 px. Separately checked 320, 360, 390 and 768 px across the four themes and switched from an 80-question mixed exam to the 115-question full exam.
 - [x] Tested a service worker update from `967c1af` under the same local `/Kankor/` scope. After an offline reload the original question, graded response, daily count of one and saved Sepia preference were preserved.
 
+## Academic Blue settings
+
+- [x] Kept language and student switching visible. Grouped reading, the daily target and gestures in short expandable rows. Backup is directly accessible next to offline packs. Reset stays separate behind confirmation.
+- [x] Preserved the direct links to packs and daily goals, existing backup format and profile separation. Verified 746 tests across 82 files, the production build and 50 Chromium scenarios. All nine expandable settings rows fit offline at 320 px across both languages and four themes.
+- [x] Owner approved the web and PWA update. Signed APK publication remains deferred.
+
 **Next Recommended Action**
+
+Check the updated Settings on a previously installed PWA. Try changing the daily goal, finding a subject pack and saving a backup for the current student.
 
 1. Verify the Academic Blue deployment on a previously installed PWA. Check the saved profile and theme, offline images, grade navigation and practice feedback after the update. When the owner supplies a sample formula sheet and companion book, compare one chapter with the school textbook and existing lesson cards before proposing any content changes.
 2. When the owner is ready, run the Dari and Pashto field pilot on student Android devices. Close the app during offline practice, reopen it and confirm the same question, previous answers, and one daily count per answer. Verify the compact dock, the Bank filter disclosure, circular controls on detail pages, both exam feedback panels, the four native system-bar palettes, the native microphone prompt and earphone playback. Verify lesson recall, restoring a backup with a saved voice note, and sharing a friend match result, teacher JSON, family report and booklet with the installed share targets. Verify the first official form against the source booklet before publishing it. [HANDOFF.md](HANDOFF.md)

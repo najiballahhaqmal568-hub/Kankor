@@ -50,6 +50,7 @@ for (const lang of ['fa-AF', 'ps-AF'] as const) {
     await context.setOffline(true);
     await page.evaluate(() => Object.defineProperty(navigator, 'share', { configurable: true, value: undefined }));
     await page.locator('.bottom-nav a[href="#/settings"]').click();
+    await page.locator('[data-setting="reading"] > summary').click();
     const blackout = page.getByRole('button', { name: translate('settings.blackout'), exact: true });
     await blackout.click();
     await expect(blackout).toHaveAttribute('aria-pressed', 'true');
@@ -59,6 +60,7 @@ for (const lang of ['fa-AF', 'ps-AF'] as const) {
     await expect(page.locator('.bottom-nav')).toHaveCSS('backdrop-filter', 'none');
     await fits();
     await page.reload();
+    await page.locator('[data-setting="reading"] > summary').click();
     await expect(blackout).toHaveAttribute('aria-pressed', 'true');
     await expect(root).toHaveCSS('background-color', 'rgb(0, 0, 0)');
 

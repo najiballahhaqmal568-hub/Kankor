@@ -863,7 +863,6 @@ describe('visual STEM and offline feedback', () => {
       await act(async () => button(t('bank.endPractice')).click());
       await act(async () => host.querySelector<HTMLAnchorElement>('a[href="/settings"]')!.click());
       await act(async () => {
-        host.querySelector<HTMLDetailsElement>('.settings-advanced')!.open = true;
         const summary = Array.from(host.querySelectorAll('summary')).find((entry) => entry.textContent === t('reports.title'));
         expect(summary).toBeDefined();
         (summary!.parentElement as HTMLDetailsElement).open = true;

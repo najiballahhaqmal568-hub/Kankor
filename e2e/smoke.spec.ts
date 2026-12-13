@@ -119,6 +119,7 @@ test('320px subject badges and reading surfaces fit Light, Dark and Sepia', asyn
   const cards = page.locator('.bank-results:not([aria-hidden])');
   for (const [label, theme] of [['روشن', 'light'], ['تاریک', 'dark'], ['کاغذ گرم', 'sepia']]) {
     await page.goto('/#/settings');
+    await page.locator('[data-setting="reading"] > summary').click();
     await page.locator('.theme-options').getByRole('button', { name: label, exact: true }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     await page.goto('/#/bank?view=all');
@@ -204,7 +205,6 @@ test('Settings backup export, reset and restore preserve weekly attempts', async
   await finishCurrentExam(page);
   const reportUrl = page.url();
   await page.getByRole('link', { name: 'تنظیمات', exact: true }).click();
-  await page.locator('.settings-advanced > summary').click();
   await page.locator('summary').getByText('پشتیبان‌گیری و بازیابی', { exact: true }).click();
   const downloaded = page.waitForEvent('download');
   await page.getByRole('button', { name: 'ذخیرهٔ پشتیبان' }).click();
@@ -224,7 +224,6 @@ test('Settings backup export, reset and restore preserve weekly attempts', async
   await expect(weeklyCard(page).getByRole('button', { name: 'شروع آزمون هفتگی' })).toBeEnabled();
 
   await page.getByRole('link', { name: 'تنظیمات', exact: true }).click();
-  await page.locator('.settings-advanced > summary').click();
   await page.locator('summary').getByText('پشتیبان‌گیری و بازیابی', { exact: true }).click();
   await page.locator('input[accept=".json,application/json"]').setInputFiles(backupPath);
   await page.getByRole('alertdialog').getByRole('button', { name: 'بازیابی پشتیبان' }).click();
@@ -300,12 +299,14 @@ test('320px welcome and daily mission lead to practice, and Stats retains the da
 
 test('320px Sepia persists and exam elimination, hidden timer and touch swipes coexist', async ({ page, context }) => {
   await page.goto('/#/settings');
+  await page.locator('[data-setting="reading"] > summary').click();
   const sepia = page.getByRole('button', { name: 'کاغذ گرم', exact: true });
   await sepia.click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'sepia');
   await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(244, 236, 216)');
   await noOverflow(page);
   await page.reload();
+  await page.locator('[data-setting="reading"] > summary').click();
   await expect(sepia).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('meta[name=theme-color]')).toHaveAttribute('content', '#f4ecd8');
 
@@ -526,6 +527,7 @@ test('320px feedback preferences stay quiet by default and persist after reload'
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
   await page.goto('/#/settings');
+  await page.locator('[data-setting="sound"] > summary').click();
   const haptics = page.getByRole('switch', { name: 'بازخورد لمسی (لرزش)', exact: true });
   const sound = page.getByRole('switch', { name: 'افکت صوتی آرام', exact: true });
   await expect(haptics).toHaveAttribute('aria-checked', 'true');
@@ -533,6 +535,7 @@ test('320px feedback preferences stay quiet by default and persist after reload'
   await haptics.click();
   await sound.click();
   await page.reload();
+  await page.locator('[data-setting="sound"] > summary').click();
   await expect(haptics).toHaveAttribute('aria-checked', 'false');
   await expect(sound).toHaveAttribute('aria-checked', 'true');
   await noOverflow(page);
@@ -635,6 +638,7 @@ test('320px mistake reflection persists from Report through Stats and filtered B
 test('320px Light, Dark and Sepia show the Jalali heatmap and all four mastery charts without overflow', async ({ page }) => {
   for (const [label, theme] of [['روشن', 'light'], ['تاریک', 'dark'], ['کاغذ گرم', 'sepia']]) {
     await page.goto('/#/settings');
+    await page.locator('[data-setting="reading"] > summary').click();
     await page.locator('.theme-options').getByRole('button', { name: label, exact: true }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     await page.goto('/#/stats');
@@ -725,6 +729,7 @@ test('320px booklet navigator distinguishes 50/50 marks and reports confidence a
 test('320px outdoor contrast and relaxed reading spacing persist on reload in all themes', async ({ page }) => {
   await page.goto('/#/settings');
   const root = page.locator('html');
+  await page.locator('[data-setting="reading"] > summary').click();
   const contrast = page.getByRole('switch', { name: 'تضاد بلند (فضای باز)' });
   const relaxed = page.getByRole('button', { name: 'بازتر', exact: true });
   const specimen = page.locator('.reading-specimen-text');
@@ -751,6 +756,7 @@ test('320px outdoor contrast and relaxed reading spacing persist on reload in al
     await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', canvas);
     await expect(root).toHaveAttribute('data-contrast', 'high');
     await expect(root).toHaveAttribute('data-line-spacing', 'relaxed');
+    await page.locator('[data-setting="reading"] > summary').click();
     await expect(contrast).toHaveAttribute('aria-checked', 'true');
     await expect(relaxed).toHaveAttribute('aria-pressed', 'true');
     await noOverflow(page);

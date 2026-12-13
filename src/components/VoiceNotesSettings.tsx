@@ -38,7 +38,7 @@ export default function VoiceNotesSettings() {
   }
 
   return (
-    <SettingsDisclosure label={t('voice.storage')} className="voice-storage">
+    <SettingsDisclosure icon="voice" label={t('voice.storage')} className="voice-storage">
       <p className="small muted">{t('voice.localOnly')}</p>
       {summary === undefined && <p role="status">{t('common.loading')}</p>}
       {summary === null && <p role="alert">{t('voice.loadError')}</p>}

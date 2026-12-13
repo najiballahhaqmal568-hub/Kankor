@@ -2615,7 +2615,7 @@
 .home-mission :is(h1, p) { margin: 0; }
 .home-mission-copy { font-size: var(--fs-sm); min-block-size: 2lh; }
 .weekly-card .row { min-block-size: var(--tap-target); }
-.plan-task-card[aria-current='true'], #daily-goal { scroll-margin-block-start: calc(var(--header-height) + var(--space-4)); }
+.plan-task-card[aria-current='true'] { scroll-margin-block-start: calc(var(--header-height) + var(--space-4)); }
 .plan-task-card[aria-current='true']:focus { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
 
 /* Warm paper and optional study controls. */
@@ -3899,7 +3899,7 @@
   inline-size: 2rem;
   block-size: 2rem;
   border-radius: var(--radius-circle);
-  background: var(--accent-bg);
+  background: var(--surface);
   color: var(--accent-ink);
 }
 .student-profile-icon svg {
@@ -4084,29 +4084,59 @@
 }
 .interaction-control[aria-checked='true'] .switch-track { background: var(--accent); border-color: var(--accent); }
 .interaction-control[aria-checked='true'] .switch-thumb { inset-inline-start: 22px; background: var(--on-accent); }
-.settings-daily-goal { padding-block-start: var(--space-2); border-block-start: 1px solid var(--paper-divider); }
-
-.settings-list :is(.settings-about, .settings-advanced) { gap: 0; }
-.settings-about .inset-row { padding-inline: 0; min-block-size: var(--tap-target); }
-.settings-about .inset-row::before { inset-inline-start: 0; }
-.settings-about p { margin-block: 0 var(--space-1); }
-.settings-advanced h3 { padding-block-end: var(--space-1); }
-.settings-disclosure { border-block-start: 1px solid var(--paper-divider); }
-.settings-disclosure > summary {
-  display: flex;
+.settings-list .student-profiles {
+  background: var(--accent-bg);
+  border-color: var(--border);
+}
+.settings-heading {
+  margin: var(--space-1) var(--space-2) 0;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+.settings-group { padding-inline: var(--space-3); }
+.settings-group > * + * { border-block-start: 1px solid var(--paper-divider); }
+.settings-disclosure > summary,
+.settings-group > .quiet-link {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  min-block-size: var(--tap-target);
+  gap: var(--space-3);
+  min-block-size: 50px;
+  padding-block: 6px;
   cursor: pointer;
   list-style: none;
-  font-size: var(--fs-sm);
+  color: var(--text);
+  font-size: .94rem;
   font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.settings-group > .quiet-link { border-block-end: 0; padding-inline: 0; }
+.settings-icon {
+  inline-size: 1.2rem;
+  block-size: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--accent-ink);
+}
+.settings-label small {
+  display: block;
+  font-size: .8rem;
+  color: var(--text-2);
+  font-weight: 450;
 }
 .settings-disclosure > summary::-webkit-details-marker { display: none; }
-.settings-disclosure[open] > summary .row-chevron { rotate: -90deg; }
-.settings-disclosure-body { min-inline-size: 0; padding-block-end: var(--space-2); }
+.settings-disclosure[open] > summary { color: var(--accent-ink); }
+.settings-disclosure[open] > summary .row-chevron { rotate: 180deg; }
+.settings-disclosure-body { min-inline-size: 0; padding-block-end: var(--space-3); }
 .settings-disclosure-body p, .settings-feedback { margin: 0; }
+.settings-disclosure-body .settings-feedback[role='alert'] { color: var(--wrong); }
+.settings-reset .settings-disclosure > summary,
+.settings-reset .settings-icon { color: var(--wrong); }
+.settings-version { margin: var(--space-1) var(--space-2); }
 .settings-button-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.25rem), 1fr));
@@ -4121,32 +4151,9 @@
 .settings-section .language-options { flex: 0 1 9rem; }
 .settings-row.reading-spacing { margin-block-start: var(--space-1); padding-block-start: var(--space-1); }
 .settings-controls { gap: 0; }
-.settings-controls > h3 { padding-block-end: var(--space-1); }
-.settings-daily-goal { gap: var(--space-1); }
-.settings-daily-goal p { margin: 0; }
-
-.settings-list #packs { gap: var(--space-1); }
-#packs .pack-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
-#packs .pack-heading h2 { min-inline-size: 0; margin: 0; font-size: 1rem; }
-#packs .pack-heading .btn { flex: 0 1 auto; min-inline-size: 0; white-space: normal; }
-#packs > p { margin: 0; }
+.settings-list .pack-manager { gap: var(--space-1); }
+#packs .pack-heading .btn { inline-size: 100%; white-space: normal; }
 .settings-list #packs .pack-row { padding-block: var(--space-2); }
-.settings-about-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
-.settings-about-links .inset-row { font-size: var(--fs-sm); border-block-start: 1px solid var(--paper-divider); }
-.settings-about-links .inset-row::before { content: none; }
-.settings-disclosure > summary,
-.settings-advanced > summary { list-style: none; }
-.settings-advanced > summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  min-block-size: var(--tap-target);
-  cursor: pointer;
-  font-weight: 700;
-}
-.settings-advanced > summary::-webkit-details-marker { display: none; }
-.settings-advanced[open] > summary .row-chevron { rotate: -90deg; }
 
 /* Lesson reading and recall */
 .lesson-page :is(h1, h2, h3, h4, p),
