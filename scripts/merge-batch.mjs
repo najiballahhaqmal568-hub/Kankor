@@ -38,6 +38,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
+import { guardPublication } from './quality/gate.mjs';
 import { validateQuestionDiagram } from '../src/lib/sanitizeSvg.mjs';
 import { normalizeQuestionSource } from '../src/data/questionSource.mjs';
 
@@ -529,6 +530,7 @@ function main(args) {
   }
 
   if (totalAdded > 0) {
+    guardPublication(bank.questions.slice(-totalAdded));
     const index = readBankIndex();
     const version = index.version + 1;
     const updatedBank = JSON.stringify(bank, null, 2) + '\n';

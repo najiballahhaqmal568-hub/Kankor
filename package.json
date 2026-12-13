@@ -21,7 +21,8 @@
     "factory:batch-export-blind": "node scripts/factory-pipeline.mjs batch-export-blind",
     "factory:batch-import-blind": "node scripts/factory-pipeline.mjs batch-import-blind",
     "factory:resolve-quarantine": "node scripts/factory-pipeline.mjs resolve-quarantine",
-    "packs:shard": "node scripts/shard-packs.mjs"
+    "packs:shard": "node scripts/shard-packs.mjs",
+    "quality:audit": "node scripts/quality/audit.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.6.11",

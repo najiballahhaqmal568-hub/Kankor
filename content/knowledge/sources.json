@@ -1,0 +1,303 @@
+[
+  {
+    "file": "100 فورم.pdf",
+    "sha256": "eed533da5533d5a851b0ccc3c049ed15174c015e7eb244025b5a122a573159ea",
+    "pages": 544,
+    "lowTextPages": [
+      2
+    ],
+    "id": "layan-100",
+    "family": "وابستگی بررسی نشده",
+    "kind": "مجموعهٔ گردآوری‌شده",
+    "rawExam": false,
+    "scope": "فهرست‌شده، بدون تأیید علمی کامل"
+  },
+  {
+    "file": "150_form.pdf",
+    "sha256": "c4dd7a620b199466dd6191c3037f34a23ba29217ddf0a5f9571d61966f1951de",
+    "pages": 402,
+    "lowTextPages": [],
+    "id": "forms-150",
+    "family": "وابستگی بررسی نشده",
+    "kind": "مجموعهٔ گردآوری‌شده",
+    "rawExam": false,
+    "scope": "هم‌پوشانی بخش فزیک ۱۵۰ و ۱۶۰ فورم، برای بسامد مستقل به کار نرود"
+  },
+  {
+    "file": "160 form of kankor(1).pdf",
+    "sha256": "1cfeae57dabe664242f9e16f88dd00b47d797940d090db9128f032ed851188d6",
+    "pages": 239,
+    "lowTextPages": [],
+    "id": "naseri-science",
+    "family": "ناصری",
+    "kind": "مجموعهٔ گردآوری‌شده",
+    "rawExam": false,
+    "scope": "هم‌پوشانی بخش فزیک ۱۵۰ و ۱۶۰ فورم، برای بسامد مستقل به کار نرود"
+  },
+  {
+    "file": "160 form of kankor.pdf",
+    "sha256": "5b6cd71ea46f9f7f57e5967c745a4e5fce8d4c15963ec7aea5af43198e463db3",
+    "pages": 166,
+    "lowTextPages": [],
+    "id": "naseri-social",
+    "family": "ناصری",
+    "kind": "مجموعهٔ گردآوری‌شده",
+    "rawExam": false,
+    "scope": "فهرست‌شده، بدون تأیید علمی کامل"
+  },
+  {
+    "file": "G11-Dr-Physic (1).pdf",
+    "sha256": "4bb9203ce837da323ffb060f22a6dd4696404490df8f05a4f16a5c1e27c54ca0",
+    "pages": 222,
+    "lowTextPages": [
+      1,
+      3
+    ],
+    "id": "moe-physics-11",
+    "family": "وزارت معارف",
+    "kind": "کتاب معارف",
+    "rawExam": false,
+    "scope": "شاهد فصل چهارم، صفحه‌های ۱۰۰ تا ۱۲۹",
+    "printOffset": 9,
+    "printRange": [
+      100,
+      129
+    ]
+  },
+  {
+    "file": "Math 2.pdf",
+    "sha256": "54bfeb86242cbbaa4ca7c2cf6d47c7761ad4c8baa9f48ef070194a60de75225e",
+    "pages": 225,
+    "lowTextPages": [],
+    "id": "math-2",
+    "family": "وابستگی بررسی نشده",
+    "kind": "کتاب کمکی",
+    "rawExam": false,
+    "scope": "فهرست‌شده، بدون تأیید علمی کامل"
+  },
+  {
+    "file": "function - 1395.pdf",
+    "sha256": "d780a6017836d62c9381891c7104290e8d4ea5ffba13ed93c52fceae12fad96f",
+    "pages": 217,
+    "lowTextPages": [
+      189,
+      194,
+      206,
+      207,
+      208,
+      209,
+      210,
+      211,
+      212,
+      213,
+      214,
+      215,
+      216,
+      217
+    ],
+    "id": "functions-1395",
+    "family": "تصاویر مشترک توابع و تمرین‌ها",
+    "kind": "کتاب کمکی",
+    "rawExam": false,
+    "scope": "فهرست‌شده، بدون تأیید علمی کامل"
+  },
+  {
+    "file": "logarithm & sereis - 1395.pdf",
+    "sha256": "f9de18c5eddb70ef482b6a5663cc8ec418ca5c4596399e8c9270f9c18c95a921",
+    "pages": 149,
+    "lowTextPages": [],
+    "id": "log-series-1395",
+    "family": "وابستگی بررسی نشده",
+    "kind": "کتاب کمکی",
+    "rawExam": false,
+    "scope": "فهرست‌شده، بدون تأیید علمی کامل"
+  },
+  {
+    "file": "احصاییه.pdf",
+    "sha256": "dc1b05bfab7bf021cac15af3302a920d357010441484bbf4e1cc80e901ba62af",
+    "pages": 55,
+    "lowTextPages": [],
+    "id": "statistics",
+    "family": "وابستگی بررسی نشده",
+    "kind": "کتاب کمکی",
+    "rawExam": false,
+    "scope": "فهرست‌شده، بدون تأیید علمی کامل"
+  },
+  {
+    "file": "بلندترین_و_پایین_ترین_نمرات_کانکور.pdf",
+    "sha256": "ac9f69aac3fb31d61e9cce5ee4ee56129db1a39f8d221ea2c6db8c0096aa09c2",
+    "pages": 13,
+    "lowTextPages": [],
+    "id": "admissions",
+    "family": "وابستگی بررسی نشده",
+    "kind": "نمرات با سال نامعلوم",
+    "rawExam": false,
+    "scope": "در انتظار تثبیت سال"
+  },
+  {
+    "file": "تمرین های کتاب مکتب - ریاضی 10.pdf",
+    "sha256": "49ebaa83966896fff6803a91c36f5beacab39bfbb304f19cf20797da6980a058",
+    "pages": 56,
+    "lowTextPages": [],
+    "id": "math-10-exercises",
+    "family": "تصاویر مشترک توابع و تمرین‌ها",
+    "kind": "کتاب کمکی",
+    "rawExam": false,
+    "scope": "فهرست‌شده، بدون تأیید علمی کامل"
+  },
+  {
+    "file": "حساب و الجبر.pdf",
+    "sha256": "46f43d5b1e8afb2f55f8fdd4e40fb7067f0ec41d29c6af14341f17b8ec66b432",
+    "pages": 335,
+    "lowTextPages": [
+      1,
+      70,
+      83,
+      84,
+      150,
+      171,
+      172,
+      191,
+      265,
+      288,
+      298,
+      314,
+      334
+    ],
+    "id": "arithmetic-algebra",
+    "family": "وابستگی بررسی نشده",
+    "kind": "کتاب کمکی",
+    "rawExam": false,
+    "scope": "فهرست‌شده، بدون تأیید علمی کامل"
+  },
+  {
+    "file": "سوالات_فورم_های_دور_دوم_کانکور_1402_1.pdf",
+    "sha256": "c9881ace5f545ff02015f7644bcf060af1685a68ee60db75682d7c9db8e688ba",
+    "pages": 4,
+    "lowTextPages": [],
+    "id": "round2-1402",
+    "family": "وابستگی بررسی نشده",
+    "kind": "مجموعهٔ گردآوری‌شده",
+    "rawExam": false,
+    "scope": "فهرست‌شده، بدون تأیید علمی کامل"
+  },
+  {
+    "file": "فرمولر مثلثات.pdf",
+    "sha256": "f83312c00beabdc8af89a74948de886f9f54a3a00ff9df160b6c68cd357dd280",
+    "pages": 4,
+    "lowTextPages": [],
+    "id": "trigonometry-formulas",
+    "family": "وابستگی بررسی نشده",
+    "kind": "کتاب کمکی",
+    "rawExam": false,
+    "scope": "فهرست‌شده، بدون تأیید علمی کامل"
+  },
+  {
+    "file": "فزیک با طعم سیب(صنف۱۱).pdf",
+    "sha256": "fc18f54b003d1dbbbdd195f957675a7285e3ac117c9a70429da1da4fbb075f56",
+    "pages": 239,
+    "lowTextPages": [],
+    "id": "apple-physics",
+    "family": "وابستگی بررسی نشده",
+    "kind": "کتاب کمکی",
+    "rawExam": false,
+    "scope": "فهرست‌شده، بدون تأیید علمی کامل"
+  },
+  {
+    "file": "فزیک با طعم عسل.pdf",
+    "sha256": "c56ef56f7821aa6ed365312486e1dcfb180c57855c7c73a5e49d2ec3df42d1be",
+    "pages": 222,
+    "lowTextPages": [],
+    "id": "honey-physics",
+    "family": "وابستگی بررسی نشده",
+    "kind": "کتاب کمکی",
+    "rawExam": false,
+    "scope": "فهرست‌شده، بدون تأیید علمی کامل"
+  },
+  {
+    "file": "فزیک با طعم مدرن.pdf",
+    "sha256": "c3840636798ed375be338c904dca5d1acd20345e58bdf4ba6271cc09bc6773b8",
+    "pages": 190,
+    "lowTextPages": [],
+    "id": "modern-physics",
+    "family": "وابستگی بررسی نشده",
+    "kind": "کتاب کمکی",
+    "rawExam": false,
+    "scope": "فهرست‌شده، بدون تأیید علمی کامل"
+  },
+  {
+    "file": "فیزیک_صنف_دهم.pdf",
+    "sha256": "0ff0fdf14b4c63f0ce41cd3aab54113af4af978ed6712d05c6508169f2c06755",
+    "pages": 254,
+    "lowTextPages": [
+      1,
+      3
+    ],
+    "id": "moe-physics-10",
+    "family": "وزارت معارف",
+    "kind": "کتاب معارف",
+    "rawExam": false,
+    "scope": "شاهد فصل پنجم، صفحه‌های ۹۵ تا ۱۲۲",
+    "printOffset": 9,
+    "printRange": [
+      95,
+      122
+    ]
+  },
+  {
+    "file": "فیزیک_صنف_دوازدهم.pdf",
+    "sha256": "baa71c3119cbb68fcbe5cf531429f4adb521dbe86e454dcccd8c592824dd940f",
+    "pages": 192,
+    "lowTextPages": [
+      1,
+      3
+    ],
+    "id": "moe-physics-12",
+    "family": "وزارت معارف",
+    "kind": "کتاب معارف",
+    "rawExam": false,
+    "scope": "فهرست‌شده، بدون تأیید علمی کامل"
+  },
+  {
+    "file": "مثلثات.pdf",
+    "sha256": "72c91342a44c7e27779d02ebbf8c0159d4edfeaa9db7fac7605c2008b914a41d",
+    "pages": 187,
+    "lowTextPages": [],
+    "id": "trigonometry",
+    "family": "وابستگی بررسی نشده",
+    "kind": "کتاب کمکی",
+    "rawExam": false,
+    "scope": "فهرست‌شده، بدون تأیید علمی کامل"
+  },
+  {
+    "file": "هندسه.pdf",
+    "sha256": "9315431cff51f9df02f245faae6e6fbb4b4dcf606fa8760a59d4c9021cc0a50b",
+    "pages": 225,
+    "lowTextPages": [
+      3
+    ],
+    "id": "geometry",
+    "family": "وابستگی بررسی نشده",
+    "kind": "کتاب کمکی",
+    "rawExam": false,
+    "scope": "فهرست‌شده، بدون تأیید علمی کامل"
+  },
+  {
+    "file": "۱۳۰۰ فرمول ریاضی.pdf",
+    "sha256": "974126312d6f4dec7379ffd92fed658d71729067ecec0c2c4635fcfe9c443b12",
+    "pages": 338,
+    "lowTextPages": [
+      1,
+      3,
+      10,
+      89,
+      173,
+      207
+    ],
+    "id": "math-1300",
+    "family": "وابستگی بررسی نشده",
+    "kind": "کتاب کمکی",
+    "rawExam": false,
+    "scope": "فهرست‌شده، بدون تأیید علمی کامل"
+  }
+]

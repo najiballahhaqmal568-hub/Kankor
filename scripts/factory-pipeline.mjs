@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { guardPublication } from './quality/gate.mjs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   createDuplicateIndex, normalizeForDedup, normalizeQuestion, readPublishedQuestions, replaceFile,
@@ -553,6 +554,7 @@ function publishToPack(subject, sourcePacks, { additions, skippedDuplicates }, r
   const totalPackCount = (existing?.questions.length ?? 0) + additions.length;
 
   if (additions.length > 0) {
+    guardPublication(additions);
     if (!slug) throw new Error('مضمون بسته معتبر نیست.');
     writeJson(existing?.file ?? candidates[0], [...(existing?.questions ?? []), ...additions]);
   }

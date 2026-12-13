@@ -1,0 +1,251 @@
+{
+  "source": "فزیک صنف یازدهم، وزارت معارف افغانستان، چاپ ۱۳۹۸، فصل چهارم",
+  "files": [
+    "فیزیک_صنف_دهم.pdf",
+    "G11-Dr-Physic (1).pdf",
+    "فیزیک_صنف_دوازدهم.pdf"
+  ],
+  "status": "questions_passed_double_blind_lesson_reviewed_unpublished",
+  "textbookLanguage": "dari",
+  "pashto": "translation reviewed for lesson cards and tips only",
+  "quoteNote": "نقل‌های کوتاه از روی تصویر کتاب، با یکسان‌سازی رسم‌الخط و فاصله‌ها. اعداد سؤال‌ها تألیفی‌اند.",
+  "questionRefs": {
+    "phys-11-ch04-pilot-01": {
+      "patternTag": "inertia",
+      "printPages": [
+        102
+      ],
+      "pdfPages": [
+        111
+      ]
+    },
+    "phys-11-ch04-pilot-02": {
+      "patternTag": "net-force",
+      "printPages": [
+        102,
+        126
+      ],
+      "pdfPages": [
+        111,
+        135
+      ]
+    },
+    "phys-11-ch04-pilot-03": {
+      "patternTag": "mass-weight",
+      "printPages": [
+        106,
+        127
+      ],
+      "pdfPages": [
+        115,
+        136
+      ]
+    },
+    "phys-11-ch04-pilot-04": {
+      "patternTag": "action-reaction",
+      "printPages": [
+        104
+      ],
+      "pdfPages": [
+        113
+      ]
+    },
+    "phys-11-ch04-pilot-05": {
+      "patternTag": "lift-constant-speed",
+      "printPages": [
+        122,
+        123
+      ],
+      "pdfPages": [
+        131,
+        132
+      ]
+    },
+    "phys-11-ch04-pilot-06": {
+      "patternTag": "net-force-direction",
+      "printPages": [
+        126
+      ],
+      "pdfPages": [
+        135
+      ]
+    },
+    "phys-11-ch04-pilot-07": {
+      "patternTag": "static-friction",
+      "printPages": [
+        113,
+        114
+      ],
+      "pdfPages": [
+        122,
+        123
+      ]
+    },
+    "phys-11-ch04-pilot-08": {
+      "patternTag": "kinetic-friction",
+      "printPages": [
+        115,
+        126
+      ],
+      "pdfPages": [
+        124,
+        135
+      ]
+    },
+    "phys-11-ch04-pilot-09": {
+      "patternTag": "normal-added-load",
+      "printPages": [
+        106,
+        107
+      ],
+      "pdfPages": [
+        115,
+        116
+      ]
+    },
+    "phys-11-ch04-pilot-10": {
+      "patternTag": "inverse-mass",
+      "printPages": [
+        102,
+        126
+      ],
+      "pdfPages": [
+        111,
+        135
+      ]
+    },
+    "phys-11-ch04-pilot-11": {
+      "patternTag": "static-threshold",
+      "printPages": [
+        114,
+        126
+      ],
+      "pdfPages": [
+        123,
+        135
+      ]
+    },
+    "phys-11-ch04-pilot-12": {
+      "patternTag": "lift-up-acceleration",
+      "printPages": [
+        102,
+        122,
+        123
+      ],
+      "pdfPages": [
+        111,
+        131,
+        132
+      ]
+    },
+    "phys-11-ch04-pilot-13": {
+      "patternTag": "braking-lift",
+      "printPages": [
+        60,
+        122,
+        123
+      ],
+      "pdfPages": [
+        69,
+        131,
+        132
+      ]
+    },
+    "phys-11-ch04-pilot-14": {
+      "patternTag": "friction-added-load",
+      "printPages": [
+        102,
+        107,
+        115,
+        126
+      ],
+      "pdfPages": [
+        111,
+        116,
+        124,
+        135
+      ]
+    },
+    "phys-11-ch04-pilot-15": {
+      "patternTag": "two-body-contact",
+      "printPages": [
+        102,
+        104,
+        126
+      ],
+      "pdfPages": [
+        111,
+        113,
+        135
+      ]
+    }
+  },
+  "cardPrintPages": {
+    "dyn-resultant": [
+      102,
+      126
+    ],
+    "dyn-weight": [
+      106,
+      127
+    ],
+    "dyn-static": [
+      113,
+      114,
+      126
+    ],
+    "dyn-sliding": [
+      115,
+      126
+    ],
+    "dyn-support": [
+      106,
+      107
+    ],
+    "dyn-lift": [
+      122,
+      123
+    ],
+    "dyn-mass-vs-weight": [
+      106,
+      127
+    ],
+    "dyn-friction-types": [
+      113,
+      114,
+      115
+    ],
+    "dyn-force-pairs": [
+      104,
+      106
+    ]
+  },
+  "tips": [
+    {
+      "page": 102,
+      "fa": "اول جسم و جهت مثبت را تعیین کن. تنها مؤلفه‌های قوه‌های وارد بر همان جسم را روی محور انتخابی جمع کن.",
+      "ps": "لومړی جسم او مثبت لوری وټاکه. پر هماغه جسم د واردو قوو مؤلفې پر ټاکلي محور جمع کړه."
+    },
+    {
+      "page": 104,
+      "fa": "برای پیدا کردن عکس‌العمل، جای دو جسم را در جمله عوض کن. «دست بر دیوار» با «دیوار بر دست» جفت می‌شود.",
+      "ps": "د عکس‌العمل د موندلو لپاره په جمله کې د دوو جسمونو ځایونه بدل کړه. «پر دېوال د لاس قوه» له «پر لاس د دېوال قوې» سره جوړه ده."
+    },
+    {
+      "page": 107,
+      "fa": "اگر جسم روی میز افقی شتاب عمودی ندارد و تنها یک قوهٔ اضافی رو به پایین وارد می‌شود، برای یافتن قوهٔ عمودی میز، وزن و آن قوه را جمع کن.",
+      "ps": "که پر افقي مېز جسم عمودي تعجیل ونه لري او یوازې یوه اضافي ښکته قوه پرې واردېږي، د مېز د عمودي قوې د موندلو لپاره وزن او اضافي قوه سره جمع کړه."
+    },
+    {
+      "page": 113,
+      "fa": "اگر سطح ثابت است و جسم روی آن نمی‌لغزد، اصطکاک لازم برای تعادل را بیاب. اگر از حد اعظمی اصطکاک سکون بیشتر باشد، جسم ساکن نمی‌ماند.",
+      "ps": "که سطحه ثابته وي او جسم پرې نه ښویېږي، د تعادل لپاره اړین اصطکاک پیدا کړه. که دا د سکون د اصطکاک له اعظمي اندازې زیات وي، جسم ساکن نه پاتې کېږي."
+    },
+    {
+      "page": 123,
+      "fa": "شخص نسبت به لفت ساکن است. اگر تنها قوه‌های عمودی بر او وزن و قوهٔ ترازو باشند، با شتاب رو به بالا ترازو بیشتر از وزن و با شتاب رو به پایین کمتر نشان می‌دهد.",
+      "ps": "شخص د لفټ په نسبت ساکن دی. که یوازې وزن او د تلې قوه په عمودي لوري پرې واردېږي، د پورته تعجیل پر مهال تله له وزن څخه زیاته او د ښکته تعجیل پر مهال کمه اندازه ښيي."
+    }
+  ],
+  "reviewNote": "در مثال صفحهٔ ۱۱۴ حد اعظمی ۴۰ نیوتن است. برای سکون با کشش افقی ۲۵ نیوتن، اصطکاک واقعی ۲۵ نیوتن است. به تعادل در صفحهٔ ۱۱۳ رجوع شود."
+}

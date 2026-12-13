@@ -1,0 +1,126 @@
+{
+  "source": "فزیک صنف دهم، چاپ ۱۳۹۸، فصل پنجم",
+  "status": "local_pilot",
+  "scope": "عدسیهٔ محدب باریک در هوا، جسم حقیقی و قدر مطلق اندازه‌ها",
+  "quoteNote": "در هر دو پاس فاصله و شکل حروف یکسان شده است. صفحۀ ۱۰۶ در تصویر نماد γ دارد. متن استخراج‌شده آن را G خوانده بود. در صفحهٔ ۱۱۹ عبارت پیش از کسر ناخوانا قطع شده است.",
+  "questionRefs": {
+    "phys-10-lenses-pilot-01": {
+      "patternTag": "lens-distance",
+      "printPages": [
+        106,
+        121
+      ],
+      "pdfPages": [
+        115,
+        130
+      ],
+      "formulaPage": 106,
+      "formula": "1/P + 1/P′ = 1/f (4)"
+    },
+    "phys-10-lenses-pilot-02": {
+      "patternTag": "lens-distance",
+      "printPages": [
+        106,
+        121
+      ],
+      "pdfPages": [
+        115,
+        130
+      ],
+      "formulaPage": 106,
+      "formula": "1/P + 1/P′ = 1/f (4)"
+    },
+    "phys-10-lenses-pilot-03": {
+      "patternTag": "lens-magnification",
+      "printPages": [
+        106
+      ],
+      "pdfPages": [
+        115
+      ],
+      "formulaPage": 106,
+      "formula": "γ = I/O = P′/P (5)"
+    },
+    "phys-10-lenses-pilot-04": {
+      "patternTag": "lens-magnification",
+      "printPages": [
+        106
+      ],
+      "pdfPages": [
+        115
+      ],
+      "formulaPage": 106,
+      "formula": "γ = I/O = P′/P (5)"
+    },
+    "phys-10-lenses-pilot-05": {
+      "patternTag": "lens-height",
+      "printPages": [
+        106,
+        108
+      ],
+      "pdfPages": [
+        115,
+        117
+      ],
+      "formulaPage": 106,
+      "formula": "γ = I/O = P′/P (5)"
+    },
+    "phys-10-lenses-pilot-06": {
+      "patternTag": "lens-height",
+      "printPages": [
+        106,
+        108
+      ],
+      "pdfPages": [
+        115,
+        117
+      ],
+      "formulaPage": 106,
+      "formula": "γ = I/O = P′/P (5)"
+    },
+    "phys-10-lenses-pilot-07": {
+      "patternTag": "lens-focal",
+      "printPages": [
+        106
+      ],
+      "pdfPages": [
+        115
+      ],
+      "formulaPage": 106,
+      "formula": "1/P + 1/P′ = 1/f (4)"
+    },
+    "phys-10-lenses-pilot-08": {
+      "patternTag": "lens-focal",
+      "printPages": [
+        106
+      ],
+      "pdfPages": [
+        115
+      ],
+      "formulaPage": 106,
+      "formula": "1/P + 1/P′ = 1/f (4)"
+    },
+    "phys-10-lenses-pilot-09": {
+      "patternTag": "lens-power",
+      "printPages": [
+        119
+      ],
+      "pdfPages": [
+        128
+      ],
+      "formulaPage": 119,
+      "formula": "D = 1/f  (f in m)"
+    },
+    "phys-10-lenses-pilot-10": {
+      "patternTag": "lens-power",
+      "printPages": [
+        119
+      ],
+      "pdfPages": [
+        128
+      ],
+      "formulaPage": 119,
+      "formula": "D = 1/f  (f in m)"
+    }
+  }
+}
