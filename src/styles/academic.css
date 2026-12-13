@@ -130,16 +130,16 @@
   color: var(--text);
   border: none;
 }
-.bank-subject-link[data-art='math'] { --scene: url('../assets/study/math.webp'); }
-.bank-subject-link[data-art='physics'] { --scene: url('../assets/study/physics.webp'); }
-.bank-subject-link[data-art='chemistry'] { --scene: url('../assets/study/chemistry.webp'); }
-.bank-subject-link[data-art='biology'] { --scene: url('../assets/study/biology.webp'); }
-.bank-subject-link[data-art='history'] { --scene: url('../assets/study/history.webp'); }
-.bank-subject-link[data-art='geography'] { --scene: url('../assets/study/geography.webp'); }
-.bank-subject-link[data-art='dari'] { --scene: url('../assets/study/dari.webp'); }
-.bank-subject-link[data-art='pashto'] { --scene: url('../assets/study/pashto.webp'); }
-.bank-subject-link[data-art='english'] { --scene: url('../assets/study/english.webp'); }
-.bank-subject-link[data-art='religious'] { --scene: url('../assets/study/religion.webp'); }
+.bank-subject-link[data-art='math'], .mastery-scene[data-art='math'] { --scene: url('../assets/study/math.webp'); }
+.bank-subject-link[data-art='physics'], .mastery-scene[data-art='physics'] { --scene: url('../assets/study/physics.webp'); }
+.bank-subject-link[data-art='chemistry'], .mastery-scene[data-art='chemistry'] { --scene: url('../assets/study/chemistry.webp'); }
+.bank-subject-link[data-art='biology'], .mastery-scene[data-art='biology'] { --scene: url('../assets/study/biology.webp'); }
+.bank-subject-link[data-art='history'], .mastery-scene[data-art='history'] { --scene: url('../assets/study/history.webp'); }
+.bank-subject-link[data-art='geography'], .mastery-scene[data-art='geography'] { --scene: url('../assets/study/geography.webp'); }
+.bank-subject-link[data-art='dari'], .mastery-scene[data-art='dari'] { --scene: url('../assets/study/dari.webp'); }
+.bank-subject-link[data-art='pashto'], .mastery-scene[data-art='pashto'] { --scene: url('../assets/study/pashto.webp'); }
+.bank-subject-link[data-art='english'], .mastery-scene[data-art='english'] { --scene: url('../assets/study/english.webp'); }
+.bank-subject-link[data-art='religious'], .mastery-scene[data-art='religious'] { --scene: url('../assets/study/religion.webp'); }
 :root:not([data-theme='blackout']) .bank-subject-link {
   background: linear-gradient(0deg,#02122bf5, #03162da6 34%, transparent 76%),
     var(--scene, none) center / cover no-repeat var(--desk-ink);
@@ -871,3 +871,73 @@
   .review-session .review-dock { max-block-size: none; }
   .review-paper .explanation-callout { scroll-margin-block-start: calc(var(--header-height) + var(--space-3)); }
 }
+
+/* Curriculum index. The same subject scenes appear in the question bank. */
+.curriculum-map { gap: var(--space-2); }
+.curriculum-map .page-sheet { gap: var(--space-2); }
+.curriculum-map .page-title { font-size: var(--fs-lg); }
+.curriculum-map .context-navigation a { white-space: normal; line-height: 1.45; }
+.curriculum-map .academic-search input { min-block-size: var(--tap-target); }
+.curriculum-map .mastery-overview {
+  padding-inline: var(--space-3);
+  background: var(--activity-surface);
+  border: 1px solid var(--border);
+}
+.mastery-overview .mastery-summary-heading { padding-block: var(--space-2); }
+.mastery-overview h2:only-child { grid-column: 1 / -1; }
+.mastery-overview h2 { font-size: 1rem; line-height: 1.65; }
+.mastery-packs, .mastery-results {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-block-size: var(--tap-target);
+  font-size: var(--fs-sm);
+}
+.mastery-packs { border-block-start: 1px solid var(--border); color: var(--accent-ink); font-weight: 650; }
+.mastery-results .btn { flex: none; }
+.mastery-filters { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-2); }
+.mastery-filters select { font-size: var(--fs-sm); padding-inline: var(--space-1); min-block-size: var(--tap-target); }
+.mastery-toggle {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer;
+  inline-size: 100%;
+  border: none;
+  text-align: start;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+}
+.mastery-toggle:focus-visible { outline-offset: -4px; border-radius: inherit; }
+.mastery-toggle .row-chevron { transform: rotate(-45deg); }
+.mastery-toggle[aria-expanded='true'] .row-chevron { transform: rotate(135deg); }
+.mastery-scene {
+  display: grid;
+  place-items: center;
+  inline-size: 54px;
+  block-size: 54px;
+  border-radius: var(--radius-control);
+  background: var(--accent-bg);
+  color: var(--accent-ink);
+}
+:root:not([data-theme='blackout']) .mastery-scene:not([data-art='default']) {
+  background: var(--scene) center / cover no-repeat;
+}
+:root:not([data-theme='blackout']) .mastery-scene:not([data-art='default']) svg { display: none; }
+.mastery-grade { padding-inline: var(--space-3); }
+.mastery-grade h2 {
+  background: var(--surface-2);
+  padding: var(--space-1) var(--space-2);
+  color: var(--text-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+}
+.mastery-grade h2 + .mastery-node { border-block-start: none; }
+.mastery-node-detail .memory-metrics > div:last-child { grid-column: 1 / -1; }
+.mastery-grade .mastery-node-detail .btn { align-self: stretch; white-space: normal; }
+.mastery-node-detail .btn:last-child { background: var(--accent); color: var(--on-accent); }
+.mastery-packs .row-chevron { transform: rotate(45deg); }
