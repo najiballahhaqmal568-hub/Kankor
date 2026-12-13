@@ -1,0 +1,81 @@
+{
+  "phys-11-ch04-pilot-01": {
+    "stemSha256": "207d6af07fc40891097ca95f28d476a6cbacef1ae9f13f127ebe0db3f18b8380",
+    "law": "inertialMotion",
+    "inputs": { "netForce": 0, "initialDirection": "east" }
+  },
+  "phys-11-ch04-pilot-02": {
+    "stemSha256": "44e974bb9c8b11ec0ff9d985cf9332860df451353217ab886888d4e2ae8ab8f2",
+    "law": "netForce",
+    "inputs": { "mass": 6, "acceleration": 4 }
+  },
+  "phys-11-ch04-pilot-03": {
+    "stemSha256": "6bfc6666d36e15b8cdcd172878f768d0b2dc2a95c19c15c315244675c0a1baef",
+    "law": "weight",
+    "inputs": { "mass": 7, "gravity": 10 }
+  },
+  "phys-11-ch04-pilot-04": {
+    "stemSha256": "7689f1e97f776dc459f54f3d003f199e15171dc39a3e41e686ec9175f09f276d",
+    "law": "reactionForce",
+    "inputs": { "force": 36, "actionDirection": "north" }
+  },
+  "phys-11-ch04-pilot-05": {
+    "stemSha256": "a88f8551563acf9eb24f1b46b2716f4e8607e731bd08bc6989d37621ecdb482c",
+    "law": "constantSpeedScaleReading",
+    "inputs": { "mass": 43, "gravity": 10 }
+  },
+  "phys-11-ch04-pilot-06": {
+    "stemSha256": "e181e721b1018a6b56cd2ad891594b6b5457575b9d8fc70cdaf047cb25bf3499",
+    "law": "opposingForcesAcceleration",
+    "implicitUnit": "acceleration",
+    "inputs": { "mass": 8, "eastForce": 37, "westForce": 13 }
+  },
+  "phys-11-ch04-pilot-07": {
+    "stemSha256": "3e5f3ea2aaa454b8910f8736d5a12ac8467c67ec70a2e44a6bcd91e3ef46eff6",
+    "law": "staticFrictionAtRest",
+    "inputs": { "pullToRight": 17, "maximumFriction": 29 }
+  },
+  "phys-11-ch04-pilot-08": {
+    "stemSha256": "4b242bdb3d7aaa12ba80dbecabb67ccb96b8b5197b38d847d532757c5e683822",
+    "law": "kineticFrictionUnderWeight",
+    "inputs": { "mass": 9, "gravity": 10, "kineticCoefficient": 0.2 }
+  },
+  "phys-11-ch04-pilot-09": {
+    "stemSha256": "3241c01d0d30c521bec2bbe1f2aacff9b3d2b330f70f51579bfbb1b9fff55e00",
+    "law": "normalForceUnderDownwardPush",
+    "inputs": { "mass": 2, "gravity": 10, "downwardPush": 14 }
+  },
+  "phys-11-ch04-pilot-10": {
+    "stemSha256": "f6b2f81b67d3c198e49c9fc74fdbec9534f1996aa2af4710d384d3d745bce682",
+    "law": "accelerationAtFixedForce",
+    "implicitUnit": "acceleration",
+    "inputs": { "firstAcceleration": 12, "secondToFirstMassRatio": 3 }
+  },
+  "phys-11-ch04-pilot-11": {
+    "stemSha256": "aec1972d87790110a9c3de24e23fceb640562061d7a01747d40b187ff3e60ce0",
+    "law": "staticFrictionCoefficientAtThreshold",
+    "inputs": { "maximumFriction": 48, "normalForce": 160 }
+  },
+  "phys-11-ch04-pilot-12": {
+    "stemSha256": "15ca4bb8f95e4a3b725e9424eed88051b8467196352fcf35b03e04d61747014a",
+    "law": "accelerationFromScaleReading",
+    "implicitUnit": "acceleration",
+    "inputs": { "mass": 40, "gravity": 10, "scaleReading": 460 }
+  },
+  "phys-11-ch04-pilot-13": {
+    "stemSha256": "701a1a7e1ee5c9df88579e3e465f5221a842def817d02a01dfaaed213d1568b5",
+    "law": "scaleReadingFromVelocityChange",
+    "inputs": { "mass": 55, "gravity": 10, "initialUpwardVelocity": 7, "finalUpwardVelocity": 1, "seconds": 3 }
+  },
+  "phys-11-ch04-pilot-14": {
+    "stemSha256": "24067bff9513917ed2d376f92e6c16d4826b7a98e824f2c2674f1f644fb0231f",
+    "law": "slidingAccelerationUnderDownwardPush",
+    "implicitUnit": "acceleration",
+    "inputs": { "mass": 15, "gravity": 10, "downwardPush": 50, "pullToRight": 70, "kineticCoefficient": 0.2 }
+  },
+  "phys-11-ch04-pilot-15": {
+    "stemSha256": "943e5504fcd0ce097906d1d9006c27333860248fad5162d197ee1b2fc6f788b7",
+    "law": "contactReactionMagnitude",
+    "inputs": { "pushedMass": 4, "otherMass": 6, "externalForce": 35 }
+  }
+}
