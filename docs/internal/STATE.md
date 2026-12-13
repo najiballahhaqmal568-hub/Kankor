@@ -123,10 +123,10 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Ingest Gates #3 and #4 | Curriculum validation and normalized/near-duplicate stem checks active |
 | Dexie and external pack manifest | Dexie v9 and progress backup v3. Voice notes stay outside JSON. Manifest schema 1 with SHA-256 and exact byte sizes. `history-001` v9 contains 312 questions in 454,969 bytes. The manifest and shard are excluded from precache. |
 | Wayfinder Ticket 004 | Closed |
-| `npm run test` | 749 passed across 83 files, 0 failures |
-| `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox precaches 47 entries (1,924.42 KiB). `packs/**` and `download.html` stay outside precache. Production assets exclude DevFactory. |
+| `npm run test` | 752 passed across 84 files, 0 failures |
+| `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox precaches 47 entries (1,933.77 KiB). `packs/**` and `download.html` stay outside precache. Production assets exclude DevFactory. |
 | `npm run cap:sync` | Default Android build and sync passed with 0 errors and 0 chunk-size warnings. The package check verified the landing page byte-for-byte, the History shard and SHA-256 manifest, and the absence of DevFactory and Workbox. Stage 2B separately verified slim packaging. |
-| `npm run test:e2e` | 50 Chromium tests passed against the production preview, including Academic Blue in both languages, offline multi-tab exam conflicts and bilingual restore previews at 320 px. |
+| `npm run test:e2e` | 51 Chromium tests passed against the production preview, including offline study trends and latest report navigation in both languages, offline multi-tab exam conflicts and bilingual restore previews at 320 px. |
 | Android Java compile | Gradle 8.11.1 `:app:compileDebugJavaWithJavac` passed on JDK 21 with Android SDK 35. The native toolchain reported existing `flatDir` warnings and a cloud metrics diagnostic. |
 | Standalone download page | 8,621 UTF-8 bytes. Included in web and Android builds outside precache. |
 | Android APK workflow | All 3 workflows passed actionlint 1.7.7 and YAML validation. All 15 Bash steps passed syntax checks. The synchronized Android assets passed the CI packaging gate. The missing-secrets check exited 1 for a version tag and preserved the optional manual debug path. A signed Android release awaits signing credentials and a version tag. |
@@ -479,7 +479,15 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 - [x] Kept offline retry, both explanations, mistake tags, voice controls and direct review from time analysis. No changes to scoring, the question bank, IndexedDB or backups.
 - [x] Owner approved the comparison for web and PWA publication. Verified 749 tests across 83 files, the production build and 50 Chromium scenarios. Checked offline in Dari and Pashto in four themes at 320 px. Signed APK publication remains deferred.
 
+## Academic Blue study progress
+
+- [x] Show answered questions over seven local days or four consecutive seven-day periods ending today. Keep the daily goal, cumulative exam results and latest report link near the top. Expand the calendar, group and subject results, mistakes, diagnostic and recent reports on demand.
+- [x] Verified offline at 320 px in Dari and Pashto in light, dark, sepia and blackout. With six sample exams, a learner three answers short of the daily goal could open a three-question practice session. No changes to student storage, scoring or backups.
+- [x] Owner approved the Stats comparison for web and PWA publication. Verified 752 unit and integration tests across 84 files, the production build and 51 Chromium scenarios. Signed APK publication remains deferred.
+
 **Next Recommended Action**
+
+On an updated, previously installed PWA, switch between seven days and four weeks offline and open the latest report. Check that the daily goal and study history are intact.
 
 On a previously installed PWA, reopen a saved report and check the new summary, retry and detailed explanations offline.
 

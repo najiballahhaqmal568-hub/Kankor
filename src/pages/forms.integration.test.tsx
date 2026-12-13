@@ -766,7 +766,8 @@ describe('confirmation and first-run preferences', () => {
     await act(async () => host.querySelector<HTMLAnchorElement>('.bottom-nav a[href="/settings"]')!.click());
     await act(async () => host.querySelector<HTMLAnchorElement>('main a[href="/stats"]')!.click());
     await ready(() => expect(host.textContent).toContain(t('stats.startFirst')));
-    expect(host.querySelector('main .plain-stats div:last-child dd')?.textContent).toBe('—');
+    expect(host.querySelector('main .plain-stats')).toBeNull();
+    expect(host.querySelector('.study-trend')).toBeNull();
     expect(host.querySelector('main a[href="/exam?mode=diagnostic"]')?.textContent).toBe(t('diagnostic.start'));
     expect(host.querySelector('.subject-progress')).toBeNull();
   });
@@ -1006,6 +1007,8 @@ describe('quick diagnostic, timing, and render isolation', () => {
     await act(async () => host.querySelector<HTMLAnchorElement>('.bottom-nav a[href="/settings"]')!.click());
     await act(async () => host.querySelector<HTMLAnchorElement>('main a[href="/stats"]')!.click());
     await ready(() => expect(host.querySelector('.reading-list .readiness-map')).not.toBeNull());
+    await act(async () => host.querySelector<HTMLElement>('[data-stats="diagnostic"] summary')!.click());
+    expect(host.querySelector('[data-stats="diagnostic"][open]')).not.toBeNull();
     await act(async () => host.querySelector<HTMLAnchorElement>('.readiness-map a[href^="/bank?"]')!.click());
     await ready(() => expect(host.querySelector('.study-question')).not.toBeNull());
     await act(async () => { expect(await db.attempts.count()).toBe(1); });

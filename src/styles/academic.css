@@ -368,3 +368,138 @@
   border-radius: 0;
   box-shadow: none;
 }
+
+/* Study progress: the trend includes practice, review and exams. Exam results have their own card. */
+.stats-page { gap: var(--space-3); overflow-wrap: anywhere; }
+.stats-heading, .trend-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.stats-heading :is(h1, h2), .trend-header h2 { margin: 0; }
+.stats-heading h1 { font-size: 1.35rem; }
+.stats-heading h2 { font-size: 1rem; }
+.stats-heading > span, .stats-last {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-2);
+}
+.stats-heading .chrome-icon { inline-size: 17px; block-size: 17px; }
+.study-trend {
+  padding: var(--space-4);
+  border-radius: var(--radius-hero);
+  border: 1px solid var(--feature-border);
+  background: linear-gradient(140deg, var(--feature-secondary), var(--feature-bg) 62%);
+  color: var(--feature-text);
+  box-shadow: var(--shadow-card);
+}
+.trend-header { min-block-size: 4.25rem; }
+.trend-header .small { display: block; }
+.trend-header h2 {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.trend-header bdi { font-size: 2rem; font-weight: 800; }
+.trend-header .small, .trend-dates { color: var(--feature-muted); }
+.trend-switch {
+  display: flex;
+  background: var(--feature-control-bg);
+  border: 1px solid var(--feature-border);
+  border-radius: var(--radius-pill);
+}
+.trend-switch button {
+  min-block-size: var(--tap-target);
+  min-inline-size: var(--tap-target);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-pill);
+  color: var(--feature-text);
+  background: transparent;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.trend-switch button[aria-pressed=true] {
+  background: var(--feature-action);
+  color: var(--feature-action-ink);
+}
+:root[data-theme='blackout'] .trend-switch button[aria-pressed=true] {
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--accent-ink);
+  color: var(--accent-ink);
+}
+.trend-switch button:focus-visible { outline-color: var(--feature-focus); }
+.trend-line {
+  display: block;
+  inline-size: 100%;
+  margin-block-start: var(--space-2);
+  color: var(--feature-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+.trend-dates {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  text-align: center;
+  font-size: .78rem;
+}
+.trend-dates span:last-child { color: var(--feature-text); font-weight: 700; }
+.trend-weeks { text-align: center; margin: var(--space-2) 0 0; color: var(--feature-muted); }
+.stats-page .stats-goal {
+  background: var(--activity-surface);
+  padding: var(--space-2) var(--space-4);
+}
+.stats-goal .daily-goal-status { flex: 1; }
+.stats-goal .daily-goal-link { color: var(--text); }
+.stats-goal .daily-goal-summary::after {
+  content: '';
+  inline-size: 8px;
+  block-size: 8px;
+  border-inline-end: 2px solid var(--accent-ink);
+  border-block-end: 2px solid var(--accent-ink);
+  transform: rotate(45deg);
+  flex: none;
+}
+.stats-goal .daily-goal-track { stroke: var(--chart-track); }
+.stats-goal .daily-streak { background: none; border: 0; padding: 0; color: var(--text-2); }
+.stats-guidance {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 3.5em;
+  padding-inline: var(--space-3);
+  color: var(--text-2);
+}
+.stats-guidance > a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+  min-block-size: var(--tap-target);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+.stats-guidance .chrome-icon, .stats-section > summary .chrome-icon { color: var(--accent-ink); flex: none; }
+.stats-exams { padding-inline: var(--space-4); }
+.stats-exams .stats-heading { min-block-size: 48px; }
+.stats-last { min-block-size: var(--tap-target); font-size: var(--fs-sm); color: var(--accent-ink); font-weight: 700; }
+.stats-exams .plain-stats.inset-group {
+  border: 0;
+  border-radius: 0;
+  border-block-start: 1px solid var(--border);
+  box-shadow: none;
+  padding-block: var(--space-2);
+}
+.stats-exams .plain-stats > div { padding: 0; }
+.stats-section summary { cursor: pointer; list-style: none; min-block-size: 54px; }
+.stats-section summary::-webkit-details-marker { display: none; }
+.stats-section summary > span:first-of-type { flex: 1; }
+.stats-section[open] > summary .row-chevron { rotate: 180deg; }
+.stats-section > .inset-group { border-radius: 0; border: 0; box-shadow: none; }
+.stats-section + .stats-section { border-block-start: 1px solid var(--border); }

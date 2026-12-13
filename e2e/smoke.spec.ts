@@ -183,6 +183,10 @@ test('320px pending IndexedDB views reserve their loaded card geometry', async (
     const before = await placeholder.boundingBox();
     const retained = keep && await page.locator(keep).boundingBox();
     const charts = path === '/#/stats' ? ['.heatmap-card', '.group-mastery', '.mistake-breakdown'] : [];
+    // Open the same panels before and after the database resolves to compare full chart geometry.
+    if (charts.length) {
+      await page.locator('.stats-section').evaluateAll(rows => rows.forEach(row => row.setAttribute('open', '')));
+    }
     const chartBounds = await Promise.all(charts.map((selector) => page.locator(selector).boundingBox()));
     await page.evaluate(() => window.dispatchEvent(new Event('test:resume-db')));
     await expect(page.locator('[role=status][aria-busy=true]')).toHaveCount(0);
@@ -619,6 +623,7 @@ test('320px mistake reflection persists from Report through Stats and filtered B
   await expect(rushed).toHaveAttribute('aria-pressed', 'true');
 
   await page.goto('/#/stats');
+  await page.locator('[data-stats=mistakes] > summary').click();
   const breakdown = page.locator('.mistake-breakdown');
   await expect(breakdown.locator('[data-cause="rushed"] bdi')).toHaveText('۱۰۰٪');
   await expect(page.locator('.group-mastery .chart-action')).toHaveAttribute('href', /\/bank\?group=\w+&practice=1/);
@@ -648,6 +653,8 @@ test('320px Light, Dark and Sepia show the Jalali heatmap and all four mastery c
     await page.locator('.theme-options').getByRole('button', { name: label, exact: true }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     await page.goto('/#/stats');
+    await page.locator('[data-stats=calendar] > summary').click();
+    await page.locator('[data-stats=groups] > summary').click();
     const heatmap = page.locator('.heatmap-card');
     const mastery = page.locator('.group-mastery');
     await expect(heatmap.getByRole('img')).toBeVisible();
@@ -942,4 +949,33 @@ test('the daily dossier caps a large due queue at fifteen, then offers the remai
   await expect(page).toHaveURL(/#\/review$/);
   await expect(page.locator('.question-view')).toBeVisible();
   await noOverflow(page);
+});
+
+test('320px offline progress switches periods and reopens the latest exam in both languages', async ({ page, context }) => {
+  await page.goto('/#/exam?mode=weekly');
+  await page.getByRole('button', { name: 'شروع آزمون', exact: true }).click();
+  await finishCurrentExam(page);
+  const report = page.url();
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await context.setOffline(true);
+  for (const language of ['fa-AF', 'ps-AF']) {
+    await page.evaluate(lang => localStorage.setItem('kankor-lang', lang), language);
+    await page.goto('/#/stats');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('lang', language);
+    const trend = page.locator('.study-trend');
+    await expect(trend.locator('h2 bdi')).toHaveText('۱');
+    await expect(trend.locator('svg text')).toHaveText(['۰', '۰', '۰', '۰', '۰', '۰', '۱']);
+    const weeks = trend.getByRole('button').last();
+    await weeks.click();
+    await expect(weeks).toHaveAttribute('aria-pressed', 'true');
+    await expect(trend.locator('svg text')).toHaveText(['۰', '۰', '۰', '۱']);
+    await expect(page.locator('.stats-exams dd').first()).toHaveText('۱');
+    await noOverflow(page);
+    await page.locator('[data-stats=reports] summary').click();
+    await expect(page.locator('[data-stats=reports] a')).toBeVisible();
+    await page.locator('.stats-last').click();
+    await expect(page).toHaveURL(report);
+    await expect(page.locator('.report-snapshot')).toBeVisible();
+  }
 });
