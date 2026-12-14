@@ -37,7 +37,7 @@ export function chooseLocalVoice(voices: SpeechSynthesisVoice[], language: strin
   return local.find((v) => /^(prs|(?:fa|ps)[-_]AF)(?:[-_]|$)/i.test(v.lang)) ?? local[0];
 }
 
-function ReadAloud({ text, language }: { text: string; language: string }) {
+export function ReadAloud({ text, language, explanation = false }: { text: string; language: string; explanation?: boolean }) {
   const { t } = useI18n();
   const [voice, setVoice] = useState<SpeechSynthesisVoice>();
   const [status, setStatus] = useState<'idle' | 'playing' | 'error'>('idle');
@@ -107,7 +107,7 @@ function ReadAloud({ text, language }: { text: string; language: string }) {
             <path d="M4 2l10 6-10 6z" />
           )}
         </svg>
-        {t(status === 'playing' ? 'worked.stop' : 'worked.listen')}
+        {t(status === 'playing' ? 'worked.stop' : explanation ? 'worked.listenExplanation' : 'worked.listen')}
       </button>
       {status === 'error' && (
         <span className="small muted" role="status">
@@ -115,6 +115,27 @@ function ReadAloud({ text, language }: { text: string; language: string }) {
         </span>
       )}
     </>
+  );
+}
+
+export function VerbalStepsView({ steps, language }: { steps: string[]; language: string }) {
+  const { lang, t } = useI18n();
+  const contentLang = language === 'dari' ? 'fa-AF' : language === 'pashto' ? 'ps-AF' : undefined;
+  return (
+    <section className="worked verbal-steps" aria-label={t('worked.title')}>
+      <div className="row spread worked-heading">
+        <strong>{t('worked.title')}</strong>
+        <ReadAloud text={steps.join(' ')} language={language} />
+      </div>
+      <ol lang={contentLang}>
+        {steps.map((text, i) => (
+          <li key={i}>
+            <span className="worked-number" aria-hidden="true">{faNum(i + 1, lang)}</span>
+            <MathText text={faNum(text)} />
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
 

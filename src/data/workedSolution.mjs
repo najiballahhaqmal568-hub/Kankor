@@ -36,6 +36,17 @@ function answerEndsWithUnit(answer, unit) {
   return !/\p{L}$/u.test(preceding);
 }
 
+// Keep reasoning-only prompts separate. Numeric solutions still require a calculation.
+export function validateVerbalSteps({ verbal_steps: steps, worked_solution: calculation }) {
+  if (steps === undefined) return [];
+  if (calculation !== undefined || !Array.isArray(steps) || steps.length < 2 || steps.length > 6 ||
+      !Array.from(steps).every(step => plainText(step) && step.length <= 320) ||
+      new Set(steps.map(step => step.trim())).size !== steps.length) {
+    return ['verbal_steps باید دو تا شش قدم متنی جداگانه و بدون حل عددی باشد'];
+  }
+  return [];
+}
+
 /** Validate the optional student-facing solution against canonical question options. */
 export function validateWorkedSolution(solution, options) {
   if (solution === undefined) return [];

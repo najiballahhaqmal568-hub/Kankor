@@ -102,6 +102,8 @@ export interface Question extends QuestionSourceMetadata {
   /** چرا پاسخ درست، درست است — همیشه نمایش داده می‌شود */
   explanation: string;
   worked_solution?: WorkedSolution;
+  /** مراحل استدلال غیرعددی، به زبان سؤال و قابل خواندن با صدای محلی */
+  verbal_steps?: string[];
   /** ارجاع به فصل/کتاب درسی برای پیشنهاد مطالعه */
   chapter_ref: string;
   language: string;

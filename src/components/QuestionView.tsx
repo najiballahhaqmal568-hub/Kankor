@@ -12,7 +12,7 @@ import { haptics } from '../lib/haptics';
 import { useAnnouncer } from './LiveAnnouncer';
 import { selectEliminatedOptionIndices } from '../logic/hintLadder';
 import HintLadder, { type HintControls } from './HintLadder';
-import WorkedSolutionView from './WorkedSolutionView';
+import WorkedSolutionView, { ReadAloud, VerbalStepsView } from './WorkedSolutionView';
 import VoiceNoteControl from './VoiceNoteControl';
 
 interface Props {
@@ -59,7 +59,7 @@ export default function QuestionView({
   const { lang, t, subjectLabel, difficultyLabel } = useI18n();
   const announce = useAnnouncer();
   const node = getCurriculumNode(question.curriculum_node_id);
-  const contentLang = question.language === 'dari' ? 'fa-AF' : undefined;
+  const contentLang = question.language === 'dari' ? 'fa-AF' : question.language === 'pashto' ? 'ps-AF' : undefined;
   const detailsId = useId();
   const optionsId = useId();
   const [allOptions, setAllOptions] = useState(false);
@@ -194,6 +194,9 @@ export default function QuestionView({
             {question.explanation && correctReason && correctReason !== question.explanation && (
               <p lang={contentLang}><MathText text={correctReason} /></p>
             )}
+            {question.subject === 'تاریخ' && question.verified && !question.worked_solution && !question.verbal_steps && (
+              <ReadAloud key={question.id} text={question.explanation} language={question.language} explanation />
+            )}
           </div>
           {wasWrong && (
             <div className="explanation is-wrong-selected">
@@ -204,7 +207,10 @@ export default function QuestionView({
             </div>
           )}
           {question.worked_solution && (
-            <WorkedSolutionView key={question.id} solution={question.worked_solution} language={question.language} />
+            <WorkedSolutionView key={`worked-${question.id}`} solution={question.worked_solution} language={question.language} />
+          )}
+          {question.verbal_steps && !question.worked_solution && (
+            <VerbalStepsView key={`reasoning-${question.id}`} steps={question.verbal_steps} language={question.language} />
           )}
           {wasWrong && mistakeFeedback}
           {wasWrong && <VoiceNoteControl key={question.id} questionId={question.id} />}

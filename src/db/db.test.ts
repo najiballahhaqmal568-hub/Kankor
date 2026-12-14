@@ -9,7 +9,7 @@ import type { ActiveExam, AnswerRecord, Attempt, ExamBlueprint, Question, SrsCar
 import { getCorrectIndex } from '../data/schema';
 import { examConfidence } from '../lib/examConfidence';
 import { BackupValidationError, clearAllProgress, exportProgressBackup, importProgressBackup, validateBackupPayload, type KankorBackupV1, type KankorBackupV2 } from './backup';
-import { db } from './db';
+import { db, KankorDB } from './db';
 import { getMistakeAnswer, loadExamMistakeDna, studyMistakeAnswer, toggleAnswerMistakeTag } from './mistakeAnswers';
 import { MAX_QUESTION_NOTE, saveQuestionNote, toggleBookmark } from './bookmarks';
 import { previewSm2Intervals, SM2_DAY_MS } from '../logic/sm2';
@@ -90,6 +90,90 @@ const progress = {
 };
 
 const plannerToday = '2026-03-01';
+
+it('upgrades v14 clarified physics while preserving historic grades, drafts, schedules and packs', async () => {
+  await db.open();
+  const lens = ALL_QUESTIONS.find(q => q.id === 'rahnamoon-1405-q61')!;
+  const magnet = ALL_QUESTIONS.find(q => q.id === 'rahnamoon-1405-q64')!;
+  const { worked_solution: _worked, ...oldLens } = lens;
+  const { verbal_steps: _verbal, ...magnetWithoutSteps } = magnet;
+  const oldMagnet = { ...magnetWithoutSteps,
+    options: magnet.options.map((o, i) => ({ ...o, correct: i === 1 })),
+  };
+  expect(BANK_VERSION).toBe(15);
+  await seedBankIfNeeded(db, [oldLens, oldMagnet].filter(q => q.verified), 14, 'prod');
+  const history = publishedManifest.packs.find(p => p.id === 'history-001')!;
+  await installQuestionPack(history as QuestionPackMeta, publishedHistory as Question[]);
+  const installed = await db.installedPacks.get(history.id);
+  const packRows = await db.questions.where('packId').equals(history.id).toArray();
+  const attempt = { ...progress.attempt, questionIds: [magnet.id], score: 1,
+    perSubject: [{ subject: magnet.subject, total: 1, correct: 1, wrong: 0, unanswered: 0 }] };
+  const answer = { ...progress.answer, questionId: magnet.id, subject: magnet.subject, selectedIndex: 1, correct: true };
+  const card = { ...progress.card, questionId: magnet.id, subject: magnet.subject };
+  const active = { ...progress.exam, questionIds: [lens.id, magnet.id], answers: { [magnet.id]: 1 } };
+  const draft = { key: 'bank-practice-draft', value: JSON.stringify({ questionIds: [magnet.id], answers: [[magnet.id, 1]] }) };
+  await db.attempts.put(attempt);
+  await db.answers.put(answer);
+  await db.srsCards.put(card);
+  await db.activeExam.put(active);
+  await db.meta.put(draft);
+  await seedBankIfNeeded(db, ALL_QUESTIONS.filter(q => q.verified), BANK_VERSION, 'prod');
+  expect((await db.questions.get(lens.id))?.worked_solution?.answer).toBe('p = x + f');
+  const updated = (await db.questions.get(magnet.id))!;
+  expect(getCorrectIndex(updated)).toBe(0);
+  expect(updated.verbal_steps).toEqual(magnet.verbal_steps);
+  expect(await db.meta.get('bankVersion')).toEqual({ key: 'bankVersion', value: 15 });
+  expect(await db.questions.get('rahnamoon-1405-r1-q21')).toBeUndefined();
+  expect(await db.attempts.toArray()).toEqual([attempt]);
+  expect(await db.answers.toArray()).toEqual([answer]);
+  expect(await db.srsCards.toArray()).toEqual([card]);
+  expect(await db.activeExam.toArray()).toEqual([active]);
+  expect(await db.meta.get(draft.key)).toEqual(draft);
+  expect(await db.installedPacks.get(history.id)).toEqual(installed);
+  expect(await db.questions.where('packId').equals(history.id).toArray()).toEqual(packRows);
+});
+
+it('upgrades v11 core solutions without disturbing either learner or the installed pack', async () => {
+  const id = 'rahnamoon-1405-q57';
+  const current = ALL_QUESTIONS.filter(q => q.verified);
+  const prior = current.map(q => q.id === id ? { ...q, worked_solution: undefined } : q);
+  const students = [new KankorDB('upgrade-first'), new KankorDB('upgrade-second')];
+  const history = publishedManifest.packs.find(p => p.id === 'history-001')!;
+  expect(BANK_VERSION).toBeGreaterThan(11);
+  try {
+    for (const [i, student] of students.entries()) {
+      await seedBankIfNeeded(student, prior, 11, 'prod');
+      await installQuestionPack(history as QuestionPackMeta, publishedHistory as Question[], { database: student });
+      const attempt = { ...progress.attempt, id: 'saved-' + i, questionIds: [id] };
+      const answer = { ...progress.answer, questionId: id, attemptId: attempt.id, selectedIndex: i + 1 };
+      const card = { ...progress.card, questionId: id, dueDate: now + i };
+      const draft = JSON.stringify({ schemaVersion: 1, revision: 1, session: {
+        sessionId: attempt.id, questionIds: [id], context: { subject: 'فزیک', topic: '', sourceType: 'bank' },
+        position: 0, answers: [[id, i + 1]], flagged: [], hints: [], guessed: [], eliminated: [], elapsedMs: 100,
+      } });
+      await student.attempts.put(attempt);
+      await student.answers.put(answer);
+      await student.srsCards.put(card);
+      await student.meta.put({ key: 'bank-practice-draft', value: draft });
+      const pack = await student.installedPacks.get(history.id);
+      const installed = () => student.questions.where('packId').equals(history.id).toArray();
+      const rows = await installed();
+      expect(rows).toHaveLength(312);
+      expect((await student.questions.get(id))?.worked_solution).toBeUndefined();
+      await seedBankIfNeeded(student, current, BANK_VERSION, 'prod');
+      expect((await student.questions.get(id))?.worked_solution?.answer).toBe('1 kg·m/s');
+      expect(await student.questions.get('rahnamoon-1405-r1-q21')).toBeUndefined();
+      expect(await student.attempts.toArray()).toEqual([attempt]);
+      expect(await student.answers.toArray()).toEqual([answer]);
+      expect(await student.srsCards.toArray()).toEqual([card]);
+      expect((await student.meta.get('bank-practice-draft'))?.value).toBe(draft);
+      expect(await student.installedPacks.get(history.id)).toEqual(pack);
+      expect(await installed()).toEqual(rows);
+    }
+  } finally {
+    for (const student of students) await student.delete();
+  }
+});
 const commitment: PlanCommitment = {
   id: 'planner-1',
   targetField: 'طب',
