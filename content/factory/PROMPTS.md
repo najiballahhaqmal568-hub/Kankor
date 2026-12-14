@@ -156,7 +156,7 @@ textbook_quote نقل پیوسته و عین کتاب با دست‌کم ۲۰ ن
 
 ```sh
 node scripts/shard-packs.mjs
-node scripts/quality/export-lenses.mjs phys-10-lenses-v2.kankorpack phys-11-newton-v3.kankorpack
+node scripts/quality/export-lenses.mjs phys-10-lenses-v3.kankorpack phys-11-newton-v3.kankorpack
 ```
 
 ## اجرای محلی

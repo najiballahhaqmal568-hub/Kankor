@@ -148,7 +148,7 @@ export function guardPublication(additions) {
       const {audit, ...approved} = item;
       // Compare the solution separately, leaving the original question receipts intact.
       if (q.worked_solution !== undefined) {
-        approved.worked_solution = solutionForPilot(config, q.id, evidence.get(q.id).spec);
+        approved.worked_solution ??= solutionForPilot(config, q.id, evidence.get(q.id).spec);
       }
       if (digest(q) === digest(approved) &&
           inspectItem(item,evidence.get(q.id),receipts[q.id]).status === 'eligible') continue;

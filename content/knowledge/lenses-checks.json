@@ -78,5 +78,55 @@
       "f": 25
     },
     "stemSha256": "bfe51e51d7d14d7cc0b6fcbe05e507d0fcfd9d664fd742d271251f7e2850129d"
+  },
+  "phys-10-lenses-pilot-11": {
+    "law": "virtualDistance",
+    "inputs": {
+      "p": 8,
+      "f": 12
+    },
+    "stemSha256": "c588b43e7635a012d4951c0f8c06873f53144ac1d144e47041d25349c044d96a"
+  },
+  "phys-10-lenses-pilot-12": {
+    "law": "virtualDistance",
+    "inputs": {
+      "p": 12,
+      "f": -24
+    },
+    "stemSha256": "ba5ef472311f7da28a2581ead030261d31d3d1b861240ca1ec9f9196f3b050ba"
+  },
+  "phys-10-lenses-pilot-13": {
+    "law": "virtualHeight",
+    "inputs": {
+      "p": 6,
+      "q": -18,
+      "h": 4
+    },
+    "stemSha256": "bb6a56f4e6e4556f6f877eb02ddedf746f1e83cd7759c3e63253ae07f1fe4465"
+  },
+  "phys-10-lenses-pilot-14": {
+    "law": "virtualHeight",
+    "inputs": {
+      "p": 24,
+      "q": -8,
+      "h": 9
+    },
+    "stemSha256": "44f7395cc837d78cc719ad24b78e81929770dad7b4fb58d91f100a1e161a076c"
+  },
+  "phys-10-lenses-pilot-15": {
+    "law": "virtualFocal",
+    "inputs": {
+      "p": 10,
+      "q": -30
+    },
+    "stemSha256": "aae20bf687f2210e3f295d1d27ddd7b80de199d73978448e750d7ff38ed910c9"
+  },
+  "phys-10-lenses-pilot-16": {
+    "law": "virtualFocal",
+    "inputs": {
+      "p": 18,
+      "q": -6
+    },
+    "stemSha256": "5ea86b00ccb7121670ff4b48810c01acbebf2e61719bc36f609baddd9d0d7059"
   }
 }

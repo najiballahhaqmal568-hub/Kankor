@@ -121,9 +121,9 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Curriculum | 155 nodes |
 | Distinct bank topics | 44, down from 75 before remapping |
 | Ingest Gates #3 and #4 | Curriculum validation and normalized/near-duplicate stem checks active |
-| Dexie and external pack manifest | Dexie v9 and progress backup v3. Voice notes stay outside JSON. Manifest schema 1 with SHA-256 and exact byte sizes. `history-001` v9 contains 312 questions in 454,969 bytes. Physics adds phys-10-lenses v2 (10 questions, 31,370 bytes) and phys-11-newton v3 (15 questions, 39,620 bytes). The manifest and all three shards stay outside precache. |
+| Dexie and external pack manifest | Dexie v9 and progress backup v3. Voice notes stay outside JSON. Manifest schema 1 with SHA-256 and exact byte sizes. `history-001` v9 contains 312 questions in 454,969 bytes. Physics adds phys-10-lenses v3 (16 questions, 47,921 bytes) and phys-11-newton v3 (15 questions, 39,620 bytes). The manifest and all three shards stay outside precache. |
 | Wayfinder Ticket 004 | Closed |
-| `npm run test` | 836 passed across 90 files, 0 failures |
+| `npm run test` | 846 passed across 90 files, 0 failures |
 | `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox precaches 47 entries (1,990.46 KiB). `packs/**` and `download.html` stay outside precache. Production assets exclude DevFactory. |
 | `npm run cap:sync` | Default Android build and sync passed with 0 errors and 0 chunk-size warnings. The package check verified the landing page byte-for-byte, the History shard and SHA-256 manifest, and the absence of DevFactory and Workbox. Stage 2B separately verified slim packaging. |
 | `npm run test:e2e` | 63 Chromium tests passed locally on bank v11, including offline step display and simulated local speech. Coverage includes filtered retries, printed advice, offline curriculum search, grade and status filters, daily review, university selection, reordering, planner setup, daily progress, study trends and latest report navigation in both languages, offline multi-tab exam conflicts and bilingual restore previews at 320 px. |
@@ -559,17 +559,23 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 - [x] Recheck the two supplied physics PDFs with the quality audit. Check all 15 Newton items offline at 320 px after upgrading from v2. Run 836 unit tests across 90 files, 63 Chromium checks and the production build with 47 precache entries (1,990.46 KiB).
 - [x] Verify that regenerating the manifest changes no published bytes. Keep the signed APK deferred.
 
+**2026-12-14 · Thin lenses v3**
+
+- [x] Preserve the first ten exercises and add six paired convex and concave lens exercises. Show signed distances, positive image sizes and signed focal lengths with numerical steps and narration.
+- [x] Check every new key against a separate deterministic ray or similar-triangles calculation using only the stem and options. Verify the printed page evidence from grade 10. This pass has no external model or teacher sign-off. The two PDF audits found 31 eligible physics exercises. Keep Rahnamoon q21 disabled.
+- [x] Upgrade v2 offline without duplicates and inspect all 16 items at 320 px. Check cancellation on next with simulated speech. A physical Android voice remains untested.
+
 **Next Recommended Action**
 
 On a student phone with a local voice, try the slowing lift question in Newton v3. Confirm the minus sign in the acceleration is audible and check that the speech stops when the student moves to the next question.
 
-Try the 14 cm and 21 cm example on an Android phone with the lens v2 pilot installed. Check that the student can explain the shared denominator of 42, then try the second distance question unaided. The owner authorized web publication. Keep the signed APK deferred.
+Try the 14 cm and 21 cm example on an Android phone with the lens v3 pack installed. Check that the student can explain the shared denominator of 42, then try the second distance question unaided. The owner authorized web publication. Keep the signed APK deferred.
 
 On an updated student phone, open a recorded category offline, answer a question incorrectly and read the shortcut and the explanation before continuing.
 
 On a previously installed PWA, check the updated booklet with saved formulas and voice notes in more than one subject.
 
-Extend the lens checks to virtual images before broadening optics coverage. If the Rahnamoon scan becomes available, compare q11 and q27 to the physical form before making any verbatim attribution. Keep q21 disabled.
+Check the virtual pair on a phone. Compare the sign of image distance with the positive size of the image. If the Rahnamoon scan becomes available, compare q11 and q27 to the physical form before making any verbatim attribution. Keep q21 disabled.
 
 On a previously installed PWA, check curriculum progress after the update. Search by subject, switch grades and reopen a lesson from an installed pack offline.
 

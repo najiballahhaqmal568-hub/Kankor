@@ -12,7 +12,7 @@ function buildPack(name, titleDari, titlePashto, version) {
   );
   if (questions.length !== items.length) throw Error('Incomplete pack: ' + name);
   for (const q of questions) {
-    q.worked_solution = solutionForPilot(config, q.id, evidence.get(q.id).spec);
+    q.worked_solution ??= solutionForPilot(config, q.id, evidence.get(q.id).spec);
     if (!q.worked_solution?.narration) throw Error('Missing solution: ' + q.id);
   }
   guardPublication(questions);
@@ -26,5 +26,5 @@ function buildPack(name, titleDari, titlePashto, version) {
   };
 }
 
-export const buildLensPack = () => buildPack('lenses', 'عدسیه‌های باریک', 'نرۍ عدسیې', 2);
+export const buildLensPack = () => buildPack('lenses', 'عدسیه‌های باریک', 'نرۍ عدسیې', 3);
 export const buildNewtonPack = () => buildPack('newton', 'قوه و قوانین نیوتن', 'قوه او د نیوټن قوانین', 3);

@@ -34,7 +34,7 @@ for (const config of pilots) {
     const publicItem = installed.find(q => q.id === id);
     if (meta) {
       const { audit, ...expected } = item;
-      expected.worked_solution = solutionForPilot(config,id,evidence.get(id).spec);
+      expected.worked_solution ??= solutionForPilot(config,id,evidence.get(id).spec);
       if (!publicItem || digest(publicItem) !== digest(expected)) {
         result.reasons.push('stale');
         result.status = 'quarantine';

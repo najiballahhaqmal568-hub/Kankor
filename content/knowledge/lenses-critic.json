@@ -48,5 +48,41 @@
     "id": "phys-10-lenses-pilot-10",
     "verdict": "pass",
     "note": "طبق صفحهٔ ۱۱۹، معکوس فاصلهٔ محراقی ۰٫۲۵ متر برابر ۴ دیوپتر است. قدرت ۴۰ دیوپتر به محراق ۲٫۵ سانتی‌متری نیاز دارد."
+  },
+  {
+    "id": "phys-10-lenses-pilot-11",
+    "note": "جسم داخل محراق است. تصویر مجازی باید در سمت جسم و بزرگ‌تر باشد. نسبت فاصله‌ها سه است و علامت منفی فقط در یک گزینه با اندازهٔ درست آمده است.",
+    "method": "ray-intersection and signed lens equation",
+    "verdict": "pass"
+  },
+  {
+    "id": "phys-10-lenses-pilot-12",
+    "note": "فاصلهٔ تصویر از فاصلهٔ جسم و اندازهٔ فاصلهٔ محراقی کمتر است. نتیجه با کوچک بودن تصویر مجازی عدسیهٔ مقعر سازگار است.",
+    "method": "ray-intersection and signed lens equation",
+    "verdict": "pass"
+  },
+  {
+    "id": "phys-10-lenses-pilot-13",
+    "note": "بزرگ‌نمایی سه با تصویر مجازی و راست عدسیهٔ محدب سازگار است. سؤال فقط طول را می‌خواهد.",
+    "method": "ray-intersection and signed lens equation",
+    "verdict": "pass"
+  },
+  {
+    "id": "phys-10-lenses-pilot-14",
+    "note": "تصویر راست و کوچک‌تر است. نسبت یک‌سوم و واحد طول جداگانه بررسی شد.",
+    "method": "ray-intersection and signed lens equation",
+    "verdict": "pass"
+  },
+  {
+    "id": "phys-10-lenses-pilot-15",
+    "note": "فاصلهٔ محراقی مثبت است و از فاصلهٔ جسم بیشتر است. جسم داخل محراق قرار می‌گیرد.",
+    "method": "ray-intersection and signed lens equation",
+    "verdict": "pass"
+  },
+  {
+    "id": "phys-10-lenses-pilot-16",
+    "note": "فاصلهٔ محراقی منفی است. تصویر در شش سانتی‌متری و درون فاصلهٔ محراقی نه سانتی‌متری قرار دارد.",
+    "method": "ray-intersection and signed lens equation",
+    "verdict": "pass"
   }
 ]

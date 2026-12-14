@@ -6,7 +6,7 @@ import { checkMechanics } from './mechanics.mjs';
 import { validateWorkedSolution } from '../../src/data/workedSolution.mjs';
 import { readPublishedQuestions } from '../merge-batch.mjs';
 
-it.each([['lenses',buildLensPack,10],['Newton',buildNewtonPack,15]])(
+it.each([['lenses',buildLensPack,16],['Newton',buildNewtonPack,15]])(
   'ships the checked %s solutions under the existing portable ID', (_, build, count) => {
     const {pack, questions} = build();
     const meta = read('public/packs/manifest.json').packs.find(p=>p.id===pack.id);

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-14T02:08:02.836Z",
+  "generatedAt": "2026-12-14T02:25:19.955Z",
   "packs": [
     {
       "id": "history-001",
@@ -22,12 +22,12 @@
       "subject": "فزیک",
       "titleDari": "عدسیه‌های باریک",
       "titlePashto": "نرۍ عدسیې",
-      "version": 2,
-      "questionCount": 10,
-      "verifiedCount": 10,
-      "sizeBytes": 31370,
-      "byteSize": 31370,
-      "sha256": "9a204083eb19a7c4d81aa993748aaa9f81a7197414609e0b74154c775eed2eb8",
+      "version": 3,
+      "questionCount": 16,
+      "verifiedCount": 16,
+      "sizeBytes": 47921,
+      "byteSize": 47921,
+      "sha256": "9cbf9ffb6d0d3a53289d0b67ff3c7dc2caf2f63ebb71dd618db48e5975d1f0ae",
       "url": "packs/phys-10-lenses.json",
       "bundled": false
     },
