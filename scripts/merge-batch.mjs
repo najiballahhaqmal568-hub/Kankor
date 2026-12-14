@@ -372,7 +372,7 @@ export function readPublishedQuestions() {
   const { packs } = JSON.parse(readFileSync(PACK_MANIFEST_PATH, 'utf8'));
   return packs.flatMap(({ url, bundled }) => {
     if (bundled) return [];
-    if (typeof url !== 'string' || !/^packs\/[a-z-]+-\d{3,}\.json$/.test(url)) {
+    if (typeof url !== 'string' || !/^packs\/(?:[a-z-]+-\d{3,}|phys-10-lenses|phys-11-newton)\.json$/.test(url)) {
       throw new Error('مسیر بسته در manifest معتبر نیست');
     }
     const questions = JSON.parse(readFileSync(path.join(PUBLIC_DIR, url), 'utf8'));

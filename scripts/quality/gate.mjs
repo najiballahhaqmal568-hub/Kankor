@@ -121,6 +121,14 @@ export function inspectItem(item, evidence, receipt, pages) {
   return { reasons, checks, status:reasons.length ? 'quarantine' : 'eligible' };
 }
 
+const newtonSteps = read('content/pilots/phys-11-newton/worked-solutions.json');
+
+export function solutionForPilot(config, id, spec) {
+  if (config.name === 'lenses') return lensSolution(spec);
+  if (config.name === 'newton') return structuredClone(newtonSteps[id]);
+  throw Error('No solution source for ' + id);
+}
+
 // Restrict release to the exact reviewed questions of the registered unit.
 // Other units retain the factory's own checks until they have an evidence adapter.
 export function guardPublication(additions) {
@@ -138,9 +146,9 @@ export function guardPublication(additions) {
     const item = items.find(t=>t.id === q.id);
     if (item) {
       const {audit, ...approved} = item;
-      // Only accept the exact derivation of the original, receipt-bound inputs.
-      if (config.name === 'lenses' && q.worked_solution !== undefined) {
-        approved.worked_solution = lensSolution(evidence.get(q.id).spec);
+      // Compare the solution separately, leaving the original question receipts intact.
+      if (q.worked_solution !== undefined) {
+        approved.worked_solution = solutionForPilot(config, q.id, evidence.get(q.id).spec);
       }
       if (digest(q) === digest(approved) &&
           inspectItem(item,evidence.get(q.id),receipts[q.id]).status === 'eligible') continue;
