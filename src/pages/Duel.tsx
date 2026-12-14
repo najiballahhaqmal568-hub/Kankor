@@ -1,3 +1,4 @@
+import { MatchArt } from '../components/ExamDeskArt';
 import ContextNavigation from '../components/ContextNavigation';
 import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -40,33 +41,13 @@ function DuelChallenge({ questions, launch, busy }: { questions: readonly Questi
   const durationLabel = (minutes: number) => minutes ? faDuration(minutes * 60, lang) : t('duel.untimed');
 
   return <>
-    <section className="inset-group group-content stack" aria-labelledby="duel-create">
-      <h2 id="duel-create">{t('duel.create')}</h2>
-      <div className="choice-filters">
-        <label><span>{t('common.subject')}</span><select value={activeScope} onChange={(event) => setScope(event.target.value)}>
-          <option value={DUEL_ALL}>{t('duel.allSubjects')}</option>
-          {scopes.map((id) => <option value={id} key={id}>{subjectLabel(id)}</option>)}
-        </select></label>
-        <label><span>{t('common.questionCount')}</span><select value={countIndex} onChange={(event) => setCountIndex(Number(event.target.value))}>
-          {DUEL_COUNTS.map((count, index) => <option value={index} key={count}>{faNum(count)}</option>)}
-        </select></label>
-        <label><span>{t('duel.duration')}</span><select value={durationIndex} onChange={(event) => setDurationIndex(Number(event.target.value))}>
-          {DUEL_DURATIONS.map((minutes, index) => <option value={index} key={minutes}>{durationLabel(minutes)}</option>)}
-        </select></label>
-      </div>
-      <button type="button" className="btn" disabled={busy || !questions.length} onClick={() => {
-        setCode(createDuelCode({ scope: activeScope, countIndex, durationIndex,
-          seed: crypto.getRandomValues(new Uint16Array(1))[0], questions }));
-      }}>{t('duel.makeCode')}</button>
-    </section>
-    <section className="inset-group group-content stack" aria-labelledby="duel-join">
+    <section className="inset-group group-content stack match-entry" aria-labelledby="duel-join">
       <h2 id="duel-join">{t('duel.join')}</h2>
-      <form className="stack" onSubmit={(event) => { event.preventDefault(); setCode(incoming); }}>
-        <label className="stack shared-exam-field"><span>{t('duel.challengeInput')}</span>
-          <input dir="ltr" className="shared-exam-code" value={incoming} onChange={(event) => setIncoming(event.target.value)}
-            maxLength={96} autoCapitalize="characters" spellCheck={false} required />
-        </label>
-        <button type="submit" className="btn" disabled={busy}>{t('duel.checkCode')}</button>
+      <form onSubmit={(event) => { event.preventDefault(); setCode(incoming); }}>
+        <input dir="ltr" className="shared-exam-code" aria-label={t('duel.challengeInput')} placeholder="K5-XXXXX-XXXXX"
+          value={incoming} onChange={(event) => { setIncoming(event.target.value); setCode(''); }}
+          maxLength={96} autoCapitalize="characters" spellCheck={false} required />
+        <button type="submit" className="btn" aria-label={t('duel.checkCode')} disabled={busy}>{t('duel.checkShort')}</button>
       </form>
     </section>
     {parsed && !parsed.ok && <p className="card" role="alert">{t(`duel.error.${parsed.error}`)}</p>}
@@ -83,6 +64,26 @@ function DuelChallenge({ questions, launch, busy }: { questions: readonly Questi
       <button type="button" className="btn btn-primary" disabled={busy}
         onClick={() => void launch((expected) => startDuelExam(code, expected))}>{t('common.startExam')}</button>
     </section>}
+    <section className="inset-group group-content stack match-create" aria-labelledby="duel-create">
+      <h2 id="duel-create">{t('duel.create')}</h2>
+      <div className="choice-filters">
+        <label><span>{t('common.subject')}</span><select value={activeScope} onChange={(event) => { setScope(event.target.value); setCode(''); }}>
+          <option value={DUEL_ALL}>{t('duel.allSubjects')}</option>
+          {scopes.map((id) => <option value={id} key={id}>{subjectLabel(id)}</option>)}
+        </select></label>
+        <label><span>{t('common.questionCount')}</span><select value={countIndex} onChange={(event) => { setCountIndex(Number(event.target.value)); setCode(''); }}>
+          {DUEL_COUNTS.map((count, index) => <option value={index} key={count}>{faNum(count, lang)}</option>)}
+        </select></label>
+        <label><span>{t('duel.duration')}</span><select value={durationIndex} onChange={(event) => { setDurationIndex(Number(event.target.value)); setCode(''); }}>
+          {DUEL_DURATIONS.map((minutes, index) => <option value={index} key={minutes}>{durationLabel(minutes)}</option>)}
+        </select></label>
+      </div>
+      <button type="button" className="btn btn-primary" disabled={busy || !questions.length} onClick={() => {
+        setIncoming('');
+        setCode(createDuelCode({ scope: activeScope, countIndex, durationIndex,
+          seed: crypto.getRandomValues(new Uint16Array(1))[0], questions }));
+      }}>{t('duel.makeCode')}</button>
+    </section>
   </>;
 }
 
@@ -120,7 +121,7 @@ function DuelResults({ attempt, questions }: { attempt: Attempt; questions: read
     })} /> : <p className="small muted">{t('duel.tooLong', { time: faDuration(DUEL_MAX_ELAPSED_SEC, lang) })}</p>}
     <form className="stack" onSubmit={(event) => { event.preventDefault(); setPeerCode(input); }}>
       <label className="stack shared-exam-field"><span>{t('duel.peerInput')}</span>
-        <input dir="ltr" className="shared-exam-code" value={input} onChange={(event) => setInput(event.target.value)}
+        <input dir="ltr" className="shared-exam-code" value={input} onChange={(event) => { setInput(event.target.value); setPeerCode(''); }}
           maxLength={96} autoCapitalize="characters" spellCheck={false} required />
       </label>
       <button type="submit" className="btn">{t('duel.compare')}</button>
@@ -170,24 +171,31 @@ export default function Duel() {
     }
   };
 
-  return <div className="reading-list stack shared-exam-page">
+  return <div className="reading-list stack shared-exam-page exam-desk">
       <header className="page-sheet stack">
-        <h1 className="page-title">{t('duel.title')}</h1>
+        <div className="match-cover">
+          <h1 className="page-title">{t(tab === 'duel' ? 'duel.title' : 'teacher.title')}</h1>
+          <MatchArt classroom={tab === 'teacher'} />
+        </div>
         <ContextNavigation section="forms" current="/duel" />
       </header>
     {attemptId ? (attempt?.mode === 'duel' ? <DuelResults key={attempt.id} attempt={attempt} questions={questions ?? []} />
       : <p role={attempt === undefined ? 'status' : 'alert'}>{t(attempt === undefined ? 'common.loading' : 'duel.resultUnavailable')}</p>) : null}
-    <div className="segmented-control" role="group" aria-label={t('duel.title')}>
-      <button type="button" aria-pressed={tab === 'duel'} onClick={() => { setTab('duel'); setError(undefined); }}>{t('duel.tab')}</button>
-      <button type="button" aria-pressed={tab === 'teacher'} onClick={() => { setTab('teacher'); setError(undefined); }}>{t('teacher.title')}</button>
-    </div>
     {error && <div className="card stack" role="alert">
       <p>{t(error === 'unavailable' ? 'duel.unavailable' : 'exam.startError')}</p>
       {error === 'unavailable' && <Link className="btn" to="/settings#packs">{t('packs.title')}</Link>}
     </div>}
-    {tab === 'duel'
-      ? <StepGuide reason="duel.guide" steps={['duel.guide.code', 'duel.guide.send', 'duel.guide.compare']} />
-      : <StepGuide reason="teacher.guide" steps={['teacher.guide.select', 'teacher.guide.send', 'teacher.guide.solve']} />}
+    <div className="match-guide">
+      <div className="segmented-control match-mode" role="group" aria-label={t('context.classExams')}>
+        <button type="button" aria-label={t('duel.tab')} aria-pressed={tab === 'duel'}
+          onClick={() => { setTab('duel'); setError(undefined); }}>{t('duel.friendMode')}</button>
+        <button type="button" aria-label={t('teacher.title')} aria-pressed={tab === 'teacher'}
+          onClick={() => { setTab('teacher'); setError(undefined); }}>{t('teacher.classMode')}</button>
+      </div>
+      {tab === 'duel'
+        ? <StepGuide reason="duel.guide" steps={['duel.guide.code', 'duel.guide.send', 'duel.guide.compare']} />
+        : <StepGuide reason="teacher.guide" steps={['teacher.guide.select', 'teacher.guide.send', 'teacher.guide.solve']} />}
+    </div>
     {questions === undefined ? <p role="status">{t('common.loading')}</p> : questions === null ? <p role="alert">{t('bank.loadError')}</p>
       : tab === 'duel' ? <DuelChallenge questions={questions} launch={launch} busy={busy} />
         : <TeacherPackPanel questions={questions} busy={busy} onStart={(pack) => launch((expected) => startTeacherExam(pack, expected))} />}

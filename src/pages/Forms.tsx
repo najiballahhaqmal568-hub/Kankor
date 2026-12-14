@@ -1,5 +1,6 @@
 import ContextNavigation, { ContextBackLink } from '../components/ContextNavigation';
 import { ForwardBadge } from '../components/ChromeIcon';
+import { FormSheetArt } from '../components/ExamDeskArt';
 import EmptyState from '../components/EmptyState';
 import { useConfirmSheet } from '../components/ConfirmSheet';
 import { useId, useRef, useState } from 'react';
@@ -55,7 +56,7 @@ export default function Forms() {
   }
 
   return (
-    <div className="reading-list stack">
+    <div className="reading-list stack exam-desk forms-page">
       <header className="page-sheet stack">
         <div className="row spread bank-browse-header">
           <h1 className="page-title">{t('forms.title')}</h1>
@@ -69,12 +70,12 @@ export default function Forms() {
           <button type="button" className="btn" onClick={() => setRetry((value) => value + 1)}>{t('common.retry')}</button>
         </div>
       ) : forms.length === 0 ? (
-        <EmptyState perforated className="forms-empty" title={t('forms.emptyTitle')} guidance={t('forms.emptyDescription')}
+        <EmptyState illustration={<FormSheetArt />} perforated className="forms-empty" title={t('forms.emptyTitle')} guidance={t('forms.emptyDescription')}
           primary={{ to: '/settings#packs', label: t('packs.title') }}
           secondary={{ to: '/bank', label: t('bank.title') }} />
       ) : (
         <>
-          <div className="form-filters">
+          <div className="form-filters inset-group group-content">
             <div>
               <label htmlFor={`${filterId}-year`}>{t('forms.year')}</label>
               <select id={`${filterId}-year`} value={year} onChange={(event) => setYear(event.target.value)}>
@@ -97,15 +98,23 @@ export default function Forms() {
             </div>
           </div>
           {startError && <p className="card" role="alert">{t('exam.startError')}</p>}
-          {matches.length === 0 ? <p className="card muted" role="status">{t('forms.noMatches')}</p> : (
-            <ul className="form-list quiet-list inset-group">
+          <div className="form-count row spread">
+            <p role="status" className="small num-tabular">{matches.length
+              ? t('forms.matchCount', { count: faNum(matches.length, lang) }) : t('forms.noMatches')}</p>
+            {(year || province || search) && <button type="button" className="btn small" onClick={() => {
+              setYear(''); setProvince(''); setSearch('');
+            }}>{t('empty.bankClear')}</button>}
+          </div>
+          {matches.length > 0 && (
+            <ul className="form-list">
               {matches.map((form) => (
-                <li className="form-card inset-row" key={form.formId}>
+                <li className="form-card inset-group group-content" key={form.formId}>
                   <div className="form-copy">
+                    <p className="form-edition num-tabular">{[faNum(form.examYear, lang), form.examProvince, form.examRound].filter(Boolean).join(' · ')}</p>
                     <h2 className="form-title" dir="auto">{form.formTitle}</h2>
                     <p className="quiet-meta">
-                      {[faNum(form.examYear), form.examProvince, form.examRound,
-                        t('forms.verifiedCount', { count: faNum(form.questionCount) }),
+                      {[
+                        t('forms.verifiedCount', { count: faNum(form.questionCount, lang) }),
                         faDuration(formExamDuration(form.questionCount), lang),
                       ].filter(Boolean).join(' · ')}
                     </p>

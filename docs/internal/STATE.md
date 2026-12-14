@@ -123,14 +123,14 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Ingest Gates #3 and #4 | Curriculum validation and normalized/near-duplicate stem checks active |
 | Dexie and external pack manifest | Dexie v9 and progress backup v3. Voice notes stay outside JSON. Manifest schema 1 with SHA-256 and exact byte sizes. `history-001` v9 contains 312 questions in 454,969 bytes. Physics adds phys-10-lenses v3 (16 questions, 47,921 bytes) and phys-11-newton v3 (15 questions, 39,620 bytes). The manifest and all three shards stay outside precache. |
 | Wayfinder Ticket 004 | Closed |
-| `npm run test` | 846 passed across 90 files, 0 failures |
-| `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox precaches 47 entries (1,990.46 KiB). `packs/**` and `download.html` stay outside precache. Production assets exclude DevFactory. |
+| `npm run test` | 847 passed across 90 files, 0 failures |
+| `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox precaches 48 entries (1,997.66 KiB). `packs/**` and `download.html` stay outside precache. Production assets exclude DevFactory. |
 | `npm run cap:sync` | Default Android build and sync passed with 0 errors and 0 chunk-size warnings. The package check verified the landing page byte-for-byte, the History shard and SHA-256 manifest, and the absence of DevFactory and Workbox. Stage 2B separately verified slim packaging. |
-| `npm run test:e2e` | 63 Chromium tests passed locally on bank v11, including offline step display and simulated local speech. Coverage includes filtered retries, printed advice, offline curriculum search, grade and status filters, daily review, university selection, reordering, planner setup, daily progress, study trends and latest report navigation in both languages, offline multi-tab exam conflicts and bilingual restore previews at 320 px. |
+| `npm run test:e2e` | 65 Chromium tests passed locally on bank v11, including offline form filtering, peer codes, classroom files, step display and simulated local speech. Coverage includes filtered retries, printed advice, offline curriculum search, grade and status filters, daily review, university selection, reordering, planner setup, daily progress, study trends and latest report navigation in both languages, offline multi-tab exam conflicts and bilingual restore previews at 320 px. |
 | Android Java compile | Gradle 8.11.1 `:app:compileDebugJavaWithJavac` passed on JDK 21 with Android SDK 35. The native toolchain reported existing `flatDir` warnings and a cloud metrics diagnostic. |
 | Standalone download page | 8,621 UTF-8 bytes. Included in web and Android builds outside precache. |
 | Android APK workflow | All 3 workflows passed actionlint 1.7.7 and YAML validation. All 15 Bash steps passed syntax checks. The synchronized Android assets passed the CI packaging gate. The missing-secrets check exited 1 for a version tag and preserved the optional manual debug path. A signed Android release awaits signing credentials and a version tag. |
-| Forms verification | 5 page integration tests and 1 database regression for the 160-question cap and active-exam preservation. Workbox precaches the Forms chunk and excludes pack payloads. Production assets omit DevFactory and the temporary fixture pack. |
+| Forms verification | 6 page integration tests and 1 database regression for the 160-question cap and active-exam preservation. Workbox precaches the Forms chunk and excludes pack payloads. Production assets omit DevFactory and the temporary fixture pack. |
 | Sprint F verification | v3 migration preserved all six progress tables, pack collision rolled back, Gate #4 CLI and override verified, and a temporary 2.3 MB shard stayed out of precache |
 | Sprint G verification | 63 factory tests. Isolated Chromium verified the three-step workflow at 320 px with a synthetic unanimous item and a quarantined conflict, safe report paths, publication and duplicate retry, and Pack Manager installation. Production artifacts contain no factory route, bridge, badge, styles, or chunk. |
 | Chromium Sprint F smoke check | Verified 20-row pagination and filters, Pack Manager in Dari/Pashto and both themes at 320 px, offline reload, fixture-pack download/update/removal, offline exams and planner diagnostics, report explanations, manual SRS, and recovery for an active exam after pack removal |
@@ -567,7 +567,17 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 - [x] Confirm the deployed manifest and SHA-256 for all three packs at 56bf0a0. Download both physics packs from Pages, reload offline and verify both explanations across all 16 lens exercises at 320 px. Simulated speech passed the negative acceleration and next-question check for Newton.
 - [x] Record the owner-supplied Gemini review of lens items 11–16 separately in the pilot README. All six keys agree with the returned indices and exact arithmetic. Compare pages 106 and 113 visually. This covers the questions and answers only. No teacher reviewed them. Local checks passed with 846 unit tests in 90 files, 63 Chromium tests and 47 precache entries (1,990.46 KiB).
 
+## Academic Blue forms and shared exams
+
+- [x] Illustrated the empty Forms page, added verified form counts and a single filter reset, and separated each installed form’s year and province from its question count and duration.
+- [x] Moved peer code entry ahead of challenge creation. Clear stale previews when the learner edits the challenge or comparison input. Put class file import beside code checking and the prepare action beside the selected count.
+- [x] Checked all three views offline in Dari and Pashto in light, dark, sepia and blackout at 320 px. Checked enlarged text at 320, 390 and 768 px. Installed forms used a disposable test fixture only. No official form pack was added.
+- [x] Checked a local PWA upgrade from a rebuild of `56bf0a0` at 320 px. Offline reload kept the same duel question and selected answer. The old invitation still worked, and starting another challenge required confirmation.
+- [x] Owner approved the Forms and shared exam update for web and PWA publication. Signed APK publication stays deferred.
+
 **Next Recommended Action**
+
+On two student phones with the same installed packs, exchange a challenge and a class file offline and compare the question order.
 
 On a student phone with a local voice, try the slowing lift question in Newton v3. Confirm the minus sign in the acceleration is audible and check that the speech stops when the student moves to the next question.
 

@@ -144,3 +144,55 @@ test('teacher pack preserves exact selected order and blocks an unavailable ID b
   await finishWrong(page, bank.find(({ id }) => id === saved.questionIds[0])!);
   expect(errors).toEqual([]);
 });
+
+for (const lang of ['fa-AF', 'ps-AF']) {
+  test(`offline exam desk fits installed forms and peer codes at 320px in ${lang}`, async ({ page }) => {
+    await page.addInitScript((language) => {
+      localStorage.setItem('kankor-theme', 'blackout');
+      localStorage.setItem('kankor-lang', language);
+    }, lang);
+    await page.goto('/#/forms');
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+    await page.context().setOffline(true);
+    await page.reload();
+    await expect(page.locator('.forms-empty')).toBeVisible();
+    const fits = async () => {
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+      for (const action of await page.locator('.exam-desk :is(.btn, button, select, .context-navigation a):visible').all()) {
+        const box = await action.boundingBox();
+        expect(box?.height).toBeGreaterThanOrEqual(44);
+        expect(box?.width).toBeGreaterThanOrEqual(44);
+      }
+    };
+    await fits();
+    // Only this test's disposable browser profile receives the sample form.
+    await page.evaluate((question) => new Promise<void>((resolve, reject) => {
+      const request = indexedDB.open('kankor');
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const database = request.result;
+        const transaction = database.transaction('questions', 'readwrite');
+        transaction.objectStore('questions').add({ ...question, id: 'demo-slot', form_id: 'demo',
+          source_type: 'kankor_form', form_title: 'نمونهٔ آزمایشی', exam_year: 1403, form_question_number: 1 });
+        transaction.oncomplete = () => { database.close(); resolve(); };
+        transaction.onabort = () => reject(transaction.error);
+      };
+    }), (await verifiedBank())[0]);
+    await page.reload();
+    await expect(page.locator('.form-card h2')).toHaveText('نمونهٔ آزمایشی');
+    await fits();
+    await page.getByRole('searchbox').fill('xyz');
+    await page.locator('.form-count button').click();
+    await expect(page.locator('.form-card')).toHaveCount(1);
+    await page.locator('.context-navigation a[href="#/duel"]').click();
+    await expect(page.locator('.match-entry input')).toBeInViewport();
+    await page.locator('.match-create button').click();
+    await expect(page.locator('#duel-ready')).toBeVisible();
+    await fits();
+    await page.locator('.match-create select').nth(1).selectOption('0');
+    await expect(page.locator('#duel-ready')).toHaveCount(0);
+    await page.locator('.match-mode button').last().click();
+    await expect(page.locator('.teacher-file')).toBeVisible();
+    await fits();
+  });
+}

@@ -84,25 +84,28 @@ export default function TeacherPackPanel({ questions, busy, onStart }: {
   return <>
     <section className="inset-group group-content stack" aria-labelledby="teacher-import">
       <h2 id="teacher-import">{t('teacher.open')}</h2>
-      <form className="stack" onSubmit={(event) => { event.preventDefault(); importText(incoming); }}>
+      <form className="teacher-entry" onSubmit={(event) => { event.preventDefault(); importText(incoming); }}>
         <label className="stack shared-exam-field"><span>{t('teacher.paste')}</span>
-          <textarea dir="ltr" className="shared-exam-code" value={incoming} onChange={(event) => setIncoming(event.target.value)}
-            maxLength={TEACHER_MAX_INPUT} required spellCheck={false} rows={3} />
+          <textarea dir="ltr" className="shared-exam-code" value={incoming} onChange={(event) => {
+            setIncoming(event.target.value); setInvalid(false); setPack(undefined);
+          }}
+            maxLength={TEACHER_MAX_INPUT} required spellCheck={false} rows={2} />
         </label>
-        <button type="submit" className="btn" disabled={busy || importing}>{t('teacher.check')}</button>
+        <button type="submit" className="btn btn-primary" disabled={busy || importing}>{t('teacher.check')}</button>
+        <label className="btn teacher-file"><span>{t('teacher.file')}</span>
+          <input type="file" accept=".json,application/json,text/plain" disabled={busy || importing} onChange={async (event) => {
+            const input = event.currentTarget;
+            const file = input.files?.[0];
+            input.value = '';
+            if (!file) return;
+            setIncoming('');
+            setImporting(true);
+            try { importText(file.size > TEACHER_MAX_INPUT ? '' : await file.text()); }
+            catch { importText(''); }
+            finally { setImporting(false); }
+          }} />
+        </label>
       </form>
-      <label className="stack shared-exam-field"><span>{t('teacher.file')}</span>
-        <input type="file" accept=".json,application/json,text/plain" disabled={busy || importing} onChange={async (event) => {
-          const input = event.currentTarget;
-          const file = input.files?.[0];
-          input.value = '';
-          if (!file) return;
-          setImporting(true);
-          try { importText(file.size > TEACHER_MAX_INPUT ? '' : await file.text()); }
-          catch { importText(''); }
-          finally { setImporting(false); }
-        }} />
-      </label>
       {invalid && <p role="alert">{t('teacher.invalid')}</p>}
     </section>
 
@@ -133,6 +136,8 @@ export default function TeacherPackPanel({ questions, busy, onStart }: {
       <p className="small muted">{t('teacher.limits', { minimum: faNum(TEACHER_MIN_QUESTIONS), maximum: faNum(TEACHER_MAX_QUESTIONS),
         zero: faNum(0), maxTime: faDuration(TEACHER_MAX_DURATION_SEC, lang) })}</p>
       <p role="status" className="num-tabular">{t('teacher.selected', { count: faNum(selected.length) })}</p>
+      {draftError && <p role="alert">{t('teacher.invalid')}</p>}
+      <button type="button" className="btn btn-primary" disabled={busy || importing || !canCreate} onClick={create}>{t('teacher.make')}</button>
       {selected.length > 0 && <ol className="choice-items">
         {selected.map((id, index) => <li className="inset-row stack" key={id}>
           <p><bdi>{faNum(index + 1)}</bdi> · {byId.has(id) ? <MathText text={byId.get(id)!.question} /> : t('teacher.removed')}</p>
@@ -163,8 +168,6 @@ export default function TeacherPackPanel({ questions, busy, onStart }: {
       </ul>}
       {matches.length > limit && <button className="btn" type="button" onClick={() => setLimit((previous) => previous + PAGE_SIZE)}>
         {t('choices.more')}</button>}
-      {draftError && <p role="alert">{t('teacher.invalid')}</p>}
-      <button type="button" className="btn btn-primary" disabled={busy || importing || !canCreate} onClick={create}>{t('teacher.make')}</button>
     </section>
   </>;
 }

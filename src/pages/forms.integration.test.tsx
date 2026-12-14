@@ -172,6 +172,19 @@ describe('installed form routes', () => {
     expect(host.querySelectorAll('.form-card')).toHaveLength(0);
   });
 
+  it('clears conflicting filters and restores the verified list and count', async () => {
+    await installForms([first, herat]);
+    await show('/forms');
+    await ready(() => expect(host.querySelectorAll('.form-card')).toHaveLength(2));
+    await choose(0, '1402');
+    await choose(1, 'کابل');
+    expect(host.querySelector('.form-count [role=status]')?.textContent).toBe(t('forms.noMatches'));
+    await act(async () => button(t('empty.bankClear')).click());
+    expect(host.querySelectorAll('.form-card')).toHaveLength(2);
+    expect(host.querySelector('.form-count [role=status]')?.textContent).toBe(t('forms.matchCount', { count: '۲' }));
+    expect(host.querySelector('.form-count button')).toBeNull();
+  });
+
   it('updates live on installation, filters year and province, and launches an ordered, titled exam', async () => {
     await show('/forms');
     await ready(() => expect(host.querySelector('.forms-empty')).not.toBeNull());
