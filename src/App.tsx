@@ -98,7 +98,7 @@ function AppShell({ exitHint }: { exitHint: boolean }) {
   const header = useRef<HTMLElement>(null);
   const [routeSurface, setRouteSurface] = useState<HTMLDivElement | null>(null);
   const [scrolled, setScrolled] = useState(false);
-  const studySurface = focusedStudy && (pathname === '/bank' || pathname === '/review' || pathname === '/mastery-map'
+  const studySurface = focusedStudy && (pathname === '/bank' || pathname === '/review' || pathname === '/mastery-map' || pathname === '/survival'
     || pathname === '/exam/run' || pathname === '/calc-club' || pathname === '/sos');
   useLayoutEffect(() => {
     const headerElement = header.current;

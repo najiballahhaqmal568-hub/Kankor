@@ -124,9 +124,9 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Dexie and external pack manifest | Dexie v9 and progress backup v3. Voice notes stay outside JSON. Manifest schema 1 with SHA-256 and exact byte sizes. `history-001` v9 contains 312 questions in 454,969 bytes. The manifest and shard are excluded from precache. |
 | Wayfinder Ticket 004 | Closed |
 | `npm run test` | 820 passed across 88 files, 0 failures |
-| `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox precaches 47 entries (1,961.83 KiB). `packs/**` and `download.html` stay outside precache. Production assets exclude DevFactory. |
+| `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox precaches 47 entries (1,966.13 KiB). `packs/**` and `download.html` stay outside precache. Production assets exclude DevFactory. |
 | `npm run cap:sync` | Default Android build and sync passed with 0 errors and 0 chunk-size warnings. The package check verified the landing page byte-for-byte, the History shard and SHA-256 manifest, and the absence of DevFactory and Workbox. Stage 2B separately verified slim packaging. |
-| `npm run test:e2e` | 59 Chromium tests passed against the production preview, including offline curriculum search, grade and status filters, daily review, university selection, reordering, planner setup, daily progress, study trends and latest report navigation in both languages, offline multi-tab exam conflicts and bilingual restore previews at 320 px. |
+| `npm run test:e2e` | 61 Chromium tests passed against the booklet preview. Rechecked both booklet tests on bank v10. Coverage includes filtered retries, printed advice, offline curriculum search, grade and status filters, daily review, university selection, reordering, planner setup, daily progress, study trends and latest report navigation in both languages, offline multi-tab exam conflicts and bilingual restore previews at 320 px. |
 | Android Java compile | Gradle 8.11.1 `:app:compileDebugJavaWithJavac` passed on JDK 21 with Android SDK 35. The native toolchain reported existing `flatDir` warnings and a cloud metrics diagnostic. |
 | Standalone download page | 8,621 UTF-8 bytes. Included in web and Android builds outside precache. |
 | Android APK workflow | All 3 workflows passed actionlint 1.7.7 and YAML validation. All 15 Bash steps passed syntax checks. The synchronized Android assets passed the CI packaging gate. The missing-secrets check exited 1 for a version tag and preserved the optional manual debug path. A signed Android release awaits signing credentials and a version tag. |
@@ -528,7 +528,16 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 - [x] Confirmed in local Chromium that installing History v9 raised coverage from 44 to 50 lessons. Reopened offline and started Grade 11 History practice with one study bar. Checked 320, 390 and 768 px. No changes to question data, mastery rules, student records or backups.
 - [x] Owner approved curriculum progress for web and PWA publication. Verified the local PWA upgrade from `a55a831` with History v9 installed and Grade 11 practice offline. Signed APK publication remains deferred.
 
+## Academic Blue mistake booklet
+
+- [x] Put the subject selector, question count and retry button first. Filter the practice set, question cards and voice playlist by subject. Show both explanations with the last wrong choice and keep individual voice controls beneath them.
+- [x] Make common causes across all subjects and saved formulas expandable. Opening a formula from a lesson expands its section. Print includes both sections even when folded. Keep the existing share fallback, recovery rule and local data.
+- [x] Verified the offline layout with sample answers in Dari and Pashto at 320 px in light, dark, sepia and blackout. Checked larger text and the filtered copy fallback at 320, 390 and 768 px. Retry uses one study bar.
+- [x] Owner approved publication to the web and PWA. Verified the local upgrade from `c48a1bb` with a saved formula, six sample questions, voice note metadata and offline retry by subject. Signed APK publication remains deferred.
+
 **Next Recommended Action**
+
+On a previously installed PWA, check the updated booklet with saved formulas and voice notes in more than one subject.
 
 Extend the lens checks to virtual images before broadening optics coverage. Keep the Newton and lens pilots local pending the owner's distribution decision. If the Rahnamoon scan becomes available, compare q11 and q27 to the physical form before making any verbatim attribution. Keep q21 disabled.
 

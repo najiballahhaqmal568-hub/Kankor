@@ -941,3 +941,79 @@
 .mastery-grade .mastery-node-detail .btn { align-self: stretch; white-space: normal; }
 .mastery-node-detail .btn:last-child { background: var(--accent); color: var(--on-accent); }
 .mastery-packs .row-chevron { transform: rotate(45deg); }
+
+/* Mistake booklet. Keep the first retry within thumb reach, even with saved material. */
+.booklet-extra h2 button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  inline-size: 100%;
+  min-block-size: var(--tap-target);
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  border-radius: var(--radius-group);
+  background: none;
+  color: inherit;
+  text-align: start;
+  font: inherit;
+}
+@media screen {
+  .survival-page .detail-head {
+    gap: 0;
+    padding: var(--space-2);
+    background: linear-gradient(130deg, var(--feature-secondary), var(--feature-bg) 68%);
+  }
+  .survival-page .survival-toolbar { grid-template-columns: 1fr auto auto; gap: var(--space-1); }
+  .booklet-cover {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 32%;
+    gap: var(--space-1);
+    align-items: center;
+    padding-inline: var(--space-1);
+  }
+  .booklet-cover .page-title { font-size: 1.25rem; line-height: 1.6; }
+  .booklet-art { inline-size: 100%; max-block-size: 84px; color: var(--feature-muted); }
+  .survival-page .detail-content {
+    margin-block-start: var(--space-2);
+    border: none;
+    padding: 0;
+    gap: var(--space-2);
+    background: none;
+  }
+  .booklet-practice, .survival-item { gap: var(--space-2); padding: var(--space-3); }
+  .booklet-practice h2 { font-size: var(--fs-base); }
+  .booklet-count {
+    border-radius: var(--radius-pill);
+    padding: var(--space-1) var(--space-2);
+    background: var(--activity-surface);
+    color: var(--accent-ink);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+  }
+  .booklet-filter {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+  }
+  .booklet-filter select { min-inline-size: 0; min-block-size: var(--tap-target); }
+  .booklet-practice .btn { min-block-size: 48px; }
+  .booklet-extra h2 { font-size: var(--fs-sm); }
+  .booklet-extra h2 button { min-block-size: 48px; color: var(--accent-ink); }
+  .booklet-extra .row-chevron { transform: rotate(-45deg); }
+  .booklet-extra [aria-expanded="true"] .row-chevron { transform: rotate(135deg); }
+  .booklet-extra > .stack { padding-inline: var(--space-3); padding-block-end: var(--space-3); }
+  .booklet-extra[data-open="false"] > .stack { display: none; }
+  .survival-subject { gap: var(--space-2); padding-block-start: var(--space-1); }
+  .survival-topic { gap: var(--space-2); }
+  .survival-topic h4 { padding-inline: var(--space-1); font-size: var(--fs-base); }
+  .survival-item > .row { gap: var(--space-1) var(--space-2); justify-content: space-between; }
+  .survival-item :is(.explanation, .explanation-callout) { margin: 0; padding: var(--space-3); }
+}
+@media print {
+  .booklet-art, .booklet-extra .row-chevron { display: none; }
+  .booklet-extra h2 button { min-block-size: 0; padding: 0; color: var(--print-ink); }
+}

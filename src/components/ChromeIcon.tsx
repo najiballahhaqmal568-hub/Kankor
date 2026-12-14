@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 const icons = {
   forward: <path d="M19 12H5m7-7-7 7 7 7" />,
   back: <path d="M5 12h14m-7-7 7 7-7 7" />,
+  print: <path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 13h12v8H6zM17 10.5h1" />,
   share: <path d="M12 15V3m-4 4 4-4 4 4M8 11H5v10h14V11h-3" />,
   filter: <path d="M4 6h16M7 12h10m-7 6h4" />,
   theme: <><circle cx="12" cy="12" r="8" /><path d="M12 4v16m0-4 5-5m-5 1 4-4" /></>,
