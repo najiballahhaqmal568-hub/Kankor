@@ -73,6 +73,16 @@ export interface QuestionDiagramData {
   placement?: 'above-stem' | 'below-stem';
 }
 
+export interface WorkedSolution {
+  givens: string;
+  steps: { text: string; math: string }[];
+  answer: string;
+  unit?: string;
+  shortcut?: { condition: string; math: string };
+  trap?: string;
+  narration?: string;
+}
+
 /** ساختار سؤال، با شناسهٔ بسته برای رکوردهای IndexedDB */
 export interface Question extends QuestionSourceMetadata {
   id: string;
@@ -91,6 +101,7 @@ export interface Question extends QuestionSourceMetadata {
   options: QuestionOption[];
   /** چرا پاسخ درست، درست است — همیشه نمایش داده می‌شود */
   explanation: string;
+  worked_solution?: WorkedSolution;
   /** ارجاع به فصل/کتاب درسی برای پیشنهاد مطالعه */
   chapter_ref: string;
   language: string;

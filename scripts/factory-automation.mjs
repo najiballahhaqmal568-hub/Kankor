@@ -130,6 +130,9 @@ function generationPlan(flags) {
         `شناسهٔ سؤال ${id} است. تنها یک شیء JSON بدهید.`,
         'فیلدها: id، question، difficulty (آسان/متوسط/دشوار)، explanation، و options با دقیقاً چهار شیء.',
         'هر گزینه text و correct بولی دارد. فقط برای گزینهٔ درست why_correct و برای هر گزینهٔ غلط why_wrong بنویسید.',
+        'برای سؤال محاسباتی ریاضیات، فزیک یا کیمیا worked_solution را به زبان سؤال بنویسید. givens متن داده‌ها و steps آرایهٔ ۲ تا ۶ قدم است.',
+        'هر قدم شامل text کوتاه و math چپ به راست است. فورمول، جای‌گذاری و محاسبهٔ عددی را نشان دهید. کسر ساده را مانند \\\\frac{1}{14} در JSON بنویسید.',
+        'answer عین متن گزینهٔ درست، unit فقط برای واحد جاافتاده، trap اشتباه رایج و narration شرح گفتاری با عددها باشد. shortcut فقط با condition و math معتبر است.',
         'pass1_confidence (high/medium/low)، textbook_quote (نقل عین کتاب)، textbook_page (شمارهٔ چاپی به‌شکل رشته).',
         'اگر شاهد کافی نیست اعتماد را low بگذارید. شمارهٔ صفحه و نقل‌قول را حدس نزنید. نشانهٔ کلید را در متن سؤال یا گزینه‌ها نگذارید.',
         'در صورت نیاز diagram با kind: "svg"، svg تا 32 KB، alt لازم، caption اختیاری و placement اختیاری above-stem/below-stem.',
@@ -146,6 +149,7 @@ function generationPlan(flags) {
       const input = {
         id, subject, topic: node.title, curriculum_node_id: node.id, language, source: label, source_type: 'bank',
         question: row.question, options: row.options, explanation: row.explanation, difficulty: row.difficulty,
+        worked_solution: row.worked_solution,
         diagram: row.diagram, textbook_grade: grade, textbook_page: row.textbook_page,
       };
       const { question, errors } = normalizePass1(input);

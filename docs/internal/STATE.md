@@ -116,17 +116,17 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 
 | Marker | Observed value |
 |---|---|
-| `BANK_VERSION` | 10 |
+| `BANK_VERSION` | 11 |
 | Question bank | 116 total, 115 verified |
 | Curriculum | 155 nodes |
 | Distinct bank topics | 44, down from 75 before remapping |
 | Ingest Gates #3 and #4 | Curriculum validation and normalized/near-duplicate stem checks active |
 | Dexie and external pack manifest | Dexie v9 and progress backup v3. Voice notes stay outside JSON. Manifest schema 1 with SHA-256 and exact byte sizes. `history-001` v9 contains 312 questions in 454,969 bytes. The manifest and shard are excluded from precache. |
 | Wayfinder Ticket 004 | Closed |
-| `npm run test` | 821 passed across 88 files, 0 failures |
-| `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox precaches 47 entries (1,966.24 KiB). `packs/**` and `download.html` stay outside precache. Production assets exclude DevFactory. |
+| `npm run test` | 833 passed across 89 files, 0 failures |
+| `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox precaches 47 entries (1,983.83 KiB). `packs/**` and `download.html` stay outside precache. Production assets exclude DevFactory. |
 | `npm run cap:sync` | Default Android build and sync passed with 0 errors and 0 chunk-size warnings. The package check verified the landing page byte-for-byte, the History shard and SHA-256 manifest, and the absence of DevFactory and Workbox. Stage 2B separately verified slim packaging. |
-| `npm run test:e2e` | 61 Chromium tests passed locally against the booklet preview on bank v10. Coverage includes filtered retries, printed advice, offline curriculum search, grade and status filters, daily review, university selection, reordering, planner setup, daily progress, study trends and latest report navigation in both languages, offline multi-tab exam conflicts and bilingual restore previews at 320 px. |
+| `npm run test:e2e` | 62 Chromium tests passed locally on bank v11, including offline step display and simulated local speech. Coverage includes filtered retries, printed advice, offline curriculum search, grade and status filters, daily review, university selection, reordering, planner setup, daily progress, study trends and latest report navigation in both languages, offline multi-tab exam conflicts and bilingual restore previews at 320 px. |
 | Android Java compile | Gradle 8.11.1 `:app:compileDebugJavaWithJavac` passed on JDK 21 with Android SDK 35. The native toolchain reported existing `flatDir` warnings and a cloud metrics diagnostic. |
 | Standalone download page | 8,621 UTF-8 bytes. Included in web and Android builds outside precache. |
 | Android APK workflow | All 3 workflows passed actionlint 1.7.7 and YAML validation. All 15 Bash steps passed syntax checks. The synchronized Android assets passed the CI packaging gate. The missing-secrets check exited 1 for a version tag and preserved the optional manual debug path. A signed Android release awaits signing credentials and a version tag. |
@@ -537,7 +537,17 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 
 - [x] Fixed a swipe issue exposed during the release checks. Inline math and clipped text could exceed the visible line by one pixel and block navigation. Keep horizontal scrolling protected in real scroll containers. Tested 32 forward and backward swipes across 16 weekly challenges in local Chromium without changing the mobile test assertions.
 
+## Worked solutions for calculation questions
+
+- [x] Add an optional worked_solution to the factory, question bank and portable packs. Show short instructions, numeric steps, fractions and the result only after revealing the answer. Retain both explanations. Use a matching local speech voice when available.
+- [x] Add nine Dari solutions to existing core questions across mathematics, physics and chemistry. Keep the current verified count and q21 hold. Generate the ten lens solutions separately from the original reviewed inputs with `node scripts/quality/export-lenses.mjs output.kankorpack`.
+- [x] Recheck all 25 physics pilot items against the two supplied textbook PDFs. Check the lens upgrade from v1 to v2 offline at 320 px, including all ten explanations and duplicate installation prevention. The original receipts remain unchanged. For other topics, the general validator checks structure and answer agreement. Independent review of each intermediate calculation remains necessary.
+- [x] Pass 833 unit tests in 89 files, the production build and 62 Chromium tests. The browser suite used port 4251 because 4173 was occupied. The speech test used a simulated voice.
+- [ ] Check pronunciation and cancellation on a physical Android device with a local Dari voice before distribution.
+
 **Next Recommended Action**
+
+Try the 14 cm and 21 cm example on an Android phone with the lens v2 pilot installed. Check that the student can explain the shared denominator of 42, then try the second distance question unaided. Keep the pilot separate from public packs pending approval.
 
 On a previously installed PWA, check the updated booklet with saved formulas and voice notes in more than one subject.
 

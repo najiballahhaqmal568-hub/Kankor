@@ -1,0 +1,74 @@
+.worked {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  padding-block: var(--space-3);
+  border-block: 1px solid var(--border);
+  min-inline-size: 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.worked-heading { flex-wrap: wrap; }
+.worked-givens { color: var(--text-2); }
+.worked ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.worked li + li { margin-block-start: var(--space-3); }
+.worked-number {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 1.65em;
+  margin-inline-end: var(--space-2);
+  background: var(--accent-bg);
+  color: var(--accent-ink);
+  border-radius: var(--radius-pill);
+  font-size: .88em;
+  font-weight: 700;
+}
+.worked-equation {
+  margin-block-start: var(--space-1);
+  padding: var(--space-2);
+  border-radius: var(--radius-control);
+  background: var(--surface-2);
+  text-align: center;
+  font-size: 1.1em;
+  font-weight: 600;
+  line-height: 1.85;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}
+.worked-fraction {
+  display: inline-flex;
+  flex-direction: column;
+  text-align: center;
+  vertical-align: middle;
+  min-inline-size: 1.15em;
+  max-inline-size: 100%;
+  line-height: 1.32;
+  margin-block: .12em;
+}
+.worked-fraction > span:not(.sr-only) { padding-inline: .18em; }
+.worked-fraction > span:first-child { border-block-end: 1.5px solid currentColor; }
+.worked-answer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  align-items: baseline;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-3);
+  background: var(--correct-bg);
+  color: var(--correct);
+  border-radius: var(--radius-control);
+}
+.worked-shortcut summary {
+  color: var(--accent-ink);
+  cursor: pointer;
+  font-weight: 650;
+  padding-block: var(--space-2);
+  min-block-size: 44px;
+}
+.worked-trap { color: var(--text-2); }
+.worked-trap strong { color: var(--text); margin-inline-end: var(--space-1); }
+.worked-listen { min-block-size: 44px; gap: var(--space-1); }

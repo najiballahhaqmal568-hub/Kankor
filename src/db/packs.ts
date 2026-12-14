@@ -1,4 +1,5 @@
 import { sha256 } from '../lib/sha256.mjs';
+import { validateWorkedSolution } from '../data/workedSolution.mjs';
 import { validateQuestionDiagram } from '../lib/sanitizeSvg.mjs';
 import { ALL_CURRICULUM_NODES, getCurriculumNode } from '../data/curriculum';
 import type { InstalledPackRecord, PackCatalog, PackManifest, PortablePackMeta, QuestionPackMeta } from '../data/packSchema';
@@ -113,6 +114,9 @@ function validateQuestions(meta: Pick<QuestionPackMeta, 'id' | 'subject'>, quest
       source_type, form_id, form_title, exam_year, exam_province, exam_round, form_question_number,
     });
     if (errors.length) throw new PackError('invalid-schema', `Invalid question source at row ${index + 1} in pack ${meta.id}: ${errors.join('، ')}`);
+    if (validateWorkedSolution(question.worked_solution, question.options).length) {
+      throw new PackError('invalid-schema', 'Invalid worked solution at question ' + question.id);
+    }
     const diagramErrors = validateQuestionDiagram(question.diagram);
     if (diagramErrors.length) throw new PackError('invalid-schema', `Invalid question diagram at row ${index + 1} in pack ${meta.id}: ${diagramErrors.join('، ')}`);
     ids.add(question.id);

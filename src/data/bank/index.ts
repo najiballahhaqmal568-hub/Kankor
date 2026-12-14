@@ -1,3 +1,4 @@
+import { validateWorkedSolution } from '../workedSolution.mjs';
 import { validateQuestionDiagram } from '../../lib/sanitizeSvg.mjs';
 import { getCurriculumNode } from '../curriculum';
 import type { Question } from '../schema';
@@ -7,7 +8,7 @@ import raw from './questions.json';
  * نسخه بانک سؤالات. هر بار که محتوای questions.json تغییر کند این عدد بالا برود
  * تا seed دوباره در IndexedDB اجرا شود (ADR-002).
  */
-export const BANK_VERSION = 10;
+export const BANK_VERSION = 11;
 
 interface QuestionsFile {
   schema_version: string;
@@ -41,6 +42,7 @@ export function validateBank(questions: Question[]): string[] {
   for (const q of questions) {
     if (seen.has(q.id)) errors.push(`شناسه تکراری: ${q.id}`);
     seen.add(q.id);
+    for (const error of validateWorkedSolution(q.worked_solution, q.options)) errors.push(`${q.id}: ${error}`);
     for (const error of validateQuestionDiagram(q.diagram)) errors.push(`${q.id}: ${error}`);
     if (q.options.length !== REQUIRED_OPTION_COUNT) {
       errors.push(`${q.id}: باید دقیقاً ${REQUIRED_OPTION_COUNT} گزینه داشته باشد (دارد: ${q.options.length})`);
