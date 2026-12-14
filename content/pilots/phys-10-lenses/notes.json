@@ -1,7 +1,7 @@
 {
   "source": "فزیک صنف دهم، چاپ ۱۳۹۸، فصل پنجم",
-  "status": "local_pilot",
-  "scope": "عدسیهٔ محدب باریک در هوا، جسم حقیقی و قدر مطلق اندازه‌ها",
+  "status": "published_pack",
+  "scope": "عدسیه‌های باریک در هوا، جسم حقیقی و تصویر حقیقی یا مجازی",
   "quoteNote": "در هر دو پاس فاصله و شکل حروف یکسان شده است. صفحۀ ۱۰۶ در تصویر نماد γ دارد. متن استخراج‌شده آن را G خوانده بود. در صفحهٔ ۱۱۹ عبارت پیش از کسر ناخوانا قطع شده است.",
   "questionRefs": {
     "phys-10-lenses-pilot-01": {
@@ -121,6 +121,90 @@
       ],
       "formulaPage": 119,
       "formula": "D = 1/f  (f in m)"
+    },
+    "phys-10-lenses-pilot-11": {
+      "patternTag": "virtual-distance",
+      "printPages": [
+        104,
+        106
+      ],
+      "pdfPages": [
+        113,
+        115
+      ],
+      "formulaPage": 106,
+      "formula": "1/p + 1/q = 1/f"
+    },
+    "phys-10-lenses-pilot-12": {
+      "patternTag": "virtual-distance",
+      "printPages": [
+        113,
+        111,
+        112
+      ],
+      "pdfPages": [
+        122,
+        120,
+        121
+      ],
+      "formulaPage": 112,
+      "formula": "1/p + 1/q = 1/f"
+    },
+    "phys-10-lenses-pilot-13": {
+      "patternTag": "virtual-height",
+      "printPages": [
+        106,
+        104
+      ],
+      "pdfPages": [
+        115,
+        113
+      ],
+      "formulaPage": 106,
+      "formula": "1/p + 1/q = 1/f ; |h′| = h |q| / p"
+    },
+    "phys-10-lenses-pilot-14": {
+      "patternTag": "virtual-height",
+      "printPages": [
+        111,
+        112,
+        113
+      ],
+      "pdfPages": [
+        120,
+        121,
+        122
+      ],
+      "formulaPage": 112,
+      "formula": "1/p + 1/q = 1/f ; |h′| = h |q| / p"
+    },
+    "phys-10-lenses-pilot-15": {
+      "patternTag": "virtual-focal",
+      "printPages": [
+        106,
+        104
+      ],
+      "pdfPages": [
+        115,
+        113
+      ],
+      "formulaPage": 106,
+      "formula": "1/p + 1/q = 1/f"
+    },
+    "phys-10-lenses-pilot-16": {
+      "patternTag": "virtual-focal",
+      "printPages": [
+        113,
+        111,
+        112
+      ],
+      "pdfPages": [
+        122,
+        120,
+        121
+      ],
+      "formulaPage": 112,
+      "formula": "1/p + 1/q = 1/f"
     }
   }
 }

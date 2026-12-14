@@ -98,5 +98,71 @@
     "reasoning_short": "۲۵ سانتی‌متر برابر با ۰٫۲۵ متر است. معکوس آن ۴ دیوپتر است.",
     "ambiguous_or_flawed": false,
     "flaw_reason": ""
+  },
+  {
+    "id": "phys-10-lenses-pilot-11",
+    "selected_index": 2,
+    "confidence": "high",
+    "textbook_quote": "معادلات 4 و 5 عبارت از معادلات عدسية محدب مىباشد.",
+    "textbook_page": "106",
+    "reasoning_short": "بررسی تقاطع امتداد دو شعاع با p=8، q=-24، f=12 به سانتی‌متر. هر دو طرف رابطهٔ −qf = p(f−q) برابر 288 است.",
+    "method": "key-blind geometric candidate check (script)",
+    "ambiguous_or_flawed": false,
+    "flaw_reason": ""
+  },
+  {
+    "id": "phys-10-lenses-pilot-12",
+    "selected_index": 0,
+    "confidence": "high",
+    "textbook_quote": "علامت منفى نشان مىدهد كه تصوير مجازى است.",
+    "textbook_page": "113",
+    "reasoning_short": "بررسی تقاطع امتداد دو شعاع با p=12، q=-8، f=-24 به سانتی‌متر. هر دو طرف رابطهٔ −qf = p(f−q) برابر -192 است.",
+    "method": "key-blind geometric candidate check (script)",
+    "ambiguous_or_flawed": false,
+    "flaw_reason": ""
+  },
+  {
+    "id": "phys-10-lenses-pilot-13",
+    "selected_index": 3,
+    "confidence": "high",
+    "textbook_quote": "همچنان بزرگنمايى عدسيه از رابطة",
+    "textbook_page": "113",
+    "reasoning_short": "از تشابه مثلث‌ها روی شعاع مرکزی، 12 × 6 = 4 × 18؛ طول تصویر 12 سانتی‌متر است.",
+    "method": "key-blind geometric candidate check (script)",
+    "ambiguous_or_flawed": false,
+    "flaw_reason": ""
+  },
+  {
+    "id": "phys-10-lenses-pilot-14",
+    "selected_index": 1,
+    "confidence": "high",
+    "textbook_quote": "همچنان بزرگنمايى عدسيه از رابطة",
+    "textbook_page": "113",
+    "reasoning_short": "از تشابه مثلث‌ها روی شعاع مرکزی، 3 × 24 = 9 × 8؛ طول تصویر 3 سانتی‌متر است.",
+    "method": "key-blind geometric candidate check (script)",
+    "ambiguous_or_flawed": false,
+    "flaw_reason": ""
+  },
+  {
+    "id": "phys-10-lenses-pilot-15",
+    "selected_index": 1,
+    "confidence": "high",
+    "textbook_quote": "تصوير بزرگتر از اصل شى، سر راسته و مجازى است",
+    "textbook_page": "104",
+    "reasoning_short": "بررسی تقاطع امتداد دو شعاع با p=10، q=-30، f=15 به سانتی‌متر. هر دو طرف رابطهٔ −qf = p(f−q) برابر 450 است.",
+    "method": "key-blind geometric candidate check (script)",
+    "ambiguous_or_flawed": false,
+    "flaw_reason": ""
+  },
+  {
+    "id": "phys-10-lenses-pilot-16",
+    "selected_index": 2,
+    "confidence": "high",
+    "textbook_quote": "تصوير آن هميشه نسبت به اصل شى كوچك، مجازى و مستقيم مىباشد",
+    "textbook_page": "111",
+    "reasoning_short": "بررسی تقاطع امتداد دو شعاع با p=18، q=-6، f=-9 به سانتی‌متر. هر دو طرف رابطهٔ −qf = p(f−q) برابر -54 است.",
+    "method": "key-blind geometric candidate check (script)",
+    "ambiguous_or_flawed": false,
+    "flaw_reason": ""
   }
 ]

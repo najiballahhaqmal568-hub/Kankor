@@ -1,3 +1,5 @@
+import { traceVirtualImage } from './virtual-rays.mjs';
+import { sha } from './evidence.mjs';
 import { describe, expect, it } from 'vitest';
 import { checkLenses } from './lenses.mjs';
 import { guardPublication, inspectItem, loadPilot, pilots, questionErrors } from './gate.mjs';
@@ -6,10 +8,10 @@ import { read } from './evidence.mjs';
 const {items, evidence, receipts} = loadPilot(pilots.find(p=>p.name==='lenses'));
 const batch = items.map(({audit,...question})=>question);
 describe('Grade 10 thin lenses',()=>{
-  it('checks all five problem types and binds the release to the reviewed texts',()=>{
+  it('checks real and virtual image problems and binds the release to the reviewed texts',()=>{
     expect(new Set(items.map(q=>evidence.get(q.id).spec.law))).toEqual(
-      new Set(['distance','height','magnification','power','focal']));
-    expect(batch).toHaveLength(10);
+      new Set(['distance','height','magnification','power','focal','virtualDistance','virtualHeight','virtualFocal']));
+    expect(batch).toHaveLength(16);
     expect(()=>guardPublication(batch)).not.toThrow();
     expect(()=>guardPublication([{...batch[0],explanation:'تغییر'}])).toThrow();
   });
@@ -21,7 +23,7 @@ describe('Grade 10 thin lenses',()=>{
     const wrong=options.map((option,i)=>({...option,correct:options[(i+1)%4].correct}));
     expect(checkLenses({...item,options:wrong},e.spec).status).toBe('hold');
   });
-  it('holds unsupported inputs, a virtual image and a changed stem',()=>{
+  it('holds unsupported inputs, an invalid real-image configuration and a changed stem',()=>{
     const q=batch[0], spec=evidence.get(q.id).spec;
     expect(checkLenses(q,{...spec,inputs:{p:14,f:21}}).status).toBe('hold');
     expect(checkLenses(q,{...spec,inputs:{p:21,f:10}}).status).toBe('hold');
@@ -48,5 +50,37 @@ describe('edited Rahnamoon exercises',()=>{
   it('keeps q21 disabled and all enabled options distinct',()=>{
     expect(core.find(t=>t.id==='rahnamoon-1405-r1-q21').verified).toBe(false);
     expect(core.filter(q=>q.verified && questionErrors(q).includes('options'))).toEqual([]);
+  });
+});
+
+describe('signed virtual images',()=>{
+  const virtual = batch.filter(q => evidence.get(q.id).spec.law.startsWith('virtual'));
+  it('holds malformed choices before tracing rays',()=>{
+    const q=virtual[0], spec=evidence.get(q.id).spec;
+    for (const options of [{}, null, [null,...q.options.slice(1)]]) {
+      expect(checkLenses({...q,options},spec).status).toBe('hold');
+    }
+  });
+  it('checks the six signed inputs from text and choices alone',()=>{
+    expect(virtual.map(q=>traceVirtualImage(q.question,q.options.map(o=>o.text))?.value))
+      .toEqual([-24,-8,12,3,15,-9]);
+  });
+  it('holds reversed distances, incorrect lens type and an object at the focus',()=>{
+    const q=virtual[0], spec=evidence.get(q.id).spec;
+    const revised=(question,inputs)=>checkLenses({...q,question},{...spec,inputs,stemSha256:sha(question)});
+    expect(revised(q.question,{p:12,f:8}).status).toBe('hold');
+    expect(revised(q.question.replace('محدب','مقعر'),spec.inputs).status).toBe('hold');
+    expect(revised(q.question.replace('۱۲','۸'),{p:8,f:8}).status).toBe('hold');
+  });
+  it('rejects changed signs in the answer and in the middle of the working',()=>{
+    const q=structuredClone(virtual[0]);
+    const key=q.options.find(o=>o.correct);
+    key.text=key.text.replace('−','');
+    expect(checkLenses(q,evidence.get(q.id).spec).status).toBe('hold');
+    const changed=structuredClone(virtual.at(-1));
+    changed.worked_solution.steps[1].math='1/f = 1/18 + 1/6';
+    expect(()=>guardPublication([changed])).toThrow();
+    const {worked_solution,...stripped}=virtual[0];
+    expect(()=>guardPublication([stripped])).toThrow();
   });
 });

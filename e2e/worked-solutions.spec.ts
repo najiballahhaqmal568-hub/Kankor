@@ -38,7 +38,7 @@ test('offline lens steps stay hidden until grading, keep both explanations and s
     mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify(pack)),
   });
-  await expect(page.getByText(/عدسیه‌های باریک با ۱۰ سؤال نصب شد/).first()).toBeVisible();
+  await expect(page.getByText(/عدسیه‌های باریک با ۱۶ سؤال نصب شد/).first()).toBeVisible();
   await page.reload();
   await expect(page.locator('#packs .pack-row').filter({ hasText: 'عدسیه‌های باریک' })).toBeVisible();
   const params = new URLSearchParams({
@@ -46,13 +46,13 @@ test('offline lens steps stay hidden until grading, keep both explanations and s
     grade: '10',
     topic: pack.questions[0].topic,
     practice: '1',
-    count: '13',
+    count: '19',
   });
   await page.goto('/#/bank?' + params);
   const stem = page.locator('.question-stem');
   const worked = page.locator('.worked');
   const heard = page.locator('body[data-spoken]');
-  for (let i = 0; i < 13; i++) {
+  for (let i = 0; i < 19; i++) {
     const text = await stem.innerText();
     const q = pack.questions.find((item) => text.includes(item.question));
     await expect(worked).toHaveCount(0);
@@ -69,7 +69,8 @@ test('offline lens steps stay hidden until grading, keep both explanations and s
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
       await worked.locator('.worked-listen').click();
       await expect(heard).toHaveAttribute('data-spoken', q.worked_solution.narration);
-      await page.goto('/#/settings');
+      await page.getByRole('button', { name: /بعدی/ }).last().click();
+      await expect(stem).not.toHaveText(text);
       await expect(heard).toHaveCount(0);
       return;
     }

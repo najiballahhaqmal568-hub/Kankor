@@ -71,9 +71,9 @@ describe('optional numeric steps', () => {
     }
   });
 
-  it('recomputes all ten lenses and shows the common denominator for 14 and 21', () => {
+  it('recomputes all lens questions and shows the common denominator for 14 and 21', () => {
     const specs = read('content/knowledge/lenses-checks.json');
-    expect(pack.questions).toHaveLength(10);
+    expect(pack.questions).toHaveLength(16);
     expect(pack.sha256).toBe(digest(pack.questions));
     for (const q of pack.questions) {
       expect(checkLenses(q, specs[q.id]).status).toBe('pass');
