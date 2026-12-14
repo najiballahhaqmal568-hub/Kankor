@@ -85,7 +85,11 @@ export function resolveQuarantineItem(item, input, now = Date.now) {
       : { text: edited?.text ?? option.text, correct: false, why_wrong: reason };
   });
   const { question, errors } = normalizeQuestion({
-    ...candidate, options, explanation: decision.explanation ?? candidate.explanation, verified: true,
+    ...candidate, options,
+    // Any answer or wording edit invalidates the worked steps supplied with the original.
+    worked_solution: decision.options || decision.explanation || correct !== item.audit.pass1_index
+      ? undefined : candidate.worked_solution,
+    explanation: decision.explanation ?? candidate.explanation, verified: true,
   });
   const sanity = question ? runSanityChecks(question) : [];
   if (!question || sanity.length) throw new Error([...errors, ...sanity].join('، '));

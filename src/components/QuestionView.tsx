@@ -12,6 +12,7 @@ import { haptics } from '../lib/haptics';
 import { useAnnouncer } from './LiveAnnouncer';
 import { selectEliminatedOptionIndices } from '../logic/hintLadder';
 import HintLadder, { type HintControls } from './HintLadder';
+import WorkedSolutionView from './WorkedSolutionView';
 import VoiceNoteControl from './VoiceNoteControl';
 
 interface Props {
@@ -201,6 +202,9 @@ export default function QuestionView({
                 <MathText text={chosenReason?.trim() ? chosenReason : t('question.noWrongReason')} />
               </p>
             </div>
+          )}
+          {question.worked_solution && (
+            <WorkedSolutionView key={question.id} solution={question.worked_solution} language={question.language} />
           )}
           {wasWrong && mistakeFeedback}
           {wasWrong && <VoiceNoteControl key={question.id} questionId={question.id} />}

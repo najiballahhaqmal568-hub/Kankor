@@ -1,3 +1,5 @@
+import { validateWorkedSolution } from '../../src/data/workedSolution.mjs';
+import { lensSolution } from './lens-steps.mjs';
 import { checkLenses } from './lenses.mjs';
 import { read, digest, normalize, verifyCitations } from './evidence.mjs';
 import { checkMechanics } from './mechanics.mjs';
@@ -12,6 +14,7 @@ export function questionErrors(q) {
       q.options.length !== 4 || q.options.filter(o => o?.correct === true).length !== 1 ||
       q.options.some(o => !nonempty(o?.text) || typeof o.correct !== 'boolean' ||
         !nonempty(o.correct ? o.why_correct : o.why_wrong))) return ['invalid'];
+  if (validateWorkedSolution(q.worked_solution, q.options).length) errors.push('worked_solution');
   if (new Set(q.options.map(o => normalize(o.text))).size !== 4) errors.push('options');
   if ([q.question, ...q.options.map(o => o.text)].some(t => /افتاده در فایل|\[نامشخص\]|\[حذف شده\]|TODO|\uFFFD/u.test(t))) errors.push('missing');
   return errors;
@@ -135,6 +138,10 @@ export function guardPublication(additions) {
     const item = items.find(t=>t.id === q.id);
     if (item) {
       const {audit, ...approved} = item;
+      // Only accept the exact derivation of the original, receipt-bound inputs.
+      if (config.name === 'lenses' && q.worked_solution !== undefined) {
+        approved.worked_solution = lensSolution(evidence.get(q.id).spec);
+      }
       if (digest(q) === digest(approved) &&
           inspectItem(item,evidence.get(q.id),receipts[q.id]).status === 'eligible') continue;
     }
