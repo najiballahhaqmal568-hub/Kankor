@@ -44,7 +44,10 @@ function blocked(stage: HTMLElement): boolean {
 
 function hasHorizontalOverflow(origin: Element): boolean {
   for (let element: Element | null = origin; element; element = element.parentElement) {
-    if (element.scrollWidth > element.clientWidth) return true;
+    // Inline formulas can overhang the line by a pixel without a scrollable area.
+    if (!element.clientWidth || element.scrollWidth <= element.clientWidth) continue;
+    const { overflowX } = getComputedStyle(element);
+    if (overflowX !== 'visible' && overflowX !== 'clip' && overflowX !== 'hidden') return true;
   }
   return false;
 }

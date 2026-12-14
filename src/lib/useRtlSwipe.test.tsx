@@ -82,6 +82,20 @@ it('ignores vertical, short, interactive and horizontally scrollable gestures', 
   expect(previous).not.toHaveBeenCalled();
 });
 
+it('allows swiping on inline math with rounding overflow but respects even a small scroll range', async () => {
+  await act(async () => root.render(<Stage />));
+  const inline = host.querySelector('#formula')!;
+  Object.defineProperties(inline, { scrollWidth: { value: 48 }, clientWidth: { value: 0 } });
+  const line = host.querySelector<HTMLElement>('#overflow')!;
+  Object.defineProperties(line, { scrollWidth: { value: 297 }, clientWidth: { value: 296 } });
+  line.style.overflowX = 'visible';
+  await swipe('formula', 80);
+  expect(next).toHaveBeenCalledTimes(1);
+  line.style.overflowX = 'auto';
+  await swipe('formula', 80);
+  expect(next).toHaveBeenCalledTimes(1);
+});
+
 it('checks the disabled setting and blocks a gesture if a dialog opens before the swipe ends', async () => {
   await act(async () => root.render(<Stage disabled />));
   await swipe('text', 90, 0);
