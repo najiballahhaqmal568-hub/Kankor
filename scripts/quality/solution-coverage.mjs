@@ -5,8 +5,6 @@ import { questionErrors } from './gate.mjs';
 
 // A hold prevents new guidance. It does not change an inherited answer key or its rollout state.
 export const holds = {
-  q50: 'Check the stated count of essential amino acids and the classification convention.',
-  'r1-q50': 'Check the count and age dependence against the actual textbook.',
   q51: 'Physical state depends on temperature and molecular structure.',
   'r1-q51': 'Check the temperature, isomer and boundary at 16 carbon atoms.',
   q53: 'Check whether the named sugar class covers the full wording.',
