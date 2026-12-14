@@ -116,17 +116,17 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 
 | Marker | Observed value |
 |---|---|
-| `BANK_VERSION` | 15 |
-| Question bank | 116 total, 115 enabled by the existing verification flags. 53 numerical guides, 51 verbal guides and 11 pending upgrades. |
+| `BANK_VERSION` | 16 |
+| Question bank | 116 total, 115 enabled by the existing verification flags. 55 numerical guides, 51 verbal guides and 9 pending upgrades. |
 | Curriculum | 155 nodes |
 | Distinct bank topics | 44, down from 75 before remapping |
 | Ingest Gates #3 and #4 | Curriculum validation and normalized/near-duplicate stem checks active |
 | Dexie and external pack manifest | Dexie v9 and progress backup v3. Voice notes stay outside JSON. Manifest schema 1 with SHA-256 and exact byte sizes. `history-001` v9 contains 312 questions in 454,969 bytes. Physics adds phys-10-lenses v3 (16 questions, 47,921 bytes) and phys-11-newton v3 (15 questions, 39,620 bytes). The manifest and all three shards stay outside precache. |
 | Wayfinder Ticket 004 | Closed |
-| `npm run test` | v15 passed 906 tests across 93 files, 0 failures |
-| `npm run build` | v15 production PWA passed, 258 modules, 0 errors, 0 chunk-size warnings. Workbox precaches 48 entries (2,061.54 KiB). `packs/**` and `download.html` stay outside precache. Production assets exclude DevFactory. |
+| `npm run test` | v16 passed 912 tests across 94 files, 0 failures |
+| `npm run build` | v16 production PWA passed, 258 modules, 0 errors, 0 chunk-size warnings. Workbox precaches 48 entries (2,070.06 KiB). `packs/**` and `download.html` stay outside precache. Production assets exclude DevFactory. |
 | `npm run cap:sync` | Default Android build and sync passed with 0 errors and 0 chunk-size warnings. The package check verified the landing page byte-for-byte, the History shard and SHA-256 manifest, and the absence of DevFactory and Workbox. Stage 2B separately verified slim packaging. |
-| `npm run test:e2e` | 68 of 68 tests passed on v15 in Chrome at 320 px with Web Share disabled for the PNG fallback. Coverage includes offline forms, profiles, practice and report feedback, simulated local voices, saved notes and both languages. |
+| `npm run test:e2e` | v16 passed all 5 targeted offline solution tests. The last full local run passed 68 of 68 tests on v15 in Chrome at 320 px with Web Share disabled for the PNG fallback. Coverage includes offline forms, profiles, practice and report feedback, simulated local voices, saved notes and both languages. |
 | Android Java compile | Gradle 8.11.1 `:app:compileDebugJavaWithJavac` passed on JDK 21 with Android SDK 35. The native toolchain reported existing `flatDir` warnings and a cloud metrics diagnostic. |
 | Standalone download page | 8,621 UTF-8 bytes. Included in web and Android builds outside precache. |
 | Android APK workflow | All 3 workflows passed actionlint 1.7.7 and YAML validation. All 15 Bash steps passed syntax checks. The synchronized Android assets passed the CI packaging gate. The missing-secrets check exited 1 for a version tag and preserved the optional manual debug path. A signed Android release awaits signing credentials and a version tag. |
@@ -589,11 +589,21 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 - [x] v15 coverage checks counted 104 guided core questions out of 115. With optional packs, 84 questions have calculations, 51 have verbal steps, 312 use their existing History explanation and 11 await review. All 31 physics pilot questions passed the quality audit. Legacy core and History questions retain their separate review status.
 - [x] v15 production build transformed 258 modules with 0 errors and precached 48 entries (2,061.54 KiB). All 68 browser tests passed at 320 px with Web Share disabled for the download fallback.
 - [x] v15 passed 906 of 906 tests across 93 files. The upgrade test now mirrors production filtering and asserts that r1-q21 is absent. Earlier concurrent checks hit search and database timeouts. The complete suite passed separately with four workers and unchanged time limits.
+- [x] [PR #14](https://github.com/najiballahhaqmal568-hub/Kankor/pull/14) passed the [build and mobile checks](https://github.com/najiballahhaqmal568-hub/Kankor/actions/runs/49296338281) and merged as `9972814`. The fetched tree matches the 25-file release projection over `5d89d2f`. Windows handoff and review materials remain local.
+- [x] [Pages deployment](https://github.com/najiballahhaqmal568-hub/Kankor/actions/runs/49297170487) succeeded after retrying the failed artifact lookup. The [Android debug build](https://github.com/najiballahhaqmal568-hub/Kankor/actions/runs/49297170567) passed. Signed release publication remains deferred.
+- [x] Verified the [live PWA](https://najiballahhaqmal568-hub.github.io/Kankor/) in two isolated 320 px Chrome profiles offline. All 115 enabled stems, options, explanations and guides matched the release in both profiles. A new wrong q64 selection showed both explanations. The first early reload of the older profile still showed v11. After activation and reopening, v15 retained the original recorded q64 grade and draft, and resumed with the corrected answer and all four steps.
 - [ ] Fresh PDF text extraction was unavailable because Windows lacks `pdftotext`. Indexed text and visual page checks were available. Real Android pronunciation and native sharing remain device checks.
+
+## Chemistry corrections · bank v16
+
+- [x] Checked both q49 variants against an independent blind solve and [scientific evidence](SOLUTION-COVERAGE.md#chemistry-corrections-in-v16). The original keys assigned +4 to Fe. In the disulfide model it remains +2. The adapted questions explicitly use a hypothetical equation. The third option, S, replaces Fe in both keys. Reviewed six steps per question, distractors and narration separately.
+- [x] Compared the bank with v15. Only the two q49 records changed. Original sources and optional packs remain intact. Of 458 enabled questions, 86 have numerical steps, 51 have verbal steps, 312 History questions retain their existing explanations and nine upgrades are pending. No new textbook or Gemini endorsement is claimed.
+
+- [x] v16 passed 912 tests in 94 files with 0 failures after correcting the test for the second source format. Production build passed with 258 modules, 0 errors and 48 precache entries (2,070.06 KiB). All 5 targeted browser tests passed. In a separate 320 px offline check all 115 enabled records matched, and selecting Fe in both q49 variants displayed both explanation panels, S and six steps.
 
 **Next Recommended Action**
 
-Resolve the 11 held upgrades, starting with both q49 chemistry variants. Check the disulfide group and the reaction assumptions against available sources. Compare independent answers before reviewing proposed steps and distractors. Keep r1-q21 disabled. See [the coverage log](SOLUTION-COVERAGE.md) for the evidence limits and queue.
+Review the two q50 variants for the age group and convention used to classify essential amino acids. Six chemistry and three biology upgrades remain pending. Keep r1-q21 disabled. See [the coverage log](SOLUTION-COVERAGE.md) for evidence limits and the remaining queue.
 
 
 On two student phones with the same installed packs, exchange a challenge and a class file offline and compare the question order.

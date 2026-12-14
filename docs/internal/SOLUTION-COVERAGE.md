@@ -1,4 +1,4 @@
-# Solution coverage · core v15
+# Solution coverage · core v16
 
 2026-12-14 · Baseline bank v11 at `5d89d2f`. See [STATE.md](STATE.md) for batch checks.
 
@@ -6,17 +6,17 @@
 
 The unit is a distinct question ID. Two variants with the same mathematical answer still have separate records. Count only the core JSON and the packs in the public manifest. The source History pack, factory reports, pending submissions and sample pages are not additional installed questions. All 458 enabled records have the general explanation, the correct option reason and the three wrong-option reasons. That checks presence only.
 
-| Content | Enabled | v11 numerical | v15 numerical | New verbal steps | Existing explanation read aloud | Held upgrades |
+| Content | Enabled | v11 numerical | v16 numerical | New verbal steps | Existing explanation read aloud | Held upgrades |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Core math | 64 | 4 | 39 | 25 | 0 | 0 |
 | Core physics | 15 | 4 | 10 | 5 | 0 | 0 |
-| Core chemistry | 23 | 1 | 4 | 11 | 0 | 8 |
+| Core chemistry | 23 | 1 | 6 | 11 | 0 | 6 |
 | Core biology | 13 | 0 | 0 | 10 | 0 | 3 |
-| **Core** | **115** | **9** | **53** | **51** | **0** | **11** |
+| **Core** | **115** | **9** | **55** | **51** | **0** | **9** |
 | Newton v3 | 15 | 15 | 15 | 0 | 0 | 0 |
 | Thin lenses v3 | 16 | 16 | 16 | 0 | 0 | 0 |
 | History v9 | 312 | 0 | 0 | 0 | 312 | 0 |
-| **All packs installed** | **458** | **40** | **84** | **51** | **312** | **11** |
+| **All packs installed** | **458** | **40** | **86** | **51** | **312** | **9** |
 
 The 459th record, `rahnamoon-1405-r1-q21`, remains disabled. All question bodies are Dari. Dari and Pashto interface labels follow the app setting. Speech follows the question language and requires a compatible local voice. No audio is generated online. History plays its existing explanation. Its questions have no new authored calculation or reasoning chain.
 
@@ -50,8 +50,14 @@ Physics formula checks used the hash-matched local books in the source catalog. 
 
 Additional background checks used [OpenStax on magnetic poles](https://openstax.org/books/college-physics/pages/22-1-magnets), [NHGRI on the rediscovery of Mendel's work](https://www.genome.gov/25520238/online-education-kit-1900-rediscovery-of-mendels-work), [OpenStax on glycolysis](https://openstax.org/books/anatomy-and-physiology/pages/24-2-carbohydrate-metabolism) and [OpenStax on pituitary hormone release](https://openstax.org/books/anatomy-and-physiology-2e/pages/17-3-the-pituitary-gland-and-hypothalamus). These checks confer no Afghan textbook attribution.
 
+## Chemistry corrections in v16
+
+The two q49 source keys selected Fe. A blind solve of both originals gave S. In pyrite the [disulfide group carries a total charge of −2](https://pubs.usgs.gov/wsp/1459c/report.pdf#page=14), giving each sulfur an oxidation number of −1. In the formal equation FeS₂ + 2HCl → FeCl₂ + S + H₂S, Fe stays at +2. One sulfur gains an electron in the oxidation-number accounting and the other loses one. The reduced sulfur is the one in H₂S. Both adapted questions therefore select the third option.
+
+The stems explicitly make this a hypothetical exercise because [pyrite resists dissolution in hydrochloric acid](https://pubs.usgs.gov/bul/1170/report.pdf#page=56). The original sources remain unchanged. No Afghan chemistry textbook page, quotation or Gemini verdict is claimed for these items.
+
 ## Review queue
 
-The 11 holds apply to additions only. Their inherited grading keys remain live. The exact reason for each is in the coverage script. Review both q49 variants first. Then examine q50 and q51 in both versions, q53, q71, q79, r1-q44 and r1-q46. Keep the original key distinct from the independently derived result. Require the missing source or a clarified stem before resolving uncertainty. Old independent questions cannot be marked as newly verified pilot releases.
+The 9 holds apply to additions only. Their inherited grading keys remain live. The exact reason for each is in the coverage script. Examine q50 and q51 in both versions, q53, q71, q79, r1-q44 and r1-q46. Keep the original key distinct from the independently derived result. Require the missing source or a clarified stem before resolving uncertainty. Old independent questions cannot be marked as newly verified pilot releases.
 
 Use a new conversation for each blind review. Keep critique files out of blind review. Require exact IDs and zero-based indices or a declared ambiguity. A null reference is a missing source. Resolve conflicts by checking the original evidence, then review explanations, every distractor, signs and narration separately before publication. Do not feed review responses directly into the publishing pipeline.
