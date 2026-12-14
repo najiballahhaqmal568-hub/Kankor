@@ -562,8 +562,10 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 **2026-12-14 · Thin lenses v3**
 
 - [x] Preserve the first ten exercises and add six paired convex and concave lens exercises. Show signed distances, positive image sizes and signed focal lengths with numerical steps and narration.
-- [x] Check every new key against a separate deterministic ray or similar-triangles calculation using only the stem and options. Verify the printed page evidence from grade 10. This pass has no external model or teacher sign-off. The two PDF audits found 31 eligible physics exercises. Keep Rahnamoon q21 disabled.
+- [x] Check every new key against a separate deterministic ray or similar-triangles calculation using only the stem and options. Verify the printed page evidence from grade 10. The two PDF audits found 31 eligible physics exercises. Keep Rahnamoon q21 disabled.
 - [x] Upgrade v2 offline without duplicates and inspect all 16 items at 320 px. Check cancellation on next with simulated speech. A physical Android voice remains untested.
+- [x] Confirm the deployed manifest and SHA-256 for all three packs at 56bf0a0. Download both physics packs from Pages, reload offline and verify both explanations across all 16 lens exercises at 320 px. Simulated speech passed the negative acceleration and next-question check for Newton.
+- [x] Record the owner-supplied Gemini review of lens items 11–16 separately in the pilot README. All six keys agree with the returned indices and exact arithmetic. Compare pages 106 and 113 visually. This covers the questions and answers only. No teacher reviewed them. Local checks passed with 846 unit tests in 90 files, 63 Chromium tests and 47 precache entries (1,990.46 KiB).
 
 **Next Recommended Action**
 
