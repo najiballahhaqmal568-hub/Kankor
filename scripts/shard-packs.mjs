@@ -78,7 +78,7 @@ function readSource(file, subject, ids, duplicates) {
   });
 }
 
-function main() {
+async function main() {
   if (process.argv.length > 2) throw new Error('Usage: node scripts/shard-packs.mjs');
   if (!existsSync(sourceDir)) {
     console.log('No content/packs directory. The published manifest is unchanged.');
@@ -101,6 +101,24 @@ function main() {
     shards.push(...shardQuestionsIntoPacks(subject, readSource(file, subject, ids, duplicates)));
   }
 
+  // Reuse portable pack IDs so an offline import can be upgraded in place.
+  // Load only in the CLI: the factory itself imports getPackSubjectSlug.
+  const { buildLensPack, buildNewtonPack } = await import('./quality/physics-packs.mjs');
+  for (const build of [buildLensPack, buildNewtonPack]) {
+    const { pack, questions } = build();
+    for (const q of questions) {
+      if (ids.has(q.id) || duplicates.find(q)) throw Error('Duplicate physics question: ' + q.id);
+      ids.add(q.id);
+      duplicates.add(q);
+    }
+    const { kind, ...labels } = pack;
+    const bytes = Buffer.from(serialize(questions), 'utf8');
+    shards.push({ questions, meta: {
+      ...labels, sizeBytes: bytes.length, byteSize: bytes.length,
+      sha256: sha256Sync(bytes), url: 'packs/' + pack.id + '.json', bundled: false,
+    } });
+  }
+
   const previous = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : { packs: [] };
   const byId = new Map(previous.packs.map((meta) => [meta.id, meta]));
   const output = shards.map(({ meta, questions }) => {
@@ -108,7 +126,12 @@ function main() {
     const body = serialize(questions);
     const old = byId.get(meta.id);
     const changed = !existsSync(file) || readFileSync(file, 'utf8') !== body;
-    return { meta: { ...meta, version: old ? old.version + Number(changed) : meta.version }, file, body, changed };
+    if (!meta.shardIndex && old && (meta.version < old.version ||
+        (meta.version === old.version && meta.sha256 !== old.sha256))) {
+      throw Error('Bump the portable pack version before publishing changes: ' + meta.id);
+    }
+    const version = meta.shardIndex && old ? old.version + Number(changed) : meta.version;
+    return { meta: { ...meta, version }, file, body, changed };
   });
   const packs = output.map(({ meta }) => meta);
   if (output.every(({ changed }) => !changed) && JSON.stringify(previous.packs) === JSON.stringify(packs)) {
@@ -130,10 +153,8 @@ function main() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  try {
-    main();
-  } catch (error) {
+  main().catch(error => {
     console.error(error.message);
     process.exitCode = 1;
-  }
+  });
 }

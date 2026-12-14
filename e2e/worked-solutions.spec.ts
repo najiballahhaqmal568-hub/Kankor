@@ -79,3 +79,27 @@ test('offline lens steps stay hidden until grading, keep both explanations and s
   }
   throw new Error('No installed lens question found');
 });
+
+test('both physics downloads survive offline reload and reveal Newton steps after answering', async ({ page, context }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'رد شدن', exact: true }).click();
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await page.goto('/#/settings#packs');
+  const rows = page.locator('#packs .pack-row');
+  const titles = ['قوه و قوانین نیوتن', 'عدسیه‌های باریک'];
+  for (const title of titles) {
+    const row = rows.filter({ hasText: title });
+    await row.locator('button.btn-primary').click();
+    await expect(row).toContainText('نصب‌شده');
+  }
+  await context.setOffline(true);
+  await page.reload();
+  for (const title of titles) await expect(rows.filter({hasText:title})).toContainText('نصب‌شده');
+  const params = new URLSearchParams({subject:'فزیک',grade:'11',topic:titles[0],practice:'1',count:'15'});
+  await page.goto('/#/bank?' + params);
+  await expect(page.locator('.worked')).toHaveCount(0);
+  await page.locator('.question-view .option').first().click();
+  await expect(page.locator('.worked-answer')).toBeVisible();
+  await expect(page.locator('.worked-trap')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});

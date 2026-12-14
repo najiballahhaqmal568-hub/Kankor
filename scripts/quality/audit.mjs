@@ -1,7 +1,7 @@
 import { readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { read, digest, normalize, root, extractPages } from './evidence.mjs';
-import { sources, pilots, inspectItem, loadPilot, validCard, questionErrors } from './gate.mjs';
+import { sources, pilots, solutionForPilot, inspectItem, loadPilot, validCard, questionErrors } from './gate.mjs';
 import { renderDashboard } from './dashboard.mjs';
 
 const args = process.argv.slice(2);
@@ -12,8 +12,14 @@ const numbers = new Intl.NumberFormat('fa-AF',{numberingSystem:'arabext'});
 const summary = {};
 const nf = i => numbers.format(i);
 const checkedPdfs = [];
+const published = read('public/packs/manifest.json').packs;
 for (const config of pilots) {
   const {items,cards,source,evidence,receipts} = loadPilot(config);
+  const meta = published.find(p => p.id === config.batch);
+  const installed = meta ? read('public/' + meta.url) : [];
+  if (meta && (installed.length !== items.length || meta.verifiedCount !== items.length)) {
+    throw Error('Incomplete published physics pack: ' + config.batch);
+  }
   const pdf = arg(config.pdfFlag);
   if (args.includes(config.pdfFlag) && (!pdf || pdf.startsWith('--'))) throw Error('مسیر کتاب را بدهید.');
   const pages = pdf ? extractPages(resolve(pdf),source) : null;
@@ -25,7 +31,16 @@ for (const config of pilots) {
     const ref = evidence.get(id).reference;
     if (ref?.formula) result.checks['فورمول صفحهٔ '+nf(ref.formulaPage)] = ref.formula;
     result.checks['الگو'] = ref?.patternTag ?? 'نامعلوم';
-    rows.push({id,question,subject,topic,group:'pilot',active:false,...result});
+    const publicItem = installed.find(q => q.id === id);
+    if (meta) {
+      const { audit, ...expected } = item;
+      expected.worked_solution = solutionForPilot(config,id,evidence.get(id).spec);
+      if (!publicItem || digest(publicItem) !== digest(expected)) {
+        result.reasons.push('stale');
+        result.status = 'quarantine';
+      }
+    }
+    rows.push({id,question,subject,topic,group:'pilot',active:publicItem?.verified === true,...result});
   }
   for (const item of cards) {
     const e = evidence.get(item.id);

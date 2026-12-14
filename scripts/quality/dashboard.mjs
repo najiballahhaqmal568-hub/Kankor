@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 const groups = {
   core: 'بانک پایه',
   pack: 'بسته‌های نشرشده',
-  pilot: 'سؤال‌های آزمایشی',
+  pilot: 'بسته‌های فزیک',
   lesson: 'خلاصه‌های درس',
 };
 
@@ -42,7 +42,7 @@ function groupCard(group, rows) {
     counts[row.status] += 1;
     if (row.active) activeCount += 1;
   }
-  const hasLegacyStatus = group === 'core' || group === 'pack';
+  const hasLegacyStatus = group !== 'lesson';
   return `<section class="card summary-card ${group === 'pilot' ? 'pilot' : ''}">
     <div class="summary-title"><h3>${groups[group]}</h3><strong>${number.format(rows.length)}</strong></div>
     ${hasLegacyStatus ? `<p class="legacy-count"><span class="dot"></span> ${number.format(activeCount)} مورد فعال در اپ</p>` : ''}
@@ -52,7 +52,7 @@ function groupCard(group, rows) {
 }
 
 function rowCard(row, reasonIndex) {
-  const legacy = row.group === 'core' || row.group === 'pack';
+  const legacy = row.group !== 'lesson';
   const checks = Object.entries(row.checks);
   return `<li class="card row" data-group="${escapeHtml(row.group)}" data-status="${escapeHtml(row.status)}" data-subject="${escapeHtml(row.subject)}">
     <details>
@@ -263,7 +263,7 @@ export function renderDashboard({ sources, rows, registry }) {
   <main class="wrap">
     <section id="overview" aria-labelledby="overview-heading">
       <h2 id="overview-heading">خلاصهٔ بررسی</h2>
-      <p class="caption">«فعال در اپ» وضعیت بانک و بسته‌های فعلی است. «واجد شرایط» نتیجهٔ بررسی کیفیت است. نشر سؤال‌های آزمایشی تصمیم جداگانهٔ مالک است. «نیازمند بازبینی» به معنی نادرست بودن جواب نیست. داوری‌ها با هوش مصنوعی انجام شده‌اند و تأیید استاد ندارند.</p>
+      <p class="caption">«فعال در اپ» وضعیت بانک و بسته‌های فعلی است. «واجد شرایط» نتیجهٔ بررسی کیفیت است. بسته‌های فزیک برای دانلود اختیاری‌اند. «نیازمند بازبینی» به معنی نادرست بودن جواب نیست. داوری‌ها با هوش مصنوعی انجام شده‌اند و تأیید استاد ندارند.</p>
       <div class="grid">${Object.keys(groups).map((group) => groupCard(group, rows.filter((row) => row.group === group))).join('')}</div>
     </section>
     <section id="items" aria-labelledby="items-heading">

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-10T15:55:36.423Z",
+  "generatedAt": "2026-12-14T02:08:02.836Z",
   "packs": [
     {
       "id": "history-001",
@@ -12,10 +12,38 @@
       "questionCount": 312,
       "verifiedCount": 312,
       "sizeBytes": 454969,
-      "url": "packs/history-001.json",
-      "bundled": false,
       "byteSize": 454969,
-      "sha256": "9db59c3be012e8c7c6a46581b4428108abf38b0e34237a5fd9ea0e7f0ad4244d"
+      "sha256": "9db59c3be012e8c7c6a46581b4428108abf38b0e34237a5fd9ea0e7f0ad4244d",
+      "url": "packs/history-001.json",
+      "bundled": false
+    },
+    {
+      "id": "phys-10-lenses",
+      "subject": "فزیک",
+      "titleDari": "عدسیه‌های باریک",
+      "titlePashto": "نرۍ عدسیې",
+      "version": 2,
+      "questionCount": 10,
+      "verifiedCount": 10,
+      "sizeBytes": 31370,
+      "byteSize": 31370,
+      "sha256": "9a204083eb19a7c4d81aa993748aaa9f81a7197414609e0b74154c775eed2eb8",
+      "url": "packs/phys-10-lenses.json",
+      "bundled": false
+    },
+    {
+      "id": "phys-11-newton",
+      "subject": "فزیک",
+      "titleDari": "قوه و قوانین نیوتن",
+      "titlePashto": "قوه او د نیوټن قوانین",
+      "version": 3,
+      "questionCount": 15,
+      "verifiedCount": 15,
+      "sizeBytes": 39620,
+      "byteSize": 39620,
+      "sha256": "0a5540ab2b043801c3c2ae1339cbafedb3983b5c5efdfcfaace14da81035aed8",
+      "url": "packs/phys-11-newton.json",
+      "bundled": false
     }
   ]
 }
