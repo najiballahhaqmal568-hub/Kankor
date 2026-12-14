@@ -18,11 +18,25 @@ export default function CalcExercise({ question, selection, onAnswer, compact = 
   const feedbackHeading = useRef<HTMLHeadingElement>(null);
   const revealed = selection !== undefined;
   const selected = revealed ? question.options[selection] : undefined;
+  const correct = question.options.find(option => option.correct);
   const otherTraps = question.options.filter((option) => !option.correct && option !== selected);
   const Prompt = compact ? 'h3' : 'h2';
 
   useEffect(() => {
-    if (revealed) feedbackHeading.current?.focus();
+    const heading = feedbackHeading.current;
+    if (!revealed || !heading) return;
+    const dock = heading.closest('.calc-session')?.querySelector('.study-dock');
+    if (!dock) {
+      heading.focus();
+      return;
+    }
+    heading.focus({ preventScroll: true });
+    const solution = heading.closest('.explanation-callout');
+    if (!solution) return;
+    const last = solution.parentElement?.querySelector('.is-wrong-selected') ?? solution;
+    if (last.getBoundingClientRect().bottom > dock.getBoundingClientRect().top) {
+      solution.scrollIntoView?.({ block: 'start' });
+    }
   }, [revealed]);
 
   return <>
@@ -44,13 +58,21 @@ export default function CalcExercise({ question, selection, onAnswer, compact = 
     {revealed && (
       <div className="explanations calc-feedback">
         <section className="explanation-callout">
-          <h3 ref={feedbackHeading} tabIndex={-1}>{t('calc.shortcut')}</h3>
+          <div className="row spread">
+            <h3 ref={feedbackHeading} tabIndex={-1}>{t('calc.shortcut')}</h3>
+            {!compact && correct && <strong className="calc-value">
+              <span className="sr-only">{t('report.correctAnswers')} </span><Formula text={correct.text} />
+            </strong>}
+          </div>
           <p><MathText text={t(question.shortcutKey, question.shortcutParams)} /></p>
           {question.shortcutExpression && <p><Formula text={question.shortcutExpression} /></p>}
         </section>
         {!!selected?.whyWrongKey && (
           <section className="explanation is-wrong-selected">
-            <h3>{t('calc.trap')}</h3>
+            <div className="row spread">
+              <h3>{t('calc.trap')}</h3>
+              {!compact && <strong className="calc-value"><Formula text={selected.text} /></strong>}
+            </div>
             <p><MathText text={t(selected.whyWrongKey, selected.whyWrongParams)} /></p>
           </section>
         )}
