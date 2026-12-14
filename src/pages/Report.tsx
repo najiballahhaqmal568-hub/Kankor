@@ -35,6 +35,7 @@ import { matchesPlanDiagnostic, readPlanDraft } from '../lib/planDraft';
 
 import { ReportHero, ReportSnapshot } from '../components/ReportSummary';
 import { reportSummary } from '../logic/reportSummary';
+import { getCorrectIndex } from '../data/schema';
 
 function ReportFold({ title, children }: { title: string; children: ReactNode }) {
   return <details className="report-fold inset-group">
@@ -170,6 +171,8 @@ export default function Report() {
             const q = getQuestion(qid);
             if (!q) return null;
             const rec = answerMap.get(qid);
+            // Historical grades stay as recorded; the teaching panels use today's key.
+            const keyChanged = rec?.selectedIndex != null && rec.correct !== (rec.selectedIndex === getCorrectIndex(q));
             const reviewError = errors.get(qid);
             const open = expandedQuestion === qid;
             return (
@@ -179,7 +182,7 @@ export default function Report() {
                   <span>
                     <span className="bank-stem"><MathText text={q.question} /></span>
                     <span className="quiet-meta num-tabular">
-                      {faNum(i + 1)} · {rec?.selectedIndex == null ? t('study.map.unanswered')
+                      {faNum(i + 1)} · {keyChanged ? t('report.keyUpdatedLabel') : rec?.selectedIndex == null ? t('study.map.unanswered')
                         : t(rec.correct ? 'report.correctAnswers' : 'report.incorrect')}
                     </span>
                   </span>
@@ -187,6 +190,7 @@ export default function Report() {
                 </button>
                 {open && (
                   <div className="report-question-body">
+                    {keyChanged && <p className="small muted" role="status">{t('report.keyUpdatedNotice')}</p>}
                     <QuestionView
                       allowReporting
                       question={q}
@@ -197,7 +201,7 @@ export default function Report() {
                       inReviewQueue={ids.has(qid)}
                       addingToReview={pending.has(qid)}
                       onAddToReview={() => addToReview(q)}
-                      mistakeFeedback={rec && isWrongAnswer(rec) && <MistakeCausePicker answer={rec} question={q} />}
+                      mistakeFeedback={rec && !keyChanged && isWrongAnswer(rec) && <MistakeCausePicker answer={rec} question={q} />}
                     />
                     <LiveQuestionBookmarkNote key={qid} questionId={qid} />
                     {reviewError && <p className="small muted" role="alert">{t(reviewError)}</p>}

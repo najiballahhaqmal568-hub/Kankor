@@ -116,6 +116,80 @@ async function choosePracticeAnswer(option: HTMLButtonElement) {
   await ready(() => expect(host.querySelector('.explanation-callout')).not.toBeNull());
 }
 
+describe('legacy core calculations', () => {
+  for (const suffix of ['q57', 'q58']) {
+    const row = ALL_QUESTIONS.find(q => q.id === 'rahnamoon-1405-' + suffix)!;
+    const wrong = row.options.findIndex(o => !o.correct);
+    function checkFeedback() {
+      expect(host.querySelector('.explanation-callout')).not.toBeNull();
+      expect(host.querySelector('.is-wrong-selected')?.textContent).toContain(row.options[wrong].why_wrong);
+      expect(host.querySelector('.worked-answer strong')).not.toBeNull();
+      expect(host.querySelectorAll('.worked li').length).toBeGreaterThanOrEqual(2);
+    }
+
+    it('reveals ' + suffix + ' after a wrong Bank answer', async () => {
+      await seedBankIfNeeded(db, [row], BANK_VERSION, 'prod');
+      await show('/bank?practice=1&count=1');
+      await ready(() => expect(host.querySelectorAll('.question-view .option')).toHaveLength(4));
+      expect(host.querySelector('.worked')).toBeNull();
+      await choosePracticeAnswer(host.querySelectorAll<HTMLButtonElement>('.question-view .option')[wrong]);
+      checkFeedback();
+    });
+
+    it('reveals ' + suffix + ' in the finished exam review', async () => {
+      await seedBankIfNeeded(db, [row], BANK_VERSION, 'prod');
+      const exam = await startExam({ mode: 'subject', counts: { [row.subject]: 1 }, durationSec: 60 });
+      await finishExam({ ...exam, answers: { [row.id]: wrong } });
+      await show('/report/' + exam.attemptId);
+      await ready(() => expect(host.querySelector('.report-fold')).not.toBeNull());
+      await act(async () => button(t('report.reviewQuestions')).click());
+      await ready(() => expect(host.querySelector('.report-question-row > button')).not.toBeNull());
+      await act(async () => host.querySelector<HTMLButtonElement>('.report-question-row > button')!.click());
+      checkFeedback();
+    });
+  }
+});
+
+describe('report after an answer-key correction', () => {
+  for (const lang of ['fa-AF', 'ps-AF'] as const) {
+    for (const selectedIndex of [0, 1]) {
+      it(`keeps the historic grade and explains the current key in ${lang}, selection ${selectedIndex}`, async () => {
+        setLang(lang);
+        const current = ALL_QUESTIONS.find(q => q.id === 'rahnamoon-1405-q64')!;
+        const old = { ...current, options: current.options.map((o, i) => ({ ...o, correct: i === 1 })) };
+        await seedBankIfNeeded(db, [old], 14, 'prod');
+        const active = await startExam({ mode: 'subject', counts: { [old.subject]: 1 }, durationSec: 60 });
+        const attempt = await finishExam({ ...active, answers: { [old.id]: selectedIndex } });
+        const answers = await db.answers.toArray();
+        expect(attempt.score).toBe(selectedIndex === 1 ? 1 : 0);
+        await seedBankIfNeeded(db, [current], BANK_VERSION, 'prod');
+        await show('/report/' + attempt.id);
+        await ready(() => expect(host.querySelector('.report-fold')).not.toBeNull());
+        await act(async () => button(t('report.reviewQuestions')).click());
+        await ready(() => expect(host.querySelector('.report-question-row > button')).not.toBeNull());
+        const row = host.querySelector<HTMLButtonElement>('.report-question-row > button')!;
+        expect(row.querySelector('.quiet-meta')?.textContent).toContain(t('report.keyUpdatedLabel'));
+        await act(async () => row.click());
+        const body = host.querySelector('.report-question-body')!;
+        expect(body.querySelector('[role="status"]')?.textContent).toBe(t('report.keyUpdatedNotice'));
+        expect(body.querySelector('.option-correct')?.textContent).toContain(current.options[0].text);
+        expect(body.querySelector('.explanation-callout')?.textContent).toContain(current.explanation);
+        if (selectedIndex === 1) {
+          expect(body.querySelector('.is-wrong-selected')?.textContent).toContain(current.options[1].why_wrong);
+        } else {
+          expect(body.querySelector('.is-wrong-selected')).toBeNull();
+        }
+        expect(body.querySelector('.mistake-picker')).toBeNull();
+        expect(body.querySelector('.verbal-steps')).not.toBeNull();
+        await act(async () => {
+          expect(await db.attempts.get(attempt.id)).toEqual(attempt);
+          expect(await db.answers.toArray()).toEqual(answers);
+        });
+      });
+    }
+  }
+});
+
 it('starts immediate practice for the precise subject and topic suggested by the weekly radar', async () => {
   const otherTopic = ALL_QUESTIONS.find((question) => question.verified && question.subject === base.subject && question.topic !== base.topic)!;
   await seedBankIfNeeded(db, [base, otherTopic], BANK_VERSION, 'prod');
@@ -1129,7 +1203,9 @@ describe('quick diagnostic, timing, and render isolation', () => {
     } finally { timer.mockRestore(); now.mockRestore(); }
   });
 
-  it('jumps to a timed unanswered question and tags a wrong answer under both explanations', async () => {
+  it.each([true, false])('jumps to a timed unanswered question and tags a wrong answer under both explanations (steps %s)', async (withSteps) => {
+    const source = ALL_QUESTIONS.find(q => q.id === 'rahnamoon-1405-q1')!;
+    const base = withSteps ? source : { ...source, worked_solution: undefined };
     const blank = { ...base, id: 'autopsy-blank' };
     const fast = { ...base, id: 'autopsy-fast' };
     await seedBankIfNeeded(db, [base, blank, fast], BANK_VERSION, 'prod');
@@ -1148,8 +1224,10 @@ describe('quick diagnostic, timing, and render isolation', () => {
     expect(host.querySelector('.report-question-body .mistake-picker')).toBeNull();
     await act(async () => host.querySelector<HTMLButtonElement>('[data-review-position="1"]')!.click());
     const picker = host.querySelector('.report-question-body .mistake-picker')!;
-    expect(picker.previousElementSibling?.classList.contains('is-wrong-selected')).toBe(true);
-    expect(picker.previousElementSibling?.previousElementSibling?.classList.contains('explanation-callout')).toBe(true);
+    expect(picker.previousElementSibling?.classList.contains('worked')).toBe(withSteps);
+    const selected = withSteps ? picker.previousElementSibling?.previousElementSibling : picker.previousElementSibling;
+    expect(selected?.classList.contains('is-wrong-selected')).toBe(true);
+    expect(selected?.previousElementSibling?.classList.contains('explanation-callout')).toBe(true);
     await ready(() => expect(picker.nextElementSibling?.classList.contains('voice-controls')).toBe(true));
     expect(picker.querySelectorAll('button')).toHaveLength(5);
     const calculation = button(t('mistake.cause.calculation'), picker);

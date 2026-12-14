@@ -116,17 +116,17 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 
 | Marker | Observed value |
 |---|---|
-| `BANK_VERSION` | 11 |
-| Question bank | 116 total, 115 verified |
+| `BANK_VERSION` | 15 |
+| Question bank | 116 total, 115 enabled by the existing verification flags. 53 numerical guides, 51 verbal guides and 11 pending upgrades. |
 | Curriculum | 155 nodes |
 | Distinct bank topics | 44, down from 75 before remapping |
 | Ingest Gates #3 and #4 | Curriculum validation and normalized/near-duplicate stem checks active |
 | Dexie and external pack manifest | Dexie v9 and progress backup v3. Voice notes stay outside JSON. Manifest schema 1 with SHA-256 and exact byte sizes. `history-001` v9 contains 312 questions in 454,969 bytes. Physics adds phys-10-lenses v3 (16 questions, 47,921 bytes) and phys-11-newton v3 (15 questions, 39,620 bytes). The manifest and all three shards stay outside precache. |
 | Wayfinder Ticket 004 | Closed |
-| `npm run test` | 847 passed across 90 files, 0 failures |
-| `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox precaches 48 entries (1,997.66 KiB). `packs/**` and `download.html` stay outside precache. Production assets exclude DevFactory. |
+| `npm run test` | v15 passed 906 tests across 93 files, 0 failures |
+| `npm run build` | v15 production PWA passed, 258 modules, 0 errors, 0 chunk-size warnings. Workbox precaches 48 entries (2,061.54 KiB). `packs/**` and `download.html` stay outside precache. Production assets exclude DevFactory. |
 | `npm run cap:sync` | Default Android build and sync passed with 0 errors and 0 chunk-size warnings. The package check verified the landing page byte-for-byte, the History shard and SHA-256 manifest, and the absence of DevFactory and Workbox. Stage 2B separately verified slim packaging. |
-| `npm run test:e2e` | 65 Chromium tests passed locally on bank v11, including offline form filtering, peer codes, classroom files, step display and simulated local speech. Coverage includes filtered retries, printed advice, offline curriculum search, grade and status filters, daily review, university selection, reordering, planner setup, daily progress, study trends and latest report navigation in both languages, offline multi-tab exam conflicts and bilingual restore previews at 320 px. |
+| `npm run test:e2e` | 68 of 68 tests passed on v15 in Chrome at 320 px with Web Share disabled for the PNG fallback. Coverage includes offline forms, profiles, practice and report feedback, simulated local voices, saved notes and both languages. |
 | Android Java compile | Gradle 8.11.1 `:app:compileDebugJavaWithJavac` passed on JDK 21 with Android SDK 35. The native toolchain reported existing `flatDir` warnings and a cloud metrics diagnostic. |
 | Standalone download page | 8,621 UTF-8 bytes. Included in web and Android builds outside precache. |
 | Android APK workflow | All 3 workflows passed actionlint 1.7.7 and YAML validation. All 15 Bash steps passed syntax checks. The synchronized Android assets passed the CI packaging gate. The missing-secrets check exited 1 for a version tag and preserved the optional manual debug path. A signed Android release awaits signing credentials and a version tag. |
@@ -575,7 +575,26 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 - [x] Checked a local PWA upgrade from a rebuild of `56bf0a0` at 320 px. Offline reload kept the same duel question and selected answer. The old invitation still worked, and starting another challenge required confirmation.
 - [x] Owner approved the Forms and shared exam update for web and PWA publication. Signed APK publication stays deferred.
 
+## Worked solutions for existing questions · 2026-12-14
+
+- [x] Audited 459 distinct records at v11. 458 enabled rows have both kinds of feedback. 9 of 115 core rows and 31 of 343 optional rows have calculations and narration. One disabled row remains excluded. The quality audit classifies legacy rows as review items even when their structure is complete.
+- [x] Reproduced missing steps on q57 and q58 in both Bank practice and completed exam review. All four regressions failed on v11 at the worked answer while both feedback panels were present.
+- [x] v12 added 8 solutions (q25, q37, q48, q57, q58, q63, q65, q66). Checked formula pages against the private physics PDFs and corrected misleading option feedback. 17 of 115 core rows had steps. Both upgrade fixtures retained their History pack and learner data. All 852 tests in 90 files, 10 targeted offline browser tests and the production build passed. 258 modules, 48 precache entries (2,007.16 KiB), 0 build errors.
+- [x] v13 added 35 solutions (33 math, 2 chemistry). 52 of 115 core rows have calculations. Fixed a repeated React key shared by worked steps and voice controls. Tested feedback ordering with and without steps. All 889 tests in 91 files, 7 targeted offline browser tests and the build passed. 258 modules, 48 precache entries (2,037.81 KiB), 0 build errors.
+
+- [x] v14 added 50 verbal guides and offline playback of the existing 312 History explanations. Across all packs, 83 questions have numerical steps, 50 have verbal steps and 312 can read their existing explanation. 13 enabled core records have unresolved issues and retain their original feedback only. No stems, options, IDs, answer keys or verification flags changed. The disabled r1-q21 remains disabled. [Coverage, source checks and holds](SOLUTION-COVERAGE.md)
+- [x] v14 passed 897 tests in 92 files with 0 failures. The production build transformed 258 modules with 0 errors and precached 48 entries (2,055.03 KiB). All 5 targeted browser checks and all 68 full-suite checks passed at 320 px. Full-suite Chrome used Web Share disabled for PNG fallback. Real v11 to v14 Chrome update retained the wrong answer, draft, review card, attempts and History pack on offline resume after worker activation and reload.
+- [x] Quality audit passed 31 physics pilot checks. Rechecked both PDF hashes and all 62 pilot citations with the recovered indexed page text. Existing quality audit still flags 12 legacy core records for repeated stems and 86 History records for attribution differences. No pilot receipts or pack versions changed.
+- [x] v15 clarified q61 and q64 after independent review of the original stems and fresh blind solves of the adaptations. Reviewed the worked example, verbal steps, distractors and supporting figures separately. q61 keeps option 2. q64 now grades option 1 and reports explain differences from saved scores. The original source batch, option order, IDs and verification flags remain unchanged.
+- [x] v15 coverage checks counted 104 guided core questions out of 115. With optional packs, 84 questions have calculations, 51 have verbal steps, 312 use their existing History explanation and 11 await review. All 31 physics pilot questions passed the quality audit. Legacy core and History questions retain their separate review status.
+- [x] v15 production build transformed 258 modules with 0 errors and precached 48 entries (2,061.54 KiB). All 68 browser tests passed at 320 px with Web Share disabled for the download fallback.
+- [x] v15 passed 906 of 906 tests across 93 files. The upgrade test now mirrors production filtering and asserts that r1-q21 is absent. Earlier concurrent checks hit search and database timeouts. The complete suite passed separately with four workers and unchanged time limits.
+- [ ] Fresh PDF text extraction was unavailable because Windows lacks `pdftotext`. Indexed text and visual page checks were available. Real Android pronunciation and native sharing remain device checks.
+
 **Next Recommended Action**
+
+Resolve the 11 held upgrades, starting with both q49 chemistry variants. Check the disulfide group and the reaction assumptions against available sources. Compare independent answers before reviewing proposed steps and distractors. Keep r1-q21 disabled. See [the coverage log](SOLUTION-COVERAGE.md) for the evidence limits and queue.
+
 
 On two student phones with the same installed packs, exchange a challenge and a class file offline and compare the question order.
 

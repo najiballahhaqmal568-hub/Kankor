@@ -39,7 +39,7 @@ import { existsSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSyn
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import { guardPublication } from './quality/gate.mjs';
-import { validateWorkedSolution } from '../src/data/workedSolution.mjs';
+import { validateVerbalSteps, validateWorkedSolution } from '../src/data/workedSolution.mjs';
 import { validateQuestionDiagram } from '../src/lib/sanitizeSvg.mjs';
 import { normalizeQuestionSource } from '../src/data/questionSource.mjs';
 
@@ -218,6 +218,7 @@ export function normalizeQuestion(raw) {
     options: Array.from(row.options, projectOption),
     explanation: row.explanation,
     ...(row.worked_solution === undefined ? {} : { worked_solution: row.worked_solution }),
+    ...(row.verbal_steps === undefined ? {} : { verbal_steps: row.verbal_steps }),
     chapter_ref: row.chapter_ref,
     language: row.language,
     source: row.source,
@@ -250,7 +251,7 @@ export function validateCanonicalQuestion(question, existingIds) {
 
 function validateQuestionFields(question, existingIds) {
   const errors = [...validateCurriculumReferences(question), ...validateQuestionDiagram(question.diagram),
-    ...validateWorkedSolution(question.worked_solution, question.options)];
+    ...validateWorkedSolution(question.worked_solution, question.options), ...validateVerbalSteps(question)];
   for (const field of REQUIRED_TEXT_FIELDS) {
     if (!hasText(question[field])) errors.push(`${field} باید متن غیرخالی باشد`);
   }

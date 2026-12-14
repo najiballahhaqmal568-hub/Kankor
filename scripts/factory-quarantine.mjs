@@ -87,6 +87,8 @@ export function resolveQuarantineItem(item, input, now = Date.now) {
   const { question, errors } = normalizeQuestion({
     ...candidate, options,
     // Any answer or wording edit invalidates the worked steps supplied with the original.
+    verbal_steps: decision.options || decision.explanation || correct !== item.audit.pass1_index
+      ? undefined : candidate.verbal_steps,
     worked_solution: decision.options || decision.explanation || correct !== item.audit.pass1_index
       ? undefined : candidate.worked_solution,
     explanation: decision.explanation ?? candidate.explanation, verified: true,

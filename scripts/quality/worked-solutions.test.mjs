@@ -59,6 +59,14 @@ describe('optional numeric steps', () => {
       'r1-q58': (4 * 36) / 18,
       q67: 32 * 30 * Math.cos(Math.PI / 3),
       q70: 50 / (10 * 2),
+      q25: Array.from({ length: 7 }, (_, i) => i).reduce((a, b) => a + b),
+      q37: 1 / 6,
+      q48: 56 - 26,
+      q57: 100 * 10 / 1000,
+      q58: 36 / (18 / 4),
+      q63: 32 / 8 ** 2,
+      q65: 6 / Math.sin(Math.PI / 6),
+      q66: 10 * Math.sqrt(2 * 20 / 10),
     };
     for (const [suffix, result] of Object.entries(expected)) {
       const q = bank.find((q) => q.id === 'rahnamoon-1405-' + suffix);

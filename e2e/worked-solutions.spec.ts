@@ -1,11 +1,32 @@
 import { expect, test } from '@playwright/test';
 import { buildLensPack } from '../scripts/quality/export-lenses.mjs';
+import core from '../src/data/bank/questions.json' with { type: 'json' };
 
-test('offline lens steps stay hidden until grading, keep both explanations and stop local speech', async ({
-  page,
-  context,
-}) => {
-  const pack = buildLensPack();
+test('legacy torque steps work offline at 320px without a compatible local voice', async ({ page, context }) => {
+  const row = core.questions.find(q => q.id === 'rahnamoon-1405-q65')!;
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'speechSynthesis', { value: undefined });
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'رد شدن', exact: true }).click();
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await context.setOffline(true);
+  await page.goto('/#/bank?' + new URLSearchParams({
+    subject: row.subject, topic: row.topic, practice: '1', count: '1',
+  }));
+  const options = page.locator('.question-view .option');
+  await expect(options).toHaveCount(4);
+  await expect(page.locator('.worked')).toHaveCount(0);
+  await options.first().click();
+  await expect(page.locator('.explanation-callout')).toBeVisible();
+  await expect(page.locator('.is-wrong-selected')).toContainText(row.options[0].why_wrong!);
+  await expect(page.locator('.worked-answer')).toContainText('۱۲N');
+  await expect(page.locator('.worked-fraction')).toContainText('۰٫۵');
+  await expect(page.locator('.worked-listen')).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+async function mockLocalVoice(page: import('@playwright/test').Page) {
   await page.addInitScript(() => {
     const synth = new EventTarget();
     Object.defineProperty(window, 'SpeechSynthesisUtterance', {
@@ -28,6 +49,51 @@ test('offline lens steps stay hidden until grading, keep both explanations and s
       }),
     });
   });
+}
+
+for (const subject of ['ریاضیات', 'تاریخ']) {
+  test('offline verbal feedback only after grading for ' + subject, async ({ page, context }) => {
+    const concept = subject === 'ریاضیات';
+    await mockLocalVoice(page);
+    await page.goto('/');
+    await page.getByRole('button', { name: 'رد شدن', exact: true }).click();
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+    if (!concept) {
+      await page.goto('/#/settings#packs');
+      const history = page.locator('#packs .pack-row').filter({ hasText: 'تاریخ' }).first();
+      await history.locator('button.btn-primary').click();
+      await expect(page.getByText('بسته برای استفادهٔ آفلاین آماده است.').first()).toBeVisible();
+    }
+    await context.setOffline(true);
+    await page.reload();
+    const params = new URLSearchParams({ subject, practice: '1', count: '2' });
+    if (concept) params.set('topic', core.questions.find(q => q.id === 'rahnamoon-1405-q10')!.topic);
+    await page.goto('/#/bank?' + params);
+    const options = page.locator('.question-view .option');
+    await expect(options).toHaveCount(4);
+    await expect(page.locator('.worked-listen, .worked')).toHaveCount(0);
+    await options.first().click();
+    await expect(page.locator('.worked-listen')).toBeVisible();
+    await expect(page.locator('.worked-equation')).toHaveCount(0);
+    await expect(page.locator('.verbal-steps li')).toHaveCount(concept ? 2 : 0);
+    await page.locator('.worked-listen').click();
+    const spoken = await page.locator('body').getAttribute('data-spoken');
+    expect(spoken).toBeTruthy();
+    expect(spoken).not.toBe('network');
+    if (concept) expect(spoken).toContain('درک شهودی');
+    else await expect(page.locator('.worked-listen')).toContainText('توقف');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    await page.goto('/#/settings');
+    await expect(page.locator('body[data-spoken]')).toHaveCount(0);
+  });
+}
+
+test('offline lens steps stay hidden until grading, keep both explanations and stop local speech', async ({
+  page,
+  context,
+}) => {
+  const pack = buildLensPack();
+  await mockLocalVoice(page);
   await page.goto('/');
   await page.getByRole('button', { name: 'رد شدن', exact: true }).click();
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);

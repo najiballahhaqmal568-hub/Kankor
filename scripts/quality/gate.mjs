@@ -1,4 +1,4 @@
-import { validateWorkedSolution } from '../../src/data/workedSolution.mjs';
+import { validateVerbalSteps, validateWorkedSolution } from '../../src/data/workedSolution.mjs';
 import { lensSolution } from './lens-steps.mjs';
 import { checkLenses } from './lenses.mjs';
 import { read, digest, normalize, verifyCitations } from './evidence.mjs';
@@ -15,6 +15,7 @@ export function questionErrors(q) {
       q.options.some(o => !nonempty(o?.text) || typeof o.correct !== 'boolean' ||
         !nonempty(o.correct ? o.why_correct : o.why_wrong))) return ['invalid'];
   if (validateWorkedSolution(q.worked_solution, q.options).length) errors.push('worked_solution');
+  if (validateVerbalSteps(q).length) errors.push('verbal_steps');
   if (new Set(q.options.map(o => normalize(o.text))).size !== 4) errors.push('options');
   if ([q.question, ...q.options.map(o => o.text)].some(t => /افتاده در فایل|\[نامشخص\]|\[حذف شده\]|TODO|\uFFFD/u.test(t))) errors.push('missing');
   return errors;

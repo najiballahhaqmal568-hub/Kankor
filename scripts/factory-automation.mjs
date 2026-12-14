@@ -149,7 +149,7 @@ function generationPlan(flags) {
       const input = {
         id, subject, topic: node.title, curriculum_node_id: node.id, language, source: label, source_type: 'bank',
         question: row.question, options: row.options, explanation: row.explanation, difficulty: row.difficulty,
-        worked_solution: row.worked_solution,
+        worked_solution: row.worked_solution, verbal_steps: row.verbal_steps,
         diagram: row.diagram, textbook_grade: grade, textbook_page: row.textbook_page,
       };
       const { question, errors } = normalizePass1(input);
