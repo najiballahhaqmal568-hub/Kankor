@@ -1,11 +1,13 @@
 import { ContextBackLink } from '../components/ContextNavigation';
 import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { CalcArt, CalcIcon } from '../components/CalcArt';
+import ProgressRing from '../components/ProgressRing';
 import CalcExercise from '../components/CalcExercise';
 import { StudyBar, StudyDock, useStudyStart } from '../components/StudyControls';
-import { CALC_CATEGORIES, CALC_ROUND_SIZE, type CalcCategory, type CalcClubRecord } from '../data/calcClub';
+import { CALC_CATEGORIES, CALC_PACE_TARGET_SECONDS, CALC_ROUND_SIZE, type CalcCategory, type CalcClubRecord } from '../data/calcClub';
 import { getCalcClubRecords, saveCalcClubRecord } from '../db/calcClubRecords';
-import { faDuration, faNum, faPercent } from '../lib/format';
+import { faDuration, faNum } from '../lib/format';
 import { useFocusedStudy } from '../lib/focusedStudy';
 import { useI18n } from '../lib/i18n';
 import { generateCalcDrill, type CalcDrillQuestion } from '../logic/calcClubEngine';
@@ -33,6 +35,7 @@ export default function CalcClub() {
   const saving = useRef(false);
   const clock = useRef<{ elapsedMs: number; startedAt?: number }>({ elapsedMs: 0 });
   const [scratchPages] = useState<ScratchPages>(() => new Map());
+  const menuHeading = useRef<HTMLHeadingElement>(null);
   const resultHeading = useRef<HTMLHeadingElement>(null);
   const question = questions[index];
   const revealed = selection !== undefined;
@@ -130,6 +133,10 @@ export default function CalcClub() {
     setIndex(0);
     setResult(undefined);
     setSelection(undefined);
+    requestAnimationFrame(() => {
+      menuHeading.current?.focus({ preventScroll: true });
+      menuHeading.current?.closest('header')?.scrollIntoView({ block: 'start' });
+    });
   }
 
   const time = (ms: number) => faDuration(ms / 1000, lang, 'clock');
@@ -150,7 +157,7 @@ export default function CalcClub() {
         <div className="study-reading stack">
           <div className="study-question question-view calc-question stack" key={question.id} ref={study.questionRef} tabIndex={-1}
             data-turn={study.direction}>
-            <p className="muted small">{t(`calc.category.${question.category}`)}</p>
+            <p className="calc-topic small"><CalcIcon category={question.category} />{t(`calc.category.${question.category}`)}</p>
             <CalcExercise question={question} selection={selection} onAnswer={answer} />
           </div>
         </div>
@@ -164,15 +171,19 @@ export default function CalcClub() {
   }
 
   if (result) return (
-    <div className="reading-list stack calc-club">
-      <ContextBackLink to="/bank" label="context.backBank" />
-      <h1 className="page-title" tabIndex={-1} ref={resultHeading}>{t('calc.result')}</h1>
+    <div className="reading-list stack calc-club calc-finish">
+      <header className="page-sheet stack">
+        <div className="row spread">
+          <h1 className="page-title" tabIndex={-1} ref={resultHeading}>{t('calc.result')}</h1>
+          <ContextBackLink compact to="/bank" label="context.backBank" />
+        </div>
+        <h2><CalcIcon category={result.category} />{t(`calc.category.${result.category}`)}</h2>
+      </header>
       <section className="inset-group group-content stack">
-        <h2>{t(`calc.category.${result.category}`)}</h2>
-        <dl className="plain-stats calc-results">
+        <dl className="calc-results num-tabular">
+          <div><dt>{t('calc.accuracy')}</dt><dd><ProgressRing ratio={result.correct / CALC_ROUND_SIZE} label={t('calc.accuracy')} /></dd></div>
           <div><dt>{t('calc.correctCount')}</dt><dd><bdi>{faNum(result.correct)} / {faNum(CALC_ROUND_SIZE)}</bdi></dd></div>
-          <div><dt>{t('calc.accuracy')}</dt><dd><bdi>{faPercent(result.correct / CALC_ROUND_SIZE, lang)}</bdi></dd></div>
-          <div><dt>{t('calc.time')}</dt><dd><bdi>{time(result.elapsedMs)}</bdi></dd></div>
+          <div><dt>{t('calc.time')}</dt><dd><bdi dir="ltr">{time(result.elapsedMs)}</bdi></dd></div>
         </dl>
         {saveState === 'pending' && <p className="muted" role="status">{t('common.loading')}</p>}
         {saveState === 'record' && <p className="calc-new-record" role="status">{t('calc.newRecord')}</p>}
@@ -184,7 +195,7 @@ export default function CalcClub() {
         )}
         <p className="quiet-meta">{t('calc.resultHelp')}</p>
       </section>
-      <div className="row">
+      <div className="stack calc-actions">
         <button type="button" className="btn btn-primary" disabled={saveState === 'pending'} onClick={() => begin(result.category)}>{t('calc.retry')}</button>
         <button type="button" className="btn" disabled={saveState === 'pending'} onClick={closeRound}>{t('calc.change')}</button>
       </div>
@@ -193,13 +204,18 @@ export default function CalcClub() {
 
   return (
     <div className="reading-list stack calc-club">
-      <header className="stack">
-        <ContextBackLink to="/bank" label="context.backBank" />
-        <h1 className="page-title">{t('calc.title')}</h1>
-        <p>{t('calc.intro')}</p>
-        <p className="quiet-meta">{t('calc.round', { count: faNum(CALC_ROUND_SIZE) })}</p>
+      <header className="page-sheet calc-cover">
+        <div className="row spread">
+          <h1 className="page-title" ref={menuHeading} tabIndex={-1}>{t('calc.title')}</h1>
+          <ContextBackLink compact to="/bank" label="context.backBank" />
+        </div>
+        <div className="calc-guide">
+          <strong className="num-tabular">{t('calc.round', { count: faNum(CALC_ROUND_SIZE, lang) })}</strong>
+          <span className="small num-tabular">{t('calc.paceGoal', { seconds: faNum(CALC_PACE_TARGET_SECONDS, lang) })}</span>
+          <CalcArt />
+        </div>
       </header>
-      <section className="stack" aria-labelledby="calc-category-heading">
+      <section className="stack calc-menu" aria-labelledby="calc-category-heading">
         <h2 id="calc-category-heading">{t('calc.choose')}</h2>
         {records === null && <p className="muted" role="status">{t('calc.recordLoadError')}</p>}
         <ul className="calc-categories">
@@ -208,13 +224,19 @@ export default function CalcClub() {
             return (
               <li key={category}>
                 <button type="button" className="inset-group calc-category" data-category={category} onClick={() => begin(category)}>
+                  <span className="calc-symbol"><CalcIcon category={category} /><span className="row-chevron" aria-hidden="true" /></span>
                   <strong>{t(`calc.category.${category}`)}</strong>
-                  {record && <span className="quiet-meta">{t('calc.record')} · {summary(record)}</span>}
+                  {record && <span className="quiet-meta num-tabular">
+                    {t('calc.record')}<br />
+                    <bdi dir="ltr" aria-hidden="true">{summary(record)}</bdi>
+                    <span className="sr-only">{t('calc.correctCount')} {faNum(record.correct)} · {t('calc.time')} {time(record.elapsedMs)}</span>
+                  </span>}
                 </button>
               </li>
             );
           })}
         </ul>
+        <p className="quiet-meta">{t('calc.intro')}</p>
       </section>
     </div>
   );

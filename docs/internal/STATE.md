@@ -124,7 +124,7 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 | Dexie and external pack manifest | Dexie v9 and progress backup v3. Voice notes stay outside JSON. Manifest schema 1 with SHA-256 and exact byte sizes. `history-001` v9 contains 312 questions in 454,969 bytes. The manifest and shard are excluded from precache. |
 | Wayfinder Ticket 004 | Closed |
 | `npm run test` | 833 passed across 89 files, 0 failures |
-| `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox precaches 47 entries (1,983.83 KiB). `packs/**` and `download.html` stay outside precache. Production assets exclude DevFactory. |
+| `npm run build` | Production PWA passed, 0 errors, 0 chunk-size warnings. Workbox precaches 47 entries (1,990.46 KiB). `packs/**` and `download.html` stay outside precache. Production assets exclude DevFactory. |
 | `npm run cap:sync` | Default Android build and sync passed with 0 errors and 0 chunk-size warnings. The package check verified the landing page byte-for-byte, the History shard and SHA-256 manifest, and the absence of DevFactory and Workbox. Stage 2B separately verified slim packaging. |
 | `npm run test:e2e` | 62 Chromium tests passed locally on bank v11, including offline step display and simulated local speech. Coverage includes filtered retries, printed advice, offline curriculum search, grade and status filters, daily review, university selection, reordering, planner setup, daily progress, study trends and latest report navigation in both languages, offline multi-tab exam conflicts and bilingual restore previews at 320 px. |
 | Android Java compile | Gradle 8.11.1 `:app:compileDebugJavaWithJavac` passed on JDK 21 with Android SDK 35. The native toolchain reported existing `flatDir` warnings and a cloud metrics diagnostic. |
@@ -537,6 +537,13 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 
 - [x] Fixed a swipe issue exposed during the release checks. Inline math and clipped text could exceed the visible line by one pixel and block navigation. Keep horizontal scrolling protected in real scroll containers. Tested 32 forward and backward swipes across 16 weekly challenges in local Chromium without changing the mobile test assertions.
 
+## Academic Blue mental arithmetic
+
+- [x] Show six bilingual category cards with distinct symbols and a stopwatch illustration. Explain that the pace target is optional and reading the solution takes no time off the clock. Keep the generator, active-time calculation, personal best rule and saved data unchanged.
+- [x] Show the answer beside the shortcut, and the learner’s wrong choice beside its specific explanation. Keep both visible above the dock. Show the accuracy ring, correct count, answer time, retry and category change on completion.
+- [x] Checked 320 px offline in both languages and all four themes. Checked the category list with six saved results and enlarged text at 320, 390 and 768 px. Verified a local upgrade from `a97a213` kept a trigonometry record intact through an offline retry and early exit.
+- [x] Owner approved the mental arithmetic update for web and PWA publication. Signed APK publication stays deferred.
+
 ## Worked solutions for calculation questions
 
 - [x] Add an optional worked_solution to the factory, question bank and portable packs. Show short instructions, numeric steps, fractions and the result only after revealing the answer. Retain both explanations. Use a matching local speech voice when available.
@@ -547,11 +554,13 @@ Single source of truth for multi-account Codex Cloud handoffs. Always cross-chec
 
 **Next Recommended Action**
 
-Try the 14 cm and 21 cm example on an Android phone with the lens v2 pilot installed. Check that the student can explain the shared denominator of 42, then try the second distance question unaided. Keep the pilot separate from public packs pending approval.
+Try the 14 cm and 21 cm example on an Android phone with the lens v2 pilot installed. Check that the student can explain the shared denominator of 42, then try the second distance question unaided. The owner authorized web publication. Keep the signed APK deferred.
+
+On an updated student phone, open a recorded category offline, answer a question incorrectly and read the shortcut and the explanation before continuing.
 
 On a previously installed PWA, check the updated booklet with saved formulas and voice notes in more than one subject.
 
-Extend the lens checks to virtual images before broadening optics coverage. Keep the Newton and lens pilots local pending the owner's distribution decision. If the Rahnamoon scan becomes available, compare q11 and q27 to the physical form before making any verbatim attribution. Keep q21 disabled.
+Extend the lens checks to virtual images before broadening optics coverage. Publish the checked Newton and lens packages as optional downloads. If the Rahnamoon scan becomes available, compare q11 and q27 to the physical form before making any verbatim attribution. Keep q21 disabled.
 
 On a previously installed PWA, check curriculum progress after the update. Search by subject, switch grades and reopen a lesson from an installed pack offline.
 
