@@ -5,8 +5,6 @@ import { questionErrors } from './gate.mjs';
 
 // A hold prevents new guidance. It does not change an inherited answer key or its rollout state.
 export const holds = {
-  q49: 'Check the disulfide group, oxidation numbers and the assumed reaction.',
-  'r1-q49': 'Reconcile the disulfide oxidation numbers with the inherited key.',
   q50: 'Check the stated count of essential amino acids and the classification convention.',
   'r1-q50': 'Check the count and age dependence against the actual textbook.',
   q51: 'Physical state depends on temperature and molecular structure.',
