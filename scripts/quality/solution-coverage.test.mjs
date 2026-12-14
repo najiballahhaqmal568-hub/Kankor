@@ -15,7 +15,7 @@ describe('coverage for the offline catalog', () => {
     expect(rows.filter(r => !r.enabled).map(r => r.id)).toEqual(['rahnamoon-1405-r1-q21']);
     const counts = {};
     for (const r of rows.filter(r => r.enabled)) counts[r.mode] = (counts[r.mode] ?? 0) + 1;
-    expect(counts).toEqual({ calculation: 86, verbal: 51, explanation: 312, hold: 9 });
+    expect(counts).toEqual({ calculation: 86, verbal: 53, explanation: 312, hold: 7 });
     expect(rows.filter(r => r.pack === 'core' && r.mode === 'calculation')).toHaveLength(55);
     expect(rows.filter(r => ['rahnamoon-1405-q61', 'rahnamoon-1405-q64'].includes(r.id))
       .map(r => [r.mode, r.review])).toEqual([['calculation', ''], ['verbal', '']]);

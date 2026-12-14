@@ -91,6 +91,43 @@ const progress = {
 
 const plannerToday = '2026-03-01';
 
+it('upgrades v16 dietary-category guides while preserving both existing keys and stored progress', async () => {
+  await db.open();
+  const current = ALL_QUESTIONS.filter(q => q.verified);
+  const ids = ['rahnamoon-1405-q50', 'rahnamoon-1405-r1-q50'];
+  const rows = current.filter(q => ids.includes(q.id));
+  const prior = current.map(q => {
+    if (!ids.includes(q.id)) return q;
+    const { verbal_steps: _steps, ...rest } = q;
+    return { ...rest, question: 'امینو اسیدها بر اساس ضرورت بدن (غذا) به چند دسته تقسیم شده‌اند؟' };
+  });
+  expect(rows).toHaveLength(2);
+  await seedBankIfNeeded(db, prior, 16, 'prod');
+  const attempt = { ...progress.attempt, questionIds: ids, score: 2, total: 2,
+    perSubject: rows.map(q => ({ subject: q.subject, total: 1, correct: 1, wrong: 0, unanswered: 0 })) };
+  const answers = rows.map((q, i) => ({ ...progress.answer, id: i + 1,
+    questionId: q.id, subject: q.subject, selectedIndex: 2, correct: true }));
+  const cards = rows.map(q => ({ ...progress.card, questionId: q.id, subject: q.subject }));
+  const active = { ...progress.exam, questionIds: ids, answers: { [ids[0]]: 2, [ids[1]]: 2 } };
+  await db.attempts.put(attempt);
+  await db.answers.bulkPut(answers);
+  await db.srsCards.bulkPut(cards);
+  await db.activeExam.put(active);
+  await seedBankIfNeeded(db, current, BANK_VERSION, 'prod');
+  for (const q of rows) {
+    const updated = (await db.questions.get(q.id))!;
+    expect(getCorrectIndex(updated)).toBe(2);
+    expect(updated.verbal_steps).toEqual(q.verbal_steps);
+    expect(updated.question).toContain('بیولوژی صنف دهم');
+  }
+  expect(await db.meta.get('bankVersion')).toEqual({ key: 'bankVersion', value: 17 });
+  expect(await db.questions.get('rahnamoon-1405-r1-q21')).toBeUndefined();
+  expect(await db.attempts.toArray()).toEqual([attempt]);
+  expect(await db.answers.toArray()).toEqual(answers);
+  expect(await db.srsCards.toArray()).toEqual(cards);
+  expect(await db.activeExam.toArray()).toEqual([active]);
+});
+
 it('upgrades v15 pyrite keys without changing saved grades or learner progress', async () => {
   await db.open();
   const current = ALL_QUESTIONS.filter(q => q.verified);
@@ -119,7 +156,7 @@ it('upgrades v15 pyrite keys without changing saved grades or learner progress',
     expect(getCorrectIndex(updated)).toBe(2);
     expect(updated.worked_solution?.answer).toBe('S');
   }
-  expect(await db.meta.get('bankVersion')).toEqual({ key: 'bankVersion', value: 16 });
+  expect(await db.meta.get('bankVersion')).toEqual({ key: 'bankVersion', value: BANK_VERSION });
   expect(await db.questions.get('rahnamoon-1405-r1-q21')).toBeUndefined();
   expect(await db.attempts.toArray()).toEqual([attempt]);
   expect(await db.answers.toArray()).toEqual(answers);
@@ -136,7 +173,7 @@ it('upgrades v14 clarified physics while preserving historic grades, drafts, sch
   const oldMagnet = { ...magnetWithoutSteps,
     options: magnet.options.map((o, i) => ({ ...o, correct: i === 1 })),
   };
-  expect(BANK_VERSION).toBe(16);
+  expect(BANK_VERSION).toBe(17);
   await seedBankIfNeeded(db, [oldLens, oldMagnet].filter(q => q.verified), 14, 'prod');
   const history = publishedManifest.packs.find(p => p.id === 'history-001')!;
   await installQuestionPack(history as QuestionPackMeta, publishedHistory as Question[]);
