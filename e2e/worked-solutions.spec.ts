@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { buildLensPack } from '../scripts/quality/export-lenses.mjs';
 import core from '../src/data/bank/questions.json' with { type: 'json' };
+import { faNum } from '../src/lib/format';
 
 test('legacy torque steps work offline at 320px without a compatible local voice', async ({ page, context }) => {
   const row = core.questions.find(q => q.id === 'rahnamoon-1405-q65')!;
@@ -48,6 +49,45 @@ async function mockLocalVoice(page: import('@playwright/test').Page) {
         },
       }),
     });
+  });
+}
+
+for (const suffix of ['q23', 'r1-q23', 'q34', 'r1-q34', 'q40', 'r1-q40']) {
+  test('offline math feedback and narration for ' + suffix, async ({ page, context }) => {
+    const q = core.questions.find(row => row.id === 'rahnamoon-1405-' + suffix)!;
+    await mockLocalVoice(page);
+    await page.goto('/');
+    await page.getByRole('button', { name: 'رد شدن', exact: true }).click();
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+    await context.setOffline(true);
+    await page.reload();
+    await page.goto('/#/bank?' + new URLSearchParams({ subject: q.subject, topic: q.topic }));
+    // Both IDs share the revised stem. The topic index orders them by primary key.
+    const pair = page.locator('.bank-row').filter({ hasText: q.question });
+    await expect(pair).toHaveCount(2);
+    await pair.nth(suffix.startsWith('r1-') ? 1 : 0).click();
+    const options = page.locator('.question-view .option');
+    await expect(options.locator('.option-text')).toHaveText(q.options.map(o => o.text));
+    await expect(page.locator('.explanations, .worked, .worked-listen')).toHaveCount(0);
+    const wrong = q.options.findIndex(o => !o.correct);
+    await options.nth(wrong).click();
+    await expect(page.locator('.explanation-callout')).toContainText(q.explanation);
+    await expect(page.locator('.is-wrong-selected')).toContainText(q.options[wrong].why_wrong!);
+    await expect(page.locator('.option-correct .option-text')).toHaveText(q.options.find(o => o.correct)!.text);
+    if (q.worked_solution) {
+      await expect(page.locator('.worked-equation')).toHaveCount(q.worked_solution.steps.length);
+      await expect(page.locator('.worked-fraction').first()).toBeVisible();
+      await expect(page.locator('.worked-answer')).toContainText(faNum(q.worked_solution.answer));
+      await expect(page.locator('.worked-trap')).toBeVisible();
+    } else {
+      await expect(page.locator('.verbal-steps li')).toHaveCount(q.verbal_steps!.length);
+    }
+    await page.locator('.worked-listen').click();
+    const words = q.worked_solution?.narration ?? q.verbal_steps!.join(' ');
+    await expect(page.locator('body')).toHaveAttribute('data-spoken', faNum(words));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    await page.goto('/#/settings');
+    await expect(page.locator('body[data-spoken]')).toHaveCount(0);
   });
 }
 

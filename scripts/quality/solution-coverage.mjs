@@ -5,8 +5,6 @@ import { questionErrors } from './gate.mjs';
 
 // A hold prevents new guidance. It does not change an inherited answer key or its rollout state.
 export const holds = {
-  q51: 'Physical state depends on temperature and molecular structure.',
-  'r1-q51': 'Check the temperature, isomer and boundary at 16 carbon atoms.',
   q53: 'Check whether the named sugar class covers the full wording.',
   q71: 'The substrate and metabolic stage are unspecified.',
   q79: 'Check whether the options describe a whole nephron or just its tubules.',

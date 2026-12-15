@@ -1,4 +1,4 @@
-# Solution coverage · core v17
+# Solution coverage · core v19
 
 2026-12-14 · Baseline bank v11 at `5d89d2f`. See [STATE.md](STATE.md) for batch checks.
 
@@ -6,24 +6,24 @@
 
 The unit is a distinct question ID. Two variants with the same mathematical answer still have separate records. Count only the core JSON and the packs in the public manifest. The source History pack, factory reports, pending submissions and sample pages are not additional installed questions. All 458 enabled records have the general explanation, the correct option reason and the three wrong-option reasons. That checks presence only.
 
-| Content | Enabled | v11 numerical | v17 numerical | New verbal steps | Existing explanation read aloud | Held upgrades |
+| Content | Enabled | v11 numerical | v19 numerical | New verbal steps | Existing explanation read aloud | Held upgrades |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Core math | 64 | 4 | 39 | 25 | 0 | 0 |
 | Core physics | 15 | 4 | 10 | 5 | 0 | 0 |
-| Core chemistry | 23 | 1 | 6 | 12 | 0 | 5 |
+| Core chemistry | 23 | 1 | 8 | 12 | 0 | 3 |
 | Core biology | 13 | 0 | 0 | 11 | 0 | 2 |
-| **Core** | **115** | **9** | **55** | **53** | **0** | **7** |
+| **Core** | **115** | **9** | **57** | **53** | **0** | **5** |
 | Newton v3 | 15 | 15 | 15 | 0 | 0 | 0 |
 | Thin lenses v3 | 16 | 16 | 16 | 0 | 0 | 0 |
 | History v9 | 312 | 0 | 0 | 0 | 312 | 0 |
-| **All packs installed** | **458** | **40** | **86** | **53** | **312** | **7** |
+| **All packs installed** | **458** | **40** | **88** | **53** | **312** | **5** |
 
 The 459th record, `rahnamoon-1405-r1-q21`, remains disabled. All question bodies are Dari. Dari and Pashto interface labels follow the app setting. Speech follows the question language and requires a compatible local voice. No audio is generated online. History plays its existing explanation. Its questions have no new authored calculation or reasoning chain.
 
 ## Reproducible checks
 
 - Run `node scripts/quality/solution-coverage.mjs` for counts or append `--csv` for a per-ID inventory. This checks public pack hashes and sizes, duplicate IDs, feedback, solution structure and holds. It does not certify the science.
-- Run `npm run quality:audit` for the separate source and receipt checks. The existing audit keeps 115 core and 312 History questions in legacy review. It flags 12 core records for matching stems and 86 History records for attribution differences. Preserve them for reconciliation. All 31 published physics questions passed the pilot checks.
+- Run `npm run quality:audit` for the separate source and receipt checks. The existing audit keeps 115 core and 312 History questions in legacy review. At v19 it flags 18 core records for matching stems and 86 History records for attribution differences. Preserve them for reconciliation. All 31 published physics questions passed the pilot checks.
 - Run `npm run test`, `npm run build` and `npm run test:e2e`. Windows Chrome supports native PNG sharing. For the download-fallback test, use a separate Chrome session with Web Share disabled. The full mobile suite used this setting. Simulated voices test activation and cancellation. Confirm pronunciation with a real local voice on Android.
 - In a temporary Chrome profile, install History on v11, answer q65 incorrectly and leave the draft open. Switch the preview on the same origin to v14, wait for the service worker's controller change, reload, go offline and resume. Check the existing answer and both explanations, the force calculation, review schedule and installed History pack. An old open tab can continue running v11 until reload.
 
@@ -62,8 +62,18 @@ The key-blind Gemini response for the original q50 gave no single answer. It ide
 
 The [Ministry of Education Grade 10 Biology text](https://moe.gov.af/sites/default/files/2020-03/G10-Dr-Biology.pdf#page=30) on printed page 23 (PDF page 30, section پروتین) groups amino acids by whether the body can make them or needs to obtain them from food. Both adapted stems now name that section. The third option gives its two groups. Neither item needs the old unsupported 5/15 split. [MedlinePlus](https://medlineplus.gov/ency/article/002222.htm) counts conditional amino acids separately. This explains the three-group distractor without treating that convention as a textbook claim.
 
+## Alkane phase in v18
+
+The independent Gemini response for original q51 selected solid under stated assumptions but supplied no textbook page or quotation. Neither original stem specified temperature, pressure or branching. Both adaptations focus on the first straight-chain alkane above 16 carbons at equilibrium. The [NIST Chemistry WebBook](https://webbook.nist.gov/cgi/cbook.cgi?ID=C629787&Mask=4) gives a melting temperature of 295.1 ± 0.9 K for n-heptadecane, about 22 °C. At one atmosphere, pure n-heptadecane is solid at 20 °C and liquid at 25 °C. Both questions retain option three. The phase cannot be inferred from the number of carbons alone.
+
+## Mathematics conditions in v19
+
+Both forms of q23, q34 and q40 now specify their conditions. Four verbal guides and two calculations were revised in place. Coverage counts are unchanged. See [the mathematical checks](MATH-REVIEW.md). Each pair shares an adapted stem and retains two IDs for saved attempts. The earlier audit counted 12 matching core rows. The three revised pairs bring this to 18. There are zero answer conflicts in core. The original wording and options remain in the source batches.
+
+The blind review used stems and ordered options only. A fresh solve of the uniform radical notation for q34 agreed with the first option. None of these six inherited questions has a new textbook citation, external Gemini verdict, teacher approval or pilot receipt.
+
 ## Review queue
 
-The 7 holds apply to additions only. Their inherited grading keys remain live. The exact reason for each is in the coverage script. Examine both q51 versions, q53, q71, q79, r1-q44 and r1-q46. Keep the original key distinct from the independently derived result. Require the missing source or a clarified stem before resolving uncertainty. Old independent questions cannot be marked as newly verified pilot releases.
+The 5 holds apply to additions only. Their inherited grading keys remain live. The exact reason for each is in the coverage script. Examine q53, q71, q79, r1-q44 and r1-q46 after the math priority. Keep the original key distinct from the independently derived result. Require the missing source or a clarified stem before resolving uncertainty. Old independent questions cannot be marked as newly verified pilot releases.
 
 Use a new conversation for each blind review. Keep critique files out of blind review. Require exact IDs and zero-based indices or a declared ambiguity. A null reference is a missing source. Resolve conflicts by checking the original evidence, then review explanations, every distractor, signs and narration separately before publication. Do not feed review responses directly into the publishing pipeline.
