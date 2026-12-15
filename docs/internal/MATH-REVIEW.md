@@ -43,6 +43,10 @@ In the first q34 only the correct option previously repeated its value in two no
 
 An independent solver received the revised stems and ordered options without keys. A separate blind check also confirmed the final q34 notation. Calculations, examples, wrong-answer feedback and learner progress were checked separately. Retain both forms even though their stems now match.
 
+## Release checks
+
+[PR #17](https://github.com/najiballahhaqmal568-hub/Kankor/pull/17) merged as `009af71`. The [mobile production run](https://github.com/najiballahhaqmal568-hub/Kankor/actions/runs/49460674920) passed 74 checks. Locally, 938 tests passed across 97 files and the production build passed. All six offline math checks verified the two feedback sections, guidance, simulated local speech and cancellation on navigation at 320 px. A physical phone and real voice remain to be checked.
+
 ## Next review
 
 Check r1-q17 for an axis point versus a quadrant, r1-q29 for the non-square matrix condition and r1-q36 for a relation versus the full Cartesian product. Inspect the original options before changing any wording. Then check whether repeated derivative, integral and trigonometry exercises teach distinct skills. Record any proposed expansion separately from coverage of the inherited bank.
