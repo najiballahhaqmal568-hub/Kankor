@@ -74,7 +74,7 @@ describe('clarified core physics questions', () => {
     const script = new URL('./solution-coverage.mjs', import.meta.url);
     const bootstrap = `Object.groupBy = undefined; process.argv[1] = ${JSON.stringify(fileURLToPath(script))}; await import(${JSON.stringify(script.href)});`;
     const output = execFileSync(process.execPath, ['--input-type=module', '-e', bootstrap], { cwd: root, encoding: 'utf8' });
-    expect(output).toContain('core { calculation: 55, verbal: 53, hold: 7, disabled: 1 }');
+    expect(output).toContain('core { calculation: 57, verbal: 53, hold: 5, disabled: 1 }');
     expect(output).toContain('history-001 { explanation: 312 }');
   });
 });

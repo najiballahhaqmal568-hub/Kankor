@@ -26,6 +26,7 @@ import {
 } from './planner';
 import { completePracticeRecall, loadPracticeRecall, PRACTICE_RECALL_DELAY, recordRecallResponse, saveRecallAnswer, schedulePracticeRecall } from './practiceRecall';
 import { enqueueManualReview, enqueueOrResetWrong, getDueCards, getDueCount, getSrsQuestionIds, gradeCard, ReviewScheduleChangedError } from './reviewQueue';
+import { readPracticeDraftStatus, startPracticeDraft } from './practiceDraft';
 import { seedBankIfNeeded } from './seed';
 import { fetchAndInstallPack, fetchPackManifest, getInstalledPacks, installQuestionPack, removeQuestionPack } from './packs';
 import {
@@ -91,6 +92,88 @@ const progress = {
 
 const plannerToday = '2026-03-01';
 
+it('refreshes both forms of three v18 math problems while keeping saved work tied to the same options', async () => {
+  await db.open();
+  const ids = ['q23', 'r1-q23', 'q34', 'r1-q34', 'q40', 'r1-q40'].map(s => 'rahnamoon-1405-' + s);
+  const keys = [0, 1, 0, 0, 1, 1];
+  const current = ALL_QUESTIONS.filter(q => q.verified);
+  const oldRadicals = ['2/3 زیر رادیکال (√(2/3))', '5/3 زیر رادیکال', '1/√3', '7/3 زیر رادیکال'];
+  const prior = current.map(q => {
+    if (!ids.includes(q.id)) return q;
+    if (q.id === 'rahnamoon-1405-q34' && q.worked_solution) {
+      return { ...q, question: 'انحراف معیاری داتاهای 1, 2, 3 عبارت است از:',
+        options: q.options.map((o, i) => ({ ...o, text: oldRadicals[i] })),
+        worked_solution: { ...q.worked_solution, answer: oldRadicals[0] } };
+    }
+    return { ...q, question: 'صورت پیشین ' + q.id, explanation: 'توضیح پیشین' };
+  });
+  await seedBankIfNeeded(db, prior, 18, 'prod');
+  await startPracticeDraft(ids, { subject: 'ریاضیات', topic: 'all', sourceType: 'bank' }, 0);
+  const saved = await db.meta.get('bank-practice-draft');
+  const answers = ids.map((questionId, i) => ({
+    ...progress.answer, id: i + 1, questionId, subject: 'ریاضیات' as const,
+    selectedIndex: 0, correct: keys[i] === 0,
+  }));
+  const cards = answers.filter(a => !a.correct).map(a => ({
+    ...progress.card, questionId: a.questionId, subject: a.subject,
+  }));
+  await db.answers.bulkPut(answers);
+  await db.srsCards.bulkPut(cards);
+  expect(BANK_VERSION).toBe(19);
+  await seedBankIfNeeded(db, current, BANK_VERSION, 'prod');
+  expect((await db.installedPacks.get('core'))?.version).toBe(BANK_VERSION);
+  expect(await db.meta.get('bank-practice-draft')).toEqual(saved);
+  const resumed = await readPracticeDraftStatus();
+  if (resumed.status !== 'ready') throw new Error('Missing saved math practice');
+  expect(resumed.questions.map(q => q.id)).toEqual(ids);
+  expect(resumed.questions.map(getCorrectIndex)).toEqual(keys);
+  for (const row of resumed.questions) {
+    const expected = current.find(q => q.id === row.id)!;
+    expect(row).toMatchObject(expected);
+    expect(row.question).toMatch(/هر نقطۀ|تمام اعضای|a ≠ 0/u);
+  }
+  expect(await db.answers.toArray()).toEqual(answers);
+  expect(await db.srsCards.bulkGet(cards.map(c => c.questionId))).toEqual(cards);
+  expect(await db.questions.get('rahnamoon-1405-r1-q21')).toBeUndefined();
+});
+
+it('upgrades v17 alkane questions without changing existing grades or learner progress', async () => {
+  await db.open();
+  const current = ALL_QUESTIONS.filter(q => q.verified);
+  const ids = ['rahnamoon-1405-q51', 'rahnamoon-1405-r1-q51'];
+  const rows = current.filter(q => ids.includes(q.id));
+  const prior = current.map(q => {
+    if (!ids.includes(q.id)) return q;
+    const { worked_solution: _solution, ...rest } = q;
+    return { ...rest, question: 'الکان‌های بیشتر از ۱۶ کاربن کدام حالت فزیکی دارند؟' };
+  });
+  expect(rows).toHaveLength(2);
+  await seedBankIfNeeded(db, prior, 17, 'prod');
+  const attempt = { ...progress.attempt, questionIds: ids, score: 2, total: 2,
+    perSubject: [{ subject: rows[0].subject, total: 2, correct: 2, wrong: 0, unanswered: 0 }] };
+  const answers = rows.map((q, i) => ({ ...progress.answer, id: i + 1,
+    questionId: q.id, subject: q.subject, selectedIndex: 2, correct: true }));
+  const cards = rows.map(q => ({ ...progress.card, questionId: q.id, subject: q.subject }));
+  const active = { ...progress.exam, questionIds: ids, answers: { [ids[0]]: 2, [ids[1]]: 2 } };
+  await db.attempts.put(attempt);
+  await db.answers.bulkPut(answers);
+  await db.srsCards.bulkPut(cards);
+  await db.activeExam.put(active);
+  await seedBankIfNeeded(db, current, BANK_VERSION, 'prod');
+  for (const q of rows) {
+    const updated = (await db.questions.get(q.id))!;
+    expect(getCorrectIndex(updated)).toBe(2);
+    expect(updated.worked_solution?.answer).toBe('جامد');
+    expect(updated.question).toContain('تعادل پایدار');
+  }
+  expect(await db.meta.get('bankVersion')).toEqual({ key: 'bankVersion', value: BANK_VERSION });
+  expect(await db.questions.get('rahnamoon-1405-r1-q21')).toBeUndefined();
+  expect(await db.attempts.toArray()).toEqual([attempt]);
+  expect(await db.answers.toArray()).toEqual(answers);
+  expect(await db.srsCards.toArray()).toEqual(cards);
+  expect(await db.activeExam.toArray()).toEqual([active]);
+});
+
 it('upgrades v16 dietary-category guides while preserving both existing keys and stored progress', async () => {
   await db.open();
   const current = ALL_QUESTIONS.filter(q => q.verified);
@@ -120,7 +203,7 @@ it('upgrades v16 dietary-category guides while preserving both existing keys and
     expect(updated.verbal_steps).toEqual(q.verbal_steps);
     expect(updated.question).toContain('بیولوژی صنف دهم');
   }
-  expect(await db.meta.get('bankVersion')).toEqual({ key: 'bankVersion', value: 17 });
+  expect(await db.meta.get('bankVersion')).toEqual({ key: 'bankVersion', value: BANK_VERSION });
   expect(await db.questions.get('rahnamoon-1405-r1-q21')).toBeUndefined();
   expect(await db.attempts.toArray()).toEqual([attempt]);
   expect(await db.answers.toArray()).toEqual(answers);
@@ -173,7 +256,7 @@ it('upgrades v14 clarified physics while preserving historic grades, drafts, sch
   const oldMagnet = { ...magnetWithoutSteps,
     options: magnet.options.map((o, i) => ({ ...o, correct: i === 1 })),
   };
-  expect(BANK_VERSION).toBe(17);
+  expect(BANK_VERSION).toBeGreaterThan(14);
   await seedBankIfNeeded(db, [oldLens, oldMagnet].filter(q => q.verified), 14, 'prod');
   const history = publishedManifest.packs.find(p => p.id === 'history-001')!;
   await installQuestionPack(history as QuestionPackMeta, publishedHistory as Question[]);

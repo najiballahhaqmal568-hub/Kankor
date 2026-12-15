@@ -85,9 +85,9 @@ describe('hypothetical pyrite oxidation-number accounting', () => {
   it('adds two calculations while preserving the other hold classifications and disabled row', () => {
     const rows = solutionCoverage();
     expect(rows.filter(r => r.checks !== 'structure OK')).toEqual([]);
-    expect(rows.filter(r => r.pack === 'core' && r.mode === 'calculation')).toHaveLength(55);
+    expect(rows.filter(r => r.pack === 'core' && r.mode === 'calculation')).toHaveLength(57);
     expect(rows.filter(r => r.mode === 'hold').map(r => r.id).sort()).toEqual([
-      'q51', 'q53', 'q71', 'q79', 'r1-q44', 'r1-q46', 'r1-q51',
+      'q53', 'q71', 'q79', 'r1-q44', 'r1-q46',
     ].map(s => 'rahnamoon-1405-' + s).sort());
     expect(rows.filter(r => r.mode === 'disabled').map(r => r.id)).toEqual(['rahnamoon-1405-r1-q21']);
   });
