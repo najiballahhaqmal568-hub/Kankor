@@ -357,9 +357,24 @@ describe('subject pack sharding', () => {
     }
   });
 
+  it('publishes verified counts for each grade without counting secondary curriculum links', () => {
+    const base = new URL('../../../public/', import.meta.url);
+    const manifest = JSON.parse(readFileSync(new URL('packs/manifest.json', base), 'utf8'));
+    for (const meta of manifest.packs) {
+      const rows = JSON.parse(readFileSync(new URL(meta.url, base), 'utf8'));
+      const counts = { 10: 0, 11: 0, 12: 0 };
+      for (const row of rows) {
+        if (row.verified) counts[getCurriculumNode(row.curriculum_node_id)!.grade]++;
+      }
+      expect(meta.gradeCounts).toEqual(counts);
+      expect(Object.values(counts).reduce((a, b) => a + b)).toBe(meta.verifiedCount);
+    }
+  });
+
   it('supports a custom shard size and version and counts only verified records', () => {
     const rows = [canonical, { ...canonical, id: 'draft', verified: false }];
     const shards = shardQuestionsIntoPacks(canonical.subject, rows, { maxPerShard: 1, version: 3 });
+    expect(shards[1].meta.gradeCounts).toEqual({ 10: 0, 11: 0, 12: 0 });
     expect(shards.map(({ meta }) => [meta.version, meta.questionCount, meta.verifiedCount]))
       .toEqual([[3, 1, 1], [3, 1, 0]]);
     expect(shardQuestionsIntoPacks(canonical.subject, [])).toEqual([]);

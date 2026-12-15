@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-14T02:25:19.955Z",
+  "generatedAt": "2026-12-15T13:56:03.174Z",
   "packs": [
     {
       "id": "history-001",
@@ -11,6 +11,11 @@
       "shardIndex": 1,
       "questionCount": 312,
       "verifiedCount": 312,
+      "gradeCounts": {
+        "10": 86,
+        "11": 226,
+        "12": 0
+      },
       "sizeBytes": 454969,
       "byteSize": 454969,
       "sha256": "9db59c3be012e8c7c6a46581b4428108abf38b0e34237a5fd9ea0e7f0ad4244d",
@@ -25,6 +30,11 @@
       "version": 3,
       "questionCount": 16,
       "verifiedCount": 16,
+      "gradeCounts": {
+        "10": 16,
+        "11": 0,
+        "12": 0
+      },
       "sizeBytes": 47921,
       "byteSize": 47921,
       "sha256": "9cbf9ffb6d0d3a53289d0b67ff3c7dc2caf2f63ebb71dd618db48e5975d1f0ae",
@@ -39,6 +49,11 @@
       "version": 3,
       "questionCount": 15,
       "verifiedCount": 15,
+      "gradeCounts": {
+        "10": 0,
+        "11": 15,
+        "12": 0
+      },
       "sizeBytes": 39620,
       "byteSize": 39620,
       "sha256": "0a5540ab2b043801c3c2ae1339cbafedb3983b5c5efdfcfaace14da81035aed8",

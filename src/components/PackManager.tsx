@@ -10,6 +10,7 @@ import { useI18n, type TranslationKey } from '../lib/i18n';
 import { isNativePlatform } from '../platform/native';
 import ScaleProgress from './ScaleProgress';
 import { useConfirmSheet } from './ConfirmSheet';
+import PackCoverage, { PackSize } from './PackCoverage';
 
 interface PackAction {
   id?: string;
@@ -179,10 +180,6 @@ export default function PackManager() {
     ...(installed?.filter(({ packId }) => packId !== 'core').map(({ packId }) => packId) ?? []),
   ]);
   const catalogById = new Map(external?.map((meta) => [meta.id, meta]));
-  const size = (bytes: number) => {
-    if (bytes < 1024 * 1024) return t('packs.kilobytes', { size: faNum(Math.ceil(bytes / 1024)) });
-    return t('packs.megabytes', { size: faNum((bytes / (1024 * 1024)).toFixed(1).replace('.', '٫')) });
-  };
 
   return (
     <div className="pack-manager stack">
@@ -248,12 +245,13 @@ export default function PackManager() {
                 <strong>{name}</strong>
                 {subject && title !== subjectLabel(subject) && <div className="small muted">{subjectLabel(subject)}</div>}
                 <div className="small muted">
-                  {t('packs.count', { count: faNum(record?.questionCount ?? meta?.verifiedCount ?? 0) })}
-                  {meta && <> · {size(meta.sizeBytes)}</>}
+                  {t('packs.count', { count: faNum(needsUpdate ? meta!.verifiedCount : record?.questionCount ?? meta?.verifiedCount ?? 0, lang) })}
+                  {meta && <> · <PackSize bytes={meta.sizeBytes} /></>}
                 </div>
               </div>
               <span className="chip">{t(needsUpdate ? 'packs.updateAvailable' : record ? 'packs.installed' : available)}</span>
             </div>
+            {meta && (!record || needsUpdate) && <PackCoverage pack={meta} />}
             <div className="row">
               {meta && (!record || needsUpdate) && (
                 <button type="button" className="btn btn-primary" disabled={!canInstall || !installed || !!action}
