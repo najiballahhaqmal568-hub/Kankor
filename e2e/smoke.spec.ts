@@ -166,7 +166,7 @@ test('320px pending IndexedDB views reserve their loaded card geometry', async (
 
   const fixtures = [
     { path: '/#/', pending: '.home-mission .skeleton-control', loaded: '.home-study-primary.btn' },
-    { path: '/#/bank?view=all', pending: '[aria-hidden=true] .bank-row', loaded: '.bank-results .bank-row', keep: '.bank-filters' },
+    { path: '/#/bank?view=all', pending: '[aria-hidden=true] .bank-row', loaded: '.bank-results .bank-row', keep: '.bank-header-search' },
     { path: '/#/stats', pending: '.plain-stats[aria-hidden=true]', loaded: '.plain-stats:not([aria-hidden])' },
     { path: reportUrl, pending: '.plain-stats[aria-hidden=true]', loaded: '.report-list .plain-stats' },
   ];
@@ -411,7 +411,9 @@ test('320px saved questions survive reload and Review previews the next interval
   await expect(sheet).toHaveCount(0);
   await expect(first.getByText('مرور فورمول پیش از آزمون', { exact: true })).toBeVisible();
   await page.reload();
+  await page.locator('.bank-filter-toggle').click();
   await page.getByRole('button', { name: 'ذخیره‌شده‌ها', exact: true }).click();
+  await page.locator('.bank-filter-actions .btn-primary').click();
   await expect(page.locator('.bank-results li')).toHaveCount(1);
   await expect(first.locator('.bank-stem')).toHaveText(savedStem!);
   await expect(first.locator('.bookmark-note-summary')).toHaveText('مرور فورمول پیش از آزمون');
@@ -631,17 +633,20 @@ test('320px mistake reflection persists from Report through Stats and filtered B
   await expect(page).toHaveURL(/#\/bank\?scope=recentMistakes&cause=rushed&practice=1$/);
   await expect(page.locator('.study-question .question-stem')).toHaveText(shown!);
   await page.locator('.study-question .option').nth(wrongIndex).click();
+  await page.locator('[data-tool="reflection"] > button').click();
   await expect(rushed).toHaveAttribute('aria-pressed', 'false');
   await page.getByRole('button', { name: 'اشتباه محاسبه', exact: true }).click();
   await expect(page.getByRole('button', { name: 'اشتباه محاسبه', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: '← پایان تمرین', exact: true }).click();
   await page.getByRole('button', { name: 'بازگشت به بانک', exact: true }).click();
+  await page.locator('.bank-filter-toggle').click();
   const cause = page.getByRole('combobox', { name: 'دلیل اشتباه', exact: true });
   await expect(cause).toHaveValue('rushed');
   await cause.selectOption('calculation');
   await expect(page.locator('.bank-results li')).toHaveCount(1);
   await expect(page.locator('.bank-results .bank-stem')).toHaveText(shown!);
   await cause.selectOption('forgot');
+  await page.locator('.bank-filter-actions .btn-primary').click();
   await expect(page.locator('.bank-results li')).toHaveCount(0);
   await noOverflow(page);
 });
@@ -686,8 +691,9 @@ test('320px Bank folds Afghan keyboard variants and highlights the original text
   await filters.press('Enter');
   await expect(filters).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('#bank-advanced-filters')).toBeVisible();
-  await filters.press('Enter');
+  await page.keyboard.press('Escape');
   await expect(page.locator('#bank-advanced-filters')).toBeHidden();
+  await expect(filters).toBeFocused();
   await expect(page.getByRole('searchbox', { name: 'جست‌وجوی سؤالات' })).toHaveValue('كيميا');
   expect(await page.locator('.bank-results li').count()).toBeLessThanOrEqual(20);
   await noOverflow(page);

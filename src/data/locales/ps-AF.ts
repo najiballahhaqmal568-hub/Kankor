@@ -1382,6 +1382,8 @@ export const psAF = {
   'stats.empty': 'تر اوسه کوم راپور نه دی ثبت شوی.',
   'stats.startFirst': 'د ځوابونو د دقت او د هر مضمون د پایلې لیدلو لپاره یوه ازموینه پیل کړئ.',
   'bank.moreFilters': 'نور چاڼونه',
+  'bank.viewResults': '{count} پوښتنې وګورئ',
+  'practice.reflection': 'د تېروتنې لامل او غږیز یادښت',
   'question.textbookExplanation': 'د درسي کتاب تشریح',
   'question.textbookPage': '{page} مخ',
   'question.noWrongReason': 'دې غوراوي ته جلا تشریح نشته.',

@@ -31,10 +31,25 @@ interface Props {
   addingToReview?: boolean;
   allowReporting?: boolean;
   gradedOnSelect?: boolean;
+  foldPracticeTools?: boolean;
   mistakeFeedback?: ReactNode;
   hints?: HintControls;
   guess?: { checked: boolean; onChange: (checked: boolean) => void; disabled?: boolean };
   solutionOnly?: boolean;
+}
+
+function PracticeTool({ label, kind, children }: {
+  label: string; kind: 'steps' | 'reflection'; children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return <div className="practice-tool" data-tool={kind}>
+    <button type="button" className="disclosure-button" aria-expanded={open}
+      aria-controls={id} onClick={() => setOpen(!open)}>
+      {label}<span className="disclosure-chevron" aria-hidden="true" />
+    </button>
+    <div id={id} hidden={!open}>{open && children}</div>
+  </div>;
 }
 
 export default function QuestionView({
@@ -51,6 +66,7 @@ export default function QuestionView({
   addingToReview,
   allowReporting,
   gradedOnSelect,
+  foldPracticeTools = false,
   mistakeFeedback,
   hints,
   guess,
@@ -96,6 +112,11 @@ export default function QuestionView({
     node && t('common.gradeNumber', { grade: faNum(node.grade) }),
     node?.textbookRef?.pages && t('question.textbookPage', { page: faNum(node.textbookRef.pages) }),
   ].filter(Boolean).join(' · ');
+  const steps = revealed && (question.worked_solution
+    ? <WorkedSolutionView key={question.id} solution={question.worked_solution} language={question.language} />
+    : question.verbal_steps && <VerbalStepsView key={question.id} steps={question.verbal_steps} language={question.language} />);
+  const reflection = wasWrong && <>{mistakeFeedback}<VoiceNoteControl key={question.id} questionId={question.id} /></>;
+  const fold = foldPracticeTools && compactAnswer;
 
   return (
     <div className="question-view">
@@ -182,7 +203,7 @@ export default function QuestionView({
         </button>
       )}
       {revealed && (
-        <div className="explanations">
+        <div className="explanations" data-practice={fold || undefined}>
           {solutionOnly && <p className="small muted" role="status" tabIndex={-1} ref={solutionNotice}>{t('guide.stepTitle', { step: faNum(3, lang), title: t('hint.solutionOnly') })}</p>}
           <div className="row spread explanation-heading">
             <h4>{t('question.textbookExplanation')}</h4>
@@ -206,14 +227,10 @@ export default function QuestionView({
               </p>
             </div>
           )}
-          {question.worked_solution && (
-            <WorkedSolutionView key={`worked-${question.id}`} solution={question.worked_solution} language={question.language} />
-          )}
-          {question.verbal_steps && !question.worked_solution && (
-            <VerbalStepsView key={`reasoning-${question.id}`} steps={question.verbal_steps} language={question.language} />
-          )}
-          {wasWrong && mistakeFeedback}
-          {wasWrong && <VoiceNoteControl key={question.id} questionId={question.id} />}
+          {fold && steps
+            ? <PracticeTool key={`steps-${question.id}`} kind="steps" label={t('worked.title')}>{steps}</PracticeTool>
+            : steps}
+          {!fold && reflection}
           {otherReasons.length > 0 && (
             <div className="other-explanations">
               {!solutionOnly && <button type="button" className="disclosure-button"
@@ -233,6 +250,8 @@ export default function QuestionView({
               </div>
             </div>
           )}
+          {fold && reflection && <PracticeTool key={`reflection-${question.id}`} kind="reflection"
+            label={t('practice.reflection')}>{reflection}</PracticeTool>}
           <p className="study-hint"><MathText text={t('question.studyHint', { chapter: question.chapter_ref })} /></p>
           {onAddToReview && (
             <div className="row question-review-action">

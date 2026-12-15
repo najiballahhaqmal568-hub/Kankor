@@ -190,6 +190,10 @@ describe('legacy core calculations', () => {
       await ready(() => expect(host.querySelectorAll('.question-view .option')).toHaveLength(4));
       expect(host.querySelector('.worked')).toBeNull();
       await choosePracticeAnswer(host.querySelectorAll<HTMLButtonElement>('.question-view .option')[wrong]);
+      expect(host.querySelector('.explanation-callout')).not.toBeNull();
+      expect(host.querySelector('.is-wrong-selected')?.textContent).toContain(row.options[wrong].why_wrong);
+      expect(host.querySelector('.worked')).toBeNull();
+      await act(async () => button(t('worked.title')).click());
       checkFeedback();
     });
 
@@ -382,12 +386,13 @@ describe('Bank sources', () => {
     await seedBankIfNeeded(db, bank, BANK_VERSION, 'prod');
     await installForms([first, second]);
     await show('/bank?view=all');
-    const group = host.querySelector('.bank-source-filter')!;
     await ready(() => expect(host.textContent).toContain(t('bank.matchCount', { count: '۲۴' })));
     await act(async () => button(t('bank.nextPage', { count: '۴' })).click());
     await ready(() => expect(host.querySelectorAll('.bank-results li')).toHaveLength(4));
     expect(host.querySelectorAll('.form-badge')).toHaveLength(2);
 
+    await act(async () => host.querySelector<HTMLButtonElement>('.bank-filter-toggle')!.click());
+    const group = host.querySelector('.bank-source-filter')!;
     await act(async () => button(t('bank.title'), group).click());
     await ready(() => {
       expect(host.textContent).toContain(t('bank.matchCount', { count: '۲۲' }));
@@ -502,6 +507,8 @@ describe('practice results and follow-up', () => {
       const current = rows.find((question) => question.question === host.querySelector('.question-stem')?.textContent)!;
       await pick(current, current !== wrong);
       if (current === wrong) {
+        await ready(() => expect(button(t('practice.reflection'))).toBeDefined());
+        await act(async () => button(t('practice.reflection')).click());
         await ready(() => expect(host.querySelector('.study-question .mistake-picker + .voice-controls')).not.toBeNull());
         const tag = button(t('mistake.cause.calculation'));
         await act(async () => tag.click());
@@ -712,7 +719,8 @@ describe('focused study surfaces', () => {
     await choosePracticeAnswer(host.querySelectorAll<HTMLButtonElement>('.option')[wrong]);
     expect(host.querySelector('.explanation-callout')?.textContent).toContain(base.explanation);
     expect(host.querySelector('.is-wrong-selected')?.textContent).toContain(t('question.noWrongReason'));
-    expect(host.querySelector('.disclosure-button')).toBeNull();
+    expect(host.querySelector('.other-explanations')).toBeNull();
+    expect(host.querySelector('[data-tool="reflection"] > button')?.getAttribute('aria-expanded')).toBe('false');
   });
 
   it('starts the first question with one tap and keeps the chosen wrong reason separate from the disclosure', async () => {

@@ -288,6 +288,7 @@ export default function PracticeSession({ questions, onEnd, retry = false, recal
           disabled={calm || !swipeEnabled || questions.length < 2 || saving}
           onNext={!last && revealed ? next : undefined} onPrevious={pIndex > 0 ? previous : undefined}>
           <QuestionView
+            foldPracticeTools
             allowReporting
             gradedOnSelect
             question={q}

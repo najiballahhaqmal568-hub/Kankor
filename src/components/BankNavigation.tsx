@@ -12,12 +12,13 @@ import { computeSurvivalBooklet } from '../logic/survivalBooklet';
 import ContextNavigation from './ContextNavigation';
 import { ForwardBadge } from './ChromeIcon';
 
-export default function BankNavigation({ current, heading, search, children, showCalculation = false }: {
+export default function BankNavigation({ current, heading, search, children, showCalculation = false, results = false }: {
   current: '/bank' | '/mastery-map';
   heading: ReactNode;
   children?: ReactNode;
   search?: ReactNode;
   showCalculation?: boolean;
+  results?: boolean;
 }) {
   const { t, lang } = useI18n();
   const day = useLocalStudyDay();
@@ -35,7 +36,7 @@ export default function BankNavigation({ current, heading, search, children, sho
         {search}
       </header>
       {children}
-      {current === '/bank' && LESSON_BRIEFS.length > 0 && (
+      {current === '/bank' && !results && LESSON_BRIEFS.length > 0 && (
         <Link to="/cheat-sheets" className="lesson-shelf-link inset-group quiet-link inset-row">
           <span>{t('lesson.sheets')}</span><ForwardBadge />
         </Link>

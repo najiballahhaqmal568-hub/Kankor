@@ -260,6 +260,108 @@
 .hint-ladder[data-level='0'] .btn { justify-self: center; background: transparent; border: 0; color: var(--accent-ink); }
 .hint-ladder[data-level='0'] :is(h4,.guide-note) { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
 .study-reading .explanations { margin-block-start: var(--space-2); padding: 0; border: 0; background: transparent; }
+
+/* Question results keep the library navigation, with a smaller search header. */
+.bank-browser, .bank-browser > .stack[aria-busy] { gap: var(--space-2); }
+.bank-browser .page-sheet {
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  border-radius: var(--radius-group);
+}
+.bank-browser .page-title { font-size: 1.25rem; }
+.bank-browser .context-navigation {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  margin-block-end: var(--space-1);
+}
+.bank-browser .context-navigation > a {
+  border-radius: 0;
+  border-block-end: 2px solid transparent;
+  white-space: normal;
+  line-height: 1.4;
+}
+.bank-browser .context-navigation > a[aria-current="page"] {
+  color: var(--feature-text);
+  border-block-end-color: currentColor;
+}
+.bank-browser .context-navigation > a[aria-current="page"]::before { display: none; }
+.bank-browser .bank-header-search input {
+  border-radius: var(--radius-map-cell);
+  padding-inline: var(--space-3);
+}
+.bank-browser .bank-header-search input::placeholder { color: var(--text-2); opacity: 1; }
+.bank-browser .bank-filter-toggle .circle-face { border-radius: var(--radius-map-cell); }
+.bank-browser .bank-result-heading { gap: var(--space-2); font-size: var(--fs-sm); }
+.bank-browser .bank-result-heading .btn {
+  flex: 1 1 10rem;
+  max-inline-size: 20rem;
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-control);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+.bank-browser .bank-stem { font-weight: 600; }
+.bank-browser .bookmark-actions .btn,
+.study-reading .bookmark-actions .btn {
+  color: var(--accent-ink);
+  background: transparent;
+  border-color: transparent;
+  font-size: var(--fs-sm);
+}
+.bank-applied { margin: 0; overflow-wrap: anywhere; }
+.bank-filter-content { padding: var(--space-3); gap: var(--space-2); }
+.bank-filter-content h2 { margin: 0; font-size: 1.125rem; }
+.bank-filter-sheet .bank-filters { gap: var(--space-2); }
+.bank-filter-sheet .bank-source-label { margin-block-end: var(--space-1); }
+.bank-filter-sheet .bank-filters :is(.segmented-control, .segmented-control button) {
+  border-radius: var(--radius-map-cell);
+}
+.bank-filter-sheet .bank-filter-fields { grid-template-columns: minmax(0, 1fr); }
+.bank-filter-sheet .bank-filters select {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+  border-radius: var(--radius-map-cell);
+}
+.bank-filter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  position: sticky;
+  inset-block-end: 0;
+  background: var(--surface);
+  padding-block: var(--space-2);
+  border-block-start: 1px solid var(--border);
+}
+.bank-filter-actions .btn { flex: 1 1 7rem; padding-inline: var(--space-1); }
+
+/* Keep the two explanations at reading size and the optional tools quieter. */
+.explanations[data-practice] .disclosure-button {
+  display: flex;
+  justify-content: space-between;
+  inline-size: 100%;
+  margin: 0;
+  padding-inline: 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.practice-tool { border-block-start: 1px solid var(--border); }
+.practice-tool .worked { border: 0; padding-block-start: 0; }
+.practice-tool .worked-heading > strong,
+.practice-tool .worked-heading:not(:has(button, [role="status"])) { display: none; }
+.explanations[data-practice] .question-review-action .chip {
+  border: none;
+  background: transparent;
+  min-block-size: auto;
+  padding: 0;
+  color: var(--text-2);
+}
+.explanations[data-practice] :is(.explanation-callout, .is-wrong-selected) {
+  line-height: 1.7;
+  border-radius: var(--radius-map-cell);
+}
 .study-reading .explanation-heading { font-size: var(--fs-sm); }
 .explanation-callout, .explanation.is-wrong-selected {
   padding: var(--space-3);

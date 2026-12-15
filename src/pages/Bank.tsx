@@ -1,5 +1,6 @@
 import BankNavigation from '../components/BankNavigation';
 import ChromeIcon from '../components/ChromeIcon';
+import ModalSheet from '../components/ModalSheet';
 import { useConfirmSheet } from '../components/ConfirmSheet';
 import { ContextBackLink } from '../components/ContextNavigation';
 import EmptyState from '../components/EmptyState';
@@ -114,8 +115,8 @@ function BankSearch({ search, onSearch }: { search: string; onSearch: (value: st
   }, [draft, search, onSearch]);
   return (
     <label className="bank-search">
-      <span>{t('bank.search')}</span>
-      <input type="search" value={draft} onChange={(event) => setDraft(event.target.value)} />
+      <span className="sr-only">{t('bank.search')}</span>
+      <input type="search" placeholder={t('bank.search')} value={draft} onChange={(event) => setDraft(event.target.value)} />
     </label>
   );
 }
@@ -233,7 +234,7 @@ function BankPractice({ initialFilters, formId, autoKey, practiceCount, recallSe
   recallSession?: RecallSession;
   resumeSession?: Extract<PracticeDraftStatus, { status: 'ready' }>;
 }) {
-  const { t, subjectLabel, difficultyLabel } = useI18n();
+  const { t, lang, subjectLabel, difficultyLabel } = useI18n();
   const navigate = useNavigate();
   const confirm = useConfirmSheet();
   const { grade } = initialFilters;
@@ -243,7 +244,9 @@ function BankPractice({ initialFilters, formId, autoKey, practiceCount, recallSe
   } : undefined;
   const [topic, setTopic] = useState(initialFilters.topic);
   const [difficulty, setDifficulty] = useState<string>('all');
-  const [advancedFiltersOpen, setAdvancedFiltersOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filterTrigger = useRef<HTMLButtonElement>(null);
+  const closeFilters = useRef<HTMLButtonElement>(null);
   const [scope, setScope] = useState(initialFilters.scope);
   const [cause, setCause] = useState(initialFilters.cause);
   const [group, setGroup] = useState(initialFilters.group);
@@ -388,12 +391,16 @@ function BankPractice({ initialFilters, formId, autoKey, practiceCount, recallSe
     setPage(1);
   }
 
-  function clearFilters() {
+  function resetFacets(nextSubject: SubjectId | 'all') {
     setScope('all');
     setCause(undefined);
     setGroup(undefined);
-    selectSubject('all');
+    selectSubject(nextSubject);
     setSelectedSource(grade ? 'bank' : 'all');
+  }
+
+  function clearFilters() {
+    resetFacets('all');
     setSearch('');
     setSearchReset((version) => version + 1);
   }
@@ -431,18 +438,29 @@ function BankPractice({ initialFilters, formId, autoKey, practiceCount, recallSe
   }
 
   // ---------- نمای فیلتر ----------
+  const sourceLabel = SOURCE_OPTIONS.find(([value]) => value === selectedSource)?.[1];
+  const applied = [
+    !formId && selectedSource !== (grade ? 'bank' : 'all') && sourceLabel && t(sourceLabel),
+    scope !== 'all' && t(SCOPE_LABELS[scope]),
+    scope === 'recentMistakes' && cause && t(`mistake.cause.${cause}`),
+    group && t(`diagnostic.group.${group}`),
+    !gradeScope && subject !== 'all' && subjectLabel(subject),
+    grade && !gradeScope && t('common.gradeNumber', { grade: faNum(grade) }),
+    topic !== 'all' && t('common.topic'),
+    difficulty !== 'all' && difficultyLabel(difficulty),
+  ].filter(Boolean);
   const searchField = <fieldset className="bank-header-search" disabled={starting}>
     <BankSearch key={searchReset} search={search} onSearch={settleSearch} />
     <button className="btn circle-control bank-filter-toggle" type="button" aria-label={t('bank.moreFilters')}
-      aria-controls="bank-advanced-filters" aria-expanded={advancedFiltersOpen}
-      onClick={() => setAdvancedFiltersOpen((open) => !open)}>
+      ref={filterTrigger} aria-haspopup="dialog" aria-expanded={filtersOpen}
+      onClick={() => setFiltersOpen(true)}>
       <span className="circle-face"><ChromeIcon name="filter" /></span>
     </button>
   </fieldset>;
   const heading = <h1 className="page-title">{gradeScope ? t('bank.gradeSubjectTitle', gradeScope) : t('bank.title')}</h1>;
 
   return (
-    <div className="reading-list stack">
+    <div className="reading-list stack bank-browser">
       {formId ? (
         <header className="page-sheet stack">
           {heading}
@@ -453,7 +471,7 @@ function BankPractice({ initialFilters, formId, autoKey, practiceCount, recallSe
           {searchField}
         </header>
       ) : (
-        <BankNavigation current="/bank" showCalculation heading={
+        <BankNavigation current="/bank" results heading={
           <div className="row spread bank-browse-header">
             {heading}
             <ContextBackLink compact to={gradeScope && grade ? gradeBankPath(grade) : '/bank'}
@@ -463,89 +481,109 @@ function BankPractice({ initialFilters, formId, autoKey, practiceCount, recallSe
       )}
       {!formId && <BankResumeLink />}
 
-      <fieldset className="bank-filters" disabled={starting}>
-        {!formId && (
-          <div>
-            <p className="small muted bank-source-label">{t('bank.sourceType')}</p>
-            <div className="segmented-control study-segments bank-source-filter" role="group" aria-label={t('bank.sourceType')}>
-              {SOURCE_OPTIONS.map(([value, label]) => (
-                <button type="button" key={value} aria-pressed={sourceType === value}
-                  onClick={() => { setSelectedSource(value); setPage(1); }}>
-                  {t(label)}
-                </button>
-              ))}
+      {applied.length > 0 && <p className="bank-applied small muted">{applied.join(' · ')}</p>}
+      {filtersOpen && <ModalSheet className="bank-filter-sheet" role="dialog" titleId="bank-filter-title"
+        initialFocus={closeFilters} returnFocus={filterTrigger.current} onDismiss={() => setFiltersOpen(false)}>
+        {close => <div className="bank-filter-content stack">
+          <div className="row spread">
+            <h2 id="bank-filter-title">{t('bank.moreFilters')}</h2>
+            <button type="button" className="btn small" ref={closeFilters} onClick={() => close()}>{t('packs.close')}</button>
+          </div>
+          <fieldset className="bank-filters" disabled={starting}>
+            {!formId && (
+              <div>
+                <p className="small muted bank-source-label">{t('bank.sourceType')}</p>
+                <div className="segmented-control study-segments bank-source-filter" role="group" aria-label={t('bank.sourceType')}>
+                  {SOURCE_OPTIONS.map(([value, label]) => (
+                    <button type="button" key={value} aria-pressed={sourceType === value}
+                      onClick={() => { setSelectedSource(value); setPage(1); }}>
+                      {t(label)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <div>
+              <p className="small muted bank-source-label">{t('bank.scope')}</p>
+              <div className="segmented-control study-segments bank-scope-filter" role="group" aria-label={t('bank.scope')}>
+                {BANK_SCOPES.map((value) => (
+                  <button type="button" key={value} aria-pressed={scope === value}
+                    onClick={() => { setScope(value); setPage(1); }}>
+                    {t(SCOPE_LABELS[value])}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
-        <div className="segmented-control study-segments bank-scope-filter" role="group" aria-label={t('bank.scope')}>
-          {BANK_SCOPES.map((value) => (
-            <button type="button" key={value} aria-pressed={scope === value}
-              onClick={() => { setScope(value); setPage(1); }}>
-              {t(SCOPE_LABELS[value])}
+            {(scope === 'recentMistakes' || group) && <div className="bank-filter-fields bank-study-filters">
+              {scope === 'recentMistakes' && <label>
+                <span>{t('mistake.filter')}</span>
+                <select value={cause ?? ''} onChange={(event) => {
+                  const value = event.target.value;
+                  setCause(isStudyMistakeCause(value) ? value : undefined);
+                  setPage(1);
+                }}>
+                  <option value="">{t('common.all')}</option>
+                  {STUDY_MISTAKE_CAUSES.filter((value) => value === cause || isMistakeTag(value) ||
+                    reflections.some(({ cause: saved }) => saved === value))
+                    .map((value) => <option key={value} value={value}>{t(`mistake.cause.${value}`)}</option>)}
+                </select>
+              </label>}
+              {group && <label>
+                <span>{t('stats.groupFilter')}</span>
+                <select value={group} onChange={(event) => {
+                  const value = event.target.value;
+                  setGroup(isDiagnosticGroup(value) ? value : undefined);
+                  selectSubject('all');
+                }}>
+                  <option value="">{t('common.all')}</option>
+                  {diagnosticGroupEntries.map(([value]) =>
+                    <option key={value} value={value}>{t(`diagnostic.group.${value}`)}</option>)}
+                </select>
+              </label>}
+            </div>}
+            <div className="bank-filter-fields bank-subject-filter">
+              <label>
+                <span className="bank-subject-label">
+                  {t('common.subject')}
+                  {subject !== 'all' && <span aria-hidden="true"><SubjectBadge subject={subject} variant="icon" /></span>}
+                </span>
+                <select className="num-tabular" data-filtered={subject !== 'all' || undefined} value={subject} onChange={(event) => selectSubject(event.target.value)}>
+                  <option value="all">{t('common.all')}</option>
+                  {subject !== 'all' && !subjectOptions.includes(subject) && <option value={subject}>{subjectLabel(subject)}</option>}
+                  {subjectOptions.map((id) => <option key={id} value={id}>
+                    {subjectLabel(id)} ({faNum(counts?.[id] ?? 0)})
+                  </option>)}
+                </select>
+              </label>
+            </div>
+            <div id="bank-advanced-filters">
+              <div className="bank-filter-fields">
+                <label>
+                  <span>{t('common.topic')} <GradeLabel grade={topicNodes.get(topic)?.grade} /></span>
+                  <select data-filtered={topic !== 'all' || undefined} value={topic} onChange={(event) => { setTopic(event.target.value); setPage(1); }}>
+                    <option value="all">{t('common.all')}</option>
+                    {topicOptions.map((title) => <option key={title} value={title}>{title}</option>)}
+                  </select>
+                </label>
+                <label>
+                  <span>{t('bank.difficulty')}</span>
+                  <select data-filtered={difficulty !== 'all' || undefined} value={difficulty} onChange={(event) => { setDifficulty(event.target.value); setPage(1); }}>
+                    <option value="all">{t('common.all')}</option>
+                    {difficultyOptions.map((value) => <option key={value} value={value}>{difficultyLabel(value)}</option>)}
+                  </select>
+                </label>
+              </div>
+            </div>
+          </fieldset>
+          <div className="bank-filter-actions">
+            <button type="button" className="btn small"
+              onClick={() => resetFacets(grade ? initialFilters.subject : 'all')}>{t('empty.bankClear')}</button>
+            <button type="button" className="btn btn-primary" onClick={() => close()}>
+              {result ? t('bank.viewResults', { count: faNum(result.totalCount, lang) }) : t('packs.close')}
             </button>
-          ))}
-        </div>
-        {(scope === 'recentMistakes' || group) && <div className="bank-filter-fields bank-study-filters">
-          {scope === 'recentMistakes' && <label>
-            <span>{t('mistake.filter')}</span>
-            <select value={cause ?? ''} onChange={(event) => {
-              const value = event.target.value;
-              setCause(isStudyMistakeCause(value) ? value : undefined);
-              setPage(1);
-            }}>
-              <option value="">{t('common.all')}</option>
-              {STUDY_MISTAKE_CAUSES.filter((value) => value === cause || isMistakeTag(value) ||
-                reflections.some(({ cause: saved }) => saved === value))
-                .map((value) => <option key={value} value={value}>{t(`mistake.cause.${value}`)}</option>)}
-            </select>
-          </label>}
-          {group && <label>
-            <span>{t('stats.groupFilter')}</span>
-            <select value={group} onChange={(event) => {
-              const value = event.target.value;
-              setGroup(isDiagnosticGroup(value) ? value : undefined);
-              selectSubject('all');
-            }}>
-              <option value="">{t('common.all')}</option>
-              {diagnosticGroupEntries.map(([value]) =>
-                <option key={value} value={value}>{t(`diagnostic.group.${value}`)}</option>)}
-            </select>
-          </label>}
-        </div>}
-        <div className="bank-filter-fields bank-subject-filter">
-          <label>
-            <span className="bank-subject-label">
-              {t('common.subject')}
-              {subject !== 'all' && <span aria-hidden="true"><SubjectBadge subject={subject} variant="icon" /></span>}
-            </span>
-            <select className="num-tabular" data-filtered={subject !== 'all' || undefined} value={subject} onChange={(event) => selectSubject(event.target.value)}>
-              <option value="all">{t('common.all')}</option>
-              {subject !== 'all' && !subjectOptions.includes(subject) && <option value={subject}>{subjectLabel(subject)}</option>}
-              {subjectOptions.map((id) => <option key={id} value={id}>
-                {subjectLabel(id)} ({faNum(counts?.[id] ?? 0)})
-              </option>)}
-            </select>
-          </label>
-        </div>
-        <div id="bank-advanced-filters" hidden={!advancedFiltersOpen}>
-          <div className="bank-filter-fields">
-            <label>
-              <span>{t('common.topic')} <GradeLabel grade={topicNodes.get(topic)?.grade} /></span>
-              <select data-filtered={topic !== 'all' || undefined} value={topic} onChange={(event) => { setTopic(event.target.value); setPage(1); }}>
-                <option value="all">{t('common.all')}</option>
-                {topicOptions.map((title) => <option key={title} value={title}>{title}</option>)}
-              </select>
-            </label>
-            <label>
-              <span>{t('bank.difficulty')}</span>
-              <select data-filtered={difficulty !== 'all' || undefined} value={difficulty} onChange={(event) => { setDifficulty(event.target.value); setPage(1); }}>
-                <option value="all">{t('common.all')}</option>
-                {difficultyOptions.map((value) => <option key={value} value={value}>{difficultyLabel(value)}</option>)}
-              </select>
-            </label>
           </div>
-        </div>
-      </fieldset>
+        </div>}
+      </ModalSheet>}
 
       {!formId && <LessonLink nodeId={selectedLessonId} />}
       {practiceError && <p className="card" role="alert">{t(practiceError)}</p>}
@@ -597,10 +635,11 @@ function BankPractice({ initialFilters, formId, autoKey, practiceCount, recallSe
                       <span>
                         <span className="bank-stem"><MathText text={question.question} search={searchKey} /></span>
                         <span className="bank-card-meta">
-                          <SubjectBadge subject={question.subject} search={searchKey} />
+                          {(!gradeScope || searchKey) && <SubjectBadge subject={question.subject} search={searchKey} />}
                           <span className="quiet-meta num-tabular">
-                            {grade && <MathText text={t('common.gradeNumber', { grade: faNum(grade) })} search={searchKey} />}
-                            {grade && topic && ' · '}
+                            {gradeScope && !searchKey ? difficultyLabel(question.difficulty)
+                              : grade && <MathText text={t('common.gradeNumber', { grade: faNum(grade) })} search={searchKey} />}
+                            {(grade || gradeScope) && topic && ' · '}
                             {topic && <MathText text={topic} search={searchKey} />}
                             {question.source_type === 'kankor_form' && (
                               <> · <bdi className="form-badge">{question.form_title ?? t('forms.title')}</bdi></>
