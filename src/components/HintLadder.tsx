@@ -2,7 +2,7 @@ import { useEffect, useId, useRef } from 'react';
 import type { Question } from '../data/schema';
 import { faNum } from '../lib/format';
 import { useI18n } from '../lib/i18n';
-import { buildHintStepOne, type HintLevel } from '../logic/hintLadder';
+import { buildHintStepOne, topicBeforeAnswer, type HintLevel } from '../logic/hintLadder';
 import MathText from './MathText';
 
 export interface HintControls {
@@ -14,7 +14,7 @@ export interface HintControls {
 export default function HintLadder({ question, level, onAdvance, onSolve, removed, contentLang }: HintControls & {
   question: Question; removed: readonly number[]; contentLang?: string;
 }) {
-  const { t, lang } = useI18n();
+  const { t, lang, subjectLabel } = useI18n();
   const heading = useId();
   const ladder = useRef<HTMLElement>(null);
   const previous = useRef(level);
@@ -22,15 +22,16 @@ export default function HintLadder({ question, level, onAdvance, onSolve, remove
     if (level > previous.current) ladder.current?.scrollIntoView?.({ block: 'nearest' });
     previous.current = level;
   }, [level]);
-  const { topic, chapterRef, conceptCue } = level > 0 ? buildHintStepOne(question)
-    : { topic: '', chapterRef: '', conceptCue: null };
+  const conceptCue = level > 0 ? buildHintStepOne(question).conceptCue : null;
+  const topic = level > 0 ? topicBeforeAnswer(question) : null;
   const step = (number: number, title: string) => t('guide.stepTitle', { step: faNum(number, lang), title });
   return <section ref={ladder} data-level={level} className="hint-ladder stack" aria-labelledby={heading}>
     <h4 id={heading}>{t('hint.title')}</h4>
     <p className="small muted guide-note">{t('hint.guide')}</p>
     {level > 0 && <div className="stack hint-evidence" role="status">
       <p className="small muted">{step(1, t('hint.concept'))}</p>
-      <p><MathText text={topic} />{chapterRef && chapterRef !== topic && <> · <MathText text={chapterRef} /></>}</p>
+      {topic && <p><MathText text={topic} /></p>}
+      {!topic && !conceptCue && <p>{subjectLabel(question.subject)}</p>}
       {conceptCue && <p lang={contentLang}><MathText text={conceptCue} /></p>}
     </div>}
     {level === 2 && <div className="stack hint-evidence" role="status">

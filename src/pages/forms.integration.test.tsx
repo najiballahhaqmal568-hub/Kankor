@@ -116,6 +116,63 @@ async function choosePracticeAnswer(option: HTMLButtonElement) {
   await ready(() => expect(host.querySelector('.explanation-callout')).not.toBeNull());
 }
 
+describe('chapter references that contain answer cues', () => {
+  for (const suffix of ['r1-q7', 'r1-q54']) {
+    const row = ALL_QUESTIONS.find(q => q.id === 'rahnamoon-1405-' + suffix)!;
+    const wrong = row.options.findIndex(option => !option.correct);
+    const metadata = () => host.querySelector('.question-metadata')!.textContent;
+    function checkUnrevealed() {
+      expect(metadata()).not.toContain(row.chapter_ref);
+      expect(metadata()).not.toContain(row.topic);
+      expect(host.querySelector('.explanations')).toBeNull();
+    }
+    function checkFeedback() {
+      expect(metadata()).toContain(row.chapter_ref);
+      expect(host.querySelector('.explanation-callout')?.textContent).toContain(row.explanation);
+      expect(host.querySelector('.is-wrong-selected')?.textContent).toContain(row.options[wrong].why_wrong);
+    }
+
+    for (const mode of ['bank', 'review']) {
+      it(`withholds the chapter through the first hint in ${mode} for ${suffix}`, async () => {
+        await seedBankIfNeeded(db, [row], BANK_VERSION, 'prod');
+        if (mode === 'review') await enqueueManualReview(row.id, row.subject);
+        await show(mode === 'bank' ? '/bank?subject=' + encodeURIComponent(row.subject) : '/review');
+        if (mode === 'bank') {
+          await ready(() => expect(host.querySelector('.bank-card-meta')).not.toBeNull());
+          expect(host.querySelector('.bank-card-meta')!.textContent!.includes(row.topic)).toBe(suffix === 'r1-q7');
+          expect(host.querySelector('.bank-card-meta')!.textContent).not.toContain(row.chapter_ref);
+          await act(async () => host.querySelector<HTMLButtonElement>('.bank-row')!.click());
+        }
+        await ready(() => expect(host.querySelector('.hint-ladder button')).not.toBeNull());
+        checkUnrevealed();
+        await act(async () => host.querySelector<HTMLButtonElement>('.hint-ladder button')!.click());
+        expect(host.querySelector('.hint-evidence')!.textContent!.includes(row.topic)).toBe(suffix === 'r1-q7');
+        expect(host.querySelector('.hint-evidence')!.textContent).not.toContain(row.chapter_ref);
+        await choosePracticeAnswer(host.querySelectorAll<HTMLButtonElement>('.question-view .option')[wrong]);
+        checkFeedback();
+      });
+    }
+
+    it(`keeps ${suffix} hidden after selection until the exam report`, async () => {
+      await seedBankIfNeeded(db, [row], BANK_VERSION, 'prod');
+      await startExam({ mode: 'subject', counts: { [row.subject]: 1 }, durationSec: 60 });
+      await show('/exam/run');
+      await ready(() => expect(host.querySelectorAll('.question-view .option')).toHaveLength(4));
+      checkUnrevealed();
+      await act(async () => host.querySelectorAll<HTMLButtonElement>('.question-view .option')[wrong].click());
+      await ready(() => expect(host.querySelector('.option-selected')).not.toBeNull());
+      checkUnrevealed();
+      await act(async () => button(t('runner.submit')).click());
+      await act(async () => button(t('runner.confirmSubmit'), host.querySelector('dialog')!).click());
+      await ready(() => expect(host.querySelector('.report-fold')).not.toBeNull());
+      await act(async () => button(t('report.reviewQuestions')).click());
+      await ready(() => expect(host.querySelector('.report-question-row > button')).not.toBeNull());
+      await act(async () => host.querySelector<HTMLButtonElement>('.report-question-row > button')!.click());
+      checkFeedback();
+    });
+  }
+});
+
 describe('legacy core calculations', () => {
   for (const suffix of ['q57', 'q58']) {
     const row = ALL_QUESTIONS.find(q => q.id === 'rahnamoon-1405-' + suffix)!;
