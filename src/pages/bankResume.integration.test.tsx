@@ -155,6 +155,44 @@ it('resumes the original auto launch and restores the current question, answer, 
   expect(qStem()).toBeUndefined();
 });
 
+it('saves from the header before the first answer and keeps finish separate', async () => {
+  await show(autoPath);
+  await ready(() => expect(qStem()).toBeDefined());
+  const original = await draft();
+  expect(done('.study-bar')?.textContent).not.toContain(t('bank.endPractice'));
+  expect(done('.practice-end button')?.textContent).toBe(t('bank.endPractice'));
+  await click(done('.flag-button'));
+  await clickButton(t('practice.saveExit'), done('.study-bar')!);
+  await ready(() => expect(done('[data-path]')?.dataset.path).toBe('/'));
+  expect(await draft()).toMatchObject({
+    sessionId: original.sessionId, position: 0, answers: [], flagged: [original.questionIds[0]],
+  });
+  await show('/bank?resume=1');
+  await ready(() => expect(done('.flag-button')?.getAttribute('aria-pressed')).toBe('true'));
+  expect(await read(() => db.answers.count())).toBe(0);
+});
+
+it('keeps practice open on a failed pause and retries without counting an answer twice', async () => {
+  await show(autoPath);
+  await ready(() => expect(qStem()).toBeDefined());
+  await click(currentOption(getCorrectIndex(base)));
+  await ready(() => expect(done('.option-correct')).not.toBeNull());
+  const original = await draft();
+  const put = vi.spyOn(db.meta, 'put').mockRejectedValueOnce(new Error('Write failed'));
+  try {
+    await clickButton(t('practice.saveExit'), done('.study-bar')!);
+    await ready(() => expect(host.textContent).toContain(t('bank.practiceDraftSaveError')));
+  } finally {
+    put.mockRestore();
+  }
+  expect(done('.option-correct')).not.toBeNull();
+  expect(await draft()).toEqual(original);
+  await clickButton(t('practice.saveExit'), done('.study-bar')!);
+  await ready(() => expect(done('[data-path]')?.dataset.path).toBe('/'));
+  expect((await draft()).answers).toEqual(original.answers);
+  expect(await read(readStudyActivity)).toMatchObject([{ count: 1 }]);
+});
+
 it('asks before replacing a draft that contains answers', async () => {
   await show(autoPath);
   await ready(() => expect(qStem()).toBeDefined());

@@ -1,4 +1,4 @@
-import { useReducer, useRef, useState } from 'react';
+import { useId, useReducer, useRef, useState } from 'react';
 import { getCorrectIndex, type PracticeRecall, type Question } from '../data/schema';
 import { recordStudyAnswer } from '../db/studyActivity';
 import { completePracticeRecall, recordRecallResponse } from '../db/practiceRecall';
@@ -25,6 +25,10 @@ import { StudyBar, StudyDock, useStudyShortcuts, useStudyStart } from './StudyCo
 import { selectEliminatedOptionIndices, type HintLevel } from '../logic/hintLadder';
 import { ScratchpadControl } from './Scratchpad';
 
+function revealDraftError(node: HTMLParagraphElement | null) {
+  node?.scrollIntoView?.({ block: 'center' });
+}
+
 interface PracticeProgress {
   position: number;
   answers: ReadonlyMap<string, number>;
@@ -48,7 +52,8 @@ export default function PracticeSession({ questions, onEnd, retry = false, recal
   draft?: PracticeDraft;
   onPause?: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const remainingId = useId();
   const [elimination] = useState(() => {
     const marks = createOptionElimination();
     for (const [id, indices] of draft?.eliminated ?? []) {
@@ -255,13 +260,17 @@ export default function PracticeSession({ questions, onEnd, retry = false, recal
   };
 
   const saving = savingRecall || savingAnswer;
+  const canPause = !!draft && !!onPause && !recall;
+  const remaining = questions.length - answers.size;
   useStudyShortcuts(!saving, { answer, previous, next, flag: toggleFlag });
 
   const reviewError = errors.get(q.id);
   return (
     <div className="study-session" data-calm={calm || undefined} ref={study.ref}>
       <StudyBar index={pIndex} total={questions.length} completed={answers.size}
-        exit={<button type="button" className="btn small" disabled={saving} onClick={() => {
+        exit={canPause ? <button type="button" className="btn small practice-save-exit" disabled={saving}
+          onClick={() => void endPractice(true)}>{t('practice.saveExit')}</button>
+          : <button type="button" className="btn small" disabled={saving} onClick={() => {
           if (recall) onLeaveRecall?.();
           else void endPractice();
         }}>{t(recall ? 'recall.finishLater' : 'bank.endPractice')}</button>}
@@ -274,7 +283,7 @@ export default function PracticeSession({ questions, onEnd, retry = false, recal
         {(title || retry) && <h1 className="study-form-title">{title ?? t('report.retryTitle')}</h1>}
         {progressError && <p className="small muted" role="status">{t('dailyGoal.saveError')}</p>}
         {answerError && <p className="small muted" role="alert">{t('memory.answerSaveError')}</p>}
-        {draftError && <p className="small muted" role="alert">{t(draftError)}</p>}
+        {draftError && <p className="small muted" role="alert" ref={revealDraftError}>{t(draftError)}</p>}
         <SwipeQuestion key={q.id} questionRef={study.questionRef} direction={study.direction}
           disabled={calm || !swipeEnabled || questions.length < 2 || saving}
           onNext={!last && revealed ? next : undefined} onPrevious={pIndex > 0 ? previous : undefined}>
@@ -319,8 +328,14 @@ export default function PracticeSession({ questions, onEnd, retry = false, recal
         </SwipeQuestion>
         {reviewError && <p className="small muted" role="alert">{t(reviewError)}</p>}
         {recallError && <p className="small muted" role="alert">{t('recall.saveError')}</p>}
-        {draft && onPause && <button className="btn small" type="button" disabled={saving}
-          onClick={() => void endPractice(true)}>{t('back.saveHome')}</button>}
+        {canPause && <div className="practice-end">
+          {remaining > 0 && <span id={remainingId} className="small muted">
+            {t('practice.remaining', { count: faNum(remaining, lang) })}
+          </span>}
+          <button className="btn small" type="button" disabled={saving}
+            aria-describedby={remaining > 0 ? remainingId : undefined}
+            onClick={() => void endPractice()}>{t('bank.endPractice')}</button>
+        </div>}
       </div>
       <StudyDock>
         <button type="button" className="btn" disabled={pIndex === 0 || saving} onClick={previous}>{t('runner.previous')}</button>

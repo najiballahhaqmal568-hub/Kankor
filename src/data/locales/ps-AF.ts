@@ -519,6 +519,8 @@ export const psAF = {
   'packs.close': 'تړل',
   'bank.saveError': 'پوښتنه د بیاکتنې په کتار کې خوندي نه شوه.',
   'bank.endPractice': '← تمرین پای ته ورسوه',
+  'practice.saveExit': 'ساتل او وتل',
+  'practice.remaining': 'بې‌ځوابه پوښتنې: {count}',
   'bank.correctCount': 'سم ځوابونه: له {total} څخه {correct}',
   'bank.finish': 'پایله وګورئ',
   'practice.guessedCount': '{count} ځوابونه مو اټکل کړل.',
