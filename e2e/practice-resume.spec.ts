@@ -19,11 +19,19 @@ for (const lang of ['fa-AF', 'ps-AF'] as const) {
     await mission.getByRole('link').click();
     await expect(page).toHaveURL(/#\/bank\?resume=1$/);
     const first = await stem.innerText();
+    const save = page.locator('.study-bar').getByRole('button', { name: translate('practice.saveExit') });
+    const finish = button('bank.endPractice');
+    await expect(save).toBeInViewport({ ratio: 1 });
+    await expect(finish).toHaveAccessibleDescription(translate('practice.remaining', { count: faNum(10, lang) }));
     await button('study.flag').click();
     const guess = page.getByRole('checkbox', { name: translate('question.guessed') });
     await guess.check();
     await page.locator('.question-view .option').first().click();
     await expect(page.locator('.explanation-callout')).toBeVisible();
+    await expect(finish).toHaveAccessibleDescription(translate('practice.remaining', { count: faNum(9, lang) }));
+    await finish.scrollIntoViewIfNeeded();
+    await expect(save).toBeInViewport({ ratio: 1 });
+    await checkWidth();
     await button('runner.next').click();
     await expect(stem).not.toHaveText(first);
     const second = await stem.innerText();
@@ -31,7 +39,7 @@ for (const lang of ['fa-AF', 'ps-AF'] as const) {
     await checkWidth();
     await page.reload();
     await expect(stem).toHaveText(second);
-    await button('back.saveHome').click();
+    await save.click();
     await expect(mission).toHaveAttribute('data-mission', 'resume_practice');
     await expect(mission).toContainText(translate('mission.examProgress', { count: faNum(1, lang), total: faNum(10, lang) }));
     await expect(goal).toHaveAttribute('aria-valuenow', '1');
@@ -43,7 +51,8 @@ for (const lang of ['fa-AF', 'ps-AF'] as const) {
     await expect(button('study.flag')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.explanation-callout')).toBeVisible();
     await expect(page.locator('.question-view .option:enabled')).toHaveCount(0);
-    await button('bank.endPractice').click();
+    await expect(finish).toHaveAccessibleDescription(translate('practice.remaining', { count: faNum(9, lang) }));
+    await finish.click();
     await expect(page.locator('.practice-result')).toContainText(translate('practice.guessedCount', { count: faNum(1, lang) }));
     await checkWidth();
     await page.goto('/');

@@ -518,6 +518,8 @@ export const faAF = {
   'packs.close': 'بستن',
   'bank.saveError': 'ذخیرهٔ سؤال در صف مرور ممکن نشد.',
   'bank.endPractice': '← پایان تمرین',
+  'practice.saveExit': 'ذخیره و خروج',
+  'practice.remaining': '{count} سؤال بی‌پاسخ',
   'bank.correctCount': 'درست: {correct} از {total}',
   'bank.finish': 'دیدن نتیجه',
   'practice.guessedCount': '{count} پاسخ را حدس زدید.',

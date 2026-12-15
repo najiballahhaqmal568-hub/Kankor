@@ -1740,6 +1740,29 @@
   border-color: transparent;
 }
 
+.study-bar .practice-save-exit {
+  max-inline-size: 100%;
+  min-block-size: var(--tap-target);
+  padding-inline: var(--space-1);
+  white-space: normal;
+  text-wrap: balance;
+  line-height: 1.35;
+  background: var(--accent-bg);
+  color: var(--accent-ink);
+}
+
+.practice-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--border);
+}
+
+.practice-end .btn { margin-inline-start: auto; }
+
 .study-counter {
   font-weight: 700;
 }

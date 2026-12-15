@@ -34,7 +34,7 @@ for (const lang of ['fa-AF', 'ps-AF'] as const) {
     await expect(page.locator('.explanation-callout')).toBeVisible();
     await button('runner.next').click();
     const nextQuestion = await stem.innerText();
-    await button('back.saveHome').click();
+    await button('practice.saveExit').click();
     await expect(goal).toHaveAttribute('aria-valuenow', '1');
     await openProfiles();
     await action('rename').click();
@@ -51,7 +51,7 @@ for (const lang of ['fa-AF', 'ps-AF'] as const) {
     await mission.locator('.home-study-primary').click();
     await page.locator('.question-view .option').last().click();
     await expect(page.locator('.explanation-callout')).toBeVisible();
-    await button('back.saveHome').click();
+    await button('practice.saveExit').click();
     await expect(goal).toHaveAttribute('aria-valuenow', '1');
     await openProfiles();
     expect(await page.locator('html').evaluate((html) => html.scrollWidth)).toBeLessThanOrEqual(320);
