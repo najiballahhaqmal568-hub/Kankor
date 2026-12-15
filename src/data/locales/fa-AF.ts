@@ -1381,6 +1381,8 @@ export const faAF = {
   'stats.empty': 'هنوز کارنامه‌ای ثبت نشده است.',
   'stats.startFirst': 'برای دیدن دقت پاسخ‌ها و نتیجهٔ هر مضمون، یک آزمون را شروع کنید.',
   'bank.moreFilters': 'فیلترهای بیشتر',
+  'bank.viewResults': 'دیدن {count} سؤال',
+  'practice.reflection': 'دلیل اشتباه و یادداشت صوتی',
   'question.textbookExplanation': 'توضیح کتاب درسی',
   'question.textbookPage': 'صفحه {page}',
   'question.noWrongReason': 'برای این گزینه توضیح جداگانه ثبت نشده است.',

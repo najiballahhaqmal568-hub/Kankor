@@ -21,6 +21,7 @@ test('legacy torque steps work offline at 320px without a compatible local voice
   await options.first().click();
   await expect(page.locator('.explanation-callout')).toBeVisible();
   await expect(page.locator('.is-wrong-selected')).toContainText(row.options[0].why_wrong!);
+  await page.locator('[data-tool="steps"] > button').click();
   await expect(page.locator('.worked-answer')).toContainText('۱۲N');
   await expect(page.locator('.worked-fraction')).toContainText('۰٫۵');
   await expect(page.locator('.worked-listen')).toHaveCount(0);
@@ -74,6 +75,7 @@ for (const suffix of ['q23', 'r1-q23', 'q34', 'r1-q34', 'q40', 'r1-q40']) {
     await expect(page.locator('.explanation-callout')).toContainText(q.explanation);
     await expect(page.locator('.is-wrong-selected')).toContainText(q.options[wrong].why_wrong!);
     await expect(page.locator('.option-correct .option-text')).toHaveText(q.options.find(o => o.correct)!.text);
+    await page.locator('[data-tool="steps"] > button').click();
     if (q.worked_solution) {
       await expect(page.locator('.worked-equation')).toHaveCount(q.worked_solution.steps.length);
       await expect(page.locator('.worked-fraction').first()).toBeVisible();
@@ -113,6 +115,7 @@ for (const subject of ['ریاضیات', 'تاریخ']) {
     await expect(options).toHaveCount(4);
     await expect(page.locator('.worked-listen, .worked')).toHaveCount(0);
     await options.first().click();
+    if (concept) await page.locator('[data-tool="steps"] > button').click();
     await expect(page.locator('.worked-listen')).toBeVisible();
     await expect(page.locator('.worked-equation')).toHaveCount(0);
     await expect(page.locator('.verbal-steps li')).toHaveCount(concept ? 2 : 0);
@@ -168,6 +171,7 @@ test('offline lens steps stay hidden until grading, keep both explanations and s
       await options.nth(index).click();
       await expect(page.locator('body')).toContainText(q.explanation);
       await expect(page.locator('body')).toContainText(q.options[index].why_wrong);
+      await page.locator('[data-tool="steps"] > button').click();
       await expect(worked.locator('li')).toHaveCount(q.worked_solution.steps.length);
       await expect(worked.locator('.worked-answer')).toContainText(q.worked_solution.answer);
       await expect(worked.locator('.worked-fraction').first()).toBeVisible();
@@ -206,6 +210,7 @@ test('both physics downloads survive offline reload and reveal Newton steps afte
   await page.goto('/#/bank?' + params);
   await expect(page.locator('.worked')).toHaveCount(0);
   await page.locator('.question-view .option').first().click();
+  await page.locator('[data-tool="steps"] > button').click();
   await expect(page.locator('.worked-answer')).toBeVisible();
   await expect(page.locator('.worked-trap')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);

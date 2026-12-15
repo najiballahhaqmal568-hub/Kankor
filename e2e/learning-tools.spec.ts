@@ -79,6 +79,7 @@ test('offline practice and review preserve both explanations, draw locally, and 
   await page.locator('.question-view .option').nth(wrong).click();
   await expect(page.locator('.explanation-callout')).toContainText(question.explanation);
   await expect(page.locator('.is-wrong-selected')).toContainText(question.options[wrong].why_wrong!);
+  await page.locator('[data-tool="reflection"] > button').click();
   await expect(page.getByRole('button', { name: 'اشتباه محاسبه', exact: true })).toBeVisible();
   await expect.poll(async () => (await readCard(page, question.id))?.lastMistakeAt).toBeGreaterThan(0);
   const before = await readCard(page, question.id);
@@ -100,6 +101,7 @@ test('repair a mistake offline without losing the answer or adding to the daily 
   const question = await openQuestionOffline(page);
   const wrong = question.options.findIndex((option) => !option.correct);
   await page.locator('.question-view .option').nth(wrong).click();
+  await page.locator('[data-tool="reflection"] > button').click();
   await page.getByRole('button', { name: 'تردید بین دو گزینه', exact: true }).click();
   const compare = page.getByRole('button', { name: 'دو گزینه را مقایسه کنید' });
   await compare.click();
@@ -128,6 +130,7 @@ test('a matched formula opens in recall mode and cancelling replacement keeps th
   await context.setOffline(true);
   await page.locator('.bank-row').filter({ hasText: question.question }).first().click();
   await page.locator('.question-view .option').nth(question.options.findIndex((option) => !option.correct)).click();
+  await page.locator('[data-tool="reflection"] > button').click();
   await page.getByRole('button', { name: 'فراموشی فرمول/نکته', exact: true }).click();
   const practice = page.getByRole('button', { name: 'یادآوری فورمول' });
   await practice.click();
@@ -142,6 +145,7 @@ test('a matched formula opens in recall mode and cancelling replacement keeps th
   await page.getByRole('alertdialog').getByRole('button', { name: 'انصراف' }).click();
   await page.getByRole('link', { name: 'ادامهٔ تمرین' }).click();
   await expect(page.locator('.question-stem')).toHaveText(question.question);
+  await page.locator('[data-tool="reflection"] > button').click();
   await expect(practice).toBeVisible();
 });
 
