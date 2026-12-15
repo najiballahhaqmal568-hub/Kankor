@@ -3,8 +3,18 @@ import { normalizeSearchText } from '../lib/searchNormalize';
 
 export type HintLevel = 0 | 1 | 2;
 
+// Topic names in optional packs can name an answer even without a chapter reference.
+export function topicBeforeAnswer(question: Question): string | null {
+  const topic = normalizeSearchText(question.topic).replace(/\$/g, '');
+  const overlaps = question.options.some(({ text }) => {
+    const option = normalizeSearchText(text).replace(/\$/g, '').trim();
+    return option && (option.length >= 4 ? topic.includes(option)
+      : topic.split(/[\s\p{P}]+/u).includes(option));
+  });
+  return overlaps ? null : question.topic;
+}
+
 export function buildHintStepOne(question: Question) {
-  const { topic, chapter_ref: chapterRef } = question;
   const explanation = question.explanation.trim();
   // Require a second sentence and keep decimal points inside the first one.
   const end = /[.!?؟۔…]+(?=\s+\S)/u.exec(explanation);
@@ -15,7 +25,7 @@ export function buildHintStepOne(question: Question) {
   const matchesOption = correct.length >= 4 ? folded.includes(correct)
     : folded.split(/[\s\p{P}]+/u).includes(correct);
   const conceptCue = first && correct && !directAnswer && !matchesOption ? first : null;
-  return { topic, chapterRef, conceptCue };
+  return { conceptCue };
 }
 
 export function selectEliminatedOptionIndices(question: Question): number[] {

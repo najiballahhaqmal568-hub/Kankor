@@ -101,7 +101,7 @@ export default function QuestionView({
     <div className="question-view">
       <div className="question-metadata small muted num-tabular">
         <span>
-          {subjectLabel(question.subject)} · {question.chapter_ref || question.topic}{' '}
+          {subjectLabel(question.subject)}{revealed && <> · {question.chapter_ref || question.topic}</>}{' '}
           <GradeLabel grade={node?.grade} />
         </span>
         <span>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_QUESTIONS } from '../data/bank';
 import { getCorrectIndex } from '../data/schema';
-import { adjustSm2QualityForHint, buildHintStepOne, selectEliminatedOptionIndices } from './hintLadder';
+import { adjustSm2QualityForHint, buildHintStepOne, selectEliminatedOptionIndices, topicBeforeAnswer } from './hintLadder';
 
 const sample = { ...ALL_QUESTIONS[0], topic: 'مبحث آزمون', chapter_ref: 'ارجاع کتاب', options: [
   { text: 'مقدار دقیق', correct: true }, { text: 'غلط اول', correct: false },
@@ -9,9 +9,17 @@ const sample = { ...ALL_QUESTIONS[0], topic: 'مبحث آزمون', chapter_ref:
 ] };
 
 describe('learning hints', () => {
+  it('suppresses topics naming an option, including History pack cities and spelling variants', () => {
+    const question = { ...sample, topic: 'مغولان و تیموریان هرات',
+      options: ['بخارا', 'هرات', 'کابل', 'غزنی'].map(text => ({ text, correct: text === 'هرات' })) };
+    expect(topicBeforeAnswer(question)).toBeNull();
+    expect(topicBeforeAnswer({ ...question, topic: 'تاریخ كابل' })).toBeNull();
+    expect(topicBeforeAnswer({ ...question, topic: 'تاریخ افغانستان' })).toBe('تاریخ افغانستان');
+  });
+
   it('uses the first conceptual sentence without splitting decimals or reading the answer sentence', () => {
     expect(buildHintStepOne({ ...sample, explanation: 'نسبت 2.5 را بررسی کنید. حاصل مقدار دقیق است.' })).toEqual({
-      topic: sample.topic, chapterRef: sample.chapter_ref, conceptCue: 'نسبت 2.5 را بررسی کنید.',
+      conceptCue: 'نسبت 2.5 را بررسی کنید.',
     });
     expect(buildHintStepOne({ ...sample, explanation: 'در گام اول نسبت را پیدا کنید؟ در گام دوم محاسبه کنید.' }).conceptCue)
       .toBe('در گام اول نسبت را پیدا کنید؟');

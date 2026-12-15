@@ -29,6 +29,7 @@ import { BANK_SCOPES, gradeBankPath, readBankFilters } from '../lib/bankFilters'
 import { DIAGNOSTIC_GROUPS, diagnosticGroupEntries, isDiagnosticGroup } from '../lib/diagnostic';
 import { STUDY_MISTAKE_CAUSES, isStudyMistakeCause, useMistakeReflections } from '../lib/mistakeReflection';
 import { normalizeSearchText } from '../lib/searchNormalize';
+import { topicBeforeAnswer } from '../logic/hintLadder';
 import { useAnnouncement } from '../components/LiveAnnouncer';
 import { db } from '../db/db';
 import { getExamQuestions } from '../db/questions';
@@ -588,9 +589,7 @@ function BankPractice({ initialFilters, formId, autoKey, practiceCount, recallSe
             <ul className="bank-results bank-page-list quiet-list inset-group">
               {result.items.map((question, index) => {
                 const grade = getCurriculumNode(question.curriculum_node_id)?.grade;
-                const chapter = question.chapter_ref || question.topic;
-                const topicLabel = searchKey && normalizeSearchText(question.topic).includes(searchKey) &&
-                  !normalizeSearchText(chapter).includes(searchKey) ? question.topic : chapter;
+                const topic = topicBeforeAnswer(question);
                 return (
                   <li key={question.id}>
                     <button type="button" className="bank-row quiet-link inset-row" disabled={starting}
@@ -600,8 +599,9 @@ function BankPractice({ initialFilters, formId, autoKey, practiceCount, recallSe
                         <span className="bank-card-meta">
                           <SubjectBadge subject={question.subject} search={searchKey} />
                           <span className="quiet-meta num-tabular">
-                            {grade && <><MathText text={t('common.gradeNumber', { grade: faNum(grade) })} search={searchKey} /> · </>}
-                            <MathText text={topicLabel} search={searchKey} />
+                            {grade && <MathText text={t('common.gradeNumber', { grade: faNum(grade) })} search={searchKey} />}
+                            {grade && topic && ' · '}
+                            {topic && <MathText text={topic} search={searchKey} />}
                             {question.source_type === 'kankor_form' && (
                               <> · <bdi className="form-badge">{question.form_title ?? t('forms.title')}</bdi></>
                             )}
