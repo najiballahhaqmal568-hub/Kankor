@@ -1,13 +1,15 @@
 import BankNavigation from '../components/BankNavigation';
 import { ForwardBadge } from '../components/ChromeIcon';
 import { normalizeSearchText } from '../lib/searchNormalize';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useNavigate } from 'react-router-dom';
 import { CURRICULUM_GRADES, getCurriculumByGrade } from '../data/curriculum';
 import type { PackCatalog, QuestionPackMeta } from '../data/packSchema';
 import type { GradeLevel, SubjectId } from '../data/schema';
-import { fetchAndInstallPack, fetchPackManifest, getInstalledPacks } from '../db/packs';
+import { fetchAndInstallPack, fetchPackManifest, getInstalledPacks, HAS_LOCAL_PACK_PAYLOADS } from '../db/packs';
+import ModalSheet from '../components/ModalSheet';
+import PackCoverage, { PackSize } from '../components/PackCoverage';
 import { getQuestionCountsBySubject } from '../db/questionQueries';
 import { gradeBankPath } from '../lib/bankFilters';
 import { faNum } from '../lib/format';
@@ -38,15 +40,18 @@ function GradeTabs({ selected }: { selected: GradeLevel }) {
 }
 
 export function BankSubjects({ grade, resume }: { grade: GradeLevel; resume?: ReactNode }) {
-  const { t, subjectLabel } = useI18n();
+  const { t, subjectLabel, lang } = useI18n();
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const search = normalizeSearchText(query);
   const [retry, setRetry] = useState(0);
   const [catalog, setCatalog] = useState<PackCatalog | null>();
   const [online, setOnline] = useState(() => navigator.onLine);
-  const [installing, setInstalling] = useState<SubjectId>();
-  const [feedback, setFeedback] = useState<{ subject: SubjectId; failed: boolean }>();
+  const [preview, setPreview] = useState<{ subject: SubjectId; packs: QuestionPackMeta[]; trigger: HTMLButtonElement }>();
+  const titleId = useId();
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const [installing, setInstalling] = useState<string>();
+  const [failed, setFailed] = useState<string>();
   const installLock = useRef(false);
   const canLoadPacks = isNativePlatform() || online;
   const database = useLiveQuery(() => Promise.all([
@@ -75,16 +80,15 @@ export function BankSubjects({ grade, resume }: { grade: GradeLevel; resume?: Re
     return () => { active = false; };
   }, [canLoadPacks, retry]);
 
-  async function installSubject(subject: SubjectId, packs: readonly QuestionPackMeta[]) {
+  async function installPack(pack: QuestionPackMeta) {
     if (installLock.current || !canLoadPacks) return;
     installLock.current = true;
-    setInstalling(subject);
-    setFeedback(undefined);
+    setInstalling(pack.id);
+    setFailed(undefined);
     try {
-      for (const pack of packs) await fetchAndInstallPack(pack, { source: catalog?.source });
-      setFeedback({ subject, failed: false });
+      await fetchAndInstallPack(pack, { source: catalog?.source });
     } catch {
-      setFeedback({ subject, failed: true });
+      setFailed(pack.id);
     } finally {
       installLock.current = false;
       setInstalling(undefined);
@@ -144,16 +148,14 @@ export function BankSubjects({ grade, resume }: { grade: GradeLevel; resume?: Re
                       <ForwardBadge />
                     </Link>
                     {packs?.length && canLoadPacks ? (
-                      <button type="button" className="btn small" disabled={installing !== undefined}
-                        onClick={() => void installSubject(subject, packs)}>
-                        {t(installing === subject ? 'packs.installing' : 'bank.installSubjectPack', { subject: subjectLabel(subject) })}
+                      <button type="button" className="btn small" aria-haspopup="dialog"
+                        onClick={event => setPreview({
+                          subject, trigger: event.currentTarget,
+                          packs: [...packs].sort((a, b) => Number(!!b.gradeCounts?.[grade]) - Number(!!a.gradeCounts?.[grade])),
+                        })}>
+                        {t('bank.installSubjectPack', { subject: subjectLabel(subject) })}
                       </button>
                     ) : null}
-                    {feedback?.subject === subject && (
-                      <p className="quiet-meta" role={feedback.failed ? 'alert' : 'status'}>
-                        {t(feedback.failed ? 'packs.installError' : 'packs.installDone')}
-                      </p>
-                    )}
                   </li>
                 );
               })}
@@ -169,6 +171,45 @@ export function BankSubjects({ grade, resume }: { grade: GradeLevel; resume?: Re
           <Link to="/bank?view=all" className="quiet-link inset-row bank-all-link">{t('bank.allQuestions')}<ForwardBadge /></Link>
         </div>
       </BankNavigation>
+      {preview && (
+        <ModalSheet className="bank-pack-sheet" role="dialog" titleId={titleId} initialFocus={closeButton}
+          returnFocus={preview.trigger} onDismiss={() => setPreview(undefined)}>
+          {close => <div className="stack bank-pack-content">
+            <div className="row spread">
+              <h2 id={titleId}>{t('bank.installSubjectPack', { subject: subjectLabel(preview.subject) })}</h2>
+              <button type="button" className="btn small" ref={closeButton} onClick={() => close()}>{t('packs.close')}</button>
+            </div>
+            {preview.packs.every(pack => pack.gradeCounts?.[grade] === 0) &&
+              <p className="pack-grade-notice">{t('packs.noGrade', { grade: faNum(grade, lang) })}</p>}
+            {!canLoadPacks && <p role="status">{t('packs.offline')}</p>}
+            {preview.packs.map(pack => {
+              const title = lang === 'ps-AF' ? pack.titlePashto : pack.titleDari;
+              const name = pack.shardIndex ? t('packs.part', { title, part: faNum(pack.shardIndex, lang) }) : title;
+              const ready = (versions.get(pack.id) ?? 0) >= pack.version;
+              const local = isNativePlatform() && catalog?.source === 'local' && HAS_LOCAL_PACK_PAYLOADS;
+              const action = t(installing === pack.id ? 'packs.installing' : versions.has(pack.id) ? 'packs.update'
+                : local ? 'packs.installLocal' : 'packs.download');
+              return <article key={pack.id} className="bank-pack-option">
+                <strong>{name}</strong>
+                <div className="small muted">{t('packs.count', { count: faNum(pack.verifiedCount, lang) })} · <PackSize bytes={pack.sizeBytes} /></div>
+                <PackCoverage pack={pack} selected={grade} />
+                {ready ? <>
+                  <p role="status">{t('packs.installDone')}</p>
+                  {CURRICULUM_GRADES.filter(g => pack.gradeCounts?.[g]).map(g =>
+                    <Link className="btn" key={g} to={gradeBankPath(g, preview.subject)} onClick={() => setPreview(undefined)}>
+                      {t('packs.openGrade', { grade: faNum(g, lang) })}
+                    </Link>)}
+                </> : <button className="btn btn-primary" type="button" disabled={!canLoadPacks || !!installing}
+                  aria-label={action + ' · ' + name}
+                  onClick={() => void installPack(pack)}>
+                  {action}
+                </button>}
+                {failed === pack.id && <p role="alert">{t('packs.installError')}</p>}
+              </article>;
+            })}
+          </div>}
+        </ModalSheet>
+      )}
       <RecallShelf />
     </div>
   );

@@ -693,11 +693,30 @@ describe('Dexie pack ownership and upgrades', () => {
         [{ ...packMeta, url: '../outside.json' }],
         [{ ...packMeta, url: 'https://example.invalid/pack.json' }],
         [{ ...packMeta, verifiedCount: 2 }],
+        [{ ...packMeta, gradeCounts: { 10: 0, 11: 0, 12: 0 } }],
+        [{ ...packMeta, gradeCounts: { 10: 1, 11: 0 } }],
+        [{ ...packMeta, gradeCounts: { 10: 2, 11: -1, 12: 0 } }],
         [packMeta, packMeta],
       ]) {
         fetch.mockResolvedValueOnce(Response.json({ ...manifest, packs }));
         await expect(fetchPackManifest(undefined, { allowLegacy: true })).rejects.toThrow(/Invalid question pack manifest/);
       }
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('preserves the installed pack if a newer catalog advertises the wrong grade', async () => {
+    await db.open();
+    const installed = await installQuestionPack(packMeta, [packQuestion]);
+    const gradeCounts = { 10: 0, 11: 0, 12: 0 };
+    gradeCounts[getCurriculumNode(packQuestion.curriculum_node_id)!.grade === 10 ? 11 : 10] = 1;
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(Response.json([packQuestion])));
+    try {
+      await expect(fetchAndInstallPack({ ...packMeta, version: 2, gradeCounts }, { allowLegacy: true }))
+        .rejects.toThrow(/advertised grades/);
+      expect(await db.installedPacks.get(packMeta.id)).toEqual(installed);
+      expect(await db.questions.get(packQuestion.id)).toBeDefined();
     } finally {
       vi.unstubAllGlobals();
     }

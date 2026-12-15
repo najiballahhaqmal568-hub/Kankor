@@ -1638,6 +1638,41 @@
   margin-block-start: var(--space-2);
 }
 
+.bank-pack-content {
+  padding: var(--space-4);
+  gap: var(--space-3);
+}
+
+.bank-pack-content :is(h2, p) { margin: 0; }
+.bank-pack-option + .bank-pack-option {
+  border-block-start: 1px solid var(--border);
+  padding-block-start: var(--space-3);
+}
+.bank-pack-option .btn { inline-size: 100%; }
+.bank-pack-option a.btn { margin-block-start: var(--space-2); }
+.pack-coverage {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-1);
+  margin-block: var(--space-2);
+  font-size: .875rem;
+  line-height: 1.65;
+  text-align: center;
+}
+.pack-coverage > div {
+  padding-block: var(--space-1);
+  border-radius: var(--space-2);
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+.pack-coverage dd { margin: 0; color: var(--text); font-weight: 700; }
+.pack-grade-notice, .pack-coverage [data-selected] {
+  background: var(--accent-bg);
+  color: var(--accent-ink);
+}
+.pack-coverage [data-selected] { box-shadow: inset 0 0 0 1px var(--accent-ink); }
+.pack-grade-notice { padding: var(--space-2) var(--space-3); border-radius: var(--space-2); }
+
 .report-question-body {
   padding-block: var(--space-3) var(--space-4);
   border-block-end: 1px solid var(--border);

@@ -1,4 +1,4 @@
-import type { SubjectId } from './schema';
+import type { GradeLevel, SubjectId } from './schema';
 
 export interface PackManifest {
   schemaVersion: 1;
@@ -14,6 +14,8 @@ export interface QuestionPackMeta {
   version: number;
   questionCount: number;
   verifiedCount: number;
+  /** Verified rows by primary curriculum grade. Older catalogs may omit this. */
+  gradeCounts?: Record<GradeLevel, number>;
   sizeBytes: number;
   /** Exact published UTF-8 bytes, including the final LF. */
   byteSize?: number;

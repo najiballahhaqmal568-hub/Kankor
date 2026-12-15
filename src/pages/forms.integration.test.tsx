@@ -439,6 +439,7 @@ describe('Bank grade browsing', () => {
     const payload = new TextEncoder().encode(JSON.stringify([history10, history11]));
     const pack: QuestionPackMeta = {
       id: 'history-001', subject: 'تاریخ', titleDari: 'تاریخ', titlePashto: 'تاریخ',
+      gradeCounts: { 10: 1, 11: 1, 12: 0 },
       version: 1, questionCount: 2, verifiedCount: 2, sizeBytes: payload.length, bundled: false,
       byteSize: payload.length, sha256: await sha256(payload),
       url: 'packs/history-001.json',
@@ -454,10 +455,17 @@ describe('Bank grade browsing', () => {
     const label = t('bank.installSubjectPack', { subject: 'تاریخ' });
     await ready(() => expect(button(label).disabled).toBe(false));
     await act(async () => button(label).click());
+    const dialog = host.querySelector('dialog')!;
+    expect(dialog.querySelector('.pack-coverage [data-selected]')?.textContent).toContain('صنف ۱۱');
+    expect(dialog.querySelectorAll('.pack-coverage dd')[2].textContent).toBe('۰ سؤال');
+    expect(await db.installedPacks.get('history-001')).toBeUndefined();
+    await act(async () => button(t('packs.download'), dialog).click());
     await ready(() => {
       const history = [...host.querySelectorAll('.bank-subject-link')].find((tile) => tile.querySelector('strong')?.textContent === 'تاریخ');
       expect(history?.textContent).toContain(t('packs.count', { count: '۱' }));
     });
+    await ready(() => expect(dialog.querySelectorAll('a')).toHaveLength(2));
+    await act(async () => button(t('packs.close'), dialog).click());
     await ready(() => expect(host.textContent).not.toContain(label));
   });
 });

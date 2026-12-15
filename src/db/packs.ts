@@ -1,7 +1,7 @@
 import { sha256 } from '../lib/sha256.mjs';
 import { validateVerbalSteps, validateWorkedSolution } from '../data/workedSolution.mjs';
 import { validateQuestionDiagram } from '../lib/sanitizeSvg.mjs';
-import { ALL_CURRICULUM_NODES, getCurriculumNode } from '../data/curriculum';
+import { ALL_CURRICULUM_NODES, CURRICULUM_GRADES, getCurriculumNode } from '../data/curriculum';
 import type { InstalledPackRecord, PackCatalog, PackManifest, PortablePackMeta, QuestionPackMeta } from '../data/packSchema';
 import { normalizeQuestionSource } from '../data/questionSource.mjs';
 import type { Question } from '../data/schema';
@@ -58,8 +58,21 @@ function hasPackFields(value: Record<string, unknown>): boolean {
     (value.shardIndex === undefined || isInteger(value.shardIndex, 1));
 }
 
+function validGradeCounts(counts: unknown, total: unknown): boolean {
+  if (counts === undefined) return true;
+  if (!isRecord(counts) || Object.keys(counts).length !== CURRICULUM_GRADES.length) return false;
+  let sum = 0;
+  for (const grade of CURRICULUM_GRADES) {
+    const count = counts[grade];
+    if (!isInteger(count, 0)) return false;
+    sum += count;
+  }
+  return sum === total;
+}
+
 function isPackMeta(value: unknown): value is QuestionPackMeta {
   return isRecord(value) && hasPackFields(value) && typeof value.subject === 'string' &&
+    validGradeCounts(value.gradeCounts, value.verifiedCount) &&
     isInteger(value.sizeBytes, 0) && isPackUrl(value.url) && typeof value.bundled === 'boolean' &&
     ((value.sha256 === undefined && value.byteSize === undefined) ||
       (isHash(value.sha256) && isInteger(value.byteSize, 1) && value.sizeBytes === value.byteSize)) &&
@@ -151,7 +164,7 @@ export type PackInstallResult = {
   record: InstalledPackRecord;
 };
 
-type InstallMeta = Pick<QuestionPackMeta, 'id' | 'subject' | 'version' | 'bundled' | 'titleDari' | 'titlePashto' | 'shardIndex'>;
+type InstallMeta = Pick<QuestionPackMeta, 'id' | 'subject' | 'version' | 'bundled' | 'titleDari' | 'titlePashto' | 'shardIndex' | 'gradeCounts'>;
 
 async function replacePack(
   meta: InstallMeta,
@@ -160,6 +173,17 @@ async function replacePack(
   force: boolean,
 ): Promise<PackInstallResult> {
   const questions = validateQuestions(meta, rawQuestions, env);
+  if (meta.gradeCounts) {
+    const counts = { 10: 0, 11: 0, 12: 0 };
+    for (const question of questions) {
+      if (question.verified) counts[getCurriculumNode(question.curriculum_node_id)!.grade]++;
+    }
+    for (const grade of CURRICULUM_GRADES) {
+      if (counts[grade] !== meta.gradeCounts[grade]) {
+        throw new PackError('invalid-schema', 'Downloaded questions do not match the advertised grades.');
+      }
+    }
+  }
   return database.transaction('rw', database.questions, database.installedPacks, async () => {
     const current = await database.installedPacks.get(meta.id);
     if (current && current.subject !== meta.subject) {

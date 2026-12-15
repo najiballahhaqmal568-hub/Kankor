@@ -23,6 +23,19 @@ const packNames = new Map([
 ]);
 const subjectForSlug = new Map([...packNames].map(([subject, [slug]]) => [slug, subject]));
 const serialize = (questions) => JSON.stringify(questions) + '\n';
+const gradeByNode = new Map(JSON.parse(readFileSync(path.join(root, 'src/data/curriculum.json'), 'utf8'))
+  .nodes.map(node => [node.id, node.grade]));
+
+function verifiedGradeCounts(questions) {
+  const counts = { 10: 0, 11: 0, 12: 0 };
+  for (const question of questions) {
+    if (!question.verified) continue;
+    const grade = gradeByNode.get(question.curriculum_node_id);
+    if (!Object.hasOwn(counts, grade)) throw new Error('Unknown grade for ' + question.id);
+    counts[grade]++;
+  }
+  return counts;
+}
 
 export function getPackSubjectSlug(subject) {
   return packNames.get(subject)?.[0];
@@ -47,6 +60,7 @@ export function shardQuestionsIntoPacks(subject, questions, { maxPerShard = 1000
         id, subject, titleDari, titlePashto, version, shardIndex,
         questionCount: rows.length,
         verifiedCount: rows.filter(({ verified }) => verified === true).length,
+        gradeCounts: verifiedGradeCounts(rows),
         sizeBytes: bytes.length,
         byteSize: bytes.length,
         sha256: sha256Sync(bytes),
@@ -114,7 +128,7 @@ async function main() {
     const { kind, ...labels } = pack;
     const bytes = Buffer.from(serialize(questions), 'utf8');
     shards.push({ questions, meta: {
-      ...labels, sizeBytes: bytes.length, byteSize: bytes.length,
+      ...labels, gradeCounts: verifiedGradeCounts(questions), sizeBytes: bytes.length, byteSize: bytes.length,
       sha256: sha256Sync(bytes), url: 'packs/' + pack.id + '.json', bundled: false,
     } });
   }
