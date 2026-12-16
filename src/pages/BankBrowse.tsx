@@ -1,7 +1,7 @@
 import BankNavigation from '../components/BankNavigation';
 import { ForwardBadge } from '../components/ChromeIcon';
 import { normalizeSearchText } from '../lib/searchNormalize';
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useNavigate } from 'react-router-dom';
 import { CURRICULUM_GRADES, getCurriculumByGrade } from '../data/curriculum';
@@ -39,7 +39,11 @@ function GradeTabs({ selected }: { selected: GradeLevel }) {
   </ul>;
 }
 
-export function BankSubjects({ grade, resume }: { grade: GradeLevel; resume?: ReactNode }) {
+export function BankSubjects({ grade, resume, position }: {
+  grade: GradeLevel;
+  resume?: ReactNode;
+  position: MutableRefObject<{ grade: GradeLevel; top: number } | undefined>;
+}) {
   const { t, subjectLabel, lang } = useI18n();
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
@@ -96,6 +100,17 @@ export function BankSubjects({ grade, resume }: { grade: GradeLevel; resume?: Re
   }
 
   const [counts, installed] = database ?? [];
+  // Restore only once, after the subject tiles and any download buttons have their height.
+  useLayoutEffect(() => {
+    const saved = position.current;
+    if (!saved || saved.grade !== grade || database === undefined || (canLoadPacks && catalog === undefined)) return;
+    position.current = undefined;
+    window.scrollTo(0, saved.top);
+  }, [grade, position, database, canLoadPacks, catalog]);
+
+  function rememberPosition() {
+    position.current = { grade, top: window.scrollY };
+  }
   const versions = new Map(installed?.map(({ packId, version }) => [packId, version]));
   const pending = new Map<SubjectId, QuestionPackMeta[]>();
   for (const pack of catalog?.packs ?? []) {
@@ -116,10 +131,19 @@ export function BankSubjects({ grade, resume }: { grade: GradeLevel; resume?: Re
   return (
     <div className="reading-list stack academic-library">
       <BankNavigation current="/bank" showCalculation
-        heading={<h1 className="page-title">{t('bank.title')}</h1>}
+        heading={<div className="bank-library-heading">
+          <h1 className="page-title">{t('bank.title')}</h1>
+          <Link className="bank-saved-link" to="/bank?scope=saved" state={{ bankGrade: grade }} onClick={rememberPosition}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+              <path d="M6 4h12v16l-6-4-6 4z" />
+            </svg>
+            {t('bank.saved')}
+          </Link>
+        </div>}
         search={<form className="academic-search" role="search" onSubmit={event => {
           event.preventDefault();
-          navigate('/bank?view=all', { state: { bankSearch: query.trim() } });
+          rememberPosition();
+          navigate('/bank?view=all', { state: { bankSearch: query.trim(), bankGrade: grade } });
         }}>
           <input type="search" value={query} aria-label={t('bank.subjectSearch')} placeholder={t('bank.subjectSearch')}
             onChange={event => setQuery(event.target.value)} />
@@ -142,7 +166,7 @@ export function BankSubjects({ grade, resume }: { grade: GradeLevel; resume?: Re
                 const packs = pending.get(subject);
                 return (
                   <li key={subject} className="bank-tile bank-subject-tile">
-                    <Link to={gradeBankPath(grade, subject)} className="bank-subject-link" data-art={getSubjectVisual(subject).key}>
+                    <Link to={gradeBankPath(grade, subject)} onClick={rememberPosition} className="bank-subject-link" data-art={getSubjectVisual(subject).key}>
                       <strong>{subjectLabel(subject)}</strong>
                       <span className="quiet-meta">{t('packs.count', { count: faNum(count) })}</span>
                       <ForwardBadge />
@@ -168,7 +192,8 @@ export function BankSubjects({ grade, resume }: { grade: GradeLevel; resume?: Re
               <button type="button" className="btn" onClick={() => setRetry((value) => value + 1)}>{t('common.retry')}</button>
             </div>
           )}
-          <Link to="/bank?view=all" className="quiet-link inset-row bank-all-link">{t('bank.allQuestions')}<ForwardBadge /></Link>
+          <Link to="/bank?view=all" state={{ bankGrade: grade }} onClick={rememberPosition}
+            className="quiet-link inset-row bank-all-link">{t('bank.allQuestions')}<ForwardBadge /></Link>
         </div>
       </BankNavigation>
       {preview && (

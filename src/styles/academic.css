@@ -77,6 +77,30 @@
 
 /* Grade, search and subject selection share one shelf. */
 .academic-library .page-sheet { padding-block-end: 2.4rem; }
+.bank-library-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.bank-library-heading .page-title { margin: 0; }
+.bank-saved-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: var(--tap-target);
+  padding-inline: var(--space-2);
+  border: 1px solid var(--feature-border);
+  border-radius: var(--radius-control);
+  background: var(--feature-control-bg);
+  color: var(--feature-text);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+.bank-saved-link svg { inline-size: 20px; block-size: 20px; }
+.bank-saved-link:is(:hover, :focus-visible) { border-color: currentColor; }
 .academic-search { display: flex; gap: var(--space-2); }
 .academic-search input, .academic-search .btn {
   border-radius: var(--radius-pill);
