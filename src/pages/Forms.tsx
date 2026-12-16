@@ -70,9 +70,14 @@ export default function Forms() {
           <button type="button" className="btn" onClick={() => setRetry((value) => value + 1)}>{t('common.retry')}</button>
         </div>
       ) : forms.length === 0 ? (
-        <EmptyState illustration={<FormSheetArt />} perforated className="forms-empty" title={t('forms.emptyTitle')} guidance={t('forms.emptyDescription')}
-          primary={{ to: '/settings#packs', label: t('packs.title') }}
-          secondary={{ to: '/bank', label: t('bank.title') }} />
+        <>
+          <EmptyState illustration={<FormSheetArt />} perforated className="forms-empty" title={t('forms.emptyTitle')} guidance={t('forms.emptyDescription')}
+            primary={{ to: '/exam', label: t('exam.title') }}
+            secondary={{ to: '/bank', label: t('bank.title') }} />
+          <Link className="quiet-link inset-row forms-packs" to="/settings#packs">
+            {t('packs.title')}<span className="row-chevron" aria-hidden="true" />
+          </Link>
+        </>
       ) : (
         <>
           <div className="form-filters inset-group group-content">

@@ -19,6 +19,13 @@ describe('report summary', () => {
     expect(stats.practice).toBeUndefined();
   });
 
+  it('counts skipped subjects without ranking them as weaknesses', () => {
+    const blank = { subject: 'c', total: 4, correct: 0, wrong: 0, unanswered: 4 };
+    expect(reportSummary([full, blank])).toMatchObject({ single: full, practice: undefined, wrong: 0, unanswered: 4 });
+    expect(reportSummary([full, partial, blank]).practice?.subject).toBe('b');
+    expect(reportSummary([blank]).single).toBeUndefined();
+  });
+
   it('does not rank single subjects against missing data', () => {
     const stats = reportSummary([partial, { ...full, total: 0, correct: 0 }]);
     expect(stats.single?.ratio).toBe(0.6);
