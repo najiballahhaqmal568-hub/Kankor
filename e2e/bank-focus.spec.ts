@@ -4,6 +4,33 @@ import { t } from '../src/lib/i18n';
 const subjectPath = (subject: string) => '/#/bank?' + new URLSearchParams({ grade: '12', subject });
 
 for (const lang of ['fa-AF', 'ps-AF'] as const) {
+  test(`Blackout keeps the Math arrow clear of the label and count offline in ${lang}`, async ({ page, context }) => {
+    await page.addInitScript(locale => {
+      localStorage.setItem('kankor-lang', locale);
+      localStorage.setItem('kankor-theme', 'blackout');
+      localStorage.setItem('kankor-fontsize', 'lg');
+    }, lang);
+    await page.goto('/#/bank');
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+    await context.setOffline(true);
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'blackout');
+    await expect(page.locator('html')).toHaveAttribute('data-font-scale', 'lg');
+    const math = page.locator('.bank-subject-link[data-art="math"]');
+    await expect(math).toBeVisible();
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    const arrow = math.locator('.forward-badge');
+    await expect(arrow).toBeVisible();
+    const badge = (await arrow.boundingBox())!;
+    for (const label of [math.locator('strong'), math.locator('.quiet-meta')]) {
+      await expect(label).toBeVisible();
+      const text = (await label.boundingBox())!;
+      expect(badge.y + badge.height).toBeLessThanOrEqual(text.y);
+    }
+    await arrow.tap();
+    await expect(page.locator('button.bank-row').first()).toBeVisible();
+  });
+
   test(`Bank opens lists at the top and restores the shelf offline in ${lang}`, async ({ page, context }) => {
     await page.addInitScript(locale => localStorage.setItem('kankor-lang', locale), lang);
     await page.goto('/#/bank?grade=12');
