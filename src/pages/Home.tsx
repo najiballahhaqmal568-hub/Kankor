@@ -159,15 +159,16 @@ export default function Home() {
         <p>{t('surface.studyToday')}</p>
       </div>
       <section className="inset-group group-content stack home-mission" aria-labelledby="mission-heading" data-mission={mission?.kind}>
-        <div className="home-mission-header">
-          <div className="home-mission-title">
-            <h1 id="mission-heading" tabIndex={-1} ref={homeHeading}>{t('surface.today')}</h1>
+        <div className="home-mission-title">
+          <h1 id="mission-heading" tabIndex={-1} ref={homeHeading}>{t('surface.today')}</h1>
+          <Link to="/settings#daily-goal" className="home-mission-header">
             <span className="home-daily-label num-tabular">
               {progress?.goalMet ? t('dailyGoal.met') : t('home.targetQuestions', { count: faNum(target, lang) })}
             </span>
-          </div>
-          {progress ? <DailyGoalRing compact progress={progress} />
-            : <span className="skeleton-ring home-dial-placeholder" aria-hidden="true" />}
+            <span className="sr-only">{t('dailyGoal.change')}</span>
+            {progress ? <DailyGoalRing compact progress={progress} />
+              : <span className="skeleton-ring home-dial-placeholder" aria-hidden="true" />}
+          </Link>
         </div>
         {mission ? (
           <>

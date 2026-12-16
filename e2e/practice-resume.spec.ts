@@ -16,7 +16,7 @@ for (const lang of ['fa-AF', 'ps-AF'] as const) {
     await expect(mission).toHaveAttribute('data-mission', 'starter_practice');
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
     await context.setOffline(true);
-    await mission.getByRole('link').click();
+    await mission.getByRole('link', { name: translate('coach.starter', { count: faNum(10, lang) }) }).click();
     await expect(page).toHaveURL(/#\/bank\?resume=1$/);
     const first = await stem.innerText();
     const save = page.locator('.study-bar').getByRole('button', { name: translate('practice.saveExit') });
@@ -41,6 +41,10 @@ for (const lang of ['fa-AF', 'ps-AF'] as const) {
     await expect(stem).toHaveText(second);
     await save.click();
     await expect(mission).toHaveAttribute('data-mission', 'resume_practice');
+    await goal.tap();
+    await page.locator('.daily-goal-options button').last().tap();
+    await page.locator('.bottom-nav a[href="#/"]').tap();
+    await expect(goal).toHaveAttribute('aria-valuemax', '30');
     await expect(mission).toContainText(translate('mission.examProgress', { count: faNum(1, lang), total: faNum(10, lang) }));
     await expect(goal).toHaveAttribute('aria-valuenow', '1');
     await checkWidth();

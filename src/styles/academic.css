@@ -24,10 +24,22 @@
   line-height: 1.45;
 }
 .home-surface { gap: var(--space-3); }
-.home-mission-header { min-block-size: 44px; }
-.home-mission .home-mission-title { display: grid; }
+.home-mission-header {
+  min-block-size: var(--tap-target);
+  color: var(--feature-text);
+  text-decoration: none;
+  border-radius: var(--radius-control);
+}
+.home-mission .home-mission-title { display: grid; gap: 0; }
 .home-mission .home-mission-title h1 { font-size: var(--fs-lg); }
-.home-daily-label { font-size: var(--fs-sm); color: var(--feature-muted); line-height: 1.45; }
+.home-daily-label {
+  font-size: var(--fs-sm);
+  color: var(--feature-muted);
+  line-height: 1.6;
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+.home-mission-header:is(:hover, :focus-visible) .home-daily-label { color: var(--feature-text); }
 .home-mission { gap: var(--space-2); }
 :root:not([data-theme='blackout']) .home-mission {
   --feature-text: var(--desk-paper);

@@ -851,7 +851,7 @@ test('320px mastery repair and survival proof work offline in Dari and Pashto', 
   }), repairQuestion.id);
   await page.reload();
   await expect(mission).toHaveAttribute('data-mission', 'repair_rust');
-  await mission.getByRole('link').click();
+  await mission.getByRole('link', { name: 'مرور ۳ دقیقه‌ای' }).click();
   await expect(page.locator('.question-stem')).toContainText(repairQuestion.question);
   await noOverflow(page);
   await page.locator('.study-bar').getByRole('button', { name: /پایان تمرین/ }).click();

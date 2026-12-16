@@ -407,6 +407,7 @@ export const faAF = {
   'mission.practiceCount': 'یک نوبت تمرین با {count} سؤال از بانک.',
   'mission.loadError': 'خواندن پیشرفت مطالعه ممکن نشد. از دسترسی سریع می‌توانید به مطالعه ادامه دهید.',
   'dailyGoal.title': 'هدف روزانهٔ مطالعه',
+  'dailyGoal.change': 'تغییر هدف روزانه',
   'dailyGoal.settingsDescription': 'چند سؤال در روز؟',
   'dailyGoal.questionsPerDay': '{count} سؤال در روز',
   'dailyGoal.progress': '{count} پاسخ از هدف {target} سؤال',
