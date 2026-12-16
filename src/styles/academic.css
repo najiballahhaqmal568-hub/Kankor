@@ -182,7 +182,7 @@
   align-content: start;
   font-size: var(--fs-lg);
 }
-.bank-subject-link[data-art='math'] .forward-badge {
+:root:not([data-theme='blackout']) .bank-subject-link[data-art='math'] .forward-badge {
   inset: auto;
   inset-inline-start: var(--space-4);
   inset-block-end: var(--space-3);
