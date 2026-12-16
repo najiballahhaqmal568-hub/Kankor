@@ -2318,15 +2318,6 @@
   padding-block: var(--space-3);
   font-size: var(--fs-lg);
 }
-.exam-modes .exam-mode {
-  display: block;
-  text-align: start;
-}
-.exam-mode[aria-pressed='true'] {
-  color: var(--accent-ink);
-  background: var(--accent-bg);
-}
-.exam-mode p { margin: 0; }
 .exam-count-row { padding-block: var(--space-2); }
 .subject-accuracy { margin: 0; padding: 0; list-style: none; }
 .subject-accuracy-row {
@@ -4204,9 +4195,23 @@
 .settings-list .settings-button-grid .btn { min-inline-size: 0; white-space: normal; text-align: center; }
 .voice-storage .settings-button-grid { inline-size: 100%; }
 
-.settings-list .settings-language { flex-wrap: nowrap; gap: var(--space-1); }
-.settings-language h3 { font-size: var(--fs-sm); white-space: nowrap; }
-.settings-section .language-options { flex: 0 1 9rem; }
+.settings-list .settings-language { gap: var(--space-2); }
+.settings-language .language-options { flex: 0 1 9rem; }
+.settings-progress { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.settings-progress .quiet-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-1);
+  text-align: center;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+.settings-progress a + a { border-inline-start: 1px solid var(--paper-divider); }
 .settings-row.reading-spacing { margin-block-start: var(--space-1); padding-block-start: var(--space-1); }
 .settings-controls { gap: 0; }
 .settings-list .pack-manager { gap: var(--space-1); }

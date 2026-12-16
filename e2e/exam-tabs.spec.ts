@@ -24,8 +24,8 @@ for (const action of ['next', 'submit'] as const) {
   test(`a stale offline tab cannot erase another tab's answer on ${action}`, async ({ page, context }) => {
     await page.goto('/#/exam');
     await page.getByRole('button', { name: new RegExp(t('weekly.title')) }).click();
-    await page.getByRole('region', { name: t('weekly.title') })
-      .getByRole('button', { name: t('weekly.start') }).click();
+    await expect(page.getByRole('region', { name: t('weekly.title') })).toBeVisible();
+    await page.getByRole('button', { name: t('common.startExam'), exact: true }).click();
     const first = page.locator('.question-view .option').first();
     await expect(first).toBeVisible();
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);

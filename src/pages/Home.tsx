@@ -162,19 +162,22 @@ export default function Home() {
         <div className="home-mission-header">
           <div className="home-mission-title">
             <h1 id="mission-heading" tabIndex={-1} ref={homeHeading}>{t('surface.today')}</h1>
-            {typeof estimatedMinutes === 'number' && <span className="mission-time num-tabular">
-              {t('surface.missionTime', { minutes: faNum(estimatedMinutes, lang) })}
-            </span>}
+            <span className="home-daily-label num-tabular">
+              {progress?.goalMet ? t('dailyGoal.met') : t('home.targetQuestions', { count: faNum(target, lang) })}
+            </span>
           </div>
           {progress ? <DailyGoalRing compact progress={progress} />
             : <span className="skeleton-ring home-dial-placeholder" aria-hidden="true" />}
         </div>
         {mission ? (
           <>
-            <p className="muted num-tabular home-mission-copy">{t(
-              shortReview ? 'surface.reviewQueue'
-                : firstDay && mission.kind === 'starter_practice' && context.hasPracticeQuestions ? 'surface.firstPractice' : mission.subtitle, params,
-            )}</p>
+            <p className="muted num-tabular home-mission-copy">
+              {mission.kind === 'starter_practice' && context.hasPracticeQuestions && typeof estimatedMinutes === 'number'
+                ? t('surface.missionTime', { minutes: faNum(estimatedMinutes, lang) })
+                : t(shortReview ? 'surface.reviewQueue' : mission.subtitle, params)}
+              {mission.kind !== 'starter_practice' && typeof estimatedMinutes === 'number' &&
+                <> · {t('surface.missionTime', { minutes: faNum(estimatedMinutes, lang) })}</>}
+            </p>
             <Link className="btn btn-primary home-study-primary" to={shortReview ? '/review?batch=short' : mission.to}>
               <span>{shortReview ? t('surface.shortReview', { count: faNum(SHORT_REVIEW_LIMIT, lang) }) : t(mission.title, params)}</span>
               <span className="mission-arrow" aria-hidden="true">
@@ -191,6 +194,32 @@ export default function Home() {
             </div>
             <SkeletonBar className="skeleton-control home-study-primary" />
           </Skeleton>}
+      </section>
+
+      <section className="home-quiet-actions stack" aria-label={t('surface.actions')}>
+        <div className="inset-group home-action-row">
+          <h2 className="sr-only">{t('surface.actions')}</h2>
+          <Link className="home-action" to="/exam">
+            <span className="desk-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false">
+              <circle cx="16" cy="18" r="10" /><path d="M13 3h6m-3 0v5m8 2 2-2M16 12v6l4-3" />
+              <path className="desk-illustration-fill" d="M16 18v-9a9 9 0 0 1 7 3z" />
+            </svg></span>
+            <strong>{t('surface.quickExam')}</strong>
+            <span className="sr-only">{t('surface.examActionHint')}</span>
+          </Link>
+          <Link className="home-action" to="/plan">
+            <span className="desk-icon" aria-hidden="true"><ChromeIcon name="calendar" /></span>
+            <strong>{t('plan.title')}</strong>
+          </Link>
+          <Link className="home-action" to="/sos">
+            <span className="desk-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false">
+              <circle className="calm-action-ring" cx="16" cy="16" r="12" />
+              <circle cx="16" cy="16" r="8" /><circle className="desk-illustration-fill" cx="16" cy="16" r="3" />
+            </svg></span>
+            <strong>{t('surface.calm')}</strong>
+            <span className="sr-only">{t('surface.calmActionHint')}</span>
+          </Link>
+        </div>
       </section>
 
       <section className="home-goal stack" aria-labelledby="home-goal-heading">
@@ -240,32 +269,6 @@ export default function Home() {
             <ForwardBadge />
           </div>
         </Link>
-      </section>
-
-      <section className="home-quiet-actions stack" aria-label={t('surface.actions')}>
-        <div className="inset-group home-action-row">
-          <h2>{t('surface.actions')}</h2>
-          <Link className="home-action" to="/exam">
-            <span className="desk-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false">
-              <circle cx="16" cy="18" r="10" /><path d="M13 3h6m-3 0v5m8 2 2-2M16 12v6l4-3" />
-              <path className="desk-illustration-fill" d="M16 18v-9a9 9 0 0 1 7 3z" />
-            </svg></span>
-            <strong>{t('surface.quickExam')}</strong>
-            <span className="sr-only">{t('surface.examActionHint')}</span>
-          </Link>
-          <Link className="home-action" to="/plan">
-            <span className="desk-icon" aria-hidden="true"><ChromeIcon name="calendar" /></span>
-            <strong>{t('plan.title')}</strong>
-          </Link>
-          <Link className="home-action" to="/sos">
-            <span className="desk-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false">
-              <circle className="calm-action-ring" cx="16" cy="16" r="12" />
-              <circle cx="16" cy="16" r="8" /><circle className="desk-illustration-fill" cx="16" cy="16" r="3" />
-            </svg></span>
-            <strong>{t('surface.calm')}</strong>
-            <span className="sr-only">{t('surface.calmActionHint')}</span>
-          </Link>
-        </div>
       </section>
 
       {context?.surface.showSurvivalShortcutOnHome && (

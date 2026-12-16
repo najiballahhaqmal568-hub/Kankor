@@ -8,7 +8,6 @@ import {
 } from '../db/questionQueries';
 import type { ExamBlueprint, ExamMode, SubjectId } from '../data/schema';
 import { getActiveExam, startExam } from '../db/examSession';
-import { DIAGNOSTIC_SIZE } from '../lib/diagnostic';
 import { buildWeeklyChallenge, currentChallengeId } from '../lib/weeklyChallenge';
 import { faDuration, faNum } from '../lib/format';
 
@@ -55,7 +54,7 @@ export default function ExamSetup() {
 
   const mode = selectedMode === 'mixed' && size > fullTotal ? 'full' : selectedMode;
   const modeLabel = {
-    mixed: 'exam.mix', full: 'exam.full', subject: 'exam.subject', custom: 'exam.custom',
+    mixed: 'exam.preset', full: 'exam.full', subject: 'exam.subject', custom: 'exam.custom',
     weekly: 'weekly.title', diagnostic: 'diagnostic.title',
   } as const;
 
@@ -111,38 +110,13 @@ export default function ExamSetup() {
 
   return (
     <div className="reading-list stack exam-setup">
-      <div className="exam-photo" aria-hidden="true" />
-      <section className="exam-panel stack" aria-labelledby="exam-heading">
-        <h1 id="exam-heading" className="page-title">{t('exam.title')}</h1>
-        <p className="small muted">{t(modeLabel[mode])}</p>
-        <dl className="exam-facts num-tabular" aria-live="polite">
-          <div><dt>{t('common.questionCount')}</dt><dd>{faNum(totalQuestions, lang)}</dd></div>
-          <div><dt>{t('exam.time')}</dt><dd>{faDuration(blueprint.durationSec, lang)}</dd></div>
-          <div><dt>{t('app.brand')}</dt><dd>{t('exam.offline')}</dd></div>
-        </dl>
-        <h2 className="sr-only">{t('exam.preset')}</h2>
-        <fieldset className="exam-presets">
-          <legend>{t('common.questionCount')}</legend>
-          {[20, 40, 80].map(n => (
-            <button type="button" className="btn" key={n} disabled={n > fullTotal}
-              aria-pressed={mode === 'mixed' && size === n}
-              onClick={() => { setSize(n); setMode('mixed'); }}>
-              {t('packs.count', { count: faNum(n, lang) })}
-            </button>
-          ))}
-        </fieldset>
-        <fieldset className="exam-presets">
-          <legend>{t('exam.time')}</legend>
-          {[25, 50, 90].map(n => (
-            <button type="button" className="btn" key={n} disabled={fullTotal < 20}
-              aria-pressed={mode === 'mixed' && minutes === n}
-              onClick={() => { setMinutes(n); if (size > fullTotal) setSize(20); setMode('mixed'); }}>
-              {faNum(n, lang)} {t('common.minute')}
-            </button>
-          ))}
-        </fieldset>
-      </section>
-      {mode === 'weekly' && <WeeklyChallengeCard />}
+      <header className="exam-heading">
+        <div>
+          <h1 id="exam-heading" className="page-title">{t('exam.title')}</h1>
+          <span className="small muted">{t('exam.offline')}</span>
+        </div>
+        <div className="exam-photo" aria-hidden="true" />
+      </header>
       {error && <p className="card" role="alert">{t(error)}</p>}
       {counts === undefined && <p role="status">{t('common.loading')}</p>}
       {counts === null && <p className="card" role="alert">{t('bank.loadError')}</p>}
@@ -157,47 +131,48 @@ export default function ExamSetup() {
           </div>
         </div>
       )}
-
-      <h2 className="exam-other">{t('exam.modes')}</h2>
-      <div className="inset-group exam-modes">
-        <button
-          className="quiet-link inset-row exam-mode"
-          aria-pressed={mode === 'full'}
-          onClick={() => setMode('full')}
-        >
-          <strong>{t('exam.full')}</strong>
-          <p className="small muted num-tabular">
-            {t('exam.fullDetails', { count: faNum(fullTotal), duration: faDuration(full.durationSec, lang) })}
-          </p>
-          <p className="small muted guide-note">{t('study.bookletReason')}</p>
-        </button>
-        <button
-          className="quiet-link inset-row exam-mode"
-          aria-pressed={mode === 'subject'}
-          onClick={() => setMode('subject')}
-        >
-          <strong>{t('exam.subject')}</strong>
-          <p className="small muted">{t('exam.subjectDescription')}</p>
-        </button>
-        <button
-          className="quiet-link inset-row exam-mode"
-          aria-pressed={mode === 'custom'}
-          onClick={() => setMode('custom')}
-        >
-          <strong>{t('exam.custom')}</strong>
-          <p className="small muted">{t('exam.customDescription')}</p>
-        </button>
-        <button type="button" className="quiet-link inset-row exam-mode"
-          aria-pressed={mode === 'diagnostic'} onClick={() => setMode('diagnostic')}>
-          <strong>{t('diagnostic.title')}</strong>
-          <p className="small muted">{t('diagnostic.description', { count: faNum(DIAGNOSTIC_SIZE) })}</p>
-        </button>
-        <button type="button" className="quiet-link inset-row exam-mode"
-          aria-pressed={mode === 'weekly'} onClick={() => setMode('weekly')}>
-          <strong>{t('weekly.title')}</strong>
-          <p className="small muted">{t('weekly.description')}</p>
-        </button>
-      </div>
+      <section className="exam-panel stack" aria-labelledby="exam-modes-title">
+        <h2 id="exam-modes-title">{t('exam.modes')}</h2>
+        <div className="exam-modes" role="group" aria-labelledby="exam-modes-title">
+          {(['mixed', 'full', 'subject', 'custom', 'diagnostic', 'weekly'] as const).map(choice => (
+            <button type="button" key={choice} className="btn exam-mode" aria-pressed={mode === choice}
+              disabled={choice === 'mixed' && fullTotal < 20}
+              onClick={() => {
+                if (choice === 'mixed' && size > fullTotal) setSize(20);
+                setMode(choice);
+              }}>{t(modeLabel[choice])}</button>
+          ))}
+        </div>
+        {mode === 'mixed' && <>
+          <fieldset className="exam-presets">
+            <legend>{t('common.questionCount')}</legend>
+            {[20, 40, 80].map(n => (
+              <button type="button" className="btn" key={n} disabled={n > fullTotal}
+                aria-pressed={mode === 'mixed' && size === n}
+                onClick={() => { setSize(n); setMode('mixed'); }}>
+                {t('packs.count', { count: faNum(n, lang) })}
+              </button>
+            ))}
+          </fieldset>
+          <fieldset className="exam-presets">
+            <legend>{t('exam.time')}</legend>
+            {[25, 50, 90].map(n => (
+              <button type="button" className="btn" key={n} disabled={fullTotal < 20}
+                aria-pressed={mode === 'mixed' && minutes === n}
+                onClick={() => { setMinutes(n); if (size > fullTotal) setSize(20); setMode('mixed'); }}>
+                {faNum(n, lang)} {t('common.minute')}
+              </button>
+            ))}
+          </fieldset>
+        </>}
+        {mode !== 'mixed' && <p className="small muted exam-mode-help">
+          {mode === 'full' ? t('study.bookletReason')
+            : mode === 'weekly' ? t('weekly.description')
+              : mode === 'diagnostic' ? t('diagnostic.description', { count: faNum(totalQuestions, lang) })
+                : t(mode === 'subject' ? 'exam.subjectDescription' : 'exam.customDescription')}
+        </p>}
+      </section>
+      {mode === 'weekly' && <WeeklyChallengeCard />}
       {mode === 'diagnostic' && quick === undefined && <p role="status">{t('common.loading')}</p>}
       {mode === 'diagnostic' && quick === null && <p role="alert">{t('bank.loadError')}</p>}
 
@@ -253,23 +228,23 @@ export default function ExamSetup() {
         </div>
       )}
 
-      <div className="inset-group">
+      <div className="exam-launch">
+        <button className="btn btn-primary" onClick={begin} disabled={starting || totalQuestions === 0}
+          aria-describedby="exam-summary">
+          {t('common.startExam')}<ChromeIcon name="forward" />
+        </button>
+        <span id="exam-summary" className="small num-tabular" aria-live="polite">{t('exam.fullDetails', {
+          count: faNum(totalQuestions, lang), duration: faDuration(blueprint.durationSec, lang),
+        })}</span>
+      </div>
+
+      <div className="inset-group exam-links">
         <Link className="quiet-link inset-row" to="/forms">
           {t('forms.title')}<span className="row-chevron" aria-hidden="true" />
         </Link>
         <Link className="quiet-link inset-row" to="/duel">
           {t('duel.title')}<span className="row-chevron" aria-hidden="true" />
         </Link>
-      </div>
-
-      <div className="exam-launch">
-        <button className="btn btn-primary" onClick={begin} disabled={starting || totalQuestions === 0}
-          aria-describedby="exam-summary">
-          {t('common.startExam')}<ChromeIcon name="forward" />
-        </button>
-        <span id="exam-summary" className="small num-tabular">{t('exam.fullDetails', {
-          count: faNum(totalQuestions, lang), duration: faDuration(blueprint.durationSec, lang),
-        })}</span>
       </div>
     </div>
   );

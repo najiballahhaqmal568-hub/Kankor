@@ -60,7 +60,8 @@ test('320px RTL weekly exam works offline with scratchpad, timing, and PNG fallb
   await page.getByRole('button', { name: 'رد شدن', exact: true }).click();
   await page.locator('.home-action-row a[href="#/exam"]').click();
   await page.getByRole('button', { name: new RegExp(weeklyTitle) }).click();
-  const start = weeklyCard(page).getByRole('button', { name: 'شروع آزمون هفتگی' });
+  await expect(weeklyCard(page)).toBeVisible();
+  const start = page.getByRole('button', { name: 'شروع آزمون', exact: true });
   await expect(start).toBeEnabled();
   await context.setOffline(true);
   await start.click();
@@ -226,7 +227,8 @@ test('Settings backup export, reset and restore preserve weekly attempts', async
   await page.getByRole('link', { name: 'خانه', exact: true }).click();
   await page.locator('.home-action-row a[href="#/exam"]').click();
   await page.getByRole('button', { name: new RegExp(weeklyTitle) }).click();
-  await expect(weeklyCard(page).getByRole('button', { name: 'شروع آزمون هفتگی' })).toBeEnabled();
+  await expect(weeklyCard(page)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'شروع آزمون', exact: true })).toBeEnabled();
 
   await page.getByRole('link', { name: 'تنظیمات', exact: true }).click();
   await page.locator('summary').getByText('پشتیبان‌گیری و بازیابی', { exact: true }).click();
@@ -386,9 +388,9 @@ test('320px report opens a focused retry of missed exam questions', async ({ pag
   await expect(page.locator('.report-tip')).toContainText('بی‌پاسخ');
   await expect(page.locator('.report-fold[open]')).toHaveCount(0);
   await noOverflow(page);
-  await page.getByRole('link', { name: 'تمرین دوبارهٔ اشتباهات (۲۰ سؤال)', exact: true }).click();
+  await page.getByRole('link', { name: 'تمرین دوباره (۲۰ سؤال)', exact: true }).click();
   await expect(page).toHaveURL(/#\/bank\?retry=/);
-  await expect(page.getByRole('heading', { name: 'تمرین دوبارهٔ اشتباهات', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'تمرین دوبارهٔ سؤال‌ها', exact: true })).toBeVisible();
   await expect(page.locator('.study-counter')).toHaveText('۱ / ۲۰');
   await expect(page.locator('.study-question .question-stem')).toHaveText(original!);
   await expect(page.locator('.exam-timer')).toHaveCount(0);
@@ -495,7 +497,7 @@ test('320px empty states have actionable touch targets and respect reduced motio
   const fixtures = [
     ['/stats', 'نخستین کارنامهٔ شما', '#/exam?mode=diagnostic'],
     ['/review', 'امروز مروری باقی نمانده', '#/bank?practice=1'],
-    ['/forms', null, '#/settings#packs'],
+    ['/forms', null, '#/exam'],
     ['/plan', null, '#/plan/setup'],
     ['/bank?scope=saved', 'سؤال ذخیره‌شده‌ای پیدا نشد', null],
     ['/bank?scope=recentMistakes', 'اشتباهی برای تمرین دوباره نیست', '#/exam'],

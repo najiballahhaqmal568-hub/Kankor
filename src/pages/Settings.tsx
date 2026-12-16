@@ -127,11 +127,9 @@ export default function Settings() {
 
   return (
     <div className="reading-list settings-list stack">
-      <h1 className="page-title">{t('common.settings')}</h1>
-      <StudentProfiles busy={busy} runExclusive={runExclusive} />
-      <section className="inset-group settings-section settings-language row spread" aria-labelledby="app-language">
-        <h3 id="app-language">{t('settings.appLanguage')}</h3>
-        <div className="segmented-control language-options" role="group" aria-labelledby="app-language">
+      <header className="settings-language row spread">
+        <h1 className="page-title">{t('common.settings')}</h1>
+        <div className="segmented-control language-options" role="group" aria-label={t('settings.appLanguage')}>
           {LANGUAGES.map((option) => (
             <button
               key={option}
@@ -144,10 +142,18 @@ export default function Settings() {
             </button>
           ))}
         </div>
-      </section>
-
+      </header>
+      <StudentProfiles busy={busy} runExclusive={runExclusive} />
       <h2 className="settings-heading">{t('settings.studyGroup')}</h2>
       <div className="inset-group settings-group">
+        <SettingsDisclosure icon="goal" anchor="daily-goal" label={t('dailyGoal.title')}
+          value={t('dailyGoal.questionsPerDay', { count: faNum(target, lang) })}>
+          <p className="small muted">{t('dailyGoal.settingsDescription')}</p>
+          <DailyGoalChoices value={target} onChange={(choice) => {
+            saveDailyTarget(choice);
+            completeOnboarding();
+          }} />
+        </SettingsDisclosure>
         <SettingsDisclosure icon="reading" label={t('settings.appearance')}
           value={t(theme === 'blackout' ? 'settings.blackoutShort' : `settings.${theme}`) + ' · ' +
             t('settings.textSizeValue', { size: t(readingSizeLabels[fontSize]) })}>
@@ -193,14 +199,6 @@ export default function Settings() {
           <InteractionSwitch label="settings.highContrast" description="settings.highContrastDescription"
             enabled={reading.highContrast} onChange={(highContrast) => applyReadingPreferences({ ...reading, highContrast })} />
         </SettingsDisclosure>
-        <SettingsDisclosure icon="goal" anchor="daily-goal" label={t('dailyGoal.title')}
-          value={t('dailyGoal.questionsPerDay', { count: faNum(target, lang) })}>
-          <p className="small muted">{t('dailyGoal.settingsDescription')}</p>
-          <DailyGoalChoices value={target} onChange={(choice) => {
-            saveDailyTarget(choice);
-            completeOnboarding();
-          }} />
-        </SettingsDisclosure>
         <SettingsDisclosure icon="sound" label={t('settings.interactions')} className="settings-controls">
           <InteractionSwitch label="settings.swipeNavigation" enabled={swipeEnabled} onChange={saveSwipeNavigation} />
           <InteractionSwitch label="settings.haptics" description="settings.hapticsDescription"
@@ -231,18 +229,18 @@ export default function Settings() {
         </SettingsDisclosure>
       </div>
 
-      <h2 className="settings-heading">{t('settings.progressGroup')}</h2>
-      <div className="inset-group settings-group">
+      <h2 className="settings-heading" id="progress-links">{t('settings.progressGroup')}</h2>
+      <nav className="inset-group settings-progress" aria-labelledby="progress-links">
         <Link to="/stats" className="quiet-link">
-          <SettingsIcon icon="stats" />{t('home.stats')}<span className="row-chevron" aria-hidden="true" />
+          <SettingsIcon icon="stats" />{t('home.stats')}
         </Link>
         <Link to="/family-report" className="quiet-link">
-          <SettingsIcon icon="family" />{t('family.title')}<span className="row-chevron" aria-hidden="true" />
+          <SettingsIcon icon="family" />{t('family.title')}
         </Link>
         <Link to="/stars" className="quiet-link">
-          <SettingsIcon icon="stars" />{t('stars.title')}<span className="row-chevron" aria-hidden="true" />
+          <SettingsIcon icon="stars" />{t('stars.title')}
         </Link>
-      </div>
+      </nav>
 
       <h2 className="settings-heading">{t('settings.appGroup')}</h2>
       <div className="inset-group settings-group">

@@ -2,7 +2,7 @@ import type { SubjectResult } from '../data/schema';
 
 /** Compare accuracy inside this exam only. Equal results don't imply a weaker subject. */
 export function reportSummary(rows: readonly SubjectResult[]) {
-  const ranked = rows.filter(row => row.total > 0)
+  const ranked = rows.filter(row => row.total > 0 && row.correct + row.wrong > 0)
     .map(row => ({ ...row, ratio: row.correct / row.total }))
     .sort((a, b) => b.ratio - a.ratio || b.total - a.total);
   const best = ranked[0];

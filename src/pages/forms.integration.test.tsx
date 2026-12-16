@@ -1708,7 +1708,7 @@ describe('actionable empty states', () => {
   });
 
   it.each([
-    ['/forms', 'forms.emptyTitle', '/settings#packs', 'common.settings'],
+    ['/forms', 'forms.emptyTitle', '/exam', 'exam.title'],
     ['/review', 'empty.reviewTitle', '/bank?practice=1', 'bank.title'],
     ['/stats', 'empty.statsTitle', '/exam?mode=diagnostic', 'exam.title'],
     ['/plan', 'plan.personalPlan', '/plan/setup', 'planSetup.title'],

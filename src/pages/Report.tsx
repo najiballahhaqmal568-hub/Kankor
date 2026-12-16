@@ -34,6 +34,7 @@ import { faNum, faPercent } from '../lib/format';
 import { matchesPlanDiagnostic, readPlanDraft } from '../lib/planDraft';
 
 import { ReportHero, ReportSnapshot } from '../components/ReportSummary';
+import ChromeIcon from '../components/ChromeIcon';
 import { reportSummary } from '../logic/reportSummary';
 import { getCorrectIndex } from '../data/schema';
 
@@ -97,7 +98,7 @@ export default function Report() {
   const pace = analyzeExamPace(attempt, answers);
   const topics = topicBreakdown(answers, getQuestion);
   const bySubject = subjectTopicBreakdown(topics);
-  const weakest = weakestTopics(topics);
+  const weakest = weakestTopics(topicBreakdown(answers.filter(a => a.selectedIndex != null), getQuestion));
   const study = studyRecommendations(answers, getQuestion);
   const answerMap = new Map(answers.map((a) => [a.questionId, a]));
   const missedIds = retryMissedIds(attempt, answers, new Set(questionsById.keys()));
@@ -133,7 +134,7 @@ export default function Report() {
   const summary = { attempt, stats, averageSec: pace?.averageSec };
   return (
     <DetailPage className="report-list" header={<ReportHero {...summary} />}>
-      <ReportSnapshot {...summary} tip={missedIds.length ? tip : undefined} />
+      <ReportSnapshot {...summary} />
       {attempt.mode === 'custom' && matchesPlanDiagnostic(readPlanDraft(), attempt.id) && (
         <div className="inset-group group-content plan-diagnostic-banner">
           <Link className="btn btn-primary" to={`/plan/setup?diagnosticAttemptId=${encodeURIComponent(attempt.id)}`}>
@@ -143,9 +144,13 @@ export default function Report() {
       )}
 
       {missedIds.length > 0 ? (
-        <Link className="btn btn-primary report-retry num-tabular" to={`/bank?${new URLSearchParams({ retry: attempt.id })}`}>
-          {t('report.retryMissed', { count: faNum(missedIds.length) })}
-        </Link>
+        <section className="report-next stack inset-group" aria-labelledby="retry-title">
+          <h2 id="retry-title">{t('practice.next')}</h2>
+          <p className="report-tip"><ChromeIcon name="target" />{tip}</p>
+          <Link className="btn btn-primary report-retry num-tabular" to={`/bank?${new URLSearchParams({ retry: attempt.id })}`}>
+            {t('report.retryMissed', { count: faNum(missedIds.length) })}
+          </Link>
+        </section>
       ) : attempt.total > 0 && attempt.score === attempt.total ? (
         <p className="chip report-perfect">{t('report.perfect')}</p>
       ) : (
