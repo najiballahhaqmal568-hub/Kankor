@@ -5,14 +5,14 @@ import { useConfirmSheet } from '../components/ConfirmSheet';
 import { ContextBackLink } from '../components/ContextNavigation';
 import EmptyState from '../components/EmptyState';
 import { useI18n } from '../lib/i18n';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { getCurriculumBySubject, getCurriculumNode, resolveCurriculumNodeId } from '../data/curriculum';
 import {
   facetFilterOptions, facetSubjectCounts, getQuestionFacets, queryQuestionsPage, samplePracticeQuestions, type QuestionSourceFilter,
 } from '../db/questionQueries';
-import { isMistakeTag, type Question, type SubjectId } from '../data/schema';
+import { isMistakeTag, type GradeLevel, type Question, type SubjectId } from '../data/schema';
 import SubjectBadge from '../components/SubjectBadge';
 import GradeLabel from '../components/GradeLabel';
 import LessonLink from '../components/LessonLink';
@@ -124,6 +124,7 @@ function BankSearch({ search, onSearch }: { search: string; onSearch: (value: st
 export default function Bank() {
   const [params] = useSearchParams();
   const { key } = useLocation();
+  const shelfPosition = useRef<{ grade: GradeLevel; top: number }>();
   const retry = params.get('retry');
   if (retry) return <RetryPractice key={retry} attemptId={retry} />;
   const recallId = params.get('recall');
@@ -135,12 +136,16 @@ export default function Bank() {
   if (!formId && !autoPractice && filters.subject === 'all' && filters.scope === 'all' &&
       !filters.group && params.get('view') !== 'all') {
     const resume = <BankResumeLink />;
-    return <BankSubjects key={filters.grade ?? 12} grade={filters.grade ?? 12} resume={resume} />;
+    return <BankSubjects key={filters.grade ?? 12} grade={filters.grade ?? 12} resume={resume} position={shelfPosition} />;
   }
   const requested = Number(params.get('count'));
   const practiceCount = autoPractice && Number.isInteger(requested) && requested >= 1 && requested <= 30
     ? requested : PAGE_SIZE;
-  return <BankPractice key={params.toString()} initialFilters={filters} formId={formId}
+  // Switching scope in the open sheet must preserve its focus and the other filters.
+  const listKey = new URLSearchParams(params);
+  listKey.delete('scope');
+  listKey.delete('view');
+  return <BankPractice key={listKey.toString()} initialFilters={filters} formId={formId}
     autoKey={autoPractice ? params.toString() : undefined} practiceCount={practiceCount} />;
 }
 
@@ -247,7 +252,24 @@ function BankPractice({ initialFilters, formId, autoKey, practiceCount, recallSe
   const [filtersOpen, setFiltersOpen] = useState(false);
   const filterTrigger = useRef<HTMLButtonElement>(null);
   const closeFilters = useRef<HTMLButtonElement>(null);
-  const [scope, setScope] = useState(initialFilters.scope);
+  const { scope } = initialFilters;
+  const location = useLocation();
+  const returnGrade: GradeLevel | undefined = grade ?? location.state?.bankGrade;
+  useLayoutEffect(() => {
+    if (window.scrollY && !resumeSession && !recallSession) window.scrollTo(0, 0);
+  }, []);
+
+  function setScope(next: typeof scope) {
+    if (next === scope) return;
+    const params = new URLSearchParams(location.search);
+    if (next === 'all') {
+      params.delete('scope');
+      if (!params.has('subject') && !formId) params.set('view', 'all');
+    } else {
+      params.set('scope', next);
+    }
+    navigate({ search: params.toString() }, { replace: true, state: location.state });
+  }
   const [cause, setCause] = useState(initialFilters.cause);
   const [group, setGroup] = useState(initialFilters.group);
   const reflections = useMistakeReflections();
@@ -255,7 +277,7 @@ function BankPractice({ initialFilters, formId, autoKey, practiceCount, recallSe
   const [selectedSource, setSelectedSource] = useState<QuestionSourceFilter>(resumeSession?.draft.context.sourceType ?? (grade ? 'bank' : 'all'));
   const sourceType = formId ? 'kankor_form' : selectedSource;
 
-  const initialSearch = useLocation().state?.bankSearch;
+  const initialSearch = location.state?.bankSearch;
   const [search, setSearch] = useState<string>(typeof initialSearch === 'string' ? initialSearch : '');
   const [searchReset, setSearchReset] = useState(0);
   const [page, setPage] = useState(1);
@@ -474,7 +496,7 @@ function BankPractice({ initialFilters, formId, autoKey, practiceCount, recallSe
         <BankNavigation current="/bank" results heading={
           <div className="row spread bank-browse-header">
             {heading}
-            <ContextBackLink compact to={gradeScope && grade ? gradeBankPath(grade) : '/bank'}
+            <ContextBackLink compact to={returnGrade ? gradeBankPath(returnGrade) : '/bank'}
               label={gradeScope ? 'bank.changeSubject' : 'bank.browseByGrade'} />
           </div>
         } search={searchField} />
