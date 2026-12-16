@@ -1,7 +1,7 @@
 import { useI18n, type TranslationKey } from './lib/i18n';
 import ChromeIcon from './components/ChromeIcon';
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, NavLink, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import Home from './pages/Home';
 import Bank from './pages/Bank';
 import ExamSetup from './pages/ExamSetup';
@@ -74,7 +74,7 @@ function Navigation({ mobile }: { mobile?: boolean }) {
   return (
     <nav className={mobile ? 'bottom-nav' : 'top-nav'} aria-label={t('app.mainNavigation')}>
       {(mobile ? MOBILE_NAV : DESKTOP_NAV).map(({ to, label, shortLabel }) => (
-        <NavLink key={to} to={to} end={to === '/'} aria-label={t(label)}
+        <NavLink key={to} to={to} end={to === '/'} aria-label={t(label)} state={{ fromMainTab: true }}
           onClick={(event) => {
             if (pathname !== to && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
               haptics('tap');
@@ -94,7 +94,12 @@ function Navigation({ mobile }: { mobile?: boolean }) {
 function AppShell({ exitHint }: { exitHint: boolean }) {
   const { t } = useI18n();
   const [focusedStudy, setFocusedStudy] = useState(false);
-  const { pathname, search } = useLocation();
+  const { pathname, search, key, state } = useLocation();
+  const navigationType = useNavigationType();
+  // A tab tap starts at the top, including a repeat tap. Leave Back and deep links alone.
+  useLayoutEffect(() => {
+    if (state?.fromMainTab && navigationType !== 'POP' && window.scrollY) window.scrollTo(0, 0);
+  }, [key, state, navigationType]);
   const header = useRef<HTMLElement>(null);
   const [routeSurface, setRouteSurface] = useState<HTMLDivElement | null>(null);
   const [scrolled, setScrolled] = useState(false);

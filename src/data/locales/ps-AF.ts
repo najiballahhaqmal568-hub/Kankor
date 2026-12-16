@@ -408,6 +408,7 @@ export const psAF = {
   'mission.practiceCount': 'د پوښتنو له بانک څخه د {count} پوښتنو تمرین.',
   'mission.loadError': 'د مطالعې پرمختګ ونه لوستل شو. له چټک لاسرسي څخه مطالعې ته دوام ورکولی شئ.',
   'dailyGoal.title': 'د مطالعې ورځنۍ موخه',
+  'dailyGoal.change': 'ورځنۍ موخه بدلول',
   'dailyGoal.settingsDescription': 'په ورځ کې څو پوښتنې؟',
   'dailyGoal.questionsPerDay': 'په ورځ کې {count} پوښتنې',
   'dailyGoal.progress': 'د {target} پوښتنو له موخې څخه {count} ځوابونه',

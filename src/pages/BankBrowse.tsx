@@ -3,7 +3,7 @@ import { ForwardBadge } from '../components/ChromeIcon';
 import { normalizeSearchText } from '../lib/searchNormalize';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { CURRICULUM_GRADES, getCurriculumByGrade } from '../data/curriculum';
 import type { PackCatalog, QuestionPackMeta } from '../data/packSchema';
 import type { GradeLevel, SubjectId } from '../data/schema';
@@ -100,13 +100,19 @@ export function BankSubjects({ grade, resume, position }: {
   }
 
   const [counts, installed] = database ?? [];
+  const { state } = useLocation();
+  const navigationType = useNavigationType();
   // Restore only once, after the subject tiles and any download buttons have their height.
   useLayoutEffect(() => {
+    if (state?.fromMainTab && navigationType !== 'POP') {
+      position.current = undefined;
+      return;
+    }
     const saved = position.current;
     if (!saved || saved.grade !== grade || database === undefined || (canLoadPacks && catalog === undefined)) return;
     position.current = undefined;
     window.scrollTo(0, saved.top);
-  }, [grade, position, database, canLoadPacks, catalog]);
+  }, [grade, position, database, canLoadPacks, catalog, state, navigationType]);
 
   function rememberPosition() {
     position.current = { grade, top: window.scrollY };
